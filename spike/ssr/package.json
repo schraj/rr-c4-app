@@ -1,0 +1,20 @@
+{
+  "name": "spike-ssr",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild --jsx=automatic src/client.tsx --bundle --minify --format=esm --outfile=dist/client.js && esbuild --jsx=automatic src/server.tsx --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2"
+  }
+}
