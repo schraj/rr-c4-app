@@ -1461,7 +1461,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 
 ### DC-113: `docs/system-design.md`, statement A36
 
-- **Commits that changed it since the approval:** `e771a9f`, this commit.
+- **Commits that changed it since the approval:** `e771a9f`, `2029bfb`.
 - **Now:** new, `docs/system-design.md` line 610.
 - **Why, and who found it:** the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): the new statement for addresses without `.aspx` and the redirect from the old ones. Then, when its tests were written: a path whose `Location` would leave the site is not redirected, and the first test lists those cases.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
