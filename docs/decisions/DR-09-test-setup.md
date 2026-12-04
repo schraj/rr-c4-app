@@ -1,6 +1,6 @@
 # DR-09: Setting up data for specs on the new application
 
-Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-11, which is not yet reviewed by the operator: where the two differ, DR-11 and `docs/system-design.md` govern. The parts replaced are listed in `docs/system-design.md`, section 3.
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423).
 
 ## Decision
 
@@ -260,4 +260,5 @@ Reasons: it is the only means the brief names; it keeps setup off the S-01.01 UI
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
 - Approved by the operator in his review of 2026-12-04 on `86f92c5`.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
-- After the approval: commit `ec7ec8d` edited this record's decision and summary for DR-11, which the rules forbid for an approved record; the next commit restored them as approved, and the status line now names the parts DR-11 replaces (`docs/design-changes.md`).
+- After the approval: commit `ec7ec8d` edited this record's decision and summary for the separate API then proposed, which the rules forbid for an approved record; `b5a6860` restored them as approved and marked the parts the API would replace (`docs/design-changes.md`).
+- After the operator chose shared rules (#424), DR-11 no longer amends this record; its status line says approved only.

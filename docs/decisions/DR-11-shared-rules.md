@@ -1,25 +1,24 @@
-# DR-11: A separate API
+# DR-11: Shared rules, no separate API
 
-Status: not reviewed by the operator. Created after his approving review of `86f92c5`, at his request in that review's round (`docs/design-review-log.md`).
+Status: not reviewed by the operator. Created after his approving review of `86f92c5`, at his request in that review's round, and revised after his answer to question #424 (`docs/design-review-log.md`).
 
 ## Decision
 
-A separate Node service, `api/` (Express 5 and zod, its own process), applies every rule that decides whether an account is created or a sign-in succeeds, and owns the database, the sign-in tickets, the attempt limits, mail and health, behind a JSON API (`/v1`) with a committed contract. The server-rendered front, `web/`, keeps legacy's pages and calls the API only from its server side; the browser never calls it.
+No separate API is built. The account rules, the attempt limits and the account store sit in one boundary, `web/server/core/`, entered only through its index, and every part of the application calls them in-process.
 
 ## Summary
 
-- **Chosen** at the operator's request in his first design review, as the reading of "a separate API" that keeps legacy's pages, addresses and no-script forms. Question #424 asks whether he means a separately running service or only shared rules.
-- **What it buys today:** any later server-side part, trusted as the front is, gets the applicant operations with the same rules. **Not yet:** staff or referee clients need their own caller identity, roles and keys, designed when the first one is built (section 13).
-- **Cost:** two processes, a service key, one call to the API per signed-in page (0.3 ms measured), about 1.5–2 days and 1,000 lines more, and a new failure: with the API down, signed-in pages show the error page (D-24).
-- **The attack preferred shared rules in one process** (DR-11-a): same behaviour, no new risk, and an API added later costs about the same as now. b is chosen for the operator's request, not for lower cost.
-- **Rejected:** browser calls to the API (DR-11-c): two ways to submit each form and a changed history after a scripted refusal; an API inside the front's process (DR-11-d): a public surface to secure, usable only with the browser's cookie.
-- **Replaces in part** DR-02 (actions call the API), DR-03 (tickets sealed in the API), DR-04 (data access in the API), DR-07 (limits in the API), DR-09 (test routes on the API) and DR-10 (health composed).
-- **Spike (SPK-04):** contract, typed client and drift checks in npm alone; forged addresses never moved a bucket. Costs: a TypeScript 5 generator and typed response helpers.
-- **Revisit if:** #424 says shared rules are enough (then DR-11-a, before the scaffold), or a second client or a deployment off one machine arrives.
+- **Chosen** after the operator, who had asked for a separate API so that all of the application can reuse it, answered question #424: "shared rules are fine." This is alternative a, with the amendments its attack asked for (a directory, not a package; no flag that skips the limits) and those section 4 of the design states (texts in `web/server/messages.ts`, six reason codes).
+- **What it gives:** every later part of this application (staff, committee, referee pages, scheduled work) calls the same functions, limits included, through one entry that lint holds.
+- **What it costs:** almost nothing beyond the approved design: one directory, one entry file, reason codes instead of texts, three lint rules. The form checks that legacy runs in its pages (request validation, required fields, the confirmation) stay with each form, so a later form must run them too. No new process, key or failure mode, and nothing a user sees changes.
+- **Rejected:** a separate API service called from the front's server side (DR-11-b, proposed first and withdrawn: two processes, a service key, a new failure while it is down); an API called from the browser (DR-11-c: two ways to submit each form); an API in the same process (DR-11-d: a public surface no client yet needs).
+- **Amends** DR-02's summary: the limiter sits inside `core`'s functions, not in the actions. DR-07 and DR-09 stand; the test route creates through `core`'s `insertAccount`, with no skip flag.
+- **Limits:** reuse is in-process only, because the counters are in memory (A13).
+- **Revisit when** a client outside this process needs the rules: a separately deployed part, or one that is not this web front. A new record then puts an HTTP API over `core`, with caller identity, transport and a shared counter store.
 
 ## Read first in the briefing
 
-Section 1.1 (roles: who will use which part); walkthroughs 3 and 4 (the staff parts a later client would serve); walkthrough 1, steps 4 and 8–9 (the forms that now go through the API).
+Section 1.1 (roles: who will use which part); walkthroughs 3 and 4 (the staff parts that would reuse the rules); walkthrough 1, steps 4 and 8–9 (the forms whose rules move into `core`).
 
 ---
 
@@ -653,4 +652,5 @@ All of these were fixed before the recorded runs:
 ## Change log
 
 - Created in commit `ec7ec8d`, after the operator's approving review of `86f92c5`, at his request in that review's round (`docs/design-review-log.md`).
-- Commit `b5a6860`: status set to `not reviewed by the operator`; decision and summary revised after the round-2 attack (C2-02, C2-11, C2-12, X2-29, X2-30); the spike report added as appendix C. Logged in `docs/design-changes.md`.
+- Commit `b5a6860`: status set to `not reviewed by the operator`; decision and summary revised after the round-2 attack (C2-02, C2-11, C2-12, X2-29, X2-30); the spike report added as appendix C.
+- After the operator answered #424 ("shared rules are fine"): the decision changed from alternative b (a separate API) to alternative a (shared rules in one process), amended as the attack asked; the file was renamed from `DR-11-separate-api.md`. Logged in `docs/design-changes.md`.

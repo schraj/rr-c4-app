@@ -27,3 +27,31 @@ The revision for the separate API was committed after it (`ec7ec8d`, 16:41 UTC; 
 It is not assumed that his approval covered the revision, which came after it at his own request. Under the design gate, the approval must be newer than the last commit changing the design, so the pull request waits for his review of the revision.
 
 **What changed in the revision:** decision record DR-11 (four alternatives written separately, an attack, and the spike `spike/dr-11-api`, record SPK-04); sections 1, 3–9 and 11–15; statements changed and added (A29–A32); differences D-22 and D-24; question #424. Before his review it went through a third consistency review (24 items, REV-08), a second attack by both reviewers (55 findings, all adopted: `docs/design-attack.md`, round 2) and a fourth consistency review of the fixes (22 items, all fixed, REV-10). D-20 gained a pointer to D-24. The summary comment on the pull request: [round 2 summary](https://github.com/schraj/rr-c4-app/pull/423#issuecomment-7418439100); the correction in the round-1 thread is [here](https://github.com/schraj/rr-c4-app/pull/423#discussion_r4803064146).
+
+## Round 3: review of 2026-12-04 (state: commented), the answer to question #424
+
+Submitted at 17:37:04 UTC, against commit `86f92c5` (the review was opened on the approved commit, while the head was `e7d0a5a`). There is no body. It has one comment, a reply in the round-1 thread on `docs/decisions/DR-02-application-shape.md`, line 1, quoted in full:
+
+> shared rules are fine.
+
+This answers question #424, which asked whether later parts need the rules over HTTP or only need to share them. **Answer in the thread** ([reply](https://github.com/schraj/rr-c4-app/pull/423#discussion_r4803458925)): DR-11 switches to alternative a, shared rules in one process, and the separate API is withdrawn.
+
+**What changed:**
+- **The design is back to the approved text of `86f92c5`**, with DR-11 as alternative a plus the amendments its attack asked for:
+  - the rules sit in a directory, `web/server/core/`, entered only through `core/index.ts`, rather than in a workspace package;
+  - the test route creates accounts through `core/testing.ts` (`insertAccount`, below the limiter), with no flag that skips the limiter.
+- **The record:** `docs/decisions/DR-11-shared-rules.md` replaces `docs/decisions/DR-11-separate-api.md` and carries `not reviewed by the operator`. Of the approved records, only DR-02's summary is amended ("the limiter sits in the actions"; now inside `core`'s functions). DR-02's status line says so, and section 3 of the design lists it with the other changes to approved text. DR-07 and DR-09 stand as approved, and their decisions and summaries are unchanged. The decisions and summaries of DR-01 to DR-10 are byte-identical to `86f92c5`.
+- **Statements:** A29 (the core boundary, enforced by lint) is new. A4, A9, A10, A12, A13, A15, A18, A23, A25 and A26 are changed:
+  - for the core layout;
+  - for second-attack findings that applied to the approved text: the 2,000-byte name ceiling counts JSON escapes, IPv4-mapped addresses are unmapped before grouping, the single-process allowlist, and timeouts that fit inside their bounds (C2-06, X2-02);
+  - for consistency findings: the 255-character limit after trimming.
+- **Withdrawn:** A29–A32 of the API proposal, D-24, and the API service. D-22 is kept, widened to the byte count. The spike `spike/dr-11-api` (SPK-04) stays, unmerged, as the record's appendix C.
+- **`docs/design-changes.md`** is now in two parts:
+  - part 1 (DC-01 to DC-50): the API revision, every entry withdrawn;
+  - part 2 (DC-51 on): every difference from the approved `86f92c5`, quoted.
+- **Question #424** is closed with his answer when this revision is pushed.
+- **Reviews before asking for his review again:**
+  - a fifth consistency review (22 items: 3 must-fix, 9 should-fix, 10 nits; record REV-11);
+  - a third attack on the net change by both reviewers (`docs/design-attack.md`, round 3).
+
+Their results and the summary comment are added below when they are done.

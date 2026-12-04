@@ -16,4 +16,4 @@ An approved record's decision and summary are never edited. A change of decision
 | [DR-08](DR-08-page-frame.md) | Page frame and links to features not built |
 | [DR-09](DR-09-test-setup.md) | Setting up data for specs on the new application |
 | [DR-10](DR-10-mail-and-health.md) | Mail connection and health check |
-| [DR-11](DR-11-separate-api.md) | A separate API |
+| [DR-11](DR-11-shared-rules.md) | Shared rules, no separate API |
