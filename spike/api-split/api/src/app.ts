@@ -4,10 +4,14 @@ import { findByName, passwordMatches } from "./accounts.js";
 import { clientGroup } from "./client-address.js";
 import type { Config } from "./config.js";
 import { createLimits } from "./limits.js";
-import { SignInRequest } from "./schemas.js";
+import { z } from "zod";
+import { SessionResponse, SignInRequest, SignInResponse } from "./schemas.js";
 import { createTickets, RENEW_AFTER_MS, TICKET_TTL_S } from "./ticket.js";
 
 export type Deps = { config: Config; now?: () => number };
+
+// Express does not type responses; this ties each success body to its contract schema at compile time.
+const reply = <S extends z.ZodType>(res: Response, status: number, _schema: S, body: z.infer<S>) => void res.status(status).json(body);
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -53,7 +57,7 @@ export function createApp({ config, now: clock = Date.now }: Deps) {
     await taken.giveBack();
     const issuedAt = now();
     const ticket = await tickets.seal({ accountId: account.id, name, remember, issuedAt });
-    res.status(201).json({ ticket, name, expiresAt: remember ? issuedAt + TICKET_TTL_S * 1000 : null });
+    reply(res, 201, SignInResponse, { ticket, name, expiresAt: remember ? issuedAt + TICKET_TTL_S * 1000 : null });
   });
 
   app.get("/v1/session", async (req, res) => {
@@ -67,7 +71,7 @@ export function createApp({ config, now: clock = Date.now }: Deps) {
       issuedAt = at;
       ticket = await tickets.seal({ ...t, issuedAt });
     }
-    res.json({ name: t.name, remember: t.remember, ticket, expiresAt: t.remember ? issuedAt + TICKET_TTL_S * 1000 : null });
+    reply(res, 200, SessionResponse, { name: t.name, remember: t.remember, ticket, expiresAt: t.remember ? issuedAt + TICKET_TTL_S * 1000 : null });
   });
 
   app.get("/v1/health", (_req, res) => void res.json({ status: "healthy" }));
