@@ -7,7 +7,7 @@
 #   - the legacy job passed when it was needed (the pull request changes a parity spec, or what one imports,
 #     or carries the parity-full label);
 #   - main's last decisive scheduled run is green. A scheduled run is decisive when it did work (main had
-#     moved) and gave a result: runs that were cancelled before they started, and runs whose legacy environment
+#     moved) and gave a result: runs cancelled before their plan completed, and runs whose legacy environment
 #     failed to start twice (an infrastructure failure), are passed over, so the run before them decides.
 #     None yet counts as green. When it is red, only its fix may merge: a pull request carrying parity-full
 #     whose own legacy job and comparison passed on its head.
@@ -67,8 +67,10 @@ scheduled=$(gh api --paginate "repos/$repo/actions/workflows/ci.yml/runs?branch=
 decisive=""; decisive_conclusion=""
 while read -r id conclusion; do
   [ -z "$id" ] && continue
-  [ "$conclusion" = cancelled ] && continue
   j=$(jobs_of "$id")
+  # A cancelled run that never got past its plan (a pending run a newer one replaced) carries no result. One
+  # cancelled after its work started (by hand, or a job past its time limit) is a result: red.
+  if [ "$conclusion" = cancelled ] && { [ -z "$j" ] || [ "$(state_in "$j" plan)" != "completed/success" ]; }; then continue; fi
   # main had not moved: the plan passed and started nothing. A plan that failed is a red run.
   [ "$(state_in "$j" plan)" = "completed/success" ] && [ "$(state_in "$j" server)" = "completed/skipped" ] && continue
   infra=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" \
