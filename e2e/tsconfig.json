@@ -1,0 +1,17 @@
+{
+  "include": ["**/*.ts", "../e2e-controls/**/*.ts"],
+  "exclude": ["test-results", "playwright-report"],
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  }
+}

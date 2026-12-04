@@ -1,0 +1,38 @@
+{
+  "name": "rr-c4-app",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "setup:local": "node scripts/setup-local.ts",
+    "services:up": "scripts/services-up.sh",
+    "build": "npm run build -w web",
+    "start": "npm run start -w web",
+    "db:migrate": "npm run db:migrate -w web",
+    "db:seed": "npm run db:seed -w web",
+    "typecheck": "tsc --noEmit -p . && npm run typecheck -w web && npm run typecheck -w e2e",
+    "test:unit": "npm run test:unit -w web",
+    "test:integration": "npm run test:integration -w web",
+    "test:lint": "npm run test:lint -w web",
+    "lint": "eslint . && npm run typecheck && node scripts/checks/run-all.ts && npm run test:lint",
+    "format": "prettier --write .",
+    "e2e:new": "npm run e2e:new -w e2e",
+    "e2e:legacy": "npm run e2e:legacy -w e2e",
+    "e2e:controls": "npm run e2e:controls -w e2e"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import-x": "4.19.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

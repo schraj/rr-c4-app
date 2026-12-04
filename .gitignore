@@ -1,3 +1,12 @@
 node_modules/
 docs/briefing/pdf/
 docs/briefing/signins.local.md
+.env
+.local/
+web/build/
+web/.react-router/
+reports/
+test-results/
+playwright-report/
+e2e/test-results/
+e2e-controls/test-results/

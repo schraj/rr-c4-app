@@ -1,0 +1,48 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#server-build": {
+      "types": "./server/app.ts",
+      "default": "./build/server/index.js"
+    }
+  },
+  "scripts": {
+    "build": "react-router build",
+    "start": "node --env-file-if-exists=../.env server/index.ts",
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "db:migrate": "kysely migrate:latest",
+    "db:seed": "node --env-file-if-exists=../.env server/core/db/seed.ts",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:lint": "vitest run --project lint"
+  },
+  "dependencies": {
+    "@react-router/express": "8.5.3",
+    "@react-router/node": "8.5.3",
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "kysely": "0.29.9",
+    "pino": "10.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "simpledotcss": "2.3.7",
+    "tarn": "3.1.2",
+    "tedious": "20.4.3"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.3",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/supertest": "7.2.1",
+    "kysely-ctl": "0.22.0",
+    "supertest": "7.3.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

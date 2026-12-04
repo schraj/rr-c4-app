@@ -1,0 +1,135 @@
+{
+  "tables": {
+    "account_events": {
+      "columns": {
+        "id": {
+          "type": "int",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "account_id": {
+          "type": "int",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "kind": {
+          "type": "varchar",
+          "length": 16,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "at": {
+          "type": "datetime2",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        }
+      },
+      "keys": [
+        "CHECK ck_account_events_kind ([kind]='create')",
+        "FOREIGN_KEY fk_account_events_account (account_id) -> accounts.id",
+        "PRIMARY_KEY_CONSTRAINT pk_account_events (id)"
+      ]
+    },
+    "accounts": {
+      "columns": {
+        "id": {
+          "type": "int",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "email": {
+          "type": "nvarchar",
+          "length": 128,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "password_hash": {
+          "type": "varchar",
+          "length": 255,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "security_question": {
+          "type": "nvarchar",
+          "length": 255,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "security_answer_hash": {
+          "type": "varchar",
+          "length": 255,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "is_active": {
+          "type": "bit",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "created_at": {
+          "type": "datetime2",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        }
+      },
+      "keys": ["PRIMARY_KEY_CONSTRAINT pk_accounts (id)", "UNIQUE_CONSTRAINT uq_accounts_email (email)"]
+    },
+    "profiles": {
+      "columns": {
+        "id": {
+          "type": "int",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "account_id": {
+          "type": "int",
+          "length": null,
+          "nullable": false,
+          "collation": null
+        },
+        "first_name": {
+          "type": "nvarchar",
+          "length": 50,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "last_name": {
+          "type": "nvarchar",
+          "length": 50,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "address1": {
+          "type": "nvarchar",
+          "length": 100,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "city": {
+          "type": "nvarchar",
+          "length": 50,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        },
+        "state": {
+          "type": "nvarchar",
+          "length": 50,
+          "nullable": false,
+          "collation": "SQL_Latin1_General_CP1_CI_AS"
+        }
+      },
+      "keys": [
+        "FOREIGN_KEY fk_profiles_account (account_id) -> accounts.id",
+        "PRIMARY_KEY_CONSTRAINT pk_profiles (id)",
+        "UNIQUE_CONSTRAINT uq_profiles_account (account_id)"
+      ]
+    }
+  }
+}

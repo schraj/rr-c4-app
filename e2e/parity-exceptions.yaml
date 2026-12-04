@@ -1,0 +1,2 @@
+# Tests excused from the comparison, one entry per test by its full title (see the parity-e2e skill).
+exceptions: []
