@@ -1,0 +1,37 @@
+== 0. baseline
+OK   expected=pass got=pass api: openapi.json == regenerated
+OK   expected=pass got=pass contract: client types == regenerated
+OK   expected=pass got=pass web: tsc
+== 1. response field renamed in the API (SessionResponse.name -> displayName)
+OK   expected=fail got=fail api: build with the schema renamed but the handler not (reply() is typed by the schema)
+        src/app.ts(74,40): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type '{ displayName: string; remember: boolean; ticket: string | null; expiresAt: number | null; }'.
+OK   expected=fail got=fail api: openapi.json == regenerated (not regenerated)
+        openapi.json is not the contract the schemas generate: run npm run contract:write and commit
+OK   expected=pass got=pass web: tsc still passes on the stale client (why the check is needed)
+OK   expected=pass got=pass api: openapi.json == regenerated (after contract:write)
+OK   expected=fail got=fail contract: client types == regenerated (client not regenerated)
+        web/app/server/api-schema.d.ts is stale: run npm run gen in contract/ and commit
+OK   expected=fail got=fail web: tsc after regenerating the client
+        app/server/api.ts(38,63): error TS2339: Property 'name' does not exist on type '{ displayName: string; remember: boolean; ticket: string | null; expiresAt: number | null; }'.
+== 2. request field renamed in the API (SignInRequest.remember -> persist)
+OK   expected=pass got=pass api: contract:write (the API itself compiles with the renamed field)
+OK   expected=pass got=pass contract: gen
+OK   expected=fail got=fail web: tsc after regenerating (body still sends remember)
+        app/server/api.ts(20,7): error TS2322: Type '{ name: string; password: string; remember: boolean; }' is not assignable to type '{ name: string; password: string; persist: boolean; } & {}'.
+== 3. web calls a path the contract does not have
+OK   expected=fail got=fail web: tsc with a call to /v1/sessionz
+        app/server/api.ts(34,48): error TS2345: Argument of type '"/v1/sessionz"' is not assignable to parameter of type 'PathsWithMethod<paths, "get">'.
+        app/server/api.ts(38,63): error TS2339: Property 'name' does not exist on type 'Readable<SuccessResponse<{ 200: { headers: { [name: string]: unknown; }; content: { "application/json": { name: string; remember: boolean; ticket: string | null; expiresAt: number | null; }; }; }; 401: { headers: { [name: string]: unknown; }; content: { ...; }; }; 403: { ...; }; } | { ...; }, `${string}/${string}`>>'.
+        app/server/api.ts(38,83): error TS2339: Property 'ticket' does not exist on type 'Readable<SuccessResponse<{ 200: { headers: { [name: string]: unknown; }; content: { "application/json": { name: string; remember: boolean; ticket: string | null; expiresAt: number | null; }; }; }; 401: { headers: { [name: string]: unknown; }; content: { ...; }; }; 403: { ...; }; } | { ...; }, `${string}/${string}`>>'.
+        app/server/api.ts(38,107): error TS2339: Property 'expiresAt' does not exist on type 'Readable<SuccessResponse<{ 200: { headers: { [name: string]: unknown; }; content: { "application/json": { name: string; remember: boolean; ticket: string | null; expiresAt: number | null; }; }; }; 401: { headers: { [name: string]: unknown; }; content: { ...; }; }; 403: { ...; }; } | { ...; }, `${string}/${string}`>>'.
+== 4. web omits the required key header
+OK   expected=fail got=fail web: tsc with health() missing x-api-key
+        app/server/api.ts(49,17): error TS2741: Property '"x-api-key"' is missing in type '{}' but required in type '{ "x-api-key": string; "x-client-address"?: string | undefined; }'.
+== 5. an API handler returns a body that disagrees with its response schema
+OK   expected=fail got=fail api: build (tsc) with the handler returning nam instead of name
+        src/app.ts(74,40): error TS2561: Object literal may only specify known properties, but 'nam' does not exist in type '{ name: string; remember: boolean; ticket: string | null; expiresAt: number | null; }'. Did you mean to write 'name'?
+== after restore
+OK   expected=pass got=pass api: openapi.json == regenerated
+OK   expected=pass got=pass contract: client types == regenerated
+OK   expected=pass got=pass web: tsc
+unexpected results: 0

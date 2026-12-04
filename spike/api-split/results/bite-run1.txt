@@ -1,0 +1,12 @@
+OK   red   web forwards the browser's X-Client-Address  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   web honours X-Forwarded-For (trust proxy on, req.ip)  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   web does not send X-Client-Address (API keys by its peer, the web)  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   API reads X-Forwarded-For before the asserted address  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   API skips the key check  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   API counts before the key check (limiter keyed even without key)  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   API accepts an Origin header  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   API listens on all interfaces by default  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   web clears the cookie when the API is unreachable  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   web renews without the API saying so (ignores renewed ticket)  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+OK   red   web calls the API on sign-out  [⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯]
+tests that did not bite: 0

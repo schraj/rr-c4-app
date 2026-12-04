@@ -32,6 +32,8 @@ p="api/src/schemas.ts"; s=open(p).read()
 s=s.replace('  .object({\n    name: z.string(),\n    remember: z.boolean(),','  .object({\n    displayName: z.string(),\n    remember: z.boolean(),')
 open(p,"w").write(s)
 PY
+step fail "api: build with the schema renamed but the handler not (reply() is typed by the schema)" bash -c "cd api && npm run -s build"
+sed -i '' 's/reply(res, 200, SessionResponse, { name: t.name/reply(res, 200, SessionResponse, { displayName: t.name/' api/src/app.ts
 step fail "api: openapi.json == regenerated (not regenerated)" api_check
 step pass "web: tsc still passes on the stale client (why the check is needed)" web_tsc
 api_write >/dev/null
