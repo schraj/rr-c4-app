@@ -1,0 +1,13 @@
+{
+  "name": "spike-contract",
+  "private": true,
+  "description": "Generates the web's typed client from api/openapi.json. Its own package because openapi-typescript 7.13 needs TypeScript 5's JS API, which TypeScript 7 does not ship.",
+  "scripts": {
+    "gen": "openapi-typescript ../api/openapi.json -o ../web/app/server/api-schema.d.ts",
+    "check": "openapi-typescript ../api/openapi.json -o .client.check.d.ts && node -e \"const fs=require('fs');const a=fs.readFileSync('../web/app/server/api-schema.d.ts','utf8'),b=fs.readFileSync('.client.check.d.ts','utf8');fs.rmSync('.client.check.d.ts');if(a!==b){console.error('web/app/server/api-schema.d.ts is stale: run npm run gen in contract/ and commit');process.exit(1)}console.log('client types match openapi.json')\""
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}
