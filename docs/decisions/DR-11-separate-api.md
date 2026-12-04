@@ -652,4 +652,5 @@ All of these were fixed before the recorded runs:
 
 ## Change log
 
-- Created in the design pull request after the operator's first review (`docs/design-review-log.md`, round 1).
+- Created in commit `ec7ec8d`, after the operator's approving review of `86f92c5`, at his request in that review's round (`docs/design-review-log.md`).
+- Commit `b5a6860`: status set to `not reviewed by the operator`; decision and summary revised after the round-2 attack (C2-02, C2-11, C2-12, X2-29, X2-30); the spike report added as appendix C. Logged in `docs/design-changes.md`.

@@ -173,7 +173,7 @@ After the operator's first review asked for a separate API, the design was revis
 
 Before the attacks, a third consistency review by a subagent that wrote none of it found 24 items, all fixed in `ec7ec8d` (knowledge-base record REV-08).
 
-**Where the two differed,** the reviewer settled it (knowledge-base record REV-09): none of Astra's 32 findings is wrong outright; 25 are real and 7 partly real; 14 match one of the reviewer's; the severity that stands is the higher where the two still differ, as in round 1. The table shows the severity that stands. Every finding was adopted; the fixes are in the commit after `ec7ec8d`, and each change to the design is an entry in `docs/design-changes.md`.
+**Where the two differed,** the reviewer settled it (knowledge-base record REV-09): none of Astra's 32 findings is wrong outright; 25 are real and 7 partly real; 14 match one of the reviewer's; the severity that stands is the higher where the two still differ, as in round 1. The table shows the severity that stands. Every finding was adopted; the fixes are in `b5a6860`, with the fourth consistency review's corrections in the commit after it, and each change to the design is an entry in `docs/design-changes.md`.
 
 | Id | Source | Severity | Finding | Also raised as | Action | What was done |
 |---|---|---|---|---|---|---|

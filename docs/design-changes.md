@@ -1,21 +1,21 @@
 # Design changes after the operator's approval
 
-True at: the commit that last changed this file. The operator approved the design on 2026-12-04 at `86f92c5` (pull request #423). This log has one entry for every change to `docs/system-design.md` or a file in `docs/decisions/` after that approval, written in the same pull request as the change.
+True at: the commit that last changed this file. The operator approved the design on 2026-12-04 at `86f92c5` (pull request #423). This log has one entry for every change to `docs/system-design.md` or a file in `docs/decisions/` after that approval, written in the same commit as the change. The one exception is the first revision commit, `ec7ec8d`, which carried no entries; its entries came in the next commit, `b5a6860`, so the design-change check counts from `b5a6860` on.
 
 Each entry gives: the commit; the section, statement or record changed; what was approved, quoted in full; where the design now says it (nothing is built yet, so the place is in the design, by line); why, and who found it; and the class. **The reviewer, not the author, classes each entry** `same`, `stronger` or `weaker` at stage 9.5, with Astra's class beside it; until then the class reads `pending`.
 
 The changes below all come from one request: in his review round of 2026-12-04 the operator asked for "a separate API so that all of the functionality of the app (not just the applicant part) can reuse these apis", and approved the design about twenty minutes after the reply that said the revision would follow in this pull request. Whether his approval covered the revision is not assumed: the revision waits for his review, and each change is listed here.
 
-Commits: `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+Commits: `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 
 ## DC-01: `docs/system-design.md`, the opening (title, status, how to read it)
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/system-design.md` line 1.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. The status line records the approval and the revision.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -38,12 +38,12 @@ How to read it:
 
 ## DC-02: `docs/system-design.md`, section Commitments at a glance
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/system-design.md` line 14.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: commitments A29, A31 and A32 added, the list of changed commitments to re-approve added and completed after the round-2 attack (reviewer C2-03, Astra X2-28), D-24 named (C2-20, X2-03); A30 taken off the list as not a commitment (third consistency review, record REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -86,12 +86,12 @@ These are the statements and decisions the operator approves. Section 15 gives e
 
 ## DC-03: `docs/system-design.md`, section 1. Context and constraints
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/system-design.md` line 52.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the request quoted and linked to question #424.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -136,12 +136,12 @@ These are the statements and decisions the operator approves. Section 15 gives e
 
 ## DC-04: `docs/system-design.md`, section 3. Decisions
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/system-design.md` line 114.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added and the ranks moved; the table of what DR-11 replaces in the approved records added so that their decisions and summaries stay as approved (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -168,12 +168,12 @@ Ranked by cost of reversal first and by how unsure the choice was second. Cost: 
 
 ## DC-05: `docs/system-design.md`, section 4. Parts and boundaries
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/system-design.md` line 143.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 attack fixes: the session read moved from every request to the root loader of a rendered page, so sign-out needs no API (C2-05, X2-04); any unopenable ticket gives `invalid-ticket` and an unsendable cookie is cleared (C2-09); blank fields checked once, in the API's domain, with A3's trim set (C2-10, X2-14); the generator kept outside the workspaces (C2-14, X2-19); every answer, refusals included, typed through the contract (C2-15, X2-17), with routes and contract registered from one declaration (X2-18); one log record per process joined by a request id (C2-19, X2-20); the rules the front keeps named (C2-11, X2-13); timeouts below their bounds (C2-06, X2-02).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -241,12 +241,12 @@ No error e-mail is sent (S-01.07.02 crit. 3). Log lines go to standard output th
 
 ## DC-06: `docs/system-design.md`, section 5. Data model
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 254.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 256.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -298,12 +298,12 @@ erDiagram
 
 ## DC-07: `docs/system-design.md`, section 6. Interfaces
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 296.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 298.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's endpoints and settings. Round-2 fixes: the order of the API's checks with the headers first (X2-08) and the test routes' status matrix (X2-22); no setting for a non-loopback API (X2-07); what `/v1` promises (C2-23); `no-store` on ticket-bearing answers (X2-21); per-process settings files (C2-18, X2-06).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -364,12 +364,12 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ## DC-08: `docs/system-design.md`, section 7. Security
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 361.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 363.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 fixes: the key named as the guard and the Origin refusal's reach stated accurately (C2-17, X2-09); loopback enforced (X2-07); the front's process holds no API secret (C2-18, X2-06); timeouts and logging (C2-06, C2-19).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -398,12 +398,12 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ## DC-09: `docs/system-design.md`, section 8. Build, CI and local run
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 382.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 384.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes, the contract tools. Round-2 fixes: the generator outside the workspaces (C2-14, X2-19); CI start order with a keyed API health probe (X2-23); the evidence gate and trace read the server and client reports too (X2-26); how the checks land before they become required (X2-27); versions (C2-21).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -491,12 +491,12 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ## DC-10: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 463.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 465.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the driver's setup goes to the API. Round-2 fixes: the API's address and key confined to one setup module (C2-13); the host block compares origins, ports included (X2-10); settings validated per target (X2-25).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -557,12 +557,12 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ## DC-11: `docs/system-design.md`, section 11. Risks, each with what would show it early
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 519.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 521.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the forwarding, key and latency risks. Round-2 fixes: the API deadline and the lost-answer residue (C2-07, X2-01, X2-02); the allowlist of the single-process check (C2-22); the generator install risk (C2-14, X2-19).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -593,12 +593,12 @@ Each risk has a signal that shows before harm, where one exists, and what result
 
 ## DC-12: `docs/system-design.md`, section 12. Spikes
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 546.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 548.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the spike `spike/dr-11-api` (record SPK-04) added; its row corrected by the third consistency review (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -620,12 +620,12 @@ The branches are kept unmerged. Their reports are in the knowledge base (records
 
 ## DC-13: `docs/system-design.md`, section 13. What is deferred or not built
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 559.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 561.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: TLS between the parts and a second client's identity deferred; the second client's needs spelled out (C2-12, X2-30).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -661,12 +661,12 @@ Deferred from the slice's own design:
 
 ## DC-14: `docs/system-design.md`, section 14. Assumptions, each linked to its question item
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 586.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 588.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: question #424 added; #417 and #418 reworded for the API; the sentence on legacy bugs found during design names B-83 (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -694,12 +694,12 @@ Two legacy bugs found during design are fixed under the defects rule rather than
 
 ## DC-15: `docs/system-design.md`, section 15. Numbered statements
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 605.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 607.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the table's preamble and the QR mapping (A31, A32).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full** (the section without its statement rows, which have entries of their own):
 
 <details><summary>approved text</summary>
 
@@ -740,12 +740,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-16: `docs/system-design.md`, section Change log
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 668.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 670.
 - **Why, and who found it:** The approval and the revision recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -760,12 +760,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-17: `docs/system-design.md`, statement A4
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 614.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 616.
 - **Why, and who found it:** Round-2 attack, Astra X2-15: the 2,000-byte ceiling now counts JSON's escapes, so every accepted name's cookie fits under 4,096 bytes; D-22 widened to match.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -777,12 +777,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-18: `docs/system-design.md`, statement A6
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 616.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 618.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: both processes.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -794,12 +794,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-19: `docs/system-design.md`, statement A7
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 617.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 619.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: sealing in the API, the cookie in the front. Round-2: the front holds no API secret (C2-18, X2-06); test support not importable from production, and the build checked for iron-session (X2-31).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -811,12 +811,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-20: `docs/system-design.md`, statement A8
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 618.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 620.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the ticket sealed by the API. Round-2: sign-out needs no API (C2-05, X2-04); unopenable tickets and unsendable cookies (C2-09); a key mismatch never signs anyone out (X2-05).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -828,12 +828,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-21: `docs/system-design.md`, statement A9
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 619.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 621.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the limiter in the API's handlers. Round-2: creation tests across page, .data and API (X2-12); blank check in the domain (C2-10).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -845,12 +845,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-22: `docs/system-design.md`, statement A10
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 620.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 622.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's headers. Round-2: headers set before every refusal, and their values tested on every status (X2-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -862,12 +862,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-23: `docs/system-design.md`, statement A11
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 621.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 623.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes logging. Round-2: one record per process, joined by request id (C2-19, X2-20).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -879,12 +879,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-24: `docs/system-design.md`, statement A12
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 622.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 624.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: test routes on the API. Round-2: the status matrix (X2-22).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -896,12 +896,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-25: `docs/system-design.md`, statement A13
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 623.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 625.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: binds the API. Round-2: the check's allowlist (C2-22).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -913,12 +913,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-26: `docs/system-design.md`, statement A14
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 624.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 626.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API builds the mail connection.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -930,12 +930,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-27: `docs/system-design.md`, statement A15
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 625.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 627.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: health composed. Round-2: each process's bound below its promise, and the stall tests on both (C2-06, X2-24).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -947,12 +947,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-28: `docs/system-design.md`, statement A18
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 628.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 630.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -964,12 +964,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-29: `docs/system-design.md`, statement A19
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 629.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 631.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the clock in the API.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -981,12 +981,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-30: `docs/system-design.md`, statement A20
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 630.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 632.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the service key and per-process example files (C2-18).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -998,12 +998,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-31: `docs/system-design.md`, statement A23
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 633.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 635.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the database only in `api/src/db/`; the front imports nothing from `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -1015,12 +1015,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-32: `docs/system-design.md`, statement A24
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 634.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 636.
 - **Why, and who found it:** Round-2 attack C2-13: the API's address and key confined to one setup module.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -1032,12 +1032,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-33: `docs/system-design.md`, statement A25
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 635.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 637.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the front's timeouts. Round-2: one deadline per API request, the commit never started after it, timeouts below their bounds, and the lost-answer residue listed as D-24 (C2-06, C2-07, X2-01, X2-02).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -1049,12 +1049,12 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-34: `docs/system-design.md`, statement A26
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** `docs/system-design.md` line 636.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** `docs/system-design.md` line 638.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the JSON body. Round-2: the API's body limit set to cover any re-encoded form, and the boundary tested (C2-16, X2-16); sign-in name length after trimming (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved, quoted in full:**
+**Approved, quoted in full**:
 
 <details><summary>approved text</summary>
 
@@ -1066,8 +1066,8 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-35: `docs/system-design.md`, statement A29
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** new, `docs/system-design.md` line 639.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** new, `docs/system-design.md` line 641.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: loopback enforced and redirects refused (X2-07), the check order (X2-08), CORS, route inventory and asset checks (X2-09).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1075,8 +1075,8 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-36: `docs/system-design.md`, statement A30
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** new, `docs/system-design.md` line 640.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** new, `docs/system-design.md` line 642.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: every answer typed through the contract, routes and contract from one declaration (C2-15, X2-17, X2-18); taken off the commitments list (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1084,8 +1084,8 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-37: `docs/system-design.md`, statement A31
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** new, `docs/system-design.md` line 641.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** new, `docs/system-design.md` line 643.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: IPv4-mapped addresses unmapped (C2-08, X2-11); creation and malformed-address tests (X2-12).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1093,8 +1093,8 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-38: `docs/system-design.md`, statement A32
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
-- **Now:** new, `docs/system-design.md` line 642.
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
+- **Now:** new, `docs/system-design.md` line 644.
 - **Why, and who found it:** Round-2 attack C2-11 and X2-13: the rules the API applies to any client, and the invariant that every account it creates can sign in through the pages; new.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1102,9 +1102,9 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ## DC-39: `docs/decisions/DR-01-account-store.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-01-account-store.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-01-account-store.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1116,9 +1116,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-40: `docs/decisions/DR-02-application-shape.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-02-application-shape.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-02-application-shape.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1130,9 +1130,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-41: `docs/decisions/DR-03-sign-in-session.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-03-sign-in-session.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-03-sign-in-session.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1144,9 +1144,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-42: `docs/decisions/DR-04-data-access.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-04-data-access.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-04-data-access.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1158,9 +1158,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-43: `docs/decisions/DR-05-legacy-defects.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-05-legacy-defects.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-05-legacy-defects.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1172,9 +1172,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-44: `docs/decisions/DR-06-addresses.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-06-addresses.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-06-addresses.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1186,9 +1186,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-45: `docs/decisions/DR-07-attempt-limits.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-07-attempt-limits.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-07-attempt-limits.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1200,9 +1200,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-46: `docs/decisions/DR-08-page-frame.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-08-page-frame.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-08-page-frame.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1214,9 +1214,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-47: `docs/decisions/DR-09-test-setup.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-09-test-setup.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-09-test-setup.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1228,9 +1228,9 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-48: `docs/decisions/DR-10-mail-and-health.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/DR-10-mail-and-health.md`.
-- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-10-mail-and-health.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
@@ -1242,7 +1242,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-49: `docs/decisions/DR-11-separate-api.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** new, `docs/decisions/DR-11-separate-api.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new record, `not reviewed by the operator`; its summary revised after the round-2 attack (C2-02, C2-12, X2-29, X2-30).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1251,13 +1251,10 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ## DC-50: `docs/decisions/README.md`
 
-- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Commit:** `ec7ec8d`, `b5a6860` and the commit after it ("Design: fourth consistency review's fixes").
 - **Now:** `docs/decisions/README.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added to the index.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
-**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/README.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
-
-````markdown
-````
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/README.md`). No approved line changed; lines were only added.
 
