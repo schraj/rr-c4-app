@@ -1,0 +1,457 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+      "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "early.config.ts",
+      "--repeat-each=10",
+      "--retries=0",
+      "--workers=1",
+      "-g",
+      "e: control",
+      "--reporter=json"
+    ],
+    "configFile": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/early.config.ts",
+    "rootDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/test-results",
+        "repeatEach": 10,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "rr-early",
+        "name": "rr-early",
+        "testDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "early.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/test-results",
+        "repeatEach": 10,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "rr-early",
+        "testDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "snapshotDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "testIgnore": [],
+        "testMatch": "early.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+            ]
+          },
+          "baseURL": "http://127.0.0.1:3111"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "rr-early"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "early.spec.ts",
+      "file": "early.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "e: control, React onSubmit check under early click posts natively",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:37.941Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:38.351Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:38.745Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 164,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:39.141Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 162,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:39.577Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 158,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:39.998Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 158,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:40.395Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:40.794Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 161,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:41.192Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 156,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:41.629Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[false],\"posts\":[\"http://127.0.0.1:3111/login-doc.aspx nav=true type=document\"]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0d6a82fec7f134e59f81-fe57f91966dc64b2edf9",
+          "file": "early.spec.ts",
+          "line": 136,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-04T07:21:37.762Z",
+    "duration": 4094.198,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

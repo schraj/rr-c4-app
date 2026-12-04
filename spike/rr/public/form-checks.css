@@ -1,0 +1,4 @@
+/* Validation markers are always in the markup and hidden until shown,
+   as ASP.NET validators render them (visibility:hidden). */
+.req { visibility: hidden; color: red; }
+.req[data-shown] { visibility: visible; }

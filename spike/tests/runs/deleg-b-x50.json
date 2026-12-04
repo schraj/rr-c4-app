@@ -1,0 +1,1777 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+      "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "early.config.ts",
+      "--repeat-each=50",
+      "--retries=0",
+      "--workers=1",
+      "-g",
+      "b: click after",
+      "--reporter=json"
+    ],
+    "configFile": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/early.config.ts",
+    "rootDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/test-results",
+        "repeatEach": 50,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "rr-early",
+        "name": "rr-early",
+        "testDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "early.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests/test-results",
+        "repeatEach": 50,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "rr-early",
+        "testDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "snapshotDir": "/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-early/spike/tests",
+        "testIgnore": [],
+        "testMatch": "early.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "browserName": "chromium",
+          "launchOptions": {
+            "args": [
+              "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+            ]
+          },
+          "baseURL": "http://127.0.0.1:3111"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "rr-early"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "early.spec.ts",
+      "file": "early.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "b: click after hydration shows * and posts nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:47.771Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 468,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:48.490Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:49.224Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 460,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:49.957Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 476,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:50.673Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:51.406Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:52.125Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:52.852Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 460,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:53.576Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 449,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:54.291Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 449,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:54.987Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 450,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:55.677Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 469,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:56.367Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 456,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:57.093Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 461,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:57.803Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 15,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:58.533Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:59.241Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 450,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:20:59.961Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:00.666Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 450,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:01.385Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 20,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:02.121Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 21,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:02.820Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 22,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 461,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:03.517Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 23,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 454,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:04.312Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 24,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 468,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:05.021Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 25,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 466,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:05.755Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 26,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 458,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:06.474Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 27,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 471,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:07.188Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 28,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 466,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:07.917Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 29,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:08.636Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 30,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:09.352Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 31,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:10.067Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 32,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:10.781Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 33,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:11.495Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 34,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 460,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:12.208Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 35,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:12.927Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 36,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:13.643Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 37,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 469,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:14.402Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 38,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 450,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:15.124Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 39,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:15.835Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 40,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:16.550Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 41,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:17.268Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 42,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:17.989Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 43,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 462,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:18.705Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 44,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:19.419Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 45,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:20.136Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 46,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:20.848Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 47,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 458,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:21.565Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 48,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 452,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:22.280Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "path-taken",
+                  "description": "{\"at\":[true],\"posts\":[]}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "rr-early",
+              "projectName": "rr-early",
+              "results": [
+                {
+                  "workerIndex": 49,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-04T07:21:22.978Z",
+                  "annotations": [
+                    {
+                      "type": "path-taken",
+                      "description": "{\"at\":[true],\"posts\":[]}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0d6a82fec7f134e59f81-24cffc3d7b668a819220",
+          "file": "early.spec.ts",
+          "line": 73,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-04T07:20:47.592Z",
+    "duration": 35931.921,
+    "expected": 50,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
