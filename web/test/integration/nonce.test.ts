@@ -10,8 +10,8 @@ function nonceOf(csp: string | undefined): string {
 
 test("[A10] [QR-18] a production page's scripts carry the response's nonce, and two responses have different nonces", async () => {
   const { app } = startTestApp();
-  const first = await request(app).get("/login.aspx").expect(200);
-  const second = await request(app).get("/login.aspx").expect(200);
+  const first = await request(app).get("/login").expect(200);
+  const second = await request(app).get("/login").expect(200);
   const nonce = nonceOf(first.headers["content-security-policy"]);
   expect(nonceOf(second.headers["content-security-policy"])).not.toBe(nonce);
 
