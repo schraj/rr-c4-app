@@ -1,6 +1,6 @@
 # DR-12: The look of the pages
 
-Status: not reviewed by the operator. Created after his approving review of `33df10d`, which asked to fold his answer to #415 into the design (`docs/design-review-log.md`, round 4).
+Status: approved by the operator (his approving review of 2026-12-04 on commit `f7b0398` (review 6198055470, pull request #423)). Created after his approving review of `33df10d`, which asked to fold his answer to #415 into the design (`docs/design-review-log.md`, round 4).
 
 ## Decision
 
@@ -729,3 +729,4 @@ No other process was stopped. Nothing was written to `/tmp`; scratch files are u
 - Revised in the same pull request after the seventh consistency review (record REV-14): the decision in two sentences, the DR-08 lines named, a note on D-24 and D-25.
 - Revised after the fourth attack on the design (`docs/design-attack.md`, round 4) and the eighth consistency review (record REV-16): five rules held by an exact-content test instead of a CSS lint, the menu over the page, the Express error hand-off specified (A35), the two cues pending #425, the summary shortened. Appendix C's amendments 1, 2 and 4 are superseded as section 12 of `docs/system-design.md` says. Logged in `docs/design-changes.md`.
 - After the operator's answer on #425 ("accept the assumption"): the summary says the two cues stay without words as he accepted. After the second reviewer's round-4 findings (record REV-15): the overlay menu run on the spike branch, its report added as appendix D (`z-index: 1` added; still five rules). Logged in `docs/design-changes.md`.
+- After the operator's approval of `f7b0398`: the status line says he approved it. Logged in `docs/design-changes.md`.

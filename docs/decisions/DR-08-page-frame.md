@@ -1,6 +1,6 @@
 # DR-08: Page frame and links to features not built
 
-Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-12, which is not yet reviewed by the operator: the three lines of its summary that speak of legacy's images, and every appendix line that ports, copies or compares legacy's look (appendix A's "Assets" line and its port of `fracstyle.css`'s frame rules, appendix C's hand-ported menu CSS, and the spike's comparison of layout with legacy), no longer hold, because the operator answered #415 that legacy's logos and images are not reused (the home images are text buttons). Where the two differ, DR-12 and `docs/system-design.md` govern; the change is listed in `docs/system-design.md`, section 3.
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-12, which the operator approved at `f7b0398`: the three lines of its summary that speak of legacy's images, and every appendix line that ports, copies or compares legacy's look (appendix A's "Assets" line and its port of `fracstyle.css`'s frame rules, appendix C's hand-ported menu CSS, and the spike's comparison of layout with legacy), no longer hold, because the operator answered #415 that legacy's logos and images are not reused (the home images are text buttons). Where the two differ, DR-12 and `docs/system-design.md` govern; the change is listed in `docs/system-design.md`, section 3.
 
 ## Decision
 
@@ -300,3 +300,4 @@ Then run the same driver on a static port of the menu. If legacy's postback item
 - Approved by the operator in his review of 2026-12-04 on `86f92c5`.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
 - After the operator's answer to #415: the status line says DR-12 replaces the three lines of this record's summary that speak of legacy's images, and every appendix line that ports, copies or compares legacy's look, as listed in section 3 of `docs/system-design.md`.
+- After the operator's approval of `f7b0398`: the status line says DR-12 is approved.
