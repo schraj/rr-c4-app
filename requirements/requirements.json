@@ -891,7 +891,7 @@
               "role": "Visitor",
               "want": "choose where to go from the home page",
               "acceptance_criteria": [
-                "The home page shows the same three image links to everyone: \"View Positions\", \"Admin Functions\" and \"Committee Review\".",
+                "The home page shows the same three controls to everyone, named \"View Positions\", \"Admin Functions\" and \"Committee Review\" (on legacy, image buttons whose names are their alt texts).",
                 "\"View Positions\" opens the public position list. (Where \"Admin Functions\" and \"Committee Review\" lead is part of S-09.01.01.)",
                 "No sign-in, create-account or in-progress link is shown on the home page itself (they exist but are hidden)."
               ],
@@ -7425,7 +7425,7 @@
               "acceptance_criteria": [
                 "Opening a staff page (path containing \"/authorized/\") or a committee review page (\"/review/\") without being signed in leads, via the sign-in page, straight to the campus CAS sign-on with the page as return address.",
                 "On the sign-in page, \"If you have a Kerberos ID, click here to login.\" leads to the same CAS sign-on.",
-                "The header menu's \"Admin Functions\" and the home page's \"Admin Functions\" and \"Committee Review\" images lead into the staff and review areas, and so to the campus sign-on as above.",
+                "The header menu's \"Admin Functions\" and the home page's \"Admin Functions\" and \"Committee Review\" controls (image buttons on legacy) lead into the staff and review areas, and so to the campus sign-on as above.",
                 "Someone already signed in (with any identity, including an applicant) is not sent to CAS; they see the ordinary sign-in form instead, and the Kerberos link does nothing."
               ],
               "evidence": [

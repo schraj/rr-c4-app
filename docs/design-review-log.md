@@ -71,3 +71,25 @@ This answers question #424, which asked whether later parts need the rules over 
 - **Sixth consistency review**, of those fixes: 25 items, all fixed (REV-13).
 
 The summary comment on the pull request: [round 3 summary](https://github.com/schraj/rr-c4-app/pull/423#issuecomment-7420250083). The answer in the round-1 thread is [here](https://github.com/schraj/rr-c4-app/pull/423#discussion_r4803458925), and #424 is closed with the answer.
+
+## Round 4: approving review of 2026-12-04 (state: approved), with a change asked for
+
+Reviewed at commit `33df10d`, at 18:48:19 UTC. There are no inline comments. The review's body, quoted in full:
+
+> fold the answer to #415 into the design and then this is approved.
+
+His answer on question [#415](https://github.com/schraj/rr-c4-app/issues/415) (17:50:13 UTC), quoted in full:
+
+> No. Do not reuse legacy's logos or images; use placeholders or plain text. Do not recreate legacy's look either: choose one default styling approach (a component library's default theme or one small stylesheet) and use it on every page. Wording, fields, steps and outcomes stay as legacy. Where legacy uses colour or an image to mean something, say it in text. List the new look as one difference of kind approved-change, on my instruction, and add a test that no stylesheet or image request fails.
+
+The approval asks for a change, so under the design gate the change is made and the pull request stops again for a new approval. The approval of `33df10d` is not taken to cover the change.
+
+**What changed** (in the commit after `33df10d` titled "Design: DR-12, the page look (#415)"):
+
+- **DR-12, the page look** (new record, `not reviewed by the operator`). Every page uses Simple.css 2.3.7's default theme, unmodified. One five-rule stylesheet of our own only shows, hides and places things: the "*" markers, and the hover menu over the page. No legacy image or logo is used. What legacy said by an image is said in its words as text. DR-12 replaces in part the lines of approved DR-08 on legacy's images and look; DR-08's decision and summary are unchanged, and its status line says so. Three alternatives were written separately and attacked, and the choice was settled by a spike in two runs (records SPK-05 and SPK-06).
+- **A34 [C]** holds what the answer asks for: no image, one theme on every page, the image words in text, wording kept, no failed stylesheet or image request (the requested test, with a negative control), and one `approved-change`. **A35** (not a commitment) holds how it is built, including the one Express error handler that sends Express's own errors through the same page frame. A10, A11, A21 and A24 were amended to match.
+- **D-25** lists the new look as one `approved-change` on your instruction. D-24 is marked not used; D-05 names the last-resort error text.
+- **Question [#425](https://github.com/schraj/rr-c4-app/issues/425):** two cues stay without words, the menu's arrow and the red of the "*". You answered "accept the assumption" (20:35:59 UTC), and the design applies it.
+- **Requirements:** S-01.04.03 crit. 1 and S-09.01.01 crit. 3 now say "controls" (image buttons on legacy) instead of "image links" (record REV-15); `docs/requirements.html` was regenerated.
+- **Reviews:** three consistency reviews (records REV-14, REV-16 and REV-17: 25, 18 and 24 items, all applied), and a fourth attack by both reviewers (`docs/design-attack.md`, round 4: 45 findings, 42 adopted, 1 adopted in part, 2 decided by your answer on #425). Astra's first attempt stopped on a usage limit; its one retry completed (`docs/second-reviewer-log.md`).
+- Every change after your approval of `86f92c5` is an entry in part 2 of `docs/design-changes.md`; the entries of this round are those whose commits name this commit.

@@ -1,6 +1,6 @@
 # DR-11: Shared rules, no separate API
 
-Status: not reviewed by the operator. Created after his approving review of `86f92c5`, at his request in that review's round, and revised after his answer to question #424 (`docs/design-review-log.md`).
+Status: reviewed by the operator in his approving review of `33df10d`, which asked for one more change (#415, DR-12) first; not yet approved. Created after his approving review of `86f92c5`, at his request in that review's round, and revised after his answer to question #424 (`docs/design-review-log.md`).
 
 ## Decision
 
@@ -658,3 +658,4 @@ All of these were fixed before the recorded runs:
 - Commit `b5a6860`: status set to `not reviewed by the operator`; decision and summary revised after the round-2 attack (C2-02, C2-11, C2-12, X2-29, X2-30); the spike report added as appendix C.
 - After the operator answered #424 ("shared rules are fine"): the decision changed from alternative b (a separate API) to alternative a (shared rules in one process), amended as the attack asked; the file was renamed from `DR-11-separate-api.md`. Logged in `docs/design-changes.md`.
 - After the third attack on the design (`docs/design-attack.md`, round 3): the decision and summary say that the rules serve the applicant account features, that staff parts reuse the session and frame, and what the lint costs; "Read first" points at section 1.1 and walkthrough 1. Logged in `docs/design-changes.md`.
+- After the operator's approving review of `33df10d`, which asked for the #415 change first: the status line says he has reviewed it and that it is not yet approved. Logged in `docs/design-changes.md`.

@@ -1,6 +1,6 @@
 # DR-02: Application shape
 
-Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Amended in part by DR-11, which is not yet reviewed by the operator: where the two differ, DR-11 and `docs/system-design.md` govern. DR-11 amends this record's summary where it places the attempt limiter; the change is listed in `docs/system-design.md`, section 3.
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Amended in part by DR-11, which the operator reviewed in his approving review of `33df10d` but which is not yet approved, since that review asked for one more change: where the two differ, DR-11 and `docs/system-design.md` govern. DR-11 amends this record's summary where it places the attempt limiter; the change is listed in `docs/system-design.md`, section 3.
 
 ## Decision
 
@@ -493,3 +493,4 @@ This holds under these conditions:
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
 - After the approval: commit `ec7ec8d` edited this record's decision and summary for the separate API then proposed, which the rules forbid for an approved record; `b5a6860` restored them as approved and marked the parts the API would replace (`docs/design-changes.md`).
 - After the operator chose shared rules (#424): the status line says DR-11 amends this record, as listed in section 3 of `docs/system-design.md`.
+- After the operator's approving review of `33df10d`: the status line says he has reviewed DR-11 and that it is not yet approved.

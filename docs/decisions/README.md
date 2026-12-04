@@ -17,6 +17,9 @@ An approved record's decision and summary are never edited. A change of decision
 | [DR-09](DR-09-test-setup.md) | Setting up data for specs on the new application |
 | [DR-10](DR-10-mail-and-health.md) | Mail connection and health check |
 | [DR-11](DR-11-shared-rules.md) | Shared rules, no separate API |
+| [DR-12](DR-12-page-look.md) | The look of the pages |
+
+DR-12 replaces in part the three lines of DR-08's summary that speak of legacy's images, and every DR-08 appendix line that ports, copies or compares legacy's look (the operator's answer to #415); DR-08's decision and summary stay as approved, and its status line says so.
 
 **Superseded and withdrawn versions.**
 
