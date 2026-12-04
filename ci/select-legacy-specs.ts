@@ -1,0 +1,42 @@
+// Which parity spec files a pull request needs run on legacy: the spec files under e2e/specs/ that changed, or
+// that import (directly or through other files) something that changed under e2e/ (docs/system-design.md,
+// section 8). Changes only under e2e/lint/ or e2e/pending/ select nothing. Prints one path per line, relative
+// to e2e/. Usage: node ci/select-legacy-specs.ts <base sha>
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, normalize, relative } from "node:path";
+
+const base = process.argv[2];
+if (!base) throw new Error("usage: select-legacy-specs.ts <base sha>");
+
+const changed = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`, "--", "e2e"], { encoding: "utf8" })
+  .split("\n")
+  .filter(Boolean)
+  .map((file) => normalize(file));
+
+function walk(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith(".spec.ts") ? [join(dir, entry.name)] : [],
+  );
+}
+
+/** Every file a module imports, transitively, as repository paths (relative imports only; packages are not files here). */
+function dependencies(file: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(file) || !existsSync(file)) return seen;
+  seen.add(file);
+  const text = readFileSync(file, "utf8");
+  for (const match of text.matchAll(/(?:import|export)[^"']*?from\s*["'](\.[^"']+)["']|import\s*["'](\.[^"']+)["']/g)) {
+    const target = normalize(join(dirname(file), match[1] ?? match[2] ?? ""));
+    dependencies(target, seen);
+  }
+  return seen;
+}
+
+// The configuration and the targets shape every run, so a change to them selects every spec.
+const everything = ["e2e/playwright.config.ts", "e2e/targets.json", "e2e/package.json", "e2e/tsconfig.json"].map(normalize);
+const specs = walk("e2e/specs");
+const selected = changed.some((file) => everything.includes(file))
+  ? specs
+  : specs.filter((spec) => [...dependencies(spec)].some((file) => changed.includes(file)));
+for (const spec of selected) console.log(relative("e2e", spec));

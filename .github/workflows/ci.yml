@@ -1,0 +1,316 @@
+# The pipeline (docs/system-design.md, section 8). Adapted from the ci-pipeline skill's Node template for the run
+# brief's CI rules: cheap jobs first; one new-target job per commit; the legacy job only when a parity spec changed,
+# on the parity-full label, or on the 3-hourly schedule when main has moved; nothing Windows is ever cancelled.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */3 * * *"
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: read
+
+# A pushed commit queues behind a running legacy job; it never cancels it (a cancelled Windows job is paid for).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # A throwaway password for the test database containers; it protects nothing (A20).
+  DB_HOST: localhost
+  DB_PORT: "1433"
+  DB_NAME: recruitments
+  DB_USER: sa
+  DB_PASSWORD: "Rr-c4-ci-Throwaway-1"
+  MAIL_HOST: localhost
+  MAIL_PORT: "2525"
+  # The slice: the epic being built, and what of it is recorded as not built (docs/system-design.md, section 2).
+  PARITY_EPICS: E-01
+  PARITY_NOT_BUILT: F-01.05,F-01.06,S-01.04.06
+
+jobs:
+  # Whether this event runs the pipeline at all, and the legacy job with which spec files.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A label other than parity-full starts no work.
+    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'parity-full' }}
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      legacy: ${{ steps.plan.outputs.legacy }}
+      specs: ${{ steps.plan.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          FULL: ${{ contains(github.event.pull_request.labels.*.name, 'parity-full') }}
+        run: |
+          run=true; legacy=false; specs=""
+          if [ "$EVENT" = schedule ]; then
+            # The whole suite, only when main has moved since the last scheduled run that passed.
+            last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event schedule --status success \
+                     --limit 1 --json headSha --jq '.[0].headSha // empty')
+            if [ "$last" = "$GITHUB_SHA" ]; then run=false; echo "main has not moved since the last scheduled run that passed"; else legacy=true; fi
+          elif [ "$EVENT" = pull_request ]; then
+            if [ "$FULL" = true ]; then
+              legacy=true
+            else
+              specs=$(node ci/select-legacy-specs.ts "$BASE" | tr '\n' ' ' | sed 's/ $//')
+              [ -n "$specs" ] && legacy=true
+            fi
+          fi
+          echo "run=$run legacy=$legacy specs=${specs:-(whole suite)}"
+          { echo "run=$run"; echo "legacy=$legacy"; echo "specs=$specs"; } >> "$GITHUB_OUTPUT"
+
+  server:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "Rr-c4-ci-Throwaway-1", MSSQL_COLLATION: SQL_Latin1_General_CP1_CI_AS }
+        ports: ["1433:1433"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: node ci/wait-db.ts
+      - run: npm run db:migrate && npm run db:seed
+        env: { DB_TRUST_SERVER_CERT: "true" }
+      - name: A session secret for this job only (A20)
+        run: |
+          secret="$(openssl rand -hex 32)"; echo "::add-mask::$secret"; echo "SESSION_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Unit and integration tests
+        working-directory: web
+        env:
+          DB_TRUST_SERVER_CERT: "true"
+          CONTACT_EMAIL: recruitments@example.com
+        run: npx vitest run --project unit --project integration --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/server/junit.xml"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "junit-server-${{ github.sha }}", path: reports, if-no-files-found: error }
+
+  client:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Browser-side unit tests
+        working-directory: web
+        run: npx vitest run --project client --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/client/junit.xml"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "junit-client-${{ github.sha }}", path: reports, if-no-files-found: error }
+
+  lint:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npx eslint .
+      - run: npm run typecheck
+      - name: Repository checks
+        env:
+          # migrations-append-only compares with the pull request's base, or the previous commit on main.
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+        run: node scripts/checks/run-all.ts
+      - name: Lint fixture tests
+        working-directory: web
+        run: npx vitest run --project lint --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/lint/junit.xml"
+      - name: secret-scan (A20)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "junit-lint-${{ github.sha }}", path: reports, if-no-files-found: error }
+
+  # The new-target suite: once per commit, the one report every gate reads.
+  e2e-new:
+    needs: [plan, server, client, lint]
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "Rr-c4-ci-Throwaway-1", MSSQL_COLLATION: SQL_Latin1_General_CP1_CI_AS }
+        ports: ["1433:1433"]
+    env:
+      DB_TRUST_SERVER_CERT: "true"
+      MAIL_USER: ci-mail
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Mail catcher (smtp4dev, STARTTLS with this job's certificate)
+        run: |
+          MAIL_PASSWORD="$(openssl rand -hex 16)"; echo "::add-mask::$MAIL_PASSWORD"
+          echo "MAIL_PASSWORD=$MAIL_PASSWORD" >> "$GITHUB_ENV"
+          MAIL_PASSWORD="$MAIL_PASSWORD" ci/mail-up.sh
+      - run: node ci/wait-db.ts
+      - run: npm run db:migrate && npm run db:seed
+      - run: ci/start-app.sh
+      - name: Parity suite on the new application
+        working-directory: e2e
+        env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-new/junit.xml" }
+        run: npx playwright test --project new --reporter=list,junit
+      - name: Control tests (not compared)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-controls/junit.xml" }
+        run: npx playwright test --config ../e2e-controls/playwright.config.ts --reporter=list,junit
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "junit-e2e-new-${{ github.sha }}", path: reports/e2e-new, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "junit-e2e-controls-${{ github.sha }}", path: reports/e2e-controls, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with: { name: "e2e-new-traces-${{ github.sha }}", path: "e2e/test-results\nreports/app.log", retention-days: 7 }
+
+  # Legacy on a fresh Windows runner (schraj/recruitments-legacy-env), one shard: the slice has one spec file.
+  e2e-legacy:
+    needs: [plan, server, client, lint]
+    if: ${{ needs.plan.outputs.run == 'true' && needs.plan.outputs.legacy == 'true' }}
+    runs-on: ${{ vars.PARITY_RUNNER || 'windows-2022' }}
+    timeout-minutes: 60
+    outputs:
+      outcome: ${{ steps.outcome.outputs.outcome }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove the runner's newer nuget.commandline (known problem of the environment action)
+        run: choco uninstall nuget.commandline -y --no-progress || true
+      - name: Legacy environment (first try)
+        id: legacy1
+        continue-on-error: true
+        uses: schraj/recruitments-legacy-env@v2
+      - name: Legacy environment (second try)
+        id: legacy2
+        if: ${{ steps.legacy1.outcome == 'failure' }}
+        uses: schraj/recruitments-legacy-env@v2
+      - name: Infrastructure outcome
+        id: outcome
+        if: ${{ always() }}
+        run: |
+          if [ "${{ steps.legacy1.outcome }}" = failure ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+            echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
+            echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "outcome=tests" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium
+        working-directory: e2e
+      - name: Parity suite on legacy
+        working-directory: e2e
+        env:
+          LEGACY_BASE_URL: ${{ steps.legacy1.outputs.base-url || steps.legacy2.outputs.base-url }}
+          LEGACY_CAS_URL: ${{ steps.legacy1.outputs.cas-url || steps.legacy2.outputs.cas-url }}
+          LEGACY_MAIL_URL: ${{ steps.legacy1.outputs.mail-url || steps.legacy2.outputs.mail-url }}
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/reports/legacy/junit.xml
+          SPECS: ${{ needs.plan.outputs.specs }}
+        run: |
+          mkdir -p ../reports/legacy
+          if [ -n "$SPECS" ]; then echo "$SPECS" > ../reports/legacy/selection.txt; else echo "(whole suite)" > ../reports/legacy/selection.txt; fi
+          # shellcheck disable=SC2086
+          npx playwright test --project legacy --reporter=list,junit $SPECS
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: legacy-report, path: reports/legacy, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with: { name: "legacy-traces-${{ github.sha }}", path: e2e/test-results, retention-days: 7 }
+
+  compare:
+    needs: [plan, e2e-new, e2e-legacy]
+    if: ${{ !cancelled() && needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with: { name: "junit-e2e-new-${{ github.sha }}", path: reports/e2e-new }
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.e2e-legacy.result != 'skipped' }}
+        continue-on-error: true
+        with: { name: legacy-report, path: reports/legacy }
+      - name: Legacy baseline (the last whole-suite legacy run on main that passed)
+        if: ${{ needs.e2e-legacy.result == 'skipped' || needs.plan.outputs.specs != '' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ci/legacy-baseline.sh reports/baseline
+      - name: Compare
+        env:
+          LEGACY_RESULT: ${{ needs.e2e-legacy.result }}
+        run: |
+          note="$(cat reports/baseline/note.txt 2>/dev/null || true)"
+          uv run --quiet ci/compare.py --new reports/e2e-new/junit.xml \
+            --legacy reports/legacy/junit.xml --legacy-result "$LEGACY_RESULT" --legacy-selection reports/legacy/selection.txt \
+            --baseline-dir reports/baseline --baseline-note "$note" \
+            --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json \
+            --epics "$PARITY_EPICS" --not-built "$PARITY_NOT_BUILT" --summary parity-summary.md
+      - if: ${{ !cancelled() }}
+        run: cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "parity-summary-${{ github.sha }}", path: parity-summary.md, if-no-files-found: ignore }
+
+  # A record, not a control: a work item's contract and evidence exist and cite real, passing tests (contract skill).
+  evidence-gate:
+    needs: [plan, server, client, lint, e2e-new]
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: contract
+        run: |
+          if [ -f .agent/contract.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No .agent/contract.yaml: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.contract.outputs.present == 'true' }}
+        with: { pattern: "junit-*-${{ github.sha }}", path: reports, merge-multiple: true }
+      - uses: ./.agentic/actions/evidence-gate
+        if: ${{ steps.contract.outputs.present == 'true' }}
+        with:
+          junit: "reports/**/*.xml"
+          agent-logins: ${{ vars.AGENT_LOGINS }}
