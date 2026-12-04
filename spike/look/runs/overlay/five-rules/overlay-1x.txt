@@ -1,0 +1,851 @@
+
+Running 116 tests using 1 worker
+
+light visitor / {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":4884,"foreign":[],"covered":["div#breadcrumb","main","form","p","button"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓    1 [headless-shell] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] visitor /: open menu overlays without moving the page, is opaque and on top (768ms)
+  ✓    2 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Sign In (Existing Users)" (715ms)
+  ✓    3 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.3s)
+  ✓    4 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Create Account (New Applicants)" (710ms)
+  ✓    5 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.3s)
+  ✓    6 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Forgot Password" (710ms)
+  ✓    7 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓    8 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Admin Functions" (708ms)
+  ✓    9 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.3s)
+  ✓   10 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Questions or Comments?" (715ms)
+  ✓   11 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+light visitor /login.aspx {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":4884,"foreign":[],"covered":["div#breadcrumb","a","main","form","fieldset","label","input#UserName","span#UserNameRequired","label","input#Password","span#PasswordRequired","div","label"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   12 [headless-shell] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] visitor /login.aspx: open menu overlays without moving the page, is opaque and on top (737ms)
+  ✓   13 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Sign In (Existing Users)" (676ms)
+  ✓   14 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.3s)
+  ✓   15 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Create Account (New Applicants)" (711ms)
+  ✓   16 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.3s)
+  ✓   17 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Forgot Password" (707ms)
+  ✓   18 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓   19 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Admin Functions" (711ms)
+  ✓   20 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.3s)
+  ✓   21 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Questions or Comments?" (700ms)
+  ✓   22 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+light applicant /applicant-demo {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"probe":{"submenu":{"x":493,"y":172,"w":294,"h":160},"li":{"x":493,"y":119,"w":294,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":2960,"foreign":["494,286:INPUT#cb4.","498,286:INPUT#cb4.","502,286:INPUT#cb4.","506,286:INPUT#cb4.","510,286:INPUT#cb4.","546,286:INPUT#cb5.","550,286:INPUT#cb5.","554,286:INPUT#cb5.","558,286:INPUT#cb5.","562,286:INPUT#cb5.","598,286:INPUT#cb6.","602,286:INPUT#cb6.","606,286:INPUT#cb6.","610,286:INPUT#cb6.","614,286:INPUT#cb6.","654,286:INPUT#cb7.","658,286:INPUT#cb7.","662,286:INPUT#cb7.","666,286:INPUT#cb7.","670,286:INPUT#cb7.","706,286:INPUT#cb8.","710,286:INPUT#cb8.","714,286:INPUT#cb8.","718,286:INPUT#cb8.","722,286:INPUT#cb8.","758,286:INPUT#cb9.","762,286:INPUT#cb9.","766,286:INPUT#cb9.","770,286:INPUT#cb9.","774,286:INPUT#cb9.","494,290:INPUT#cb4.","498,290:INPUT#cb4.","502,290:INPUT#cb4.","506,290:INPUT#cb4.","510,290:INPUT#cb4.","546,290:INPUT#cb5.","550,290:INPUT#cb5.","554,290:INPUT#cb5.","558,290:INPUT#cb5.","562,290:INPUT#cb5.","598,290:INPUT#cb6.","602,290:INPUT#cb6.","606,290:INPUT#cb6.","610,290:INPUT#cb6.","614,290:INPUT#cb6.","618,290:INPUT#cb6.","654,290:INPUT#cb7.","658,290:INPUT#cb7.","662,290:INPUT#cb7.","666,290:INPUT#cb7.","670,290:INPUT#cb7.","702,290:INPUT#cb8.","706,290:INPUT#cb8.","710,290:INPUT#cb8.","714,290:INPUT#cb8.","718,290:INPUT#cb8.","722,290:INPUT#cb8.","758,290:INPUT#cb9.","762,290:INPUT#cb9.","766,290:INPUT#cb9.","770,290:INPUT#cb9.","774,290:INPUT#cb9.","494,294:INPUT#cb4.","498,294:INPUT#cb4.","502,294:INPUT#cb4.","506,294:INPUT#cb4.","510,294:INPUT#cb4.","546,294:INPUT#cb5.","550,294:INPUT#cb5.","554,294:INPUT#cb5.","558,294:INPUT#cb5.","562,294:INPUT#cb5.","598,294:INPUT#cb6.","602,294:INPUT#cb6.","606,294:INPUT#cb6.","610,294:INPUT#cb6.","614,294:INPUT#cb6.","618,294:INPUT#cb6.","654,294:INPUT#cb7.","658,294:INPUT#cb7.","662,294:INPUT#cb7.","666,294:INPUT#cb7.","670,294:INPUT#cb7.","702,294:INPUT#cb8.","706,294:INPUT#cb8.","710,294:INPUT#cb8.","714,294:INPUT#cb8.","718,294:INPUT#cb8.","722,294:INPUT#cb8.","758,294:INPUT#cb9.","762,294:INPUT#cb9.","766,294:INPUT#cb9.","770,294:INPUT#cb9.","774,294:INPUT#cb9.","494,298:INPUT#cb4.","498,298:INPUT#cb4.","502,298:INPUT#cb4.","506,298:INPUT#cb4.","510,298:INPUT#cb4.","546,298:INPUT#cb5.","550,298:INPUT#cb5.","554,298:INPUT#cb5.","558,298:INPUT#cb5.","562,298:INPUT#cb5.","598,298:INPUT#cb6.","602,298:INPUT#cb6.","606,298:INPUT#cb6.","610,298:INPUT#cb6.","614,298:INPUT#cb6.","618,298:INPUT#cb6.","654,298:INPUT#cb7.","658,298:INPUT#cb7.","662,298:INPUT#cb7.","666,298:INPUT#cb7.","670,298:INPUT#cb7.","702,298:INPUT#cb8.","706,298:INPUT#cb8.","710,298:INPUT#cb8.","714,298:INPUT#cb8.","718,298:INPUT#cb8.","722,298:INPUT#cb8.","758,298:INPUT#cb9.","762,298:INPUT#cb9.","766,298:INPUT#cb9.","770,298:INPUT#cb9.","774,298:INPUT#cb9.","494,302:INPUT#cb4.","498,302:INPUT#cb4.","502,302:INPUT#cb4.","506,302:INPUT#cb4.","510,302:INPUT#cb4.","546,302:INPUT#cb5.","550,302:INPUT#cb5.","554,302:INPUT#cb5.","558,302:INPUT#cb5.","562,302:INPUT#cb5.","598,302:INPUT#cb6.","602,302:INPUT#cb6.","606,302:INPUT#cb6.","610,302:INPUT#cb6.","614,302:INPUT#cb6.","654,302:INPUT#cb7.","658,302:INPUT#cb7.","662,302:INPUT#cb7.","666,302:INPUT#cb7.","670,302:INPUT#cb7.","706,302:INPUT#cb8.","710,302:INPUT#cb8.","714,302:INPUT#cb8.","718,302:INPUT#cb8.","722,302:INPUT#cb8.","758,302:INPUT#cb9.","762,302:INPUT#cb9.","766,302:INPUT#cb9.","770,302:INPUT#cb9.","774,302:INPUT#cb9."],"covered":["div#breadcrumb","a","main","p","span","input#cb4","label","span","input#cb5","label","span","input#cb6","label","span","input#cb7","label","span","input#cb8","label","span","input#cb9","label"],"itemHits":[{"name":"My Applications","x":565,"y":172,"w":150,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":226,"w":217,"h":37,"hitIsItem":true},{"name":"Logout","x":598,"y":279,"w":85,"h":37,"hitIsItem":true}]}}
+  ✘   23 [headless-shell] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top (742ms)
+  ✓   24 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "My Applications" (733ms)
+  ✓   25 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "My Applications" and the menu stays open (1.3s)
+  ✓   26 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "Questions or Comments?" (706ms)
+  ✓   27 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+  ✓   28 [headless-shell] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "Logout" (741ms)
+  ✓   29 [headless-shell] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Logout" and the menu stays open (1.3s)
+dark visitor / {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":4884,"foreign":[],"covered":["div#breadcrumb","main","form","p","button"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   30 [headless-shell] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] visitor /: open menu overlays without moving the page, is opaque and on top (746ms)
+  ✓   31 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Sign In (Existing Users)" (709ms)
+  ✓   32 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.3s)
+  ✓   33 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Create Account (New Applicants)" (821ms)
+  ✓   34 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.6s)
+  ✓   35 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Forgot Password" (706ms)
+  ✓   36 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓   37 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Admin Functions" (704ms)
+  ✓   38 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.3s)
+  ✓   39 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Questions or Comments?" (732ms)
+  ✓   40 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+dark visitor /login.aspx {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":4884,"foreign":[],"covered":["div#breadcrumb","a","main","form","fieldset","label","input#UserName","span#UserNameRequired","label","input#Password","span#PasswordRequired","div","label"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   41 [headless-shell] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] visitor /login.aspx: open menu overlays without moving the page, is opaque and on top (754ms)
+  ✓   42 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Sign In (Existing Users)" (663ms)
+  ✓   43 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.3s)
+  ✓   44 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Create Account (New Applicants)" (706ms)
+  ✓   45 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.3s)
+  ✓   46 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Forgot Password" (706ms)
+  ✓   47 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓   48 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Admin Functions" (738ms)
+  ✓   49 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.3s)
+  ✓   50 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Questions or Comments?" (730ms)
+  ✓   51 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+dark applicant /applicant-demo {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"probe":{"submenu":{"x":493,"y":172,"w":294,"h":160},"li":{"x":493,"y":119,"w":294,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":2960,"foreign":["494,286:INPUT#cb4.","498,286:INPUT#cb4.","502,286:INPUT#cb4.","506,286:INPUT#cb4.","510,286:INPUT#cb4.","546,286:INPUT#cb5.","550,286:INPUT#cb5.","554,286:INPUT#cb5.","558,286:INPUT#cb5.","562,286:INPUT#cb5.","598,286:INPUT#cb6.","602,286:INPUT#cb6.","606,286:INPUT#cb6.","610,286:INPUT#cb6.","614,286:INPUT#cb6.","654,286:INPUT#cb7.","658,286:INPUT#cb7.","662,286:INPUT#cb7.","666,286:INPUT#cb7.","670,286:INPUT#cb7.","706,286:INPUT#cb8.","710,286:INPUT#cb8.","714,286:INPUT#cb8.","718,286:INPUT#cb8.","722,286:INPUT#cb8.","758,286:INPUT#cb9.","762,286:INPUT#cb9.","766,286:INPUT#cb9.","770,286:INPUT#cb9.","774,286:INPUT#cb9.","494,290:INPUT#cb4.","498,290:INPUT#cb4.","502,290:INPUT#cb4.","506,290:INPUT#cb4.","510,290:INPUT#cb4.","546,290:INPUT#cb5.","550,290:INPUT#cb5.","554,290:INPUT#cb5.","558,290:INPUT#cb5.","562,290:INPUT#cb5.","598,290:INPUT#cb6.","602,290:INPUT#cb6.","606,290:INPUT#cb6.","610,290:INPUT#cb6.","614,290:INPUT#cb6.","618,290:INPUT#cb6.","654,290:INPUT#cb7.","658,290:INPUT#cb7.","662,290:INPUT#cb7.","666,290:INPUT#cb7.","670,290:INPUT#cb7.","702,290:INPUT#cb8.","706,290:INPUT#cb8.","710,290:INPUT#cb8.","714,290:INPUT#cb8.","718,290:INPUT#cb8.","722,290:INPUT#cb8.","758,290:INPUT#cb9.","762,290:INPUT#cb9.","766,290:INPUT#cb9.","770,290:INPUT#cb9.","774,290:INPUT#cb9.","494,294:INPUT#cb4.","498,294:INPUT#cb4.","502,294:INPUT#cb4.","506,294:INPUT#cb4.","510,294:INPUT#cb4.","546,294:INPUT#cb5.","550,294:INPUT#cb5.","554,294:INPUT#cb5.","558,294:INPUT#cb5.","562,294:INPUT#cb5.","598,294:INPUT#cb6.","602,294:INPUT#cb6.","606,294:INPUT#cb6.","610,294:INPUT#cb6.","614,294:INPUT#cb6.","618,294:INPUT#cb6.","654,294:INPUT#cb7.","658,294:INPUT#cb7.","662,294:INPUT#cb7.","666,294:INPUT#cb7.","670,294:INPUT#cb7.","702,294:INPUT#cb8.","706,294:INPUT#cb8.","710,294:INPUT#cb8.","714,294:INPUT#cb8.","718,294:INPUT#cb8.","722,294:INPUT#cb8.","758,294:INPUT#cb9.","762,294:INPUT#cb9.","766,294:INPUT#cb9.","770,294:INPUT#cb9.","774,294:INPUT#cb9.","494,298:INPUT#cb4.","498,298:INPUT#cb4.","502,298:INPUT#cb4.","506,298:INPUT#cb4.","510,298:INPUT#cb4.","546,298:INPUT#cb5.","550,298:INPUT#cb5.","554,298:INPUT#cb5.","558,298:INPUT#cb5.","562,298:INPUT#cb5.","598,298:INPUT#cb6.","602,298:INPUT#cb6.","606,298:INPUT#cb6.","610,298:INPUT#cb6.","614,298:INPUT#cb6.","618,298:INPUT#cb6.","654,298:INPUT#cb7.","658,298:INPUT#cb7.","662,298:INPUT#cb7.","666,298:INPUT#cb7.","670,298:INPUT#cb7.","702,298:INPUT#cb8.","706,298:INPUT#cb8.","710,298:INPUT#cb8.","714,298:INPUT#cb8.","718,298:INPUT#cb8.","722,298:INPUT#cb8.","758,298:INPUT#cb9.","762,298:INPUT#cb9.","766,298:INPUT#cb9.","770,298:INPUT#cb9.","774,298:INPUT#cb9.","494,302:INPUT#cb4.","498,302:INPUT#cb4.","502,302:INPUT#cb4.","506,302:INPUT#cb4.","510,302:INPUT#cb4.","546,302:INPUT#cb5.","550,302:INPUT#cb5.","554,302:INPUT#cb5.","558,302:INPUT#cb5.","562,302:INPUT#cb5.","598,302:INPUT#cb6.","602,302:INPUT#cb6.","606,302:INPUT#cb6.","610,302:INPUT#cb6.","614,302:INPUT#cb6.","654,302:INPUT#cb7.","658,302:INPUT#cb7.","662,302:INPUT#cb7.","666,302:INPUT#cb7.","670,302:INPUT#cb7.","706,302:INPUT#cb8.","710,302:INPUT#cb8.","714,302:INPUT#cb8.","718,302:INPUT#cb8.","722,302:INPUT#cb8.","758,302:INPUT#cb9.","762,302:INPUT#cb9.","766,302:INPUT#cb9.","770,302:INPUT#cb9.","774,302:INPUT#cb9."],"covered":["div#breadcrumb","a","main","p","span","input#cb4","label","span","input#cb5","label","span","input#cb6","label","span","input#cb7","label","span","input#cb8","label","span","input#cb9","label"],"itemHits":[{"name":"My Applications","x":565,"y":172,"w":150,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":226,"w":217,"h":37,"hitIsItem":true},{"name":"Logout","x":598,"y":279,"w":85,"h":37,"hitIsItem":true}]}}
+  ✘   52 [headless-shell] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top (816ms)
+  ✓   53 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "My Applications" (750ms)
+  ✓   54 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "My Applications" and the menu stays open (1.3s)
+  ✓   55 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "Questions or Comments?" (707ms)
+  ✓   56 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+  ✓   57 [headless-shell] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "Logout" (715ms)
+  ✓   58 [headless-shell] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Logout" and the menu stays open (1.3s)
+light visitor / {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":4884,"foreign":[],"covered":["div#breadcrumb","main","form","p","button"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   59 [new-headless] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] visitor /: open menu overlays without moving the page, is opaque and on top (1.0s)
+  ✓   60 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Sign In (Existing Users)" (774ms)
+  ✓   61 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.4s)
+  ✓   62 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Create Account (New Applicants)" (727ms)
+  ✓   63 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.4s)
+  ✓   64 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Forgot Password" (723ms)
+  ✓   65 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.4s)
+  ✓   66 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Admin Functions" (760ms)
+  ✓   67 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.4s)
+  ✓   68 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /: hover() the trigger, click() "Questions or Comments?" (740ms)
+  ✓   69 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+light visitor /login.aspx {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":4884,"foreign":[],"covered":["div#breadcrumb","a","main","form","fieldset","label","input#UserName","span#UserNameRequired","label","input#Password","span#PasswordRequired","div","label"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   70 [new-headless] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] visitor /login.aspx: open menu overlays without moving the page, is opaque and on top (788ms)
+  ✓   71 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Sign In (Existing Users)" (737ms)
+  ✓   72 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.3s)
+  ✓   73 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Create Account (New Applicants)" (786ms)
+  ✓   74 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.4s)
+  ✓   75 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Forgot Password" (759ms)
+  ✓   76 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓   77 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Admin Functions" (742ms)
+  ✓   78 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.4s)
+  ✓   79 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] visitor /login.aspx: hover() the trigger, click() "Questions or Comments?" (733ms)
+  ✓   80 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.4s)
+light applicant /applicant-demo {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"probe":{"submenu":{"x":493,"y":172,"w":294,"h":160},"li":{"x":493,"y":119,"w":294,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(255, 255, 255)","bodyBg":"rgb(255, 255, 255)","samples":2960,"foreign":["494,286:INPUT#cb4.","498,286:INPUT#cb4.","502,286:INPUT#cb4.","506,286:INPUT#cb4.","510,286:INPUT#cb4.","546,286:INPUT#cb5.","550,286:INPUT#cb5.","554,286:INPUT#cb5.","558,286:INPUT#cb5.","562,286:INPUT#cb5.","598,286:INPUT#cb6.","602,286:INPUT#cb6.","606,286:INPUT#cb6.","610,286:INPUT#cb6.","614,286:INPUT#cb6.","654,286:INPUT#cb7.","658,286:INPUT#cb7.","662,286:INPUT#cb7.","666,286:INPUT#cb7.","670,286:INPUT#cb7.","706,286:INPUT#cb8.","710,286:INPUT#cb8.","714,286:INPUT#cb8.","718,286:INPUT#cb8.","722,286:INPUT#cb8.","758,286:INPUT#cb9.","762,286:INPUT#cb9.","766,286:INPUT#cb9.","770,286:INPUT#cb9.","774,286:INPUT#cb9.","494,290:INPUT#cb4.","498,290:INPUT#cb4.","502,290:INPUT#cb4.","506,290:INPUT#cb4.","510,290:INPUT#cb4.","546,290:INPUT#cb5.","550,290:INPUT#cb5.","554,290:INPUT#cb5.","558,290:INPUT#cb5.","562,290:INPUT#cb5.","598,290:INPUT#cb6.","602,290:INPUT#cb6.","606,290:INPUT#cb6.","610,290:INPUT#cb6.","614,290:INPUT#cb6.","618,290:INPUT#cb6.","654,290:INPUT#cb7.","658,290:INPUT#cb7.","662,290:INPUT#cb7.","666,290:INPUT#cb7.","670,290:INPUT#cb7.","702,290:INPUT#cb8.","706,290:INPUT#cb8.","710,290:INPUT#cb8.","714,290:INPUT#cb8.","718,290:INPUT#cb8.","722,290:INPUT#cb8.","758,290:INPUT#cb9.","762,290:INPUT#cb9.","766,290:INPUT#cb9.","770,290:INPUT#cb9.","774,290:INPUT#cb9.","494,294:INPUT#cb4.","498,294:INPUT#cb4.","502,294:INPUT#cb4.","506,294:INPUT#cb4.","510,294:INPUT#cb4.","546,294:INPUT#cb5.","550,294:INPUT#cb5.","554,294:INPUT#cb5.","558,294:INPUT#cb5.","562,294:INPUT#cb5.","598,294:INPUT#cb6.","602,294:INPUT#cb6.","606,294:INPUT#cb6.","610,294:INPUT#cb6.","614,294:INPUT#cb6.","618,294:INPUT#cb6.","654,294:INPUT#cb7.","658,294:INPUT#cb7.","662,294:INPUT#cb7.","666,294:INPUT#cb7.","670,294:INPUT#cb7.","702,294:INPUT#cb8.","706,294:INPUT#cb8.","710,294:INPUT#cb8.","714,294:INPUT#cb8.","718,294:INPUT#cb8.","722,294:INPUT#cb8.","758,294:INPUT#cb9.","762,294:INPUT#cb9.","766,294:INPUT#cb9.","770,294:INPUT#cb9.","774,294:INPUT#cb9.","494,298:INPUT#cb4.","498,298:INPUT#cb4.","502,298:INPUT#cb4.","506,298:INPUT#cb4.","510,298:INPUT#cb4.","546,298:INPUT#cb5.","550,298:INPUT#cb5.","554,298:INPUT#cb5.","558,298:INPUT#cb5.","562,298:INPUT#cb5.","598,298:INPUT#cb6.","602,298:INPUT#cb6.","606,298:INPUT#cb6.","610,298:INPUT#cb6.","614,298:INPUT#cb6.","618,298:INPUT#cb6.","654,298:INPUT#cb7.","658,298:INPUT#cb7.","662,298:INPUT#cb7.","666,298:INPUT#cb7.","670,298:INPUT#cb7.","702,298:INPUT#cb8.","706,298:INPUT#cb8.","710,298:INPUT#cb8.","714,298:INPUT#cb8.","718,298:INPUT#cb8.","722,298:INPUT#cb8.","758,298:INPUT#cb9.","762,298:INPUT#cb9.","766,298:INPUT#cb9.","770,298:INPUT#cb9.","774,298:INPUT#cb9.","494,302:INPUT#cb4.","498,302:INPUT#cb4.","502,302:INPUT#cb4.","506,302:INPUT#cb4.","510,302:INPUT#cb4.","546,302:INPUT#cb5.","550,302:INPUT#cb5.","554,302:INPUT#cb5.","558,302:INPUT#cb5.","562,302:INPUT#cb5.","598,302:INPUT#cb6.","602,302:INPUT#cb6.","606,302:INPUT#cb6.","610,302:INPUT#cb6.","614,302:INPUT#cb6.","654,302:INPUT#cb7.","658,302:INPUT#cb7.","662,302:INPUT#cb7.","666,302:INPUT#cb7.","670,302:INPUT#cb7.","706,302:INPUT#cb8.","710,302:INPUT#cb8.","714,302:INPUT#cb8.","718,302:INPUT#cb8.","722,302:INPUT#cb8.","758,302:INPUT#cb9.","762,302:INPUT#cb9.","766,302:INPUT#cb9.","770,302:INPUT#cb9.","774,302:INPUT#cb9."],"covered":["div#breadcrumb","a","main","p","span","input#cb4","label","span","input#cb5","label","span","input#cb6","label","span","input#cb7","label","span","input#cb8","label","span","input#cb9","label"],"itemHits":[{"name":"My Applications","x":565,"y":172,"w":150,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":226,"w":217,"h":37,"hitIsItem":true},{"name":"Logout","x":598,"y":279,"w":85,"h":37,"hitIsItem":true}]}}
+  ✘   81 [new-headless] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top (765ms)
+  ✓   82 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "My Applications" (807ms)
+  ✓   83 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "My Applications" and the menu stays open (1.4s)
+  ✓   84 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "Questions or Comments?" (807ms)
+  ✓   85 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.4s)
+  ✓   86 [new-headless] › tests/overlay.spec.ts:102:11 › light › [Q3] applicant /applicant-demo: hover() the trigger, click() "Logout" (758ms)
+  ✓   87 [new-headless] › tests/overlay.spec.ts:115:11 › light › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Logout" and the menu stays open (1.3s)
+dark visitor / {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":200.359375},"footer":{"x":280,"y":497.375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":4884,"foreign":[],"covered":["div#breadcrumb","main","form","p","button"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   88 [new-headless] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] visitor /: open menu overlays without moving the page, is opaque and on top (766ms)
+  ✓   89 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Sign In (Existing Users)" (743ms)
+  ✓   90 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.4s)
+  ✓   91 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Create Account (New Applicants)" (766ms)
+  ✓   92 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.3s)
+  ✓   93 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Forgot Password" (743ms)
+  ✓   94 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.3s)
+  ✓   95 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Admin Functions" (751ms)
+  ✓   96 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.6s)
+  ✓   97 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /: hover() the trigger, click() "Questions or Comments?" (762ms)
+  ✓   98 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.4s)
+dark visitor /login.aspx {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":338.328125},"footer":{"x":280,"y":635.34375,"w":720,"h":126.609375}},"probe":{"submenu":{"x":507,"y":172,"w":266,"h":298},"li":{"x":507,"y":119,"w":266,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":4884,"foreign":[],"covered":["div#breadcrumb","a","main","form","fieldset","label","input#UserName","span#UserNameRequired","label","input#Password","span#PasswordRequired","div","label"],"itemHits":[{"name":"Sign In (Existing Users)","x":539,"y":172,"w":202,"h":37,"hitIsItem":true},{"name":"Create Account (New Applicants)","x":515,"y":226,"w":250,"h":69,"hitIsItem":true},{"name":"Forgot Password","x":562,"y":311,"w":156,"h":37,"hitIsItem":true},{"name":"Admin Functions","x":562,"y":364,"w":155,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":417,"w":217,"h":37,"hitIsItem":true}]}}
+  ✓   99 [new-headless] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] visitor /login.aspx: open menu overlays without moving the page, is opaque and on top (905ms)
+  ✓  100 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Sign In (Existing Users)" (732ms)
+  ✓  101 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Sign In (Existing Users)" and the menu stays open (1.4s)
+  ✓  102 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Create Account (New Applicants)" (768ms)
+  ✓  103 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Create Account (New Applicants)" and the menu stays open (1.5s)
+  ✓  104 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Forgot Password" (919ms)
+  ✓  105 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Forgot Password" and the menu stays open (1.4s)
+  ✓  106 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Admin Functions" (739ms)
+  ✓  107 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Admin Functions" and the menu stays open (1.5s)
+  ✓  108 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] visitor /login.aspx: hover() the trigger, click() "Questions or Comments?" (774ms)
+  ✓  109 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] visitor /login.aspx: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+dark applicant /applicant-demo {"before":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"during":{"crumb":{"x":8,"y":172.40625,"w":1264,"h":27.609375},"main":{"x":280,"y":233.015625,"w":720,"h":469.28125},"footer":{"x":280,"y":766.296875,"w":720,"h":126.609375}},"probe":{"submenu":{"x":493,"y":172,"w":294,"h":160},"li":{"x":493,"y":119,"w":294,"h":53},"position":"absolute","zIndex":"auto","background":"rgb(33, 33, 33)","bodyBg":"rgb(33, 33, 33)","samples":2960,"foreign":["494,286:INPUT#cb4.","498,286:INPUT#cb4.","502,286:INPUT#cb4.","506,286:INPUT#cb4.","510,286:INPUT#cb4.","546,286:INPUT#cb5.","550,286:INPUT#cb5.","554,286:INPUT#cb5.","558,286:INPUT#cb5.","562,286:INPUT#cb5.","598,286:INPUT#cb6.","602,286:INPUT#cb6.","606,286:INPUT#cb6.","610,286:INPUT#cb6.","614,286:INPUT#cb6.","654,286:INPUT#cb7.","658,286:INPUT#cb7.","662,286:INPUT#cb7.","666,286:INPUT#cb7.","670,286:INPUT#cb7.","706,286:INPUT#cb8.","710,286:INPUT#cb8.","714,286:INPUT#cb8.","718,286:INPUT#cb8.","722,286:INPUT#cb8.","758,286:INPUT#cb9.","762,286:INPUT#cb9.","766,286:INPUT#cb9.","770,286:INPUT#cb9.","774,286:INPUT#cb9.","494,290:INPUT#cb4.","498,290:INPUT#cb4.","502,290:INPUT#cb4.","506,290:INPUT#cb4.","510,290:INPUT#cb4.","546,290:INPUT#cb5.","550,290:INPUT#cb5.","554,290:INPUT#cb5.","558,290:INPUT#cb5.","562,290:INPUT#cb5.","598,290:INPUT#cb6.","602,290:INPUT#cb6.","606,290:INPUT#cb6.","610,290:INPUT#cb6.","614,290:INPUT#cb6.","618,290:INPUT#cb6.","654,290:INPUT#cb7.","658,290:INPUT#cb7.","662,290:INPUT#cb7.","666,290:INPUT#cb7.","670,290:INPUT#cb7.","702,290:INPUT#cb8.","706,290:INPUT#cb8.","710,290:INPUT#cb8.","714,290:INPUT#cb8.","718,290:INPUT#cb8.","722,290:INPUT#cb8.","758,290:INPUT#cb9.","762,290:INPUT#cb9.","766,290:INPUT#cb9.","770,290:INPUT#cb9.","774,290:INPUT#cb9.","494,294:INPUT#cb4.","498,294:INPUT#cb4.","502,294:INPUT#cb4.","506,294:INPUT#cb4.","510,294:INPUT#cb4.","546,294:INPUT#cb5.","550,294:INPUT#cb5.","554,294:INPUT#cb5.","558,294:INPUT#cb5.","562,294:INPUT#cb5.","598,294:INPUT#cb6.","602,294:INPUT#cb6.","606,294:INPUT#cb6.","610,294:INPUT#cb6.","614,294:INPUT#cb6.","618,294:INPUT#cb6.","654,294:INPUT#cb7.","658,294:INPUT#cb7.","662,294:INPUT#cb7.","666,294:INPUT#cb7.","670,294:INPUT#cb7.","702,294:INPUT#cb8.","706,294:INPUT#cb8.","710,294:INPUT#cb8.","714,294:INPUT#cb8.","718,294:INPUT#cb8.","722,294:INPUT#cb8.","758,294:INPUT#cb9.","762,294:INPUT#cb9.","766,294:INPUT#cb9.","770,294:INPUT#cb9.","774,294:INPUT#cb9.","494,298:INPUT#cb4.","498,298:INPUT#cb4.","502,298:INPUT#cb4.","506,298:INPUT#cb4.","510,298:INPUT#cb4.","546,298:INPUT#cb5.","550,298:INPUT#cb5.","554,298:INPUT#cb5.","558,298:INPUT#cb5.","562,298:INPUT#cb5.","598,298:INPUT#cb6.","602,298:INPUT#cb6.","606,298:INPUT#cb6.","610,298:INPUT#cb6.","614,298:INPUT#cb6.","618,298:INPUT#cb6.","654,298:INPUT#cb7.","658,298:INPUT#cb7.","662,298:INPUT#cb7.","666,298:INPUT#cb7.","670,298:INPUT#cb7.","702,298:INPUT#cb8.","706,298:INPUT#cb8.","710,298:INPUT#cb8.","714,298:INPUT#cb8.","718,298:INPUT#cb8.","722,298:INPUT#cb8.","758,298:INPUT#cb9.","762,298:INPUT#cb9.","766,298:INPUT#cb9.","770,298:INPUT#cb9.","774,298:INPUT#cb9.","494,302:INPUT#cb4.","498,302:INPUT#cb4.","502,302:INPUT#cb4.","506,302:INPUT#cb4.","510,302:INPUT#cb4.","546,302:INPUT#cb5.","550,302:INPUT#cb5.","554,302:INPUT#cb5.","558,302:INPUT#cb5.","562,302:INPUT#cb5.","598,302:INPUT#cb6.","602,302:INPUT#cb6.","606,302:INPUT#cb6.","610,302:INPUT#cb6.","614,302:INPUT#cb6.","654,302:INPUT#cb7.","658,302:INPUT#cb7.","662,302:INPUT#cb7.","666,302:INPUT#cb7.","670,302:INPUT#cb7.","706,302:INPUT#cb8.","710,302:INPUT#cb8.","714,302:INPUT#cb8.","718,302:INPUT#cb8.","722,302:INPUT#cb8.","758,302:INPUT#cb9.","762,302:INPUT#cb9.","766,302:INPUT#cb9.","770,302:INPUT#cb9.","774,302:INPUT#cb9."],"covered":["div#breadcrumb","a","main","p","span","input#cb4","label","span","input#cb5","label","span","input#cb6","label","span","input#cb7","label","span","input#cb8","label","span","input#cb9","label"],"itemHits":[{"name":"My Applications","x":565,"y":172,"w":150,"h":37,"hitIsItem":true},{"name":"Questions or Comments?","x":531,"y":226,"w":217,"h":37,"hitIsItem":true},{"name":"Logout","x":598,"y":279,"w":85,"h":37,"hitIsItem":true}]}}
+  ✘  110 [new-headless] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top (779ms)
+  ✓  111 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "My Applications" (870ms)
+  ✓  112 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "My Applications" and the menu stays open (1.3s)
+  ✓  113 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "Questions or Comments?" (762ms)
+  ✓  114 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Questions or Comments?" and the menu stays open (1.3s)
+  ✓  115 [new-headless] › tests/overlay.spec.ts:102:11 › dark › [Q3] applicant /applicant-demo: hover() the trigger, click() "Logout" (767ms)
+  ✓  116 [new-headless] › tests/overlay.spec.ts:115:11 › dark › [Q3 walk] applicant /applicant-demo: pointer moves in 40 steps from the trigger to "Logout" and the menu stays open (1.3s)
+
+
+  1) [headless-shell] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 158
+
+    - Array []
+    + Array [
+    +   "494,286:INPUT#cb4.",
+    +   "498,286:INPUT#cb4.",
+    +   "502,286:INPUT#cb4.",
+    +   "506,286:INPUT#cb4.",
+    +   "510,286:INPUT#cb4.",
+    +   "546,286:INPUT#cb5.",
+    +   "550,286:INPUT#cb5.",
+    +   "554,286:INPUT#cb5.",
+    +   "558,286:INPUT#cb5.",
+    +   "562,286:INPUT#cb5.",
+    +   "598,286:INPUT#cb6.",
+    +   "602,286:INPUT#cb6.",
+    +   "606,286:INPUT#cb6.",
+    +   "610,286:INPUT#cb6.",
+    +   "614,286:INPUT#cb6.",
+    +   "654,286:INPUT#cb7.",
+    +   "658,286:INPUT#cb7.",
+    +   "662,286:INPUT#cb7.",
+    +   "666,286:INPUT#cb7.",
+    +   "670,286:INPUT#cb7.",
+    +   "706,286:INPUT#cb8.",
+    +   "710,286:INPUT#cb8.",
+    +   "714,286:INPUT#cb8.",
+    +   "718,286:INPUT#cb8.",
+    +   "722,286:INPUT#cb8.",
+    +   "758,286:INPUT#cb9.",
+    +   "762,286:INPUT#cb9.",
+    +   "766,286:INPUT#cb9.",
+    +   "770,286:INPUT#cb9.",
+    +   "774,286:INPUT#cb9.",
+    +   "494,290:INPUT#cb4.",
+    +   "498,290:INPUT#cb4.",
+    +   "502,290:INPUT#cb4.",
+    +   "506,290:INPUT#cb4.",
+    +   "510,290:INPUT#cb4.",
+    +   "546,290:INPUT#cb5.",
+    +   "550,290:INPUT#cb5.",
+    +   "554,290:INPUT#cb5.",
+    +   "558,290:INPUT#cb5.",
+    +   "562,290:INPUT#cb5.",
+    +   "598,290:INPUT#cb6.",
+    +   "602,290:INPUT#cb6.",
+    +   "606,290:INPUT#cb6.",
+    +   "610,290:INPUT#cb6.",
+    +   "614,290:INPUT#cb6.",
+    +   "618,290:INPUT#cb6.",
+    +   "654,290:INPUT#cb7.",
+    +   "658,290:INPUT#cb7.",
+    +   "662,290:INPUT#cb7.",
+    +   "666,290:INPUT#cb7.",
+    +   "670,290:INPUT#cb7.",
+    +   "702,290:INPUT#cb8.",
+    +   "706,290:INPUT#cb8.",
+    +   "710,290:INPUT#cb8.",
+    +   "714,290:INPUT#cb8.",
+    +   "718,290:INPUT#cb8.",
+    +   "722,290:INPUT#cb8.",
+    +   "758,290:INPUT#cb9.",
+    +   "762,290:INPUT#cb9.",
+    +   "766,290:INPUT#cb9.",
+    +   "770,290:INPUT#cb9.",
+    +   "774,290:INPUT#cb9.",
+    +   "494,294:INPUT#cb4.",
+    +   "498,294:INPUT#cb4.",
+    +   "502,294:INPUT#cb4.",
+    +   "506,294:INPUT#cb4.",
+    +   "510,294:INPUT#cb4.",
+    +   "546,294:INPUT#cb5.",
+    +   "550,294:INPUT#cb5.",
+    +   "554,294:INPUT#cb5.",
+    +   "558,294:INPUT#cb5.",
+    +   "562,294:INPUT#cb5.",
+    +   "598,294:INPUT#cb6.",
+    +   "602,294:INPUT#cb6.",
+    +   "606,294:INPUT#cb6.",
+    +   "610,294:INPUT#cb6.",
+    +   "614,294:INPUT#cb6.",
+    +   "618,294:INPUT#cb6.",
+    +   "654,294:INPUT#cb7.",
+    +   "658,294:INPUT#cb7.",
+    +   "662,294:INPUT#cb7.",
+    +   "666,294:INPUT#cb7.",
+    +   "670,294:INPUT#cb7.",
+    +   "702,294:INPUT#cb8.",
+    +   "706,294:INPUT#cb8.",
+    +   "710,294:INPUT#cb8.",
+    +   "714,294:INPUT#cb8.",
+    +   "718,294:INPUT#cb8.",
+    +   "722,294:INPUT#cb8.",
+    +   "758,294:INPUT#cb9.",
+    +   "762,294:INPUT#cb9.",
+    +   "766,294:INPUT#cb9.",
+    +   "770,294:INPUT#cb9.",
+    +   "774,294:INPUT#cb9.",
+    +   "494,298:INPUT#cb4.",
+    +   "498,298:INPUT#cb4.",
+    +   "502,298:INPUT#cb4.",
+    +   "506,298:INPUT#cb4.",
+    +   "510,298:INPUT#cb4.",
+    +   "546,298:INPUT#cb5.",
+    +   "550,298:INPUT#cb5.",
+    +   "554,298:INPUT#cb5.",
+    +   "558,298:INPUT#cb5.",
+    +   "562,298:INPUT#cb5.",
+    +   "598,298:INPUT#cb6.",
+    +   "602,298:INPUT#cb6.",
+    +   "606,298:INPUT#cb6.",
+    +   "610,298:INPUT#cb6.",
+    +   "614,298:INPUT#cb6.",
+    +   "618,298:INPUT#cb6.",
+    +   "654,298:INPUT#cb7.",
+    +   "658,298:INPUT#cb7.",
+    +   "662,298:INPUT#cb7.",
+    +   "666,298:INPUT#cb7.",
+    +   "670,298:INPUT#cb7.",
+    +   "702,298:INPUT#cb8.",
+    +   "706,298:INPUT#cb8.",
+    +   "710,298:INPUT#cb8.",
+    +   "714,298:INPUT#cb8.",
+    +   "718,298:INPUT#cb8.",
+    +   "722,298:INPUT#cb8.",
+    +   "758,298:INPUT#cb9.",
+    +   "762,298:INPUT#cb9.",
+    +   "766,298:INPUT#cb9.",
+    +   "770,298:INPUT#cb9.",
+    +   "774,298:INPUT#cb9.",
+    +   "494,302:INPUT#cb4.",
+    +   "498,302:INPUT#cb4.",
+    +   "502,302:INPUT#cb4.",
+    +   "506,302:INPUT#cb4.",
+    +   "510,302:INPUT#cb4.",
+    +   "546,302:INPUT#cb5.",
+    +   "550,302:INPUT#cb5.",
+    +   "554,302:INPUT#cb5.",
+    +   "558,302:INPUT#cb5.",
+    +   "562,302:INPUT#cb5.",
+    +   "598,302:INPUT#cb6.",
+    +   "602,302:INPUT#cb6.",
+    +   "606,302:INPUT#cb6.",
+    +   "610,302:INPUT#cb6.",
+    +   "614,302:INPUT#cb6.",
+    +   "654,302:INPUT#cb7.",
+    +   "658,302:INPUT#cb7.",
+    +   "662,302:INPUT#cb7.",
+    +   "666,302:INPUT#cb7.",
+    +   "670,302:INPUT#cb7.",
+    +   "706,302:INPUT#cb8.",
+    +   "710,302:INPUT#cb8.",
+    +   "714,302:INPUT#cb8.",
+    +   "718,302:INPUT#cb8.",
+    +   "722,302:INPUT#cb8.",
+    +   "758,302:INPUT#cb9.",
+    +   "762,302:INPUT#cb9.",
+    +   "766,302:INPUT#cb9.",
+    +   "770,302:INPUT#cb9.",
+    +   "774,302:INPUT#cb9.",
+    + ]
+
+      93 |           expect(probe.background).toBe(probe.bodyBg);          // Q2: var(--bg), the page colour
+      94 |           expect(probe.background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    > 95 |           expect(probe.foreign).toEqual([]);                    // Q4
+         |                                 ^
+      96 |           expect(probe.itemHits.every((i) => i.hitIsItem)).toBe(true);
+      97 |           expect(w.problems()).toEqual([]);                     // Q5
+      98 |           expect(errs).toEqual([]);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:95:33
+
+    Error Context: test-results/overlay-light-Q1-Q2-Q4-Q5--e9b2e-e-page-is-opaque-and-on-top-headless-shell/error-context.md
+
+  2) [headless-shell] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 158
+
+    - Array []
+    + Array [
+    +   "494,286:INPUT#cb4.",
+    +   "498,286:INPUT#cb4.",
+    +   "502,286:INPUT#cb4.",
+    +   "506,286:INPUT#cb4.",
+    +   "510,286:INPUT#cb4.",
+    +   "546,286:INPUT#cb5.",
+    +   "550,286:INPUT#cb5.",
+    +   "554,286:INPUT#cb5.",
+    +   "558,286:INPUT#cb5.",
+    +   "562,286:INPUT#cb5.",
+    +   "598,286:INPUT#cb6.",
+    +   "602,286:INPUT#cb6.",
+    +   "606,286:INPUT#cb6.",
+    +   "610,286:INPUT#cb6.",
+    +   "614,286:INPUT#cb6.",
+    +   "654,286:INPUT#cb7.",
+    +   "658,286:INPUT#cb7.",
+    +   "662,286:INPUT#cb7.",
+    +   "666,286:INPUT#cb7.",
+    +   "670,286:INPUT#cb7.",
+    +   "706,286:INPUT#cb8.",
+    +   "710,286:INPUT#cb8.",
+    +   "714,286:INPUT#cb8.",
+    +   "718,286:INPUT#cb8.",
+    +   "722,286:INPUT#cb8.",
+    +   "758,286:INPUT#cb9.",
+    +   "762,286:INPUT#cb9.",
+    +   "766,286:INPUT#cb9.",
+    +   "770,286:INPUT#cb9.",
+    +   "774,286:INPUT#cb9.",
+    +   "494,290:INPUT#cb4.",
+    +   "498,290:INPUT#cb4.",
+    +   "502,290:INPUT#cb4.",
+    +   "506,290:INPUT#cb4.",
+    +   "510,290:INPUT#cb4.",
+    +   "546,290:INPUT#cb5.",
+    +   "550,290:INPUT#cb5.",
+    +   "554,290:INPUT#cb5.",
+    +   "558,290:INPUT#cb5.",
+    +   "562,290:INPUT#cb5.",
+    +   "598,290:INPUT#cb6.",
+    +   "602,290:INPUT#cb6.",
+    +   "606,290:INPUT#cb6.",
+    +   "610,290:INPUT#cb6.",
+    +   "614,290:INPUT#cb6.",
+    +   "618,290:INPUT#cb6.",
+    +   "654,290:INPUT#cb7.",
+    +   "658,290:INPUT#cb7.",
+    +   "662,290:INPUT#cb7.",
+    +   "666,290:INPUT#cb7.",
+    +   "670,290:INPUT#cb7.",
+    +   "702,290:INPUT#cb8.",
+    +   "706,290:INPUT#cb8.",
+    +   "710,290:INPUT#cb8.",
+    +   "714,290:INPUT#cb8.",
+    +   "718,290:INPUT#cb8.",
+    +   "722,290:INPUT#cb8.",
+    +   "758,290:INPUT#cb9.",
+    +   "762,290:INPUT#cb9.",
+    +   "766,290:INPUT#cb9.",
+    +   "770,290:INPUT#cb9.",
+    +   "774,290:INPUT#cb9.",
+    +   "494,294:INPUT#cb4.",
+    +   "498,294:INPUT#cb4.",
+    +   "502,294:INPUT#cb4.",
+    +   "506,294:INPUT#cb4.",
+    +   "510,294:INPUT#cb4.",
+    +   "546,294:INPUT#cb5.",
+    +   "550,294:INPUT#cb5.",
+    +   "554,294:INPUT#cb5.",
+    +   "558,294:INPUT#cb5.",
+    +   "562,294:INPUT#cb5.",
+    +   "598,294:INPUT#cb6.",
+    +   "602,294:INPUT#cb6.",
+    +   "606,294:INPUT#cb6.",
+    +   "610,294:INPUT#cb6.",
+    +   "614,294:INPUT#cb6.",
+    +   "618,294:INPUT#cb6.",
+    +   "654,294:INPUT#cb7.",
+    +   "658,294:INPUT#cb7.",
+    +   "662,294:INPUT#cb7.",
+    +   "666,294:INPUT#cb7.",
+    +   "670,294:INPUT#cb7.",
+    +   "702,294:INPUT#cb8.",
+    +   "706,294:INPUT#cb8.",
+    +   "710,294:INPUT#cb8.",
+    +   "714,294:INPUT#cb8.",
+    +   "718,294:INPUT#cb8.",
+    +   "722,294:INPUT#cb8.",
+    +   "758,294:INPUT#cb9.",
+    +   "762,294:INPUT#cb9.",
+    +   "766,294:INPUT#cb9.",
+    +   "770,294:INPUT#cb9.",
+    +   "774,294:INPUT#cb9.",
+    +   "494,298:INPUT#cb4.",
+    +   "498,298:INPUT#cb4.",
+    +   "502,298:INPUT#cb4.",
+    +   "506,298:INPUT#cb4.",
+    +   "510,298:INPUT#cb4.",
+    +   "546,298:INPUT#cb5.",
+    +   "550,298:INPUT#cb5.",
+    +   "554,298:INPUT#cb5.",
+    +   "558,298:INPUT#cb5.",
+    +   "562,298:INPUT#cb5.",
+    +   "598,298:INPUT#cb6.",
+    +   "602,298:INPUT#cb6.",
+    +   "606,298:INPUT#cb6.",
+    +   "610,298:INPUT#cb6.",
+    +   "614,298:INPUT#cb6.",
+    +   "618,298:INPUT#cb6.",
+    +   "654,298:INPUT#cb7.",
+    +   "658,298:INPUT#cb7.",
+    +   "662,298:INPUT#cb7.",
+    +   "666,298:INPUT#cb7.",
+    +   "670,298:INPUT#cb7.",
+    +   "702,298:INPUT#cb8.",
+    +   "706,298:INPUT#cb8.",
+    +   "710,298:INPUT#cb8.",
+    +   "714,298:INPUT#cb8.",
+    +   "718,298:INPUT#cb8.",
+    +   "722,298:INPUT#cb8.",
+    +   "758,298:INPUT#cb9.",
+    +   "762,298:INPUT#cb9.",
+    +   "766,298:INPUT#cb9.",
+    +   "770,298:INPUT#cb9.",
+    +   "774,298:INPUT#cb9.",
+    +   "494,302:INPUT#cb4.",
+    +   "498,302:INPUT#cb4.",
+    +   "502,302:INPUT#cb4.",
+    +   "506,302:INPUT#cb4.",
+    +   "510,302:INPUT#cb4.",
+    +   "546,302:INPUT#cb5.",
+    +   "550,302:INPUT#cb5.",
+    +   "554,302:INPUT#cb5.",
+    +   "558,302:INPUT#cb5.",
+    +   "562,302:INPUT#cb5.",
+    +   "598,302:INPUT#cb6.",
+    +   "602,302:INPUT#cb6.",
+    +   "606,302:INPUT#cb6.",
+    +   "610,302:INPUT#cb6.",
+    +   "614,302:INPUT#cb6.",
+    +   "654,302:INPUT#cb7.",
+    +   "658,302:INPUT#cb7.",
+    +   "662,302:INPUT#cb7.",
+    +   "666,302:INPUT#cb7.",
+    +   "670,302:INPUT#cb7.",
+    +   "706,302:INPUT#cb8.",
+    +   "710,302:INPUT#cb8.",
+    +   "714,302:INPUT#cb8.",
+    +   "718,302:INPUT#cb8.",
+    +   "722,302:INPUT#cb8.",
+    +   "758,302:INPUT#cb9.",
+    +   "762,302:INPUT#cb9.",
+    +   "766,302:INPUT#cb9.",
+    +   "770,302:INPUT#cb9.",
+    +   "774,302:INPUT#cb9.",
+    + ]
+
+      93 |           expect(probe.background).toBe(probe.bodyBg);          // Q2: var(--bg), the page colour
+      94 |           expect(probe.background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    > 95 |           expect(probe.foreign).toEqual([]);                    // Q4
+         |                                 ^
+      96 |           expect(probe.itemHits.every((i) => i.hitIsItem)).toBe(true);
+      97 |           expect(w.problems()).toEqual([]);                     // Q5
+      98 |           expect(errs).toEqual([]);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:95:33
+
+    Error Context: test-results/overlay-dark-Q1-Q2-Q4-Q5-a-41b86-e-page-is-opaque-and-on-top-headless-shell/error-context.md
+
+  3) [new-headless] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 158
+
+    - Array []
+    + Array [
+    +   "494,286:INPUT#cb4.",
+    +   "498,286:INPUT#cb4.",
+    +   "502,286:INPUT#cb4.",
+    +   "506,286:INPUT#cb4.",
+    +   "510,286:INPUT#cb4.",
+    +   "546,286:INPUT#cb5.",
+    +   "550,286:INPUT#cb5.",
+    +   "554,286:INPUT#cb5.",
+    +   "558,286:INPUT#cb5.",
+    +   "562,286:INPUT#cb5.",
+    +   "598,286:INPUT#cb6.",
+    +   "602,286:INPUT#cb6.",
+    +   "606,286:INPUT#cb6.",
+    +   "610,286:INPUT#cb6.",
+    +   "614,286:INPUT#cb6.",
+    +   "654,286:INPUT#cb7.",
+    +   "658,286:INPUT#cb7.",
+    +   "662,286:INPUT#cb7.",
+    +   "666,286:INPUT#cb7.",
+    +   "670,286:INPUT#cb7.",
+    +   "706,286:INPUT#cb8.",
+    +   "710,286:INPUT#cb8.",
+    +   "714,286:INPUT#cb8.",
+    +   "718,286:INPUT#cb8.",
+    +   "722,286:INPUT#cb8.",
+    +   "758,286:INPUT#cb9.",
+    +   "762,286:INPUT#cb9.",
+    +   "766,286:INPUT#cb9.",
+    +   "770,286:INPUT#cb9.",
+    +   "774,286:INPUT#cb9.",
+    +   "494,290:INPUT#cb4.",
+    +   "498,290:INPUT#cb4.",
+    +   "502,290:INPUT#cb4.",
+    +   "506,290:INPUT#cb4.",
+    +   "510,290:INPUT#cb4.",
+    +   "546,290:INPUT#cb5.",
+    +   "550,290:INPUT#cb5.",
+    +   "554,290:INPUT#cb5.",
+    +   "558,290:INPUT#cb5.",
+    +   "562,290:INPUT#cb5.",
+    +   "598,290:INPUT#cb6.",
+    +   "602,290:INPUT#cb6.",
+    +   "606,290:INPUT#cb6.",
+    +   "610,290:INPUT#cb6.",
+    +   "614,290:INPUT#cb6.",
+    +   "618,290:INPUT#cb6.",
+    +   "654,290:INPUT#cb7.",
+    +   "658,290:INPUT#cb7.",
+    +   "662,290:INPUT#cb7.",
+    +   "666,290:INPUT#cb7.",
+    +   "670,290:INPUT#cb7.",
+    +   "702,290:INPUT#cb8.",
+    +   "706,290:INPUT#cb8.",
+    +   "710,290:INPUT#cb8.",
+    +   "714,290:INPUT#cb8.",
+    +   "718,290:INPUT#cb8.",
+    +   "722,290:INPUT#cb8.",
+    +   "758,290:INPUT#cb9.",
+    +   "762,290:INPUT#cb9.",
+    +   "766,290:INPUT#cb9.",
+    +   "770,290:INPUT#cb9.",
+    +   "774,290:INPUT#cb9.",
+    +   "494,294:INPUT#cb4.",
+    +   "498,294:INPUT#cb4.",
+    +   "502,294:INPUT#cb4.",
+    +   "506,294:INPUT#cb4.",
+    +   "510,294:INPUT#cb4.",
+    +   "546,294:INPUT#cb5.",
+    +   "550,294:INPUT#cb5.",
+    +   "554,294:INPUT#cb5.",
+    +   "558,294:INPUT#cb5.",
+    +   "562,294:INPUT#cb5.",
+    +   "598,294:INPUT#cb6.",
+    +   "602,294:INPUT#cb6.",
+    +   "606,294:INPUT#cb6.",
+    +   "610,294:INPUT#cb6.",
+    +   "614,294:INPUT#cb6.",
+    +   "618,294:INPUT#cb6.",
+    +   "654,294:INPUT#cb7.",
+    +   "658,294:INPUT#cb7.",
+    +   "662,294:INPUT#cb7.",
+    +   "666,294:INPUT#cb7.",
+    +   "670,294:INPUT#cb7.",
+    +   "702,294:INPUT#cb8.",
+    +   "706,294:INPUT#cb8.",
+    +   "710,294:INPUT#cb8.",
+    +   "714,294:INPUT#cb8.",
+    +   "718,294:INPUT#cb8.",
+    +   "722,294:INPUT#cb8.",
+    +   "758,294:INPUT#cb9.",
+    +   "762,294:INPUT#cb9.",
+    +   "766,294:INPUT#cb9.",
+    +   "770,294:INPUT#cb9.",
+    +   "774,294:INPUT#cb9.",
+    +   "494,298:INPUT#cb4.",
+    +   "498,298:INPUT#cb4.",
+    +   "502,298:INPUT#cb4.",
+    +   "506,298:INPUT#cb4.",
+    +   "510,298:INPUT#cb4.",
+    +   "546,298:INPUT#cb5.",
+    +   "550,298:INPUT#cb5.",
+    +   "554,298:INPUT#cb5.",
+    +   "558,298:INPUT#cb5.",
+    +   "562,298:INPUT#cb5.",
+    +   "598,298:INPUT#cb6.",
+    +   "602,298:INPUT#cb6.",
+    +   "606,298:INPUT#cb6.",
+    +   "610,298:INPUT#cb6.",
+    +   "614,298:INPUT#cb6.",
+    +   "618,298:INPUT#cb6.",
+    +   "654,298:INPUT#cb7.",
+    +   "658,298:INPUT#cb7.",
+    +   "662,298:INPUT#cb7.",
+    +   "666,298:INPUT#cb7.",
+    +   "670,298:INPUT#cb7.",
+    +   "702,298:INPUT#cb8.",
+    +   "706,298:INPUT#cb8.",
+    +   "710,298:INPUT#cb8.",
+    +   "714,298:INPUT#cb8.",
+    +   "718,298:INPUT#cb8.",
+    +   "722,298:INPUT#cb8.",
+    +   "758,298:INPUT#cb9.",
+    +   "762,298:INPUT#cb9.",
+    +   "766,298:INPUT#cb9.",
+    +   "770,298:INPUT#cb9.",
+    +   "774,298:INPUT#cb9.",
+    +   "494,302:INPUT#cb4.",
+    +   "498,302:INPUT#cb4.",
+    +   "502,302:INPUT#cb4.",
+    +   "506,302:INPUT#cb4.",
+    +   "510,302:INPUT#cb4.",
+    +   "546,302:INPUT#cb5.",
+    +   "550,302:INPUT#cb5.",
+    +   "554,302:INPUT#cb5.",
+    +   "558,302:INPUT#cb5.",
+    +   "562,302:INPUT#cb5.",
+    +   "598,302:INPUT#cb6.",
+    +   "602,302:INPUT#cb6.",
+    +   "606,302:INPUT#cb6.",
+    +   "610,302:INPUT#cb6.",
+    +   "614,302:INPUT#cb6.",
+    +   "654,302:INPUT#cb7.",
+    +   "658,302:INPUT#cb7.",
+    +   "662,302:INPUT#cb7.",
+    +   "666,302:INPUT#cb7.",
+    +   "670,302:INPUT#cb7.",
+    +   "706,302:INPUT#cb8.",
+    +   "710,302:INPUT#cb8.",
+    +   "714,302:INPUT#cb8.",
+    +   "718,302:INPUT#cb8.",
+    +   "722,302:INPUT#cb8.",
+    +   "758,302:INPUT#cb9.",
+    +   "762,302:INPUT#cb9.",
+    +   "766,302:INPUT#cb9.",
+    +   "770,302:INPUT#cb9.",
+    +   "774,302:INPUT#cb9.",
+    + ]
+
+      93 |           expect(probe.background).toBe(probe.bodyBg);          // Q2: var(--bg), the page colour
+      94 |           expect(probe.background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    > 95 |           expect(probe.foreign).toEqual([]);                    // Q4
+         |                                 ^
+      96 |           expect(probe.itemHits.every((i) => i.hitIsItem)).toBe(true);
+      97 |           expect(w.problems()).toEqual([]);                     // Q5
+      98 |           expect(errs).toEqual([]);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:95:33
+
+    Error Context: test-results/overlay-light-Q1-Q2-Q4-Q5--e9b2e-e-page-is-opaque-and-on-top-new-headless/error-context.md
+
+  4) [new-headless] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 158
+
+    - Array []
+    + Array [
+    +   "494,286:INPUT#cb4.",
+    +   "498,286:INPUT#cb4.",
+    +   "502,286:INPUT#cb4.",
+    +   "506,286:INPUT#cb4.",
+    +   "510,286:INPUT#cb4.",
+    +   "546,286:INPUT#cb5.",
+    +   "550,286:INPUT#cb5.",
+    +   "554,286:INPUT#cb5.",
+    +   "558,286:INPUT#cb5.",
+    +   "562,286:INPUT#cb5.",
+    +   "598,286:INPUT#cb6.",
+    +   "602,286:INPUT#cb6.",
+    +   "606,286:INPUT#cb6.",
+    +   "610,286:INPUT#cb6.",
+    +   "614,286:INPUT#cb6.",
+    +   "654,286:INPUT#cb7.",
+    +   "658,286:INPUT#cb7.",
+    +   "662,286:INPUT#cb7.",
+    +   "666,286:INPUT#cb7.",
+    +   "670,286:INPUT#cb7.",
+    +   "706,286:INPUT#cb8.",
+    +   "710,286:INPUT#cb8.",
+    +   "714,286:INPUT#cb8.",
+    +   "718,286:INPUT#cb8.",
+    +   "722,286:INPUT#cb8.",
+    +   "758,286:INPUT#cb9.",
+    +   "762,286:INPUT#cb9.",
+    +   "766,286:INPUT#cb9.",
+    +   "770,286:INPUT#cb9.",
+    +   "774,286:INPUT#cb9.",
+    +   "494,290:INPUT#cb4.",
+    +   "498,290:INPUT#cb4.",
+    +   "502,290:INPUT#cb4.",
+    +   "506,290:INPUT#cb4.",
+    +   "510,290:INPUT#cb4.",
+    +   "546,290:INPUT#cb5.",
+    +   "550,290:INPUT#cb5.",
+    +   "554,290:INPUT#cb5.",
+    +   "558,290:INPUT#cb5.",
+    +   "562,290:INPUT#cb5.",
+    +   "598,290:INPUT#cb6.",
+    +   "602,290:INPUT#cb6.",
+    +   "606,290:INPUT#cb6.",
+    +   "610,290:INPUT#cb6.",
+    +   "614,290:INPUT#cb6.",
+    +   "618,290:INPUT#cb6.",
+    +   "654,290:INPUT#cb7.",
+    +   "658,290:INPUT#cb7.",
+    +   "662,290:INPUT#cb7.",
+    +   "666,290:INPUT#cb7.",
+    +   "670,290:INPUT#cb7.",
+    +   "702,290:INPUT#cb8.",
+    +   "706,290:INPUT#cb8.",
+    +   "710,290:INPUT#cb8.",
+    +   "714,290:INPUT#cb8.",
+    +   "718,290:INPUT#cb8.",
+    +   "722,290:INPUT#cb8.",
+    +   "758,290:INPUT#cb9.",
+    +   "762,290:INPUT#cb9.",
+    +   "766,290:INPUT#cb9.",
+    +   "770,290:INPUT#cb9.",
+    +   "774,290:INPUT#cb9.",
+    +   "494,294:INPUT#cb4.",
+    +   "498,294:INPUT#cb4.",
+    +   "502,294:INPUT#cb4.",
+    +   "506,294:INPUT#cb4.",
+    +   "510,294:INPUT#cb4.",
+    +   "546,294:INPUT#cb5.",
+    +   "550,294:INPUT#cb5.",
+    +   "554,294:INPUT#cb5.",
+    +   "558,294:INPUT#cb5.",
+    +   "562,294:INPUT#cb5.",
+    +   "598,294:INPUT#cb6.",
+    +   "602,294:INPUT#cb6.",
+    +   "606,294:INPUT#cb6.",
+    +   "610,294:INPUT#cb6.",
+    +   "614,294:INPUT#cb6.",
+    +   "618,294:INPUT#cb6.",
+    +   "654,294:INPUT#cb7.",
+    +   "658,294:INPUT#cb7.",
+    +   "662,294:INPUT#cb7.",
+    +   "666,294:INPUT#cb7.",
+    +   "670,294:INPUT#cb7.",
+    +   "702,294:INPUT#cb8.",
+    +   "706,294:INPUT#cb8.",
+    +   "710,294:INPUT#cb8.",
+    +   "714,294:INPUT#cb8.",
+    +   "718,294:INPUT#cb8.",
+    +   "722,294:INPUT#cb8.",
+    +   "758,294:INPUT#cb9.",
+    +   "762,294:INPUT#cb9.",
+    +   "766,294:INPUT#cb9.",
+    +   "770,294:INPUT#cb9.",
+    +   "774,294:INPUT#cb9.",
+    +   "494,298:INPUT#cb4.",
+    +   "498,298:INPUT#cb4.",
+    +   "502,298:INPUT#cb4.",
+    +   "506,298:INPUT#cb4.",
+    +   "510,298:INPUT#cb4.",
+    +   "546,298:INPUT#cb5.",
+    +   "550,298:INPUT#cb5.",
+    +   "554,298:INPUT#cb5.",
+    +   "558,298:INPUT#cb5.",
+    +   "562,298:INPUT#cb5.",
+    +   "598,298:INPUT#cb6.",
+    +   "602,298:INPUT#cb6.",
+    +   "606,298:INPUT#cb6.",
+    +   "610,298:INPUT#cb6.",
+    +   "614,298:INPUT#cb6.",
+    +   "618,298:INPUT#cb6.",
+    +   "654,298:INPUT#cb7.",
+    +   "658,298:INPUT#cb7.",
+    +   "662,298:INPUT#cb7.",
+    +   "666,298:INPUT#cb7.",
+    +   "670,298:INPUT#cb7.",
+    +   "702,298:INPUT#cb8.",
+    +   "706,298:INPUT#cb8.",
+    +   "710,298:INPUT#cb8.",
+    +   "714,298:INPUT#cb8.",
+    +   "718,298:INPUT#cb8.",
+    +   "722,298:INPUT#cb8.",
+    +   "758,298:INPUT#cb9.",
+    +   "762,298:INPUT#cb9.",
+    +   "766,298:INPUT#cb9.",
+    +   "770,298:INPUT#cb9.",
+    +   "774,298:INPUT#cb9.",
+    +   "494,302:INPUT#cb4.",
+    +   "498,302:INPUT#cb4.",
+    +   "502,302:INPUT#cb4.",
+    +   "506,302:INPUT#cb4.",
+    +   "510,302:INPUT#cb4.",
+    +   "546,302:INPUT#cb5.",
+    +   "550,302:INPUT#cb5.",
+    +   "554,302:INPUT#cb5.",
+    +   "558,302:INPUT#cb5.",
+    +   "562,302:INPUT#cb5.",
+    +   "598,302:INPUT#cb6.",
+    +   "602,302:INPUT#cb6.",
+    +   "606,302:INPUT#cb6.",
+    +   "610,302:INPUT#cb6.",
+    +   "614,302:INPUT#cb6.",
+    +   "654,302:INPUT#cb7.",
+    +   "658,302:INPUT#cb7.",
+    +   "662,302:INPUT#cb7.",
+    +   "666,302:INPUT#cb7.",
+    +   "670,302:INPUT#cb7.",
+    +   "706,302:INPUT#cb8.",
+    +   "710,302:INPUT#cb8.",
+    +   "714,302:INPUT#cb8.",
+    +   "718,302:INPUT#cb8.",
+    +   "722,302:INPUT#cb8.",
+    +   "758,302:INPUT#cb9.",
+    +   "762,302:INPUT#cb9.",
+    +   "766,302:INPUT#cb9.",
+    +   "770,302:INPUT#cb9.",
+    +   "774,302:INPUT#cb9.",
+    + ]
+
+      93 |           expect(probe.background).toBe(probe.bodyBg);          // Q2: var(--bg), the page colour
+      94 |           expect(probe.background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    > 95 |           expect(probe.foreign).toEqual([]);                    // Q4
+         |                                 ^
+      96 |           expect(probe.itemHits.every((i) => i.hitIsItem)).toBe(true);
+      97 |           expect(w.problems()).toEqual([]);                     // Q5
+      98 |           expect(errs).toEqual([]);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:95:33
+
+    Error Context: test-results/overlay-dark-Q1-Q2-Q4-Q5-a-41b86-e-page-is-opaque-and-on-top-new-headless/error-context.md
+
+  4 failed
+    [headless-shell] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+    [headless-shell] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+    [new-headless] › tests/overlay.spec.ts:47:9 › light › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+    [new-headless] › tests/overlay.spec.ts:47:9 › dark › [Q1 Q2 Q4 Q5] applicant /applicant-demo: open menu overlays without moving the page, is opaque and on top 
+  112 passed (2.0m)

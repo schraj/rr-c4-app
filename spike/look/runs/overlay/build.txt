@@ -1,0 +1,47 @@
+
+> build
+> react-router build
+
+Using Vite Environment API
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 117 modules transformed.
+rendering chunks...
+computing gzip size...
+build/client/.vite/manifest.json                    4.62 kB │ gzip:  0.69 kB
+build/client/assets/behaviour-BqTeYg2X.css          0.18 kB │ gzip:  0.15 kB
+build/client/assets/simple-C98gi1L9.css             9.47 kB │ gzip:  2.80 kB
+build/client/assets/error-demo-M9jKPVk6.js          0.09 kB │ gzip:  0.11 kB
+build/client/assets/express-error-M9jKPVk6.js       0.09 kB │ gzip:  0.11 kB
+build/client/assets/broken-link-BJ1fAo8g.js         0.35 kB │ gzip:  0.26 kB
+build/client/assets/not-available-Dic5As1z.js       0.37 kB │ gzip:  0.25 kB
+build/client/assets/jsx-runtime-CDeO8eVo.js         0.43 kB │ gzip:  0.30 kB
+build/client/assets/rolldown-runtime-Dl_DZoUm.js    0.59 kB │ gzip:  0.35 kB
+build/client/assets/home-C-zevC7r.js                0.62 kB │ gzip:  0.33 kB
+build/client/assets/applicant-demo-DATF8lkT.js      1.08 kB │ gzip:  0.51 kB
+build/client/assets/root-Dqv07FiB.js                1.29 kB │ gzip:  0.65 kB
+build/client/assets/login-D5TxhP-U.js               1.36 kB │ gzip:  0.58 kB
+build/client/assets/create-CKv0WLtr.js              1.70 kB │ gzip:  0.63 kB
+build/client/assets/frame-CIhaE9-6.js              11.90 kB │ gzip:  4.76 kB
+build/client/assets/components-Bl8kuPd-.js        123.44 kB │ gzip: 40.38 kB
+build/client/assets/entry.client-BImHoXoj.js      222.87 kB │ gzip: 69.75 kB
+
+✓ built in 140ms
+vite v8.4.1 building ssr environment for production...
+transforming...
+✓ 20 modules transformed.
+rendering chunks...
+
+✓ 2 assets cleaned from React Router server build.
+build/client/assets/behaviour-BqTeYg2X.css
+build/client/assets/simple-C98gi1L9.css
+
+computing gzip size...
+build/server/.vite/manifest.json               1.21 kB │ gzip: 0.36 kB
+build/server/assets/behaviour-BqTeYg2X.css     0.18 kB │ gzip: 0.15 kB
+build/server/assets/simple-C98gi1L9.css        9.47 kB │ gzip: 2.80 kB
+build/server/assets/context-BHsAsct4.js        0.15 kB │ gzip: 0.11 kB
+build/server/index.js                          0.55 kB │ gzip: 0.31 kB
+build/server/assets/server-build-D3nSAD2Z.js  23.50 kB │ gzip: 4.87 kB
+
+✓ built in 26ms

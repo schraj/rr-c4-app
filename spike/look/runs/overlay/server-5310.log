@@ -1,0 +1,133 @@
+look listening on 5310 pid 47721
+Error: spike: deliberate failure
+    at loader$1 (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/server/assets/server-build-D3nSAD2Z.js:414:8)
+    at callRouteHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/data.js:14:21)
+    at commonRoute.loader (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/routes.js:57:18)
+    at actualHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2593:11)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2605:86
+    at runHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2613:5)
+    at callLoaderOrAction (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2652:25)
+    at Object.resolve (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2512:92)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2397:48
+    at Array.map (<anonymous>)
+Error: spike: deliberate failure
+    at loader$1 (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/server/assets/server-build-D3nSAD2Z.js:414:8)
+    at callRouteHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/data.js:14:21)
+    at commonRoute.loader (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/routes.js:57:18)
+    at actualHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2593:11)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2605:86
+    at runHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2613:5)
+    at callLoaderOrAction (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2652:25)
+    at Object.resolve (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2512:92)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2397:48
+    at Array.map (<anonymous>)
+Error: No route matches URL "/no-such-page"
+    at getInternalRouterError (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2918:58)
+    at Object.query (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:1620:16)
+    at handleDocumentRequest (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:223:36)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:130:21)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:183:10)
+    at async file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/@react-router/express/dist/index.js:21:33
+Error: No route matches URL "/no-such-page"
+    at getInternalRouterError (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2918:58)
+    at Object.query (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:1620:16)
+    at handleDocumentRequest (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:223:36)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:130:21)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:183:10)
+    at async file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/@react-router/express/dist/index.js:21:33
+[Error: ENOENT: no such file or directory, stat '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file',
+  expose: false,
+  statusCode: 404,
+  status: 404
+}
+[Error: ENOENT: no such file or directory, stat '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file',
+  expose: false,
+  statusCode: 404,
+  status: 404
+}
+Error: express-level failure
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/server/frame.js:36:39
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:123:3)
+    at handle (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:309:15
+    at processParams (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:619:12)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:305:5)
+    at internalNext (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/helmet/index.mjs:554:6)
+Error: express-level failure
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/server/frame.js:36:39
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:123:3)
+    at handle (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:309:15
+    at processParams (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:619:12)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:305:5)
+    at internalNext (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/helmet/index.mjs:554:6)
+[Error: ENOENT: no such file or directory, stat '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/does-not-exist.css'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/does-not-exist.css',
+  expose: false,
+  statusCode: 404,
+  status: 404
+}
+[Error: ENOENT: no such file or directory, stat '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/does-not-exist.css'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/does-not-exist.css',
+  expose: false,
+  statusCode: 404,
+  status: 404
+}
+Error: spike: deliberate failure
+    at loader$1 (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/server/assets/server-build-D3nSAD2Z.js:414:8)
+    at callRouteHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/data.js:14:21)
+    at commonRoute.loader (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/routes.js:57:18)
+    at actualHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2593:11)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2605:86
+    at runHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2613:5)
+    at callLoaderOrAction (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2652:25)
+    at Object.resolve (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2512:92)
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2397:48
+    at Array.map (<anonymous>)
+Error: No route matches URL "/no-such-page"
+    at getInternalRouterError (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:2918:58)
+    at Object.query (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/router/router.js:1620:16)
+    at handleDocumentRequest (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:223:36)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:130:21)
+    at requestHandler (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/react-router/dist/production/lib/server-runtime/server.js:183:10)
+    at async file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/@react-router/express/dist/index.js:21:33
+[Error: ENOENT: no such file or directory, stat '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/build/client/assets/no-such-file',
+  expose: false,
+  statusCode: 404,
+  status: 404
+}
+Error: express-level failure
+    at file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/server/frame.js:36:39
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/route.js:123:3)
+    at handle (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/lib/layer.js:169:33)
+    at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:309:15
+    at processParams (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:619:12)
+    at next (/Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/router/index.js:305:5)
+    at internalNext (file:///Volumes/Jeremy%20SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/node_modules/helmet/index.mjs:554:6)

@@ -1,6 +1,6 @@
 import { test, expect, watch, settle } from "./watch";
 
-const items = ["Log In", "Create an Account", "Staff Login"];
+const items = ["Sign In (Existing Users)", "Create Account (New Applicants)", "Forgot Password", "Admin Functions", "Questions or Comments?"];
 
 test("[Q3] submenu items are hidden before hover and found by role after hover", async ({ page }) => {
   const w = await watch(page);
@@ -37,7 +37,7 @@ test("[Q3] submenu items are hidden before hover and found by role after hover",
   console.log("menu geometry", JSON.stringify(geo));
   expect(geo.outsideOnPath).toEqual([]);
 
-  await nav.getByRole("link", { name: "Create an Account", exact: true }).click();
+  await nav.getByRole("link", { name: "Create Account (New Applicants)", exact: true }).click();
   await expect(page).toHaveURL(/\/CreateAccount\.aspx$/);
   expect(w.problems()).toEqual([]);
 });
@@ -48,7 +48,7 @@ test("[Q3] the submenu opens on hover only: keyboard focus on the trigger does n
   await page.mouse.move(0, 0);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Welcome: View Login Options" })).toBeFocused();
-  await expect(page.getByRole("link", { name: "Create an Account", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Create Account (New Applicants)", exact: true })).toHaveCount(0);
 });
 
 test("[Q4] 'Remember me next time.' sits on the checkbox's line, after it", async ({ page }) => {

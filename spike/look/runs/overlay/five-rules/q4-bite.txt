@@ -1,0 +1,62 @@
+
+Running 2 tests using 1 worker
+
+checkbox under Logout {"id":"cb6","checked":true,"x":608.296875,"y":294.203125}
+  ✘  1 [headless-shell] › tests/overlay.spec.ts:149:5 › light › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox (6.1s)
+checkbox under Logout {"id":"cb6","checked":true,"x":608.296875,"y":294.203125}
+  ✘  2 [headless-shell] › tests/overlay.spec.ts:149:5 › dark › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox (5.8s)
+
+
+  1) [headless-shell] › tests/overlay.spec.ts:149:5 › light › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/\?logout$/
+    Received string:  "http://127.0.0.1:5310/applicant-demo"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://127.0.0.1:5310/applicant-demo"
+
+
+      168 |       await page.mouse.down();
+      169 |       await page.mouse.up();
+    > 170 |       await expect(page).toHaveURL(/\/\?logout$/);
+          |                          ^
+      171 |     });
+      172 |   });
+      173 | }
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:170:26
+
+    Error Context: test-results/overlay-light-Q4-bite-a-cl-cfd1b-hes-Logout-not-the-checkbox-headless-shell/error-context.md
+
+  2) [headless-shell] › tests/overlay.spec.ts:149:5 › dark › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/\?logout$/
+    Received string:  "http://127.0.0.1:5310/applicant-demo"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://127.0.0.1:5310/applicant-demo"
+
+
+      168 |       await page.mouse.down();
+      169 |       await page.mouse.up();
+    > 170 |       await expect(page).toHaveURL(/\/\?logout$/);
+          |                          ^
+      171 |     });
+      172 |   });
+      173 | }
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/overlay.spec.ts:170:26
+
+    Error Context: test-results/overlay-dark-Q4-bite-a-cli-ee742-hes-Logout-not-the-checkbox-headless-shell/error-context.md
+
+  2 failed
+    [headless-shell] › tests/overlay.spec.ts:149:5 › light › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox 
+    [headless-shell] › tests/overlay.spec.ts:149:5 › dark › [Q4 bite] a click on "Logout" where a checkbox lies beneath reaches Logout, not the checkbox 

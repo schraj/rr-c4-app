@@ -1,0 +1,11 @@
+first start: pid 39592 (nohup, exited on its own with the shell; never listened)
+server pid 39689 (port 5310, node server.js, started via background shell exec)
+stopped 39689 with kill 39689 (rebuild changed asset hashes)
+server pid 40860 (port 5310, restarted after the applicant-demo rebuild)
+stopped 40860 with kill 40860 (rebuild)
+server pid 41011 (port 5310, restarted after moving the checkboxes up)
+stopped 41011 with kill 41011 (rebuild with z-index)
+server pid 42210 (port 5310, final build with z-index: 1)
+server pid 42210 was stopped at 13:47-13:49 by the agent harness's 10-minute limit on background commands (not by me); the Q3 x20 run then failed from test 609 on with connection errors. I stopped that run (shell 42475, npm 42476, playwright 42495, all started by me) with kill 42475 42476 42495.
+server pid 47721 (port 5310, started for the Q3 x20 runs in the same command, stopped at its end with kill 47721)
+stopped 47721
