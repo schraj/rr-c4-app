@@ -1,0 +1,102 @@
+
+Running 23 tests using 1 worker
+
+headless-shell /: GET document / 200 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET script /app/routes/home.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 
+  ✓   1 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] / (react-router): no asset request fails, no CSP violation (929ms)
+/: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓   2 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] / (react-router): carries both stylesheets and Simple.css is applied (707ms)
+headless-shell /login.aspx: GET document /login.aspx 200 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET script /app/routes/login.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /form-checks.js 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 
+  ✓   3 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /login.aspx (react-router): no asset request fails, no CSP violation (652ms)
+/login.aspx: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓   4 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /login.aspx (react-router): carries both stylesheets and Simple.css is applied (695ms)
+headless-shell /CreateAccount.aspx: GET document /CreateAccount.aspx 200 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET script /app/routes/create.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /form-checks.js 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 
+  ✓   5 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /CreateAccount.aspx (react-router): no asset request fails, no CSP violation (661ms)
+/CreateAccount.aspx: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓   6 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /CreateAccount.aspx (react-router): carries both stylesheets and Simple.css is applied (695ms)
+headless-shell /not-available: GET document /not-available 200 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET script /app/routes/not-available.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 
+  ✓   7 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /not-available (react-router): no asset request fails, no CSP violation (648ms)
+/not-available: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓   8 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /not-available (react-router): carries both stylesheets and Simple.css is applied (692ms)
+headless-shell /error-demo: GET document /error-demo 500 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET script /app/routes/error-demo.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 
+  ✓   9 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /error-demo (react-router error boundary): no asset request fails, no CSP violation (628ms)
+/error-demo: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓  10 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /error-demo (react-router error boundary): carries both stylesheets and Simple.css is applied (651ms)
+headless-shell /no-such-page: GET document /no-such-page 404 | GET script /app/entry.client.tsx 200 | GET script /app/root.tsx 200 | GET stylesheet /@react-router/critical.css 200 | GET stylesheet /node_modules/simpledotcss/simple.css 200 | GET stylesheet /app/behaviour.css 200 | GET script /@id/__x00__virtual:react-router/inject-hmr-runtime 200 | GET script /@vite/client 200 | GET script /@id/__x00__virtual:react-router/hmr-runtime 200 | GET script /node_modules/.vite/deps/react-router.js 200 | GET script /node_modules/simpledotcss/simple.css 200 | GET script /app/behaviour.css 200 | GET script /app/frame.tsx 200 | GET script /node_modules/.vite/deps/react_jsx-dev-runtime.js 200 | GET script /node_modules/.vite/deps/development-vxrGb0kV.js 200 | GET script /node_modules/.vite/deps/react-KD50BIoF.js 200 | GET script /node_modules/vite/dist/client/env.mjs 200 | GET script /node_modules/.vite/deps/react.js 200 | GET script /node_modules/.vite/deps/react-dom_client.js 200 | GET script /node_modules/.vite/deps/react-router_dom.js 200 | GET script /node_modules/.vite/deps/react-dom-C6ZTrTOY.js 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 | GET fetch /__manifest 200 
+  ✓  11 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /no-such-page (react-router 404): no asset request fails, no CSP violation (651ms)
+/no-such-page: stylesheets ["/node_modules/simpledotcss/simple.css","/app/behaviour.css"] body font -apple-system, "system-ui", "Avenir Next", Avenir, "Nimbus Sans L", Roboto, "Noto Sans", "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif
+  ✓  12 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /no-such-page (react-router 404): carries both stylesheets and Simple.css is applied (688ms)
+headless-shell /assets/no-such-file: GET document /assets/no-such-file 404 
+  ✓  13 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /assets/no-such-file (express 404 (static miss)): no asset request fails, no CSP violation (569ms)
+/assets/no-such-file: stylesheets [] body font Times
+  ✘  14 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /assets/no-such-file (express 404 (static miss)): carries both stylesheets and Simple.css is applied (616ms)
+headless-shell /__boom: GET document /__boom 500 
+  ✓  15 [headless-shell] › tests/look.spec.ts:19:3 › [Q1] /__boom (express 500): no asset request fails, no CSP violation (573ms)
+/__boom: stylesheets [] body font Times
+  ✘  16 [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /__boom (express 500): carries both stylesheets and Simple.css is applied (616ms)
+broken-link problems: [
+  'stylesheet http://127.0.0.1:5311/assets/does-not-exist.css status=none failure=net::ERR_ABORTED'
+]
+  ✓  17 [headless-shell] › tests/look.spec.ts:44:1 › [Q6] negative control: the request check detects a missing stylesheet (658ms)
+  ✘  18 [headless-shell] › tests/look.spec.ts:52:1 › [Q6] negative control, as the real check: fails on /broken-link (672ms)
+menu geometry {"li":{"x":437,"y":119,"w":407,"h":106},"trigger":{"x":515,"y":119,"w":250,"h":37},"submenu":{"x":437,"y":172,"w":407,"h":53},"items":[{"x":445,"y":172,"w":78,"h":37},{"x":539,"y":172,"w":168,"h":37},{"x":723,"y":172,"w":113,"h":37}],"outsideOnPath":[],"submenuDisplay":"block","submenuBg":"rgba(0, 0, 0, 0)","itemBorder":"1px solid","main":{"x":280,"y":286,"w":720,"h":200},"breadcrumb":{"x":8,"y":226,"w":1264,"h":28}}
+  ✓  19 [headless-shell] › tests/menu-form.spec.ts:5:1 › [Q3] submenu items are hidden before hover and found by role after hover (908ms)
+  ✓  20 [headless-shell] › tests/menu-form.spec.ts:45:1 › [Q3] the submenu opens on hover only: keyboard focus on the trigger does not open it (676ms)
+checkbox {"x":303,"y":459.59375,"width":20.375,"height":20.375} label {"x":326.375,"y":457.109375,"width":204.765625,"height":27.609375}
+  ✓  21 [headless-shell] › tests/menu-form.spec.ts:54:1 › [Q4] 'Remember me next time.' sits on the checkbox's line, after it (738ms)
+username input {"x":299,"y":328.234375,"width":228.375,"height":42.375} star {"x":527.375,"y":338.421875,"width":8.15625,"height":22}
+  ✓  22 [headless-shell] › tests/menu-form.spec.ts:69:1 › [Q3/SPK-03] '*' markers are hidden until an empty submit, then shown beside their fields (750ms)
+  ✓  23 [headless-shell] › tests/menu-form.spec.ts:83:1 › screenshots of the other pages (4.2s)
+
+
+  1) [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /assets/no-such-file (express 404 (static miss)): carries both stylesheets and Simple.css is applied 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   StringMatching /^\/(assets\/simple-.*\.css|node_modules\/simpledotcss\/simple\.css)/,
+    -   StringMatching /^\/(assets\/behaviour-.*|app\/behaviour)\.css$/,
+    - ]
+    + Array []
+
+      35 |     const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+      36 |     console.log(`${path}: stylesheets ${JSON.stringify(hrefs)} body font ${font}`);
+    > 37 |     expect(hrefs).toEqual([expect.stringMatching(/^\/(assets\/simple-.*\.css|node_modules\/simpledotcss\/simple\.css)/), expect.stringMatching(/^\/(assets\/behaviour-.*|app\/behaviour)\.css$/)]);
+         |                   ^
+      38 |     expect(font).toMatch(/^-apple-system|system-ui/);
+      39 |     // After hydration the page still shows what the server rendered.
+      40 |     await expect(page.locator("main")).toContainText(text);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/look.spec.ts:37:19
+
+    Error Context: test-results/look--Q5-assets-no-such-fi-188ee-s-and-Simple-css-is-applied-headless-shell/error-context.md
+
+  2) [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /__boom (express 500): carries both stylesheets and Simple.css is applied 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   StringMatching /^\/(assets\/simple-.*\.css|node_modules\/simpledotcss\/simple\.css)/,
+    -   StringMatching /^\/(assets\/behaviour-.*|app\/behaviour)\.css$/,
+    - ]
+    + Array []
+
+      35 |     const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+      36 |     console.log(`${path}: stylesheets ${JSON.stringify(hrefs)} body font ${font}`);
+    > 37 |     expect(hrefs).toEqual([expect.stringMatching(/^\/(assets\/simple-.*\.css|node_modules\/simpledotcss\/simple\.css)/), expect.stringMatching(/^\/(assets\/behaviour-.*|app\/behaviour)\.css$/)]);
+         |                   ^
+      38 |     expect(font).toMatch(/^-apple-system|system-ui/);
+      39 |     // After hydration the page still shows what the server rendered.
+      40 |     await expect(page.locator("main")).toContainText(text);
+        at /Volumes/Jeremy SSD/arm-workspaces/rr-c4-scratch/spike-look/spike/look/tests/look.spec.ts:37:19
+
+    Error Context: test-results/look--Q5-boom-express-500--d6411-s-and-Simple-css-is-applied-headless-shell/error-context.md
+
+  2 failed
+    [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /assets/no-such-file (express 404 (static miss)): carries both stylesheets and Simple.css is applied 
+    [headless-shell] › tests/look.spec.ts:29:3 › [Q5] /__boom (express 500): carries both stylesheets and Simple.css is applied 
+  21 passed (20.5s)

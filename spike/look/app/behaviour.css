@@ -1,0 +1,4 @@
+.req { visibility: hidden; }
+.req[data-shown] { visibility: visible; }
+.menu > ul { display: none; }
+.menu:hover > ul { display: block; }

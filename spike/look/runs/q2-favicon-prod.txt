@@ -1,0 +1,13 @@
+
+Running 4 tests using 1 worker
+
+headless-shell favicon route on: server log ["GET /","GET /assets/entry.client-BImHoXoj.js","GET /assets/rolldown-runtime-Dl_DZoUm.js","GET /assets/components-Bl8kuPd-.js","GET /assets/jsx-runtime-CDeO8eVo.js","GET /assets/root-CGENI1HP.js","GET /assets/frame-CruxwOh8.js","GET /assets/simple-C98gi1L9.css","GET /assets/behaviour-9tZU6E4e.css","GET /assets/home-DISqAoH0.js","GET /__manifest?paths=%2F%2C%2FCreateAccount.aspx%2C%2Flogin.aspx%2C%2Fnot-available&version=46d7d2b3"]; Playwright saw []
+  ✓  1 [headless-shell] › tests/favicon.spec.ts:4:3 › [Q2] automatic /favicon.ico request, 204 route on (3.9s)
+headless-shell favicon route off: server log ["GET /","GET /assets/entry.client-BImHoXoj.js","GET /assets/rolldown-runtime-Dl_DZoUm.js","GET /assets/components-Bl8kuPd-.js","GET /assets/jsx-runtime-CDeO8eVo.js","GET /assets/root-CGENI1HP.js","GET /assets/simple-C98gi1L9.css","GET /assets/frame-CruxwOh8.js","GET /assets/behaviour-9tZU6E4e.css","GET /assets/home-DISqAoH0.js","GET /__manifest?paths=%2F%2C%2FCreateAccount.aspx%2C%2Flogin.aspx%2C%2Fnot-available&version=46d7d2b3"]; Playwright saw []
+  ✓  2 [headless-shell] › tests/favicon.spec.ts:4:3 › [Q2] automatic /favicon.ico request, 204 route off (3.6s)
+new-headless favicon route on: server log ["GET /","GET /assets/entry.client-BImHoXoj.js","GET /assets/rolldown-runtime-Dl_DZoUm.js","GET /assets/components-Bl8kuPd-.js","GET /assets/jsx-runtime-CDeO8eVo.js","GET /assets/root-CGENI1HP.js","GET /assets/frame-CruxwOh8.js","GET /assets/simple-C98gi1L9.css","GET /assets/behaviour-9tZU6E4e.css","GET /assets/home-DISqAoH0.js","GET /favicon.ico","GET /__manifest?paths=%2F%2C%2FCreateAccount.aspx%2C%2Flogin.aspx%2C%2Fnot-available&version=46d7d2b3"]; Playwright saw []
+  ✓  3 [new-headless] › tests/favicon.spec.ts:4:3 › [Q2] automatic /favicon.ico request, 204 route on (4.1s)
+new-headless favicon route off: server log ["GET /","GET /assets/entry.client-BImHoXoj.js","GET /assets/rolldown-runtime-Dl_DZoUm.js","GET /assets/components-Bl8kuPd-.js","GET /assets/jsx-runtime-CDeO8eVo.js","GET /assets/root-CGENI1HP.js","GET /assets/frame-CruxwOh8.js","GET /assets/simple-C98gi1L9.css","GET /assets/behaviour-9tZU6E4e.css","GET /assets/home-DISqAoH0.js","GET /favicon.ico","GET /__manifest?paths=%2F%2C%2FCreateAccount.aspx%2C%2Flogin.aspx%2C%2Fnot-available&version=46d7d2b3"]; Playwright saw []
+  ✓  4 [new-headless] › tests/favicon.spec.ts:4:3 › [Q2] automatic /favicon.ico request, 204 route off (3.6s)
+
+  4 passed (18.9s)

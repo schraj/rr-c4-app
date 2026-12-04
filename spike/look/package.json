@@ -1,0 +1,30 @@
+{
+  "name": "spike-look",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "react-router build",
+    "start": "node server.js",
+    "dev": "node server-dev.js"
+  },
+  "dependencies": {
+    "@react-router/express": "^8.5.3",
+    "@react-router/node": "^8.5.3",
+    "express": "^5.3.0",
+    "helmet": "^8.1.0",
+    "isbot": "^5.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "simpledotcss": "2.3.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@react-router/dev": "^8.5.3",
+    "@types/express": "^5.0.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

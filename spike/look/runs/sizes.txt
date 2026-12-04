@@ -1,0 +1,5 @@
+build/client/assets/behaviour-9tZU6E4e.css raw=111 gzip-9=124
+build/client/assets/simple-C98gi1L9.css raw=9477 gzip-9=2818
+source simple.css raw=13764 gzip-9=4015
+all client JS raw=368458
+0

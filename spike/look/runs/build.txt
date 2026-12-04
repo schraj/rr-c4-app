@@ -1,0 +1,42 @@
+Using Vite Environment API
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 115 modules transformed.
+rendering chunks...
+computing gzip size...
+build/client/.vite/manifest.json                    4.25 kB │ gzip:  0.66 kB
+build/client/assets/behaviour-9tZU6E4e.css          0.11 kB │ gzip:  0.10 kB
+build/client/assets/simple-C98gi1L9.css             9.47 kB │ gzip:  2.80 kB
+build/client/assets/error-demo-M9jKPVk6.js          0.09 kB │ gzip:  0.11 kB
+build/client/assets/express-error-M9jKPVk6.js       0.09 kB │ gzip:  0.11 kB
+build/client/assets/broken-link-B3W_m2bp.js         0.35 kB │ gzip:  0.26 kB
+build/client/assets/not-available-BfS-qFe8.js       0.37 kB │ gzip:  0.25 kB
+build/client/assets/jsx-runtime-CDeO8eVo.js         0.43 kB │ gzip:  0.30 kB
+build/client/assets/rolldown-runtime-Dl_DZoUm.js    0.59 kB │ gzip:  0.35 kB
+build/client/assets/home-DISqAoH0.js                0.62 kB │ gzip:  0.33 kB
+build/client/assets/root-CGENI1HP.js                1.29 kB │ gzip:  0.65 kB
+build/client/assets/login-Yjyl_7Mt.js               1.36 kB │ gzip:  0.58 kB
+build/client/assets/create-BN1TcEj5.js              1.70 kB │ gzip:  0.62 kB
+build/client/assets/frame-CruxwOh8.js              11.57 kB │ gzip:  4.59 kB
+build/client/assets/components-Bl8kuPd-.js        123.44 kB │ gzip: 40.38 kB
+build/client/assets/entry.client-BImHoXoj.js      222.87 kB │ gzip: 69.75 kB
+
+✓ built in 111ms
+vite v8.4.1 building ssr environment for production...
+transforming...
+✓ 19 modules transformed.
+rendering chunks...
+
+✓ 2 assets cleaned from React Router server build.
+build/client/assets/behaviour-9tZU6E4e.css
+build/client/assets/simple-C98gi1L9.css
+
+computing gzip size...
+build/server/.vite/manifest.json               1.21 kB │ gzip: 0.36 kB
+build/server/assets/behaviour-9tZU6E4e.css     0.11 kB │ gzip: 0.10 kB
+build/server/assets/simple-C98gi1L9.css        9.47 kB │ gzip: 2.80 kB
+build/server/assets/context-BHsAsct4.js        0.15 kB │ gzip: 0.11 kB
+build/server/index.js                          0.55 kB │ gzip: 0.31 kB
+build/server/assets/server-build-Bz_8w4OT.js  20.75 kB │ gzip: 4.32 kB
+
+✓ built in 23ms

@@ -1,0 +1,13 @@
+
+Running 5 tests using 1 worker
+
+menu geometry {"li":{"x":507,"y":119,"w":266,"h":53},"trigger":{"x":515,"y":119,"w":250,"h":37},"submenu":{"x":507,"y":172,"w":266,"h":160},"items":[{"x":601,"y":172,"w":78,"h":37},{"x":556,"y":226,"w":168,"h":37},{"x":584,"y":279,"w":113,"h":37}],"outsideOnPath":[],"submenuDisplay":"block","submenuBg":"rgba(0, 0, 0, 0)","itemBorder":"1px solid","main":{"x":280,"y":233,"w":720,"h":200},"breadcrumb":{"x":8,"y":172,"w":1264,"h":28}}
+  ✓  1 [headless-shell] › tests/menu-form.spec.ts:5:1 › [Q3] submenu items are hidden before hover and found by role after hover (1.0s)
+  ✓  2 [headless-shell] › tests/menu-form.spec.ts:45:1 › [Q3] the submenu opens on hover only: keyboard focus on the trigger does not open it (621ms)
+checkbox {"x":303,"y":459.59375,"width":20.375,"height":20.375} label {"x":326.375,"y":457.109375,"width":204.765625,"height":27.609375}
+  ✓  3 [headless-shell] › tests/menu-form.spec.ts:54:1 › [Q4] 'Remember me next time.' sits on the checkbox's line, after it (707ms)
+username input {"x":299,"y":328.234375,"width":228.375,"height":42.375} star {"x":527.375,"y":338.421875,"width":8.15625,"height":22}
+  ✓  4 [headless-shell] › tests/menu-form.spec.ts:69:1 › [Q3/SPK-03] '*' markers are hidden until an empty submit, then shown beside their fields (683ms)
+  ✓  5 [headless-shell] › tests/menu-form.spec.ts:83:1 › screenshots of the other pages (4.0s)
+
+  5 passed (7.5s)
