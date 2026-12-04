@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 *-results*.json
 q4-stderr.txt
+results.json
