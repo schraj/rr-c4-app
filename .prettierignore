@@ -1,0 +1,10 @@
+docs/
+requirements/
+**/build/
+**/.react-router/
+node_modules/
+package-lock.json
+*.md
+reports/
+test-results/
+web/app/behaviour.css

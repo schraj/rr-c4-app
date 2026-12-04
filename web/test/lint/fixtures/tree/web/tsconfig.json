@@ -1,0 +1,11 @@
+{
+  "include": ["**/*"],
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": { "~/*": ["./*"] }
+  }
+}

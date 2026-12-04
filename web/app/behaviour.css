@@ -1,0 +1,5 @@
+.req { visibility: hidden; }
+.req[data-shown] { visibility: visible; }
+.menu { position: relative; }
+.menu > ul { display: none; position: absolute; z-index: 1; background: var(--bg); }
+.menu:hover > ul { display: block; }
