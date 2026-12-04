@@ -14,7 +14,7 @@ and sign-out come with the work items that build them.
 | Folder | What |
 |---|---|
 | `web/` | the application: React Router 8 in framework mode on Express 5 (`app/` pages, `server/` the server, `server/core/` the shared rules and the database) |
-| `web/test/` | Vitest tests: `unit/`, `integration/` (against the production build and SQL Server), `lint/` (each lint rule and repository check on a fixture that breaks it) |
+| `web/test/` | Vitest tests: `unit/` (server), `client/` (browser side), `integration/` (against the production build and SQL Server), `lint/` (each lint rule and repository check on a fixture that breaks it) |
 | `e2e/` | the parity suite (Playwright): one spec file, run against legacy and the new application |
 | `e2e-controls/` | control tests showing that the suite's guards catch what they must |
 | `scripts/` | local set-up scripts, and `checks/`, the repository checks run by `npm run lint` |
@@ -41,7 +41,7 @@ cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 
 | Command | Runs | Needs |
 |---|---|---|
-| `npm run test:unit` | unit tests | nothing |
+| `npm run test:unit` | unit tests, server and browser side | nothing |
 | `npm run test:integration` | integration tests against the production build | `npm run build` and the SQL Server container |
 | `npm run lint` | ESLint, type checks, the repository checks, and the lint fixture tests | nothing |
 | `npm run e2e:new` | the parity suite against the new application | the application running on `http://localhost:3000` |

@@ -14,7 +14,7 @@
     "typecheck": "react-router typegen && tsc --noEmit",
     "db:migrate": "kysely migrate:latest",
     "db:seed": "node --env-file-if-exists=../.env server/core/db/seed.ts",
-    "test:unit": "vitest run --project unit",
+    "test:unit": "vitest run --project unit --project client",
     "test:integration": "vitest run --project integration",
     "test:lint": "vitest run --project lint"
   },

@@ -1,12 +1,14 @@
 import { defineConfig } from "vitest/config";
 
-// Three projects, each run by its own npm script: unit (no outside services), integration (the production
-// build against SQL Server), and lint (each lint rule and repository check on the fixture that breaks it).
+// Four projects: unit (the server's rules, no outside services), client (what runs or applies in the browser:
+// the stylesheet of our own, the form checks), integration (the production build against SQL Server), and lint
+// (each lint rule and repository check on the fixture that breaks it).
 // No project passes with zero tests.
 export default defineConfig({
   test: {
     projects: [
       { test: { name: "unit", include: ["test/unit/**/*.test.ts"] } },
+      { test: { name: "client", include: ["test/client/**/*.test.ts"] } },
       {
         test: {
           name: "integration",
