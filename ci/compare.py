@@ -54,6 +54,7 @@ def main() -> int:
     ap.add_argument("--new", required=True, type=Path)
     ap.add_argument("--legacy", type=Path)
     ap.add_argument("--legacy-result", default="skipped")
+    ap.add_argument("--legacy-outcome", default="", help="the legacy job's own outcome output: tests | infrastructure")
     ap.add_argument("--legacy-selection", type=Path)
     ap.add_argument("--baseline-dir", type=Path)
     ap.add_argument("--baseline-note", default="")
@@ -73,20 +74,25 @@ def main() -> int:
     baseline_file = next(a.baseline_dir.rglob("*.xml"), None) if a.baseline_dir and a.baseline_dir.is_dir() else None
     ran_here = a.legacy_result != "skipped"
     if ran_here:
-        if a.legacy_result != "success":
+        if a.legacy_outcome == "infrastructure":
+            errors.append("infrastructure: the legacy environment failed to start twice; this is not a test result, run it again")
+        elif a.legacy_result != "success":
             errors.append(f"the legacy job did not succeed ({a.legacy_result}); its report is not a result")
         if a.legacy and a.legacy.is_file():
             legacy, errs = check_report("legacy", a.legacy)
             errors += errs
         else:
             errors.append("the legacy job ran but left no report")
-        selection = a.legacy_selection.read_text().split() if a.legacy_selection and a.legacy_selection.is_file() else []
-        whole = selection == ["(whole suite)"]
+        text = a.legacy_selection.read_text().strip() if a.legacy_selection and a.legacy_selection.is_file() else ""
+        whole = text == "(whole suite)"
+        selection = [] if whole else text.split()
         lines.append(f"Legacy report: this run's ({'whole suite' if whole else 'selected: ' + ', '.join(selection)}).")
         if not whole and baseline_file:
             base_results, errs = check_report("legacy baseline", baseline_file)
             errors += errs
-            chosen = {f"specs/{s}" if not s.startswith("specs/") else s for s in selection}
+            # A report's test key starts with the spec file relative to the suite's testDir (e2e/specs/), while the
+            # selection names it relative to e2e/: compare them in the report's form.
+            chosen = {s.removeprefix("specs/") for s in selection}
             for key, status in base_results.items():
                 if key.split(" :: ")[0] not in chosen:
                     legacy.setdefault(key, status)
@@ -94,6 +100,7 @@ def main() -> int:
     elif baseline_file:
         legacy, errs = check_report("legacy baseline", baseline_file)
         errors += errs
+        lines.append("Legacy job: not needed (no parity spec, or file one imports, changed).")
         lines.append(f"Legacy report: the last whole-suite legacy run on main that passed, {a.baseline_note}.")
     else:
         lines.append("**No legacy baseline**: no whole-suite legacy run on main has passed yet, so nothing is compared.")

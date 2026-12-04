@@ -2,7 +2,7 @@
 # Starts the built application for the e2e-new job, with the test routes switched on, and waits until it answers.
 # Its process id goes to app.pid and its log to reports/app.log. Needs the DB_* and MAIL_* variables of the job.
 set -euo pipefail
-export SESSION_SECRET="$(openssl rand -hex 32)"
+SESSION_SECRET="$(openssl rand -hex 32)"; export SESSION_SECRET
 export TEST_ROUTES_ENABLED=true
 export MAIL_TLS_CA_FILE="$PWD/.local/certs/ca.pem"
 export CONTACT_EMAIL=recruitments@example.com

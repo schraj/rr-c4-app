@@ -33,8 +33,12 @@ function dependencies(file: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
-// The configuration and the targets shape every run, so a change to them selects every spec.
-const everything = ["e2e/playwright.config.ts", "e2e/targets.json", "e2e/package.json", "e2e/tsconfig.json"].map(normalize);
+// The configuration, what it imports (the host block's launch arguments) and the targets shape every run, so a
+// change to any of them selects every spec.
+const everything = [
+  ...dependencies(normalize("e2e/playwright.config.ts")),
+  ...["e2e/targets.json", "e2e/package.json", "e2e/tsconfig.json"].map(normalize),
+];
 const specs = walk("e2e/specs");
 const selected = changed.some((file) => everything.includes(file))
   ? specs
