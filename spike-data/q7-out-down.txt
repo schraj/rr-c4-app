@@ -1,0 +1,6 @@
+## container stopped
+requireTLS + ca + auth (defaults): FAIL in 20ms {"code":"ESOCKET","command":"CONN","message":""}
+requireTLS + ca + auth, connectionTimeout 3000, greetingTimeout 3000: FAIL in 0ms {"code":"ESOCKET","command":"CONN","message":""}
+## container paused (hang)
+requireTLS + ca + auth (defaults): FAIL in 30021ms {"code":"ETIMEDOUT","command":"CONN","message":"Greeting never received"}
+requireTLS + ca + auth, connectionTimeout 3000, greetingTimeout 3000: FAIL in 3001ms {"code":"ETIMEDOUT","command":"CONN","message":"Greeting never received"}

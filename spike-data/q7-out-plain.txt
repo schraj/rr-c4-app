@@ -1,0 +1,1 @@
+plaintext send FAIL {"code":"EENVELOPE","command":"MAIL FROM","responseCode":451,"message":"Mail command failed: 451 Secure connection required"}

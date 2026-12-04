@@ -1,0 +1,7 @@
+start 1796364441.25
+◐ Starting migration to latest
+✔ Migration complete
+ℹ Ran 2 migrations:
+[✓] 20261204000001_accounts
+[✓] 20261204000002_slow
+exit=0 end 1796364446.73

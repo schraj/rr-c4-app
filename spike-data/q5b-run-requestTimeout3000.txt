@@ -1,0 +1,37 @@
+start 1796365004.54 requestTimeout=3000
+◐ Starting migration to latest
+✖ Migration failed with Error: Timeout: Request failed to complete in 3000ms @ "20261204000002_slow"
+
+ ERROR  Timeout: Request failed to complete in 3000ms
+
+    at Connection.requestTimeout (node_modules/tedious/lib/connection.js:1388:21)
+    at Timeout._onTimeout (node_modules/tedious/lib/connection.js:1358:14)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+    at MssqlConnection.executeQuery (node_modules/kysely/dist/dialect/mssql/mssql-driver.js:146:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node_modules/kysely/dist/query-executor/query-executor-base.js:39:24
+    at async node_modules/kysely/dist/kysely.js:1130:20
+    at async #run (node_modules/kysely/dist/driver/single-connection-provider.js:24:16)
+    at async DefaultQueryExecutor.executeQuery (node_modules/kysely/dist/query-executor/query-executor-base.js:38:28)
+    at async Object.up (migrations/20261204000002_slow.ts:4:3)
+    at async #migrateUp (node_modules/kysely/dist/migration/migrator.js:595:17)
+    at async run (node_modules/kysely/dist/migration/migrator.js:421:24)
+    at async node_modules/kysely/dist/kysely.js:741:32
+    at async #run (node_modules/kysely/dist/driver/single-connection-provider.js:24:16)
+    at async runWithLock (node_modules/kysely/dist/migration/migrator.js:428:24)
+    at async #props.executor.provideConnection.freeze.signal (node_modules/kysely/dist/kysely.js:706:20)
+    at async DefaultConnectionProvider.provideConnection (node_modules/kysely/dist/driver/default-connection-provider.js:10:20)
+    at async #migrate (node_modules/kysely/dist/migration/migrator.js:267:20)
+    at async node_modules/kysely-ctl/dist/bin.mjs:597:36
+    at async node_modules/kysely-ctl/dist/bin.mjs:565:10
+    at async usingKysely (node_modules/kysely-ctl/dist/bin.mjs:555:10)
+    at async usingMigrator (node_modules/kysely-ctl/dist/bin.mjs:564:9)
+    at async Object.run (node_modules/kysely-ctl/dist/bin.mjs:595:3)
+    at async Object.run (node_modules/kysely-ctl/dist/bin.mjs:263:11)
+    at async runCommand (node_modules/citty/dist/index.mjs:228:47)
+    at async runCommand (node_modules/citty/dist/index.mjs:217:5)
+    at async runMain (node_modules/citty/dist/index.mjs:394:10)
+    at async Object.parse (node_modules/kysely-ctl/dist/bin.mjs:975:3)
+
+exit=1 end 1796365009.47

@@ -1,0 +1,57 @@
+lengths 128 129
+{
+  "q2_insert129": {
+    "name": "Error",
+    "number": 2628,
+    "message": "String or binary data would be truncated in table 'spike.dbo.accounts', column 'email'. Truncated value: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'."
+  },
+  "q2_rowsAfter129": 0,
+  "q2_insert128": "ok",
+  "q2_where200": {
+    "rows": 0
+  },
+  "q2_where200_samePrefix": {
+    "rows": 0
+  },
+  "q2_name51": {
+    "name": "Error",
+    "number": 2628,
+    "message": "String or binary data would be truncated in table 'spike.dbo.accounts', column 'name'. Truncated value: 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn'."
+  },
+  "q2_emoji128units": "ok",
+  "q3_insert_\"A@x.com\"": {
+    "name": "Error",
+    "number": 2627,
+    "message": "Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. The duplicate key value is (A@x.com)."
+  },
+  "q3_insert_\"a@x.com \"": {
+    "name": "Error",
+    "number": 2627,
+    "message": "Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. The duplicate key value is (a@x.com )."
+  },
+  "q3_insert_\"A@X.COM  \"": {
+    "name": "Error",
+    "number": 2627,
+    "message": "Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. The duplicate key value is (A@X.COM  )."
+  },
+  "q3_insert_\" a@x.com\"": "NO COLLISION (inserted)",
+  "q3_insert_\"á@x.com\"": "NO COLLISION (inserted)",
+  "q3_lookup_\"A@X.COM\"": [
+    "\"a@x.com\""
+  ],
+  "q3_lookup_\"a@x.com   \"": [
+    "\"a@x.com\""
+  ],
+  "q4_error": {
+    "name": "Error",
+    "number": 2627,
+    "message": "Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. The duplicate key value is (TX1@x.com)."
+  },
+  "q4_rowsWithTx1": 0,
+  "q4b_error": {
+    "name": "Error",
+    "number": 547,
+    "message": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK__notes__account_i__403A8C7D\". The conflict occurred in database \"spike\", table \"dbo.accounts\", column 'id'."
+  },
+  "q4b_rowsWithTx2": 0
+}

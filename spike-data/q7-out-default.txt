@@ -1,0 +1,3 @@
+## smtp4dev defaults (TlsMode None)
+requireTLS:true (safe default): verify FAIL in 60ms {"code":"ETLS","command":"STARTTLS","message":"Error upgrading connection with STARTTLS: 500 Command unrecognised"}
+requireTLS:false (override): verify OK in 4ms

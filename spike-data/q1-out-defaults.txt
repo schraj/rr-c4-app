@@ -1,0 +1,31 @@
+[0.00s] creating Kysely (container stopped)
+[0.00s] Kysely created; process alive, no eager connect
+[30.00s] A down #1: FAIL in 30004ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[60.01s] A down #2: FAIL in 30002ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[90.01s] A down #3: FAIL in 30002ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[90.26s] docker start rr-c4-spike-mssql took 0.2s
+[96.49s] B after start #1: OK in 6229ms, result=undefined (no row)
+[96.50s] B concurrent 0: OK in 10ms, result=undefined (no row)
+[96.50s] B concurrent 1: OK in 13ms, result=undefined (no row)
+[96.50s] B concurrent 2: OK in 16ms, result=undefined (no row)
+[96.50s] B concurrent 3: OK in 17ms, result=undefined (no row)
+[96.50s] B concurrent 4: OK in 18ms, result=undefined (no row)
+[96.50s] B concurrent 5: OK in 18ms, result=undefined (no row)
+[96.52s] B dup insert error {"ctor":"RequestError","code":"EREQUEST","number":2627,"message":"Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. "}
+[106.72s] docker stop rr-c4-spike-mssql took 10.2s
+[136.72s] C stopped #1: FAIL in 30003ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[166.73s] C stopped #2: FAIL in 30002ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[196.73s] C stopped #3: FAIL in 30003ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[226.73s] C stopped #4: FAIL in 30002ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[226.94s] docker start rr-c4-spike-mssql took 0.2s
+[233.18s] C after restart #1: OK in 6235ms, result=undefined (no row)
+[233.18s] D pre-pause concurrent 0: OK in 4ms, result=undefined (no row)
+[233.19s] D pre-pause concurrent 1: OK in 7ms, result=undefined (no row)
+[233.19s] D pre-pause concurrent 2: OK in 12ms, result=undefined (no row)
+[233.24s] docker pause rr-c4-spike-mssql took 0.1s
+[263.24s] D paused #1: FAIL in 30001ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 in 3000ms"}
+[293.25s] D paused #2: FAIL in 30003ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 in 3000ms"}
+[323.25s] D paused #3: FAIL in 30002ms {"ctor":"TimeoutError","message":"Failed to connect to 127.0.0.1:14633 in 3000ms"}
+[323.36s] docker unpause rr-c4-spike-mssql took 0.1s
+[323.52s] D after unpause #1: OK in 160ms, result=undefined (no row)
+[323.52s] done

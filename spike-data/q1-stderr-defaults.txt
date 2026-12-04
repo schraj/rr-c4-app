@@ -1,0 +1,84 @@
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}
+ConnectionError: Connection lost - socket hang up
+    at Connection.wrapSocketError (node_modules/tedious/lib/connection.js:1471:14)
+    at node_modules/tedious/lib/connection.js:1487:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: 'ESOCKET',
+  [cause]: Error: socket hang up
+      at Connection.socketEnd (node_modules/tedious/lib/connection.js:1483:21)
+      at Connection._onSocketEnd (node_modules/tedious/lib/connection.js:885:12)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET'
+  }
+}

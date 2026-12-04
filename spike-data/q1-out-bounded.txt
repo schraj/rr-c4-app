@@ -1,0 +1,44 @@
+[0.00s] creating Kysely (container stopped)
+[0.00s] tarn options {"propagateCreateError":true,"acquireTimeoutMillis":5000}
+[0.00s] Kysely created; process alive, no eager connect
+[0.00s] A down #1: FAIL in 3ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[0.00s] A down #2: FAIL in 0ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[0.00s] A down #3: FAIL in 0ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[0.23s] docker start rr-c4-spike-mssql took 0.2s
+[0.24s] B after start #1: FAIL in 5ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[1.24s] B after start #2: FAIL in 3ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[2.24s] B after start #3: FAIL in 1ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[3.25s] B after start #4: FAIL in 3ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[4.25s] B after start #5: FAIL in 2ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[5.26s] B after start #6: FAIL in 3ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[6.34s] B after start #7: OK in 79ms, result=undefined (no row)
+[6.34s] B concurrent 0: OK in 7ms, result=undefined (no row)
+[6.35s] B concurrent 1: OK in 13ms, result=undefined (no row)
+[6.36s] B concurrent 2: OK in 18ms, result=undefined (no row)
+[6.36s] B concurrent 3: OK in 20ms, result=undefined (no row)
+[6.36s] B concurrent 4: OK in 23ms, result=undefined (no row)
+[6.36s] B concurrent 5: OK in 24ms, result=undefined (no row)
+[6.38s] B dup insert error {"ctor":"RequestError","code":"EREQUEST","number":2627,"message":"Violation of UNIQUE KEY constraint 'uq_accounts_email'. Cannot insert duplicate key in object 'dbo.accounts'. "}
+[16.62s] docker stop rr-c4-spike-mssql took 10.2s
+[16.63s] C stopped #1: FAIL in 10ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[16.63s] C stopped #2: FAIL in 0ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[16.63s] C stopped #3: FAIL in 0ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[16.63s] C stopped #4: FAIL in 0ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Failed to connect to 127.0.0.1:14633 - Could not connect (sequence)"}
+[16.75s] docker start rr-c4-spike-mssql took 0.1s
+[16.75s] C after restart #1: FAIL in 1ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[17.75s] C after restart #2: FAIL in 2ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[18.76s] C after restart #3: FAIL in 1ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[19.76s] C after restart #4: FAIL in 1ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[20.76s] C after restart #5: FAIL in 1ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[21.77s] C after restart #6: FAIL in 4ms {"ctor":"ConnectionError","code":"ESOCKET","message":"Connection lost - socket hang up"}
+[22.84s] C after restart #7: OK in 68ms, result=undefined (no row)
+[22.84s] D pre-pause concurrent 0: OK in 6ms, result=undefined (no row)
+[22.84s] D pre-pause concurrent 1: OK in 8ms, result=undefined (no row)
+[22.85s] D pre-pause concurrent 2: OK in 9ms, result=undefined (no row)
+[22.98s] docker pause rr-c4-spike-mssql took 0.1s
+[27.98s] D paused #1: FAIL in 5000ms {"ctor":"TimeoutError","message":"operation timed out for an unknown reason"}
+[30.98s] D paused #2: FAIL in 3003ms {"ctor":"ConnectionError","code":"ETIMEOUT","message":"Failed to connect to 127.0.0.1:14633 in 3000ms"}
+[33.99s] D paused #3: FAIL in 3002ms {"ctor":"ConnectionError","code":"ETIMEOUT","message":"Failed to connect to 127.0.0.1:14633 in 3000ms"}
+[34.07s] docker unpause rr-c4-spike-mssql took 0.1s
+[34.09s] D after unpause #1: OK in 29ms, result=undefined (no row)
+[34.09s] done

@@ -1,0 +1,4 @@
+start 1796364441.25
+◐ Starting migration to latest
+ℹ Migration skipped: no new migrations found
+exit=0 end 1796364446.77

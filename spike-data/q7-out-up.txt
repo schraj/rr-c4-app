@@ -1,0 +1,7 @@
+requireTLS + ca + auth: OK in 194ms
+  sendMail: 250 Mail accepted
+requireTLS + rejectUnauthorized:false + auth: OK in 51ms
+requireTLS + default trust (no ca): FAIL in 8ms {"code":"ESOCKET","command":"CONN","message":"self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca"}
+requireTLS + ca + wrong password: FAIL in 106ms {"code":"EAUTH","command":"AUTH PLAIN","responseCode":535,"message":"Invalid login: 535 Authentication failure"}
+ignoreTLS (plaintext) + auth: OK in 4ms
+requireTLS + ca, no auth (send): FAIL in 47ms {"code":"EENVELOPE","command":"MAIL FROM","responseCode":530,"message":"Mail command failed: 530 Authentication is required"}
