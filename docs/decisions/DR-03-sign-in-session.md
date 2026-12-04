@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-A sign-in is a sealed (encrypted and signed) cookie made by `iron-session`, with no session store on the server. It holds the account id, the name as typed at sign-in and the time of the last renewal. A request renews it only when more than 60 of its 120 minutes have passed; signing out never renews it. Without "Remember me" the cookie has no expiry; with it, the cookie expires 120 minutes after the last renewal.
+A sign-in is a sealed cookie made by `iron-session`, with no session store, lasting 120 minutes from its last renewal; a request renews it only after 60 minutes, signing out never does, and "Remember me" makes the cookie persistent.
 
 ## Summary
 
@@ -17,13 +17,13 @@ A sign-in is a sealed (encrypted and signed) cookie made by `iron-session`, with
 
 ## Read first in the briefing
 
-Walkthrough 1, steps 7–9 (sign out, sign in with and without "Remember me"); glossary entries "Sign-in name", "Remember me".
+Walkthrough 1, steps 7–9 (sign out, then sign in again); glossary entries "Sign-in name" and "Remember me" (the box itself is not ticked in any walkthrough step).
 
 ---
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-03-a — As legacy: a self-contained, signed and encrypted cookie ticket
 

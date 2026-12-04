@@ -4,19 +4,16 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The backend reaches SQL Server through Kysely (a typed query builder) on the `tedious` driver. The schema is changed only by Kysely migrations run with `kysely-ctl`, written in TypeScript, with raw SQL where Kysely cannot express something (for example a column collation). Code that needs the current time gets it from an injected clock and never reads the database's clock.
+The backend reaches SQL Server through Kysely on the `tedious` driver, changes the schema only through TypeScript migrations run by `kysely-ctl`, and takes the current time from an injected clock rather than from the database.
 
 ## Summary
 
 - **Chosen:** Kysely 0.29 with tedious. The SQL is visible in the code, SQL Server's own behaviour is not hidden (no emulated upsert, no lost collation), and tests can control time.
-- **Cost:**
-  - The table types are written by hand. A test compares them with the migrated database.
-  - Kysely is not yet at version 1.0.
-  - The CI template's `DATABASE_URL` example is Prisma's format. Changing it is a process change, recorded.
-- **Rejected:**
-  - Stored procedures, as legacy does. Unconventional in Node; the rules would live in two languages, with no compiler check between them.
-  - Prisma 7. Conventional, but Prisma 8 has dropped SQL Server, so the code would be tied to a major version with a known end. It also cannot express the case-insensitive collation, which would then live only in a hand-edited migration.
-- **Revisit if:** Prisma ships SQL Server support for version 8, or the spike shows Kysely's pool does not recover after the database comes back.
+- **Spike:** the pool recovers after an outage without a restart. It fails fast only with `propagateCreateError` and short timeouts, which statement A25 fixes. `kysely-ctl` migrations hold a lock and roll back as a batch.
+- **Cost:** table types are written by hand and checked against the migrated database by a test. Kysely is not yet 1.0. The CI template's `DATABASE_URL` (Prisma's format) becomes `DB_*` settings, a recorded process change.
+- **Rejected:** stored procedures, as legacy does. Unconventional in Node; the rules would live in two languages with no compiler check between them.
+- **Rejected:** Prisma 7. Conventional, but Prisma 8 has dropped SQL Server, and the case-insensitive collation could live only in a hand-edited migration.
+- **Revisit if:** Prisma ships SQL Server support for version 8, or Kysely's SQL Server dialect is abandoned.
 
 ## Read first in the briefing
 
@@ -26,7 +23,7 @@ Section 1.2 (the main things); nothing in the walkthroughs depends on this decis
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-04-a — As legacy: stored procedures behind a thin driver
 

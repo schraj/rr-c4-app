@@ -4,17 +4,15 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The foundation's mail connection uses Nodemailer over SMTP. TLS is required by default (`requireTLS`), the relay's certificate is checked, and the application always authenticates when credentials are set (`forceAuth`). `/health` reports healthy only when a `SELECT 1` on the database succeeds and the mail connection verifies. The application starts and answers `/health` while either of them is down.
+The mail connection uses Nodemailer over SMTP with TLS required by default, the relay's certificate checked, and authentication forced when credentials are set. `/health` reports healthy only when the database and the mail connection both answer, and the application starts while either is down.
 
 ## Summary
 
 - **Chosen:** the conventional SMTP library. Its safe defaults meet the floor; the slice itself sends no mail.
-  - The health check caches each result per application instance and backs off after failures, so polling cannot drive repeated logins to the relay.
-  - `/health` is outside the attempt limits and says which dependency failed.
-- **Cost:** five mail settings (host, port, user, password, CA file) and one override, `MAIL_REQUIRE_TLS=false`, for a relay without TLS. Local and CI mail catchers are set up with STARTTLS if the spike shows smtp4dev can do it; otherwise CI sets the override visibly.
-- **Rejected:**
-  - Legacy's plain SMTP with no health check. This fails two floor items.
-  - An HTTP mail-service API. It brings in a vendor the owner has not chosen, and the conventional choice for an organization with an SMTP relay is SMTP.
+- The health check caches each result per application instance and backs off after failures, so polling cannot drive repeated logins to the relay. `/health` is outside the attempt limits and names the dependency that failed.
+- **Spike:** smtp4dev offers STARTTLS with our own certificate, so local runs and CI keep `MAIL_REQUIRE_TLS=true`, trusting that certificate through `MAIL_TLS_CA_FILE`. Connection and greeting timeouts of 3 s bound a hung relay.
+- **Cost:** five mail settings (host, port, user, password, CA file) and one override, `MAIL_REQUIRE_TLS=false`, for a relay without TLS.
+- **Rejected:** legacy's plain SMTP with no health check, which fails two floor items; and an HTTP mail-service API, which brings in a vendor the owner has not chosen when the conventional choice for an SMTP relay is SMTP.
 - **Revisit if:** the owner names a mail provider, or says there is no relay.
 
 ## Read first in the briefing
@@ -25,7 +23,7 @@ Glossary entries "Mail catcher", "Security floor".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-10-a: As legacy — SMTP settings without TLS enforcement; no health check
 

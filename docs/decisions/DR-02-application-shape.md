@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The application is one Node process: Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser. Every form is a plain HTML form posted as a full page (`reloadDocument`) to a route action on the server. That action checks the input again and re-renders the form after a refusal.
+The application is Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser, and every form is a full-page post (`reloadDocument`) to a server action that checks the input again.
 
 ## Summary
 
@@ -19,13 +19,13 @@ The application is one Node process: Express 5 serving React Router 8 in framewo
 
 ## Read first in the briefing
 
-Walkthrough 1, steps 4–5 and 8 (the two forms and what happens after a mistake); glossary entry "Error page".
+Walkthrough 1, steps 4–5 and 8 (the two forms); glossary entry "Error page".
 
 ---
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-02-a: As legacy, server-rendered pages with plain HTML forms
 

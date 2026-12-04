@@ -4,14 +4,14 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The new application answers at legacy's addresses: `/login.aspx`, `/Login/CreateUser.aspx`, `/Default.aspx` (and `/`), `/Error.aspx`, and `/Applicant/…`. Path matching ignores letter case. It reads the return address from `ReturnUrl` in any letter case. One server-side function checks it: only a same-site path is followed, judged by parsing it against a fixed base and comparing origins; anything else goes home. Every redirect is relative.
+The new application answers at legacy's addresses and reads the return address from `ReturnUrl` in any letter case. One server-side check follows a return address only when it resolves to a path on this site, and every redirect is relative.
 
 ## Summary
 
 - **Chosen:** legacy's paths and parameter. Links legacy's own pages emit (for example `ReturnURL` links) keep working, and the address bar shows what it showed before. No regression is added.
 - **Cost:**
   - `.aspx` paths in a Node application look odd to a newcomer. The README explains why.
-  - The return-address check is stricter than a character test. It refuses the backslash and tab forms browsers would follow off-site. Legacy sends those home too (OBS-08).
+  - The return-address check resolves the value against the site root, as legacy does, so `Default.aspx` leads to `/Default.aspx`. It refuses every off-site, scheme, backslash and control-character form. Legacy sends those home too (OBS-08).
 - **Rejected:**
   - New paths with permanent redirects from the old ones. The address bar would differ and the parameter would be renamed, which is a regression with no allowed kind, and alias code would be needed for nothing a user asked.
   - New paths without redirects. This would also break the sign-in links legacy's own pages send.
@@ -26,7 +26,7 @@ Walkthrough 1, steps 4 and 8–9 (`ReturnURL` from a position page; signing in w
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-06-a: As legacy, keep legacy's addresses and return-address parameter
 

@@ -4,19 +4,20 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Only the defects the defects rule allows are fixed: those that lose, corrupt or expose data, or block the user. Every other behaviour a user can see is kept, even when it looks wrong. Each fix appears once in `docs/differences.md` with its kind.
+Only the legacy defects the defects rule allows are fixed (those that lose, corrupt or expose data, or block the user). Every other behaviour a user can see is kept, even where it looks wrong.
 
 ## Summary
 
-- **Fixed, as `legacy-bug` (pinned on legacy):**
-  - B-02, long e-mails cut at 50 characters. The new limit is 128, pinned at creation, at sign-in by prefix, and in the duplicate check (OBS-09).
+- **Fixed as `legacy-bug`, each pinned on legacy:**
+  - B-02, e-mails cut at 50. The limit becomes 128, pinned at creation, at prefix sign-in and in the duplicate check (OBS-09).
   - B-03, surrounding spaces. Trimmed for look-up and storage, but not in the header name.
-  - B-06, stack traces shown to everyone (OBS-08).
-- **Fixed, as `unobservable-fix`:** B-05 (an account without a profile), by using one transaction; B-18 (answers stored in clear), by hashing them.
-- **Kept:** entities decoded in the header (B-16), no e-mail format check, legacy's refusal of markup-like input (query strings too), and the name in the header as typed.
-- **Not built:** S-01.04.06 / B-01 (question #2 stays open). B-04 (no attempt limit) is a floor item, handled in DR-07.
-- **Rejected:** keeping every defect, which breaks the rule four times; and "fix and tidy", which adds regressions that no allowed kind covers.
-- **Revisit if:** the owner answers Q-02 or #2 differently (for example, requires an e-mail format), or the reviewer does not agree to an `unobservable-fix`.
+  - B-06, stack traces shown to all (OBS-08).
+  - B-81, a password over 128 characters that never signs in. Sign-in accepts any password creation accepted (OBS-10).
+- **Fixed as `unobservable-fix`:** B-05, an account without a profile (one transaction); B-18, answers stored in clear (hashed).
+- **Kept:** entities decoded in the header (B-16), no e-mail format check, the symbol rule for non-Latin letters (B-11), legacy's refusal of markup-like input (query strings too), and the name shown as typed.
+- **Not built:** S-01.04.06 / B-01 (question #2). B-04, no attempt limit, is a floor item (DR-07).
+- **Rejected:** keeping every defect, which breaks the rule four times; and "fix and tidy", which adds regressions no allowed kind covers.
+- **Revisit if:** the owner answers Q-02 or #2 differently, or the reviewer does not agree to an `unobservable-fix`.
 
 ## Read first in the briefing
 
@@ -26,7 +27,7 @@ Walkthrough 1, steps 4–5 and 8; glossary entries "Error page", "Difference kin
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-05-a: As legacy — keep every defect in the slice
 

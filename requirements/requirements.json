@@ -137,7 +137,8 @@
               "scope": "in",
               "related": {
                 "bugs": [
-                  "B-11"
+                  "B-11",
+                  "B-81"
                 ]
               }
             },
@@ -620,7 +621,12 @@
                 }
               ],
               "confidence": "high",
-              "scope": "in"
+              "scope": "in",
+              "related": {
+                "bugs": [
+                  "B-81"
+                ]
+              }
             },
             {
               "id": "S-01.02.05",
@@ -11259,6 +11265,29 @@
         }
       ],
       "reproduction": "Only when the procedure is run (Q-31): with two qualifying applications where the first has an invalid address, run the procedure: the second gets no reminder."
+    },
+    {
+      "id": "B-81",
+      "title": "A password longer than 128 characters can be set but never used to sign in",
+      "where": "Recruitment.Providers/CAESDOMembershipProvider.cs (CreateUser, ValidateUser)",
+      "behavior": "Account creation puts no upper limit on the password (the length check passes 0 as the maximum, and only the encoded hash is length-checked, which a salted SHA-1 hash always passes); the new account is signed in at once. Sign-in refuses any password longer than 128 characters (after trimming) with the ordinary failure message. An applicant who chose a longer password can therefore never sign in again with it.",
+      "expected": "A password accepted at creation can be used to sign in (or creation refuses it).",
+      "severity": "medium",
+      "evidence": [
+        {
+          "kind": "code",
+          "ref": "Recruitment.Providers/CAESDOMembershipProvider.cs:262-268@31ee882"
+        },
+        {
+          "kind": "code",
+          "ref": "Recruitment.Providers/CAESDOMembershipProvider.cs:316-324@31ee882"
+        },
+        {
+          "kind": "code",
+          "ref": "Recruitment.Providers/CAESDOMembershipProvider.cs:445-452@31ee882"
+        }
+      ],
+      "reproduction": "Create an account with a 130-character password containing a symbol; sign out; sign in with the same e-mail and password: \"Your login attempt was not successful. Please try again.\" (observed: records/OBS-10-legacy-long-password.md)."
     }
   ],
   "discrepancies": [

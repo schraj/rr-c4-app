@@ -4,15 +4,15 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Specs set up data on the new application through test-only routes under `/__test/`. These routes exist only when the setting `TEST_ROUTES_ENABLED` is `true`. They are off by default and answer exactly as an unknown path does. The common test fixture clears the attempt counters before every test.
+Specs set up data on the new application through test-only routes under `/__test/`, which exist only when `TEST_ROUTES_ENABLED` is `true`. The common test fixture clears the attempt counters before every test.
 
 ## Summary
 
-- **Chosen:** two setup routes, `givenApplicantAccount` and `givenFreshLimits`. Setup then does not depend on the account-creation page a spec may be testing, which is the parity contract's second-preferred means and the one the run brief names. Clearing the counters before every test keeps the floor limits from tripping on the suite's own sign-ins. Legacy needs nothing for this.
-- **Cost:** while switched on, the routes bypass two floor limits. No deployment configuration may switch them on. That is an audited statement (A12), with a test that they are off by default (QR-15).
-- **Rejected:**
-  - Setup through the new application's pages. Setup would depend on the story under test, and the limits would trip partway through a run.
-  - Setup by writing to the database from the test runner. That repeats the creation logic, and it cannot clear in-memory counters.
+- **Chosen:** two setup routes, `/__test/accounts` and `/__test/limits/reset`, used by the driver's `givenApplicantAccount` and `givenFreshLimits` actions.
+- Setup does not depend on the account-creation page a spec may be testing. This is the parity contract's second-preferred means, and the one the run brief names.
+- Clearing the counters before every test keeps the floor limits from tripping on the suite's own sign-ins. Legacy needs nothing for this.
+- **Cost:** while switched on, the routes bypass two floor limits. A12 holds that they are off by default, with a test and a CI check that only the test jobs set the switch.
+- **Rejected:** setup through the new application's pages (it depends on the story under test, and the limits trip partway through a run); writing to the database from the test runner (it repeats the creation logic and cannot clear in-memory counters).
 - **Revisit if:** the operator rejects any route that can bypass a floor limit.
 
 ## Read first in the briefing
@@ -23,7 +23,7 @@ Glossary entries "Parity", "Spec, driver".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-09-a: As legacy, no test-only routes; specs set up data through the new application's own pages
 

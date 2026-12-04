@@ -4,18 +4,17 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Applicant accounts are kept in the new application's own tables: account, account event and profile. The e-mail is stored trimmed, with its letter case kept, in `nvarchar(128)` with a case-insensitive unique key. Passwords and security answers are stored only as argon2id hashes made by the `argon2` library. An account, its creation event and its blank profile are written in one transaction.
+Applicant accounts are kept in the new application's own tables. The e-mail is trimmed, case kept, up to 128 characters and unique without regard to case; the password and the security answer are stored only as argon2id hashes, and an account, its creation event and its blank profile are written in one transaction.
 
 ## Summary
 
-- **Chosen:** our own schema, shaped like legacy's three tables. The profile is created blank with the account, and its required text columns hold empty strings, as legacy's do. The e-mail limit is legacy's own provider limit of 128 characters, so nothing legacy refuses is accepted. Hashes are argon2id with the library's defaults.
-- **Cost:** argon2id is slow on purpose; the spike times it. Hashing the security answer fixes, for good, how a typed answer will be compared when password reset is built. Question Q-36 (#414) asks the owner that now. Lengths are checked in code, counted as JavaScript string length (UTF-16 units, as legacy counts them).
-- **Rejected:**
-  - Copying legacy's tables. The 50-character e-mail column cuts addresses and locks the user out (B-02). Answers are stored in clear (B-18). SHA-1 is not a slow hash. This fails QR-06, QR-08 and the defects rule.
-  - bcrypt. It works, but it is the second choice when argon2id is available. It needs a hand-written pre-hash for its 72-byte limit.
-- **Revisit if:**
-  - `argon2` will not install, or is too slow on the CI runners. Then use `@node-rs/argon2`, then bcrypt.
-  - Moving legacy's data comes into scope. Then add a SHA-1 verifier that re-hashes at sign-in.
+- **Chosen:** our own schema, shaped like legacy's three tables. The profile is created blank, and its required text columns hold empty strings, as legacy's do. The e-mail limit is legacy's own provider limit of 128, so nothing legacy refuses becomes accepted.
+- **Hashes:** argon2id with the library's defaults. The spike measured about 22 ms per hash or verify, and 20 at once took about 300 ms.
+- **Cost:** hashing the security answer fixes, for good, how a typed answer will be compared when password reset is built. Question Q-36 (#414) asks the owner now.
+- Lengths are checked in code, counted as JavaScript string length (UTF-16 units, as legacy counts them). The database refuses anything longer with error 2628 and never truncates (spike).
+- **Rejected:** copying legacy's tables. The 50-character e-mail cuts addresses and locks the user out (B-02), answers are stored in clear (B-18), and SHA-1 is not a slow hash. That fails QR-06, QR-08 and the defects rule.
+- **Rejected:** bcrypt. It works, but it is the second choice when argon2id is available, and it needs a hand-written pre-hash for its 72-byte limit.
+- **Revisit if:** `argon2` stops installing on the runners (then `@node-rs/argon2`, then bcrypt), or moving legacy data comes into scope (then add a SHA-1 verifier that re-hashes at sign-in).
 
 ## Read first in the briefing
 
@@ -25,7 +24,7 @@ Section 1.2 (Account, Profile); walkthrough 1, steps 4–5 (create an account); 
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-01-a — Account store: as legacy
 

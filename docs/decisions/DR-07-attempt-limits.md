@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Sign-in and account creation are limited with `rate-limiter-flexible` (version 11), with counters in the memory of the one application process. A sign-in attempt is counted before the password is checked and given back when it succeeds. The per-account counter is keyed on the account id when the name matches an account. A refused attempt shows "Too many attempts. Please try again later." on the same form.
+Sign-in and account creation are limited by `rate-limiter-flexible` with counters in the memory of the one application process. A sign-in attempt is counted before the password is checked and given back on success, per account (on the account id) and per client address.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Walkthrough 1, step 8 (signing in); glossary entries "Security floor", "Differen
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs.
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-07-a: As legacy, no attempt limit
 
