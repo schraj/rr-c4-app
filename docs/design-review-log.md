@@ -41,10 +41,11 @@ This answers question #424, which asked whether later parts need the rules over 
   - the rules sit in a directory, `web/server/core/`, entered only through `core/index.ts`, rather than in a workspace package;
   - the test route creates accounts through `core/testing.ts` (`insertAccount`, below the limiter), with no flag that skips the limiter.
 - **The record:** `docs/decisions/DR-11-shared-rules.md` replaces `docs/decisions/DR-11-separate-api.md` and carries `not reviewed by the operator`. Of the approved records, only DR-02's summary is amended ("the limiter sits in the actions"; now inside `core`'s functions). DR-02's status line says so, and section 3 of the design lists it with the other changes to approved text. DR-07 and DR-09 stand as approved, and their decisions and summaries are unchanged. The decisions and summaries of DR-01 to DR-10 are byte-identical to `86f92c5`.
-- **Statements:** A29 (the core boundary, enforced by lint) is new. A4, A9, A10, A12, A13, A15, A18, A23, A25 and A26 are changed:
+- **Statements:** A33 (the core boundary, enforced by lint) is new; A29 to A32 are marked not used. A2, A3, A4, A9, A10, A12, A13, A15, A18, A19, A23, A24, A25 and A26 are changed:
   - for the core layout;
   - for second-attack findings that applied to the approved text: the 2,000-byte name ceiling counts JSON escapes, IPv4-mapped addresses are unmapped before grouping, the single-process allowlist, and timeouts that fit inside their bounds (C2-06, X2-02);
   - for consistency findings: the 255-character limit after trimming.
+  - for the third attack (below).
 - **Withdrawn:** A29–A32 of the API proposal, D-24, and the API service. D-22 is kept, widened to the byte count. The spike `spike/dr-11-api` (SPK-04) stays, unmerged, as the record's appendix C.
 - **`docs/design-changes.md`** is now in two parts:
   - part 1 (DC-01 to DC-50): the API revision, every entry withdrawn;
@@ -54,4 +55,17 @@ This answers question #424, which asked whether later parts need the rules over 
   - a fifth consistency review (22 items: 3 must-fix, 9 should-fix, 10 nits; record REV-11);
   - a third attack on the net change by both reviewers (`docs/design-attack.md`, round 3).
 
-Their results and the summary comment are added below when they are done.
+**Results.**
+- **Fifth consistency review:** 22 items, all handled (REV-11).
+- **Third attack:** the reviewer raised 17 findings and Astra 25. The reviewer settled Astra's: all real, ten lowered as overstated (REV-12). All 42 were adopted (`docs/design-attack.md`, round 3). The main changes:
+  - the `core` boundary is held by a path-resolving lint rule, with no dynamic imports;
+  - `core` is one instance with an opaque handle, shared by the pages and the test routes;
+  - `core` applies request validation and the required fields itself;
+  - the client address can only be the socket's peer;
+  - the clock stays outside `core`;
+  - the texts are mapped by operation;
+  - the database deadline uses the time left, and cleans up;
+  - the host block aborts foreign origins before they leave;
+  - the lint fixtures run as named tests;
+  - the change log names every commit that changed each entry, and covers the rows of `docs/differences.md` and `docs/quality-requirements.md`.
+- **Sixth consistency review**, of those fixes: 25 items, all fixed (REV-13).

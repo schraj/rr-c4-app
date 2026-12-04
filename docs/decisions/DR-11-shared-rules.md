@@ -4,21 +4,24 @@ Status: not reviewed by the operator. Created after his approving review of `86f
 
 ## Decision
 
-No separate API is built. The account rules, the attempt limits and the account store sit in one boundary, `web/server/core/`, entered only through its index, and every part of the application calls them in-process.
+No separate API is built. The rules that decide applicant account creation and sign-in, the attempt limits and the account store sit in one boundary, `web/server/core/`, built once and entered only through its index, and the application calls them in-process.
 
 ## Summary
 
-- **Chosen** after the operator, who had asked for a separate API so that all of the application can reuse it, answered question #424: "shared rules are fine." This is alternative a, with the amendments its attack asked for (a directory, not a package; no flag that skips the limits) and those section 4 of the design states (texts in `web/server/messages.ts`, six reason codes).
-- **What it gives:** every later part of this application (staff, committee, referee pages, scheduled work) calls the same functions, limits included, through one entry that lint holds.
-- **What it costs:** almost nothing beyond the approved design: one directory, one entry file, reason codes instead of texts, three lint rules. The form checks that legacy runs in its pages (request validation, required fields, the confirmation) stay with each form, so a later form must run them too. No new process, key or failure mode, and nothing a user sees changes.
-- **Rejected:** a separate API service called from the front's server side (DR-11-b, proposed first and withdrawn: two processes, a service key, a new failure while it is down); an API called from the browser (DR-11-c: two ways to submit each form); an API in the same process (DR-11-d: a public surface no client yet needs).
-- **Amends** DR-02's summary: the limiter sits inside `core`'s functions, not in the actions. DR-07 and DR-09 stand; the test route creates through `core`'s `insertAccount`, with no skip flag.
-- **Limits:** reuse is in-process only, because the counters are in memory (A13).
-- **Revisit when** a client outside this process needs the rules: a separately deployed part, or one that is not this web front. A new record then puts an HTTP API over `core`, with caller identity, transport and a shared counter store.
+- **Chosen** after the operator, who had asked for a separate API so that all of the application can reuse it, answered question #424: "shared rules are fine." This is alternative a. It has the amendments its attack asked for (a directory, not a package; no flag that skips the limits) and those of the design's section 4 (texts in `web/server/messages.ts` by operation, six reason codes, input checked by `core` itself).
+- **What it gives:** the applicant account features (creation and sign-in now; password reset and change when built) share one set of rules, limits included, through one entry that a path-resolving lint rule holds (A33). Staff, committee and faculty sign in through the campus sign-on, so their parts will reuse the session and the page frame in the same process, not these rules. Their own operations are deferred.
+- **What it costs:** little beyond the approved design: one directory, one entry file, reason codes instead of texts, one lint plugin and its fixtures. There is no new process, key or failure mode, and nothing a user sees changes.
+- **Rejected:**
+  - a separate API service called from the front's server side (DR-11-b, proposed first and withdrawn: two processes, a service key, a new failure while it is down);
+  - an API called from the browser (DR-11-c: two ways to submit each form);
+  - an API in the same process (DR-11-d: a public surface no client yet needs).
+- **Amends** DR-02's summary: the limiter sits inside `core`'s functions, not in the actions. DR-07 and DR-09 stand.
+- **Limits:** reuse is in-process and one instance only, because the counters are in memory (A13).
+- **Revisit when** a client outside this process needs the rules, such as a separately deployed part or a client that is not this web front. A new record then puts an HTTP API over `core`, with caller identity, transport and a shared counter store.
 
 ## Read first in the briefing
 
-Section 1.1 (roles: who will use which part); walkthroughs 3 and 4 (the staff parts that would reuse the rules); walkthrough 1, steps 4 and 8–9 (the forms whose rules move into `core`).
+Section 1.1 (roles, and how each signs in: applicants with an e-mail and password, staff through the campus sign-on); walkthrough 1, steps 4 and 8–9 (the forms whose rules sit in `core`).
 
 ---
 
@@ -654,3 +657,4 @@ All of these were fixed before the recorded runs:
 - Created in commit `ec7ec8d`, after the operator's approving review of `86f92c5`, at his request in that review's round (`docs/design-review-log.md`).
 - Commit `b5a6860`: status set to `not reviewed by the operator`; decision and summary revised after the round-2 attack (C2-02, C2-11, C2-12, X2-29, X2-30); the spike report added as appendix C.
 - After the operator answered #424 ("shared rules are fine"): the decision changed from alternative b (a separate API) to alternative a (shared rules in one process), amended as the attack asked; the file was renamed from `DR-11-separate-api.md`. Logged in `docs/design-changes.md`.
+- After the third attack on the design (`docs/design-attack.md`, round 3): the decision and summary say that the rules serve the applicant account features, that staff parts reuse the session and frame, and what the lint costs; "Read first" points at section 1.1 and walkthrough 1. Logged in `docs/design-changes.md`.

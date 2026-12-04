@@ -17,3 +17,7 @@ An approved record's decision and summary are never edited. A change of decision
 | [DR-09](DR-09-test-setup.md) | Setting up data for specs on the new application |
 | [DR-10](DR-10-mail-and-health.md) | Mail connection and health check |
 | [DR-11](DR-11-shared-rules.md) | Shared rules, no separate API |
+
+**Superseded and withdrawn versions.**
+
+- DR-11, *A separate API* (`DR-11-separate-api.md`, from `ec7ec8d` until `7666964` renamed it; never approved). Withdrawn when the operator answered question #424, "shared rules are fine". The file was renamed to `DR-11-shared-rules.md` and its decision changed to alternative a. Its alternative b and the spike are kept in that record's appendices A and C. Its changes to the design are part 1 of `docs/design-changes.md`.
