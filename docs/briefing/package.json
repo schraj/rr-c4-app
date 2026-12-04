@@ -1,0 +1,9 @@
+{
+  "name": "rr-c4-briefing-setup",
+  "private": true,
+  "description": "Creates the legacy walkthrough data for docs/domain-briefing.md",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
