@@ -41,7 +41,7 @@ How to read it:
 
 ### DC-52: `docs/system-design.md`, section Commitments at a glance
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 14.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the reuse commitment (A33) added, and the list of changed commitments to approve again. The list made complete and the reuse commitment made exact (REV-11). Third attack: the reuse commitment names what core decides and who reuses it (reviewer C3-09, Astra X3-07, X3-24); D-22 described exactly (Astra X3-20).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -139,7 +139,7 @@ These are the statements and decisions the operator approves. Section 15 gives e
 
 ### DC-54: `docs/system-design.md`, section 3. Decisions
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 113.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): DR-11 added and the ranks below it moved; a table of what DR-11 changes in approved text (DR-02's summary, A9, the test route of section 6), so that the approved decisions and summaries stay as they are. Third attack: DR-11's cost stated as one path-resolving lint rule (reviewer C3-16).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -171,7 +171,7 @@ Ranked by cost of reversal first and by how unsure the choice was second. Cost: 
 
 ### DC-55: `docs/system-design.md`, section 4. Parts and boundaries
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 140.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the rules move into `web/server/core/` behind one entry; actions map core's reason codes to legacy's texts. Attack on DR-11-a: a directory, not a workspace package, and no limiter-skip flag. The fifth consistency review (REV-11): `/health` reaches the database through `core`'s `checkDatabase`; `openCore` builds the database handle and limiter; `core/testing.ts` also holds `resetLimits`; the logger is passed in; the form checks are named as staying with each form. Third attack: one core instance in the load context and the test routes (Astra X3-03); an opaque handle (reviewer C3-05); input checked by core itself (Astra X3-07); the clock outside core (reviewer C3-06, Astra X3-10); ClientAddress (reviewer C3-07, Astra X3-04); messages by operation (reviewer C3-08, Astra X3-08); duplicate only before the insert (Astra X3-09); the Kerberos post first (Astra X3-06); the tests' database harness (Astra X3-12).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -301,7 +301,7 @@ erDiagram
 
 ### DC-57: `docs/system-design.md`, section 6. Interfaces
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 261.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route creates accounts through `core`'s `insertAccount`; DR-09's decision and summary stand. Third attack: the test routes use the same core instance as the pages (Astra X3-03).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -401,7 +401,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ### DC-59: `docs/system-design.md`, section 8. Build, CI and local run
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 331.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the lint rules of A12 and A33. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the evidence gate and the trace read the `server` and `client` reports too (Astra X2-26); `single-process` named a repository check, not an ESLint rule; the scaffold's nonce test named with A10's title (third consistency review, REV-08; the QR tag on that title came later, REV-10, see A10). Third attack: a path-resolving lint rule (reviewer C3-01, Astra X3-01); lint fixtures as named tests read by the evidence gate (Astra X3-18); the design-change check matches entries by the commit's diff (Astra X3-23).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -494,7 +494,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ### DC-60: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 409.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the host block compares origins, ports included, with a control test (Astra X2-10). Third attack: the host block aborts foreign origins before they leave, with a listener control test (Astra X3-19).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -560,7 +560,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ### DC-61: `docs/system-design.md`, section 11. Risks, each with what would show it early
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 464.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): two risks on the boundary and on a client outside this process. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the single-process check's allowlist (reviewer C2-22) and the health test's title (REV-08). Third attack: the boundary risk's signals widened; a risk for a slow but working database (Astra X3-15).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -596,7 +596,7 @@ Each risk has a signal that shows before harm, where one exists, and what result
 
 ### DC-62: `docs/system-design.md`, section 12. Spikes
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 488.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the spike for the withdrawn separate API listed, and why DR-11-a needs none. The answer to the attack's spike point, and the DR-02 spike's note on where the limiter sits now (REV-11). Third attack: what the API spike measured is stated exactly (Astra X3-25).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -697,7 +697,7 @@ Two legacy bugs found during design are fixed under the defects rule rather than
 
 ### DC-65: `docs/system-design.md`, section 15. Numbered statements
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 547.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the QR mapping names A33. Also the mapping for QR-06 and QR-16 lists only statements whose tests carry that QR tag (sixth consistency review, REV-13). The statement rows have entries of their own.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -743,7 +743,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-66: `docs/system-design.md`, section Change log
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 608.
 - **Why, and who found it:** The approval and the revision recorded. The fifth consistency review and the third attack recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -763,7 +763,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-67: `docs/system-design.md`, statement A2
 
-- **Commits that changed it since the approval:** this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `64e2e2b`.
 - **Now:** `docs/system-design.md` line 554.
 - **Why, and who found it:** The promise that nothing is stored is narrowed to a transaction that rolls back. If a commit's acknowledgement is lost, the account remains, as on legacy (Astra X3-14, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -780,7 +780,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-68: `docs/system-design.md`, statement A3
 
-- **Commits that changed it since the approval:** this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `64e2e2b`.
 - **Now:** `docs/system-design.md` line 555.
 - **Why, and who found it:** Only the lookup before the insert gives `duplicate`; a refused insert gives `not-created` (Astra X3-09, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -797,7 +797,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-69: `docs/system-design.md`, statement A4
 
-- **Commits that changed it since the approval:** `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 556.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: Astra X2-15 showed that 2,000 bytes of UTF-8 do not bound the sealed cookie when JSON escapes the padding; the ceiling now counts the escapes; D-22 widened to match. Third attack: a test just inside and just outside the escaped limit, with names whose raw size is under 2,000 bytes (Astra X3-20).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -814,7 +814,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-70: `docs/system-design.md`, statement A9
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 561.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the limiter inside `core`'s attempt functions (DR-02's summary amended). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: IPv4-mapped addresses would put every IPv4 client in one bucket (reviewer C2-08, Astra X2-11); they are unmapped before grouping. Third attack: one limiter instance (Astra X3-03); a ClientAddress made only from the socket peer, with a two-peer test for both forms (reviewer C3-07, Astra X3-04); every accepted spelling (Astra X3-05); the Kerberos post counts nothing (Astra X3-06); the place of the typed-name ceiling (reviewer C3-10); the confirmation is never counted (reviewer C3-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -848,7 +848,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-72: `docs/system-design.md`, statement A12
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 564.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route uses `insertAccount`, importable only by it; no skip flag, as the attack on DR-11-a asked. Third attack: the test routes' module exports only `mountTestRoutes`, which only `server/index.ts` imports; a path-resolving rule (reviewer C3-02, Astra X3-02).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -865,7 +865,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-73: `docs/system-design.md`, statement A13
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 565.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): reuse is in-process only. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the check's allowlist (C2-22). The allowlist also names the A13 test and the check's fixtures (REV-11). Third attack: the allowlist narrowed to the refusal module (Astra X3-17).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -882,7 +882,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-74: `docs/system-design.md`, statement A15
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 567.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the health answer's 5 s bound equalled its checks' timeouts, so its test could not pass (reviewer C2-06, Astra X2-02); each check now has 4.5 s. Third attack: the checks run at once and own their cleanup; a database stall test (Astra X3-16).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -916,7 +916,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-76: `docs/system-design.md`, statement A19
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 571.
 - **Why, and who found it:** The clock is `web/server/clock.ts`, one instance passed to core, the session and health (reviewer C3-06, Astra X3-10, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -933,7 +933,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-77: `docs/system-design.md`, statement A23
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 575.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the database only in `core/db/`, reached only through `core`. Third attack: the tests’ own database harness and the migration configuration as named pairs; a path-resolving rule (reviewer C3-04, Astra X3-11, X3-12).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -950,7 +950,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-78: `docs/system-design.md`, statement A24
 
-- **Commits that changed it since the approval:** `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 576.
 - **Why, and who found it:** The host block aborts foreign origins before a request leaves, in the common fixture only (Astra X3-19, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -967,7 +967,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-79: `docs/system-design.md`, statement A25
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/system-design.md` line 577.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: "about 6 s" did not follow from the pool's timeouts (reviewer C2-06, Astra X2-02). Third attack: each query's timeout is the time left before a 4 s deadline, so a slow working query is not refused at 1.5 s (Astra X3-15); `cancelTimeout`, no waiting for the rollback, the connection destroyed (Astra X3-13); a lost commit acknowledgement kept as legacy has it (Astra X3-14). The trade: a query slower than the whole 4 s deadline is now refused, where legacy waits up to 30 s (section 11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1001,7 +1001,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-81: `docs/system-design.md`, statement A29
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** new, `docs/system-design.md` line 581.
 - **Why, and who found it:** Not a rule: the row records that A29 to A32 are not used, because the withdrawn separate-API proposal and DR-11's alternatives used those numbers (reviewer C3-15).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1010,7 +1010,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-82: `docs/system-design.md`, statement A33
 
-- **Commits that changed it since the approval:** this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `64e2e2b`.
 - **Now:** new, `docs/system-design.md` line 582.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): new, the boundary of the shared rules. Made exact by the fifth consistency review (REV-11) and the third attack (reviewer C3-01 to C3-05, C3-08, C3-12, C3-13; Astra X3-01 to X3-03, X3-07, X3-08): a path-resolving lint rule, no dynamic import, one instance, an opaque handle, input checked by core itself, texts by operation.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1159,7 +1159,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-93: `docs/decisions/DR-11-shared-rules.md`
 
-- **Commits that changed it since the approval:** `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `7666964`, `64e2e2b`.
 - **Now:** new, `docs/decisions/DR-11-shared-rules.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): new record, `not reviewed by the operator`, replacing the withdrawn `DR-11-separate-api.md`; the same alternatives, attack and spike as its appendix. Third attack: the decision and summary say what the rules serve and who reuses them (reviewer C3-09, Astra X3-24), and state the lint's cost (C3-16).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1168,7 +1168,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-94: `docs/decisions/README.md`
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, `64e2e2b`.
 - **Now:** `docs/decisions/README.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): DR-11 added to the index, with a line for its withdrawn version, a separate API (reviewer C3-17).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1228,7 +1228,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-98: `docs/quality-requirements.md`, QR-12
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, `64e2e2b`.
 - **Now:** `docs/quality-requirements.md` line 43.
 - **Why, and who found it:** Test titles: the IPv4-mapped test (reviewer C2-08), the renamed spellings test and the two-peer test of A9, and the direct-core test of A33 (third attack; sixth consistency review, REV-13).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1245,7 +1245,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-99: `docs/quality-requirements.md`, QR-13
 
-- **Commits that changed it since the approval:** `b5a6860`, `7666964`, this commit ("Design: third attack on shared rules").
+- **Commits that changed it since the approval:** `b5a6860`, `7666964`, `64e2e2b`.
 - **Now:** `docs/quality-requirements.md` line 44.
 - **Why, and who found it:** Test titles: the spellings and two-peer tests of A9 and the direct-core test of A33 (third attack; sixth consistency review, REV-13).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
