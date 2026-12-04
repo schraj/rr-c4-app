@@ -692,8 +692,7 @@
               "role": "Visitor",
               "want": "see the staff (Kerberos) sign-in option only where it applies",
               "acceptance_criteria": [
-                "Above the box, \"If you have a Kerberos ID, click here to login.\" and \"OR\" are shown, except when the requested page is an applicant page (return address containing \"/applicant/\", any case).",
-                "Following it sends the visitor to the campus sign-on (Kerberos distributed authentication or CAS, by configuration); a return address in the staff (/Authorized/) or review (/Review/) areas goes there directly without showing the form."
+                "Above the box, \"If you have a Kerberos ID, click here to login.\" and \"OR\" are shown, except when the requested page is an applicant page (return address containing \"/applicant/\", any case). (Where the link leads is part of S-09.01.01.)"
               ],
               "evidence": [
                 {
@@ -811,7 +810,7 @@
               "acceptance_criteria": [
                 "The header shows \"Welcome: View Login Options\" with a menu: \"Sign In (Existing Users)\", \"Create Account (New Applicants)\", \"In Progress Applications\", \"View Positions\", \"Admin Functions\".",
                 "\"Sign In (Existing Users)\" leads to the sign-in page without a return address; \"Create Account (New Applicants)\" to account creation.",
-                "\"In Progress Applications\" leads to sign-in (with that page as return address); \"Admin Functions\" leads to the campus sign-on (CAS)."
+                "\"In Progress Applications\" leads to sign-in, with that page as return address. (Where \"Admin Functions\" leads is part of S-09.01.01.)"
               ],
               "evidence": [
                 {
@@ -872,7 +871,7 @@
               "want": "choose where to go from the home page",
               "acceptance_criteria": [
                 "The home page shows the same three image links to everyone: \"View Positions\", \"Admin Functions\" and \"Committee Review\".",
-                "\"View Positions\" opens the public position list; \"Admin Functions\" and \"Committee Review\" require a staff sign-in through the campus sign-on.",
+                "\"View Positions\" opens the public position list. (Where \"Admin Functions\" and \"Committee Review\" lead is part of S-09.01.01.)",
                 "No sign-in, create-account or in-progress link is shown on the home page itself (they exist but are hidden)."
               ],
               "evidence": [
@@ -7405,6 +7404,7 @@
               "acceptance_criteria": [
                 "Opening a staff page (path containing \"/authorized/\") or a committee review page (\"/review/\") without being signed in leads, via the sign-in page, straight to the campus CAS sign-on with the page as return address.",
                 "On the sign-in page, \"If you have a Kerberos ID, click here to login.\" leads to the same CAS sign-on.",
+                "The header menu's \"Admin Functions\" and the home page's \"Admin Functions\" and \"Committee Review\" images lead into the staff and review areas, and so to the campus sign-on as above.",
                 "Someone already signed in (with any identity, including an applicant) is not sent to CAS; they see the ordinary sign-in form instead, and the Kerberos link does nothing."
               ],
               "evidence": [
@@ -7419,6 +7419,14 @@
                 {
                   "kind": "code",
                   "ref": "RecruitmentWeb/Review/Index.aspx.cs:19-24@31ee882"
+                },
+                {
+                  "kind": "code",
+                  "ref": "RecruitmentWeb/MasterPage.master:116-152@31ee882"
+                },
+                {
+                  "kind": "code",
+                  "ref": "RecruitmentWeb/Default.aspx:4-14@31ee882"
                 }
               ],
               "confidence": "medium",
@@ -9322,6 +9330,33 @@
       ],
       "assumption": "Keep as is when template e-mails are built; nothing to log in the slice.",
       "applicant": false
+    },
+    {
+      "id": "Q-36",
+      "question": "When a security answer is checked (password reset), which differences between the stored and the typed answer should be ignored?",
+      "context": "Legacy stores the answer in clear text and compares it in the database with IF @Answer <> @PasswordAnswer under the server's default collation (inferred case- and accent-sensitive rules of SQL_Latin1_General_CP1_CI_AS: letter case and trailing spaces ignored; width, kana and some special letters compared by collation rules). The new application stores the answer only as a hash (bug B-18), so the comparison rule must be chosen before the first answer is stored: answers stored under one rule cannot be re-checked under another. Password reset itself is not built in this slice.",
+      "options": [
+        "Ignore letter case and surrounding spaces only (trim, then upper-case in an invariant way)",
+        "Also ignore Unicode compatibility differences (NFKC normalisation before upper-casing)",
+        "Compare exactly as typed"
+      ],
+      "priority": "medium",
+      "evidence": [
+        {
+          "kind": "db",
+          "ref": "db:CreateScheema.sql#dbo.usp_ResetPassword"
+        },
+        {
+          "kind": "code",
+          "ref": "Recruitment.Providers/CAESDOMembershipProvider.cs:332-361@31ee882"
+        }
+      ],
+      "blocks": [
+        "S-01.01.07",
+        "S-01.05.02"
+      ],
+      "assumption": "Trim, then upper-case in an invariant way (letter case and surrounding spaces ignored, as legacy's case-insensitive comparison does for ordinary text); other differences count.",
+      "applicant": true
     }
   ],
   "suspected_bugs": [
