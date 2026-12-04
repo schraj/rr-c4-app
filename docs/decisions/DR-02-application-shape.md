@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The application is Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser, and every form is a full-page post (`reloadDocument`) to a server action that checks the input again.
+The front, `web/`, is Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser, and every form is a full-page post (`reloadDocument`) to a server action that checks the input again and calls the API (DR-11) for the rule itself.
 
 ## Summary
 
@@ -12,7 +12,7 @@ The application is Express 5 serving React Router 8 in framework mode. Pages are
 - After a refusal, the page comes back with the typed user name, as on legacy. The password is never sent back.
 - **Spike (`spike/dr-02-shape`):** a strict content security policy with a per-request nonce gives no violations; a forged `Host` never reaches a redirect; a limiter in the action also counts posts to `.data` addresses; a click before the page has loaded gives the same result as one after (50 of 50, no retries).
 - **Cost:** pages follow React Router's conventions, which have changed with each major version (Remix 2, then 7, then 8).
-- Three rules must be kept, held by A6, A9 and A10: the limiter sits in the actions; no origin comes from `request.url`; the nonce reaches every inline script.
+- Three rules must be kept, held by A6, A9 and A10: every post of a form reaches the limiter (in the API since DR-11, through the one call each action makes); no origin comes from `request.url`; the nonce reaches every inline script.
 - **Rejected:** server rendering wired by hand with `renderToString`. It behaves the same for users, but hand-writes what a maintained library provides.
 - **Rejected:** a single-page app with a JSON API. Nothing works without script (a regression legacy does not have), unknown paths answer 200, and focus and page titles must be managed by hand.
 - **Spike 2:** the browser-side form checks are a classic script outside React, so a click before hydration gives legacy's result: "*", nothing posted, password kept (SPK-03).
@@ -26,7 +26,7 @@ Walkthrough 1, steps 4–5 and 8 (the two forms); glossary entry "Error page".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-02-a: As legacy, server-rendered pages with plain HTML forms
 
@@ -489,3 +489,4 @@ This holds under these conditions:
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
+- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.

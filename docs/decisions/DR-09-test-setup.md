@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Specs set up data on the new application through test-only routes under `/__test/`, which exist only when `TEST_ROUTES_ENABLED` is `true`. The common test fixture clears the attempt counters before every test.
+Specs set up data on the new application through test-only routes under `/__test/` on the API (DR-11), which exist only when `TEST_ROUTES_ENABLED` is `true` and, like every API route, need the service key. The common test fixture clears the attempt counters before every test.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Glossary entries "Parity", "Spec, driver".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-09-a: As legacy, no test-only routes; specs set up data through the new application's own pages
 
@@ -258,3 +258,4 @@ Reasons: it is the only means the brief names; it keeps setup off the S-01.01 UI
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
+- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.

@@ -4,12 +4,12 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-A sign-in is a sealed cookie made by `iron-session`, with no session store, lasting 120 minutes from its last renewal; a request renews it only after 60 minutes, signing out never does, and "Remember me" makes the cookie persistent.
+A sign-in is a ticket sealed by `iron-session` in the API (DR-11), with no session store, which the front keeps in its cookie without being able to read it; it lasts 120 minutes from its last renewal, a request renews it only after 60 minutes, signing out (the front clearing its cookie) never does, and "Remember me" makes the cookie persistent.
 
 ## Summary
 
-- **Chosen:** a sealed cookie through one maintained library. There is no table and no read per request. It behaves like legacy's forms ticket, including the half-lifetime renewal (QR-01, QR-02). Several browsers can be signed in at once, and signing out ends only the browser that signs out (QR-03).
-- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference; nor is a renewal of a sign-in over 60 minutes old that was already in flight when the user signed out. The cookie is `Secure`, so the application must be served over HTTPS or on `localhost`, and changing the secret signs everyone out. Password change and reset (not built) will need a version number on the account to end other sign-ins. Three functions own all session handling (`signIn`, `signOut`, `currentUser`, statement A7), so a later move to server sessions changes one module.
+- **Chosen:** a sealed cookie through one maintained library. There is no table and no database read per request (one call to the API per page with a cookie, DR-11). It behaves like legacy's forms ticket, including the half-lifetime renewal (QR-01, QR-02). Several browsers can be signed in at once, and signing out ends only the browser that signs out (QR-03).
+- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference; nor is a renewal of a sign-in over 60 minutes old that was already in flight when the user signed out. The cookie is `Secure`, so the application must be served over HTTPS or on `localhost`, and changing the secret signs everyone out. Password change and reset (not built) will need a version number on the account to end other sign-ins. Sealing lives in one API module and the cookie in one front module (statement A7), so a later move to server sessions changes those two.
 - **Rejected:**
   - Server sessions in SQL Server. No maintained SQL Server store fits, so it means a hand-written store, more code, and a database read per request that nothing asks for.
   - JSON Web Tokens with refresh tokens. 250–350 lines, two cookies, and an expiry behaviour that matches neither legacy nor QR-01.
@@ -23,7 +23,7 @@ Walkthrough 1, steps 7–9 (sign out, then sign in again); glossary entries "Sig
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-03-a — As legacy: a self-contained, signed and encrypted cookie ticket
 
@@ -277,3 +277,4 @@ c should be rejected on economy in every case.
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
+- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.

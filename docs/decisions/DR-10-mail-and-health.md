@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-The mail connection uses Nodemailer over SMTP with TLS required by default, the relay's certificate checked, and authentication forced when credentials are set. `/health` reports healthy only when the database and the mail connection both answer, and the application starts while either is down.
+The mail connection uses Nodemailer over SMTP with TLS required by default, the relay's certificate checked, and authentication forced when credentials are set. The API's `/v1/health` reports healthy only when the database and the mail connection both answer, the front's `/health` only when the API's does, and both start while any of them is down.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Glossary entries "Mail catcher", "Security floor".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
 
 ### DR-10-a: As legacy — SMTP settings without TLS enforcement; no health check
 
@@ -389,3 +389,4 @@ Not tested: smtp4dev's auto-generated certificate; a query that hangs mid-reques
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
+- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.
