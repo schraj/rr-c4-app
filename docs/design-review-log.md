@@ -93,3 +93,9 @@ The approval asks for a change, so under the design gate the change is made and 
 - **Requirements:** S-01.04.03 crit. 1 and S-09.01.01 crit. 3 now say "controls" (image buttons on legacy) instead of "image links" (record REV-15); `docs/requirements.html` was regenerated.
 - **Reviews:** three consistency reviews (records REV-14, REV-16 and REV-17: 25, 18 and 24 items, all applied), and a fourth attack by both reviewers (`docs/design-attack.md`, round 4: 45 findings, 42 adopted, 1 adopted in part, 2 decided by your answer on #425). Astra's first attempt stopped on a usage limit; its one retry completed (`docs/second-reviewer-log.md`).
 - Every change after your approval of `86f92c5` is an entry in part 2 of `docs/design-changes.md`; the entries of this round are those whose commits name this commit.
+
+## Round 5: approving review of 2026-12-04 (state: approved)
+
+Reviewed at commit `f7b0398`, at 22:59:48 UTC (review 6198055470). The review has no body and no comments. Quoted in full: *(empty)*.
+
+The last commit on this pull request that changes `docs/system-design.md` or `docs/decisions/` is `a912b43`, so this approval is newer than the last change to the design and covers the whole of it, DR-11 and DR-12 included. This entry is the only change after it; the pull request is merged with it. The status lines of DR-11 and DR-12 still say they await the operator's review: they are brought up to date after the merge, in their own pull request, with entries in `docs/design-changes.md`, so that no commit here changes a decision record after the approval.
