@@ -15,6 +15,7 @@ The application is Express 5 serving React Router 8 in framework mode. Pages are
 - Three rules must be kept, held by A6, A9 and A10: the limiter sits in the actions; no origin comes from `request.url`; the nonce reaches every inline script.
 - **Rejected:** server rendering wired by hand with `renderToString`. It behaves the same for users, but hand-writes what a maintained library provides.
 - **Rejected:** a single-page app with a JSON API. Nothing works without script (a regression legacy does not have), unknown paths answer 200, and focus and page titles must be managed by hand.
+- **Spike 2:** the browser-side form checks are a classic script outside React, so a click before hydration gives legacy's result: "*", nothing posted, password kept (SPK-03).
 - **Revisit if:** React Router drops server rendering in Express, or the operator reads "React in front" as a client-rendered app.
 
 ## Read first in the briefing
@@ -179,7 +180,7 @@ Build the pages as React Router framework-mode route modules (the successor of R
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-02: application shape and server framework
 
@@ -396,6 +397,95 @@ Conditions the design should carry:
 - Every form repeats its validation on the server and re-renders the typed values (no HTML `required`; `noValidate`). The pre-hydration path is then the same as the no-JavaScript path and gives the same result.
 - Whether the password field is re-filled after a server-side refusal must follow legacy, which has to be checked there. Do not take the spike's echo as given.
 
+## Appendix D: spike report
+
+The spike's report as written by its subagent (branch named inside; never merged). It is shared by the records it bears on: DR-02.
+
+### Spike DR-02 follow-up: form checks that do not depend on hydration
+
+Branch `spike/dr-02-early-checks` of `schraj/rr-c4-app`, head `bbda7ae`. It branches from `spike/dr-02-shape` at `6ed6922` and is not merged, with no pull request. Every change is under `spike/`. Run on 2026-12-04 (UTC), on the local machine only. No remote application was contacted. Browsers were launched with `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1`, and the fixture fails a test on any foreign request. Every run used `retries: 0` (config and CLI) and `workers: 1`. Time used: about 1 hour of the 3-hour limit.
+
+#### Question
+
+The reviewer's finding was this. A click before hydration makes a native document POST. The real server never sends a password back, so that click empties the password, while a click after hydration shows "*" and keeps it. The question: can the browser-side checks be made independent of React hydration, so that a click at any moment after the form is visible gives the client-check result?
+
+#### Versions
+
+These are the same as in `spike-dr02.md`: react-router, @react-router/* 8.5.3; express 5.3.0; react and react-dom 19.3.1; vite 8.4.1; @playwright/test 1.65.2 (Chromium build 1255); Node 26.13.0. Only Chromium was used.
+
+#### What was built (`spike/rr`, `spike/tests`)
+
+- **`public/form-checks.js`** (the proposed mechanism). This is a classic external script: no `type=module`, `defer` or `async`. It is placed right after the `</form>` in the server-rendered markup as `<script src="/form-checks.js" nonce=…>`. It finds the form through `document.currentScript.previousElementSibling` and attaches a `submit` listener to it. Two checks are driven by the markup:
+  - `data-required="<marker id>"`: the field is required, and a value of only whitespace counts as empty (`value.trim() === ""`).
+  - `data-match="<other id>" data-match-marker="<marker id>"`: when this field is not empty, it must equal the other field ("Confirm Password" against "Password").
+
+  When a check fails, the script calls `preventDefault()` and sets `data-shown` on the marker `<span class="req">*</span>`. When the check passes, it removes `data-shown`.
+- **`public/form-checks.css`** (external, since `style-src 'self'`): `.req{visibility:hidden}` and `.req[data-shown]{visibility:visible}`. The markers are always present in the markup and hidden until shown, as ASP.NET validators render them. Tests check visibility, not text.
+- **`public/form-checks-delegated.js`**: a variant added after a bite check (below). It has one `submit` listener on `document` in the capture phase and is guarded against double registration. It handles any form that contains `data-required` or `data-match` fields. The checks are identical.
+- **`app/routes/login-early.tsx`** (`/login-early.aspx`): `<Form method="post" reloadDocument noValidate>` with no React `onSubmit`. The action calls the limiter first and then repeats the checks on the server (whitespace counts as empty). On a refusal it re-renders with the marker's `data-shown` set through React props and the user name echoed. **The password field is always rendered empty and the password is never sent back.** The loader returns the nonce so that the `<script>` can carry it (`suppressHydrationWarning`). It also has two bite switches, `SPIKE_NO_FORM_CHECKS` and `SPIKE_BREAK_HYDRATION`, and `SPIKE_CHECKS_SCRIPT=delegated` picks the variant script.
+- **`app/routes/create-early.tsx`** (`/create-early.aspx`): E-mail, Password, Confirm Password, a required marker on each, and a compare message. It uses the same script.
+- **`app/entry.client.tsx`** (new; the spike previously used the default entry): `hydrateRoot` with a `HydrationFlag` component whose effect sets `window.__hydrated = true`. It also passes `onRecoverableError`, `onUncaughtError` and `onCaughtError`, which `console.error`, so the fixture catches hydration errors.
+- The existing strict CSP in `server.js` is unchanged: a per-request nonce, `script-src 'self' 'nonce-…'`, no `'unsafe-inline'`, and `style-src 'self'`.
+- **`tests/early.config.ts`, `tests/early.spec.ts`**: tests a–f. The fixture `fixtures.ts` is unchanged and fails on console errors, page errors, CSP `securitypolicyviolation` events and foreign requests. Holding module scripts is done with `page.route(/\/assets\/.*\.js$/)`: the request is held, not aborted, until the test calls `release()` or 10 s pass. `/form-checks.js` is not matched. A capture-phase click listener from `addInitScript` records `window.__hydrated` at each click. POSTs are recorded from `page.on("request")`, both document navigations and `.data`.
+
+#### Commands
+
+```
+cd spike/rr && npm ci && npx react-router build
+# server: started as a background shell that wrote its own PID ($$) to spike/server.pid, then
+#   NODE_ENV=production PORT=3111 exec node server.js         (variants add SPIKE_* env)
+# stopped each time with: kill $(cat spike/server.pid)   — PIDs 5392, 7390, 7470, 7621, 7696, 9661, 11401
+cd spike/tests && npm ci
+PLAYWRIGHT_JSON_OUTPUT_NAME=runs/<name>.json npx playwright test -c early.config.ts \
+  --repeat-each=<n> --retries=0 --workers=1 -g "<test>" --reporter=json
+# throttled: CPU_THROTTLE=6 (CDP Emulation.setCPUThrottlingRate)
+python3 summarize.py runs/<name>.json
+```
+The JSON reports are committed under `spike/tests/runs/`.
+
+#### Results (JSON reporter `stats`: expected / unexpected / flaky)
+
+The final build was used for both script variants.
+
+| Test | Runs | Per-form `form-checks.js` | Delegated variant | Path recorded in every run |
+|---|---|---|---|---|
+| a. early click (modules held, `commit`), user name empty | 50 | 50 / 0 / 0 | 50 / 0 / 0 | hydrated at click = false; no POST; `*` shown; password kept; still so after hydration; no console errors |
+| a. same, CPU ×6 | 50 | 50 / 0 / 0 | 50 / 0 / 0 | same |
+| b. click after hydration | 50 | 50 / 0 / 0 | 50 / 0 / 0 | hydrated at click = true; no POST; `*` shown; password kept |
+| c. early `*`, then fill user name and click again before hydration | 20 | 20 / 0 / 0 | 20 / 0 / 0 | clicks [false, false]; exactly one document POST, no `.data`; server answer: failure text, user name kept, password empty |
+| d. JavaScript off, user name empty | 10 | 10 / 0 / 0 | 10 / 0 / 0 | one document POST; answer shows `*` (user name only) and an empty password |
+| e. control: existing React `onSubmit` route `/login-doc.aspx`, early click | 10 | 10 / 0 / 0 | 10 / 0 / 0 | hydrated at click = false; **native document POST** (the old behaviour) |
+| f. creation form, early click, password "   " and confirm "other" | 20 | 20 / 0 / 0 | 20 / 0 / 0 | the Password `*` (spaces count as empty) and the compare message shown; no POST; still shown after hydration |
+
+The same per-form counts were also obtained in an earlier full pass on the build before the bite switches were added: a 50, a×6 50, b 50, c 20, d 10, e 10, f 20, all with 0 unexpected and 0 flaky. That pass's JSON was overwritten by the final pass.
+
+#### Bite checks (one run each, server restarted with a switch)
+
+- `SPIKE_NO_FORM_CHECKS=1` (script tag omitted): **a and b both fail**, `#Password` expected "s3cret-typed", received "". A native POST happened and the server emptied the password. The tests therefore detect a missing script, and nothing else in the page prevents the post.
+- `SPIKE_BREAK_NONCE=1`: a fails. It times out waiting for hydration, with 5 CSP inline-script violations reported by the fixture. Note that the early `*` assertions passed before the timeout. `form-checks.js` is external and same-origin, so `script-src 'self'` allows it whether or not its nonce is right. The nonce on it is harmless but not what authorises it.
+- `SPIKE_BREAK_HYDRATION=1` (a text node differs between server and client, so React error #418 occurs and React falls back to client rendering the root):
+  - **Per-form script:** a fails (after hydration the `*` is hidden again; React replaced the form's DOM) and b fails (password received ""). The listener was attached to the old `<form>` element, React's re-render discarded that element, and the click posted natively. In both, the fixture also reported `console: recoverable: Error: Minified React error #418`.
+  - **Delegated script:** a still loses the early `*` when React replaces the DOM. b behaves correctly (`*` shown, no POST). Each test failed only on the #418 console error the fixture records.
+
+#### What did not work / limits
+
+- After a hydration failure, React's client re-render replaces the form's DOM. That **discards a listener attached to the form**, and with either variant it clears marker state and typed values set before hydration. The delegated variant keeps the checks working for later clicks. Either way the fixture's console check fails the test, so a hydration error cannot pass unnoticed.
+- `nohup` failed under the harness ("can't detach from console") and the first server died immediately. Servers were then run as harness background tasks that recorded their own PID.
+- There remains a window while the HTML is still parsing: the button can be painted before the parser-blocking `form-checks.js` has run. That is the same kind of window legacy WebForms has. It was not hit in any run, since locally the script loads in milliseconds, and no test forces it. The delegated variant can close it completely if it is loaded in `<head>` instead of after the form, but that was not built or tested.
+- Only Chromium was used. In test d no init scripts run (JavaScript is off), so its CSP check relies on there being no script at all.
+- `/create-early.aspx`'s action is a stub. Test f exercises only the browser-side checks.
+
+#### Conclusion
+
+**Yes.** In all 210 runs per variant (a 50, a ×6 50, b 50, c 20, d 10, e 10, f 20; 0 unexpected, 0 flaky), a classic external `/form-checks.js` placed right after the server-rendered `<form>` gave the client-check result whether the click came before hydration or after it. The form is `<Form reloadDocument noValidate>` with no React `onSubmit`, and the markers are shown through a `data-shown` attribute plus CSS. Before and after hydration alike, the click showed "*", posted nothing and kept the password, and hydration then kept that state without errors. The control (e) confirms that the React `onSubmit` route still posts natively in the same conditions.
+
+This holds under these conditions:
+1. The script is classic and parser-blocking and is served from `'self'`, so the strict CSP stays unchanged.
+2. React never renders the attribute the script sets on the GET page, and the inputs are uncontrolled (`defaultValue`, never a value for the password).
+3. The server repeats every check and never re-fills the password. The no-JavaScript and still-parsing paths then give the server result: "*" shown and the password empty, as in d.
+4. Hydration must not fail. On a mismatch React replaces the DOM: marks and typed values set before hydration are lost, and a per-form listener dies with its form. I recommend the **document-delegated variant**, which kept working after the bite with forced mismatch, together with a test fixture that fails on any recoverable or hydration error, as this one does.
+
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

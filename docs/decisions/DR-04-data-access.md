@@ -221,7 +221,7 @@ None caused by the data layer:
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-04 (data access and migrations)
 

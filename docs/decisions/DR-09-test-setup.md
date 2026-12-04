@@ -10,7 +10,7 @@ Specs set up data on the new application through test-only routes under `/__test
 
 - **Chosen:** two setup routes, `/__test/accounts` and `/__test/limits/reset`, used by the driver's `givenApplicantAccount` and `givenFreshLimits` actions.
 - Setup does not depend on the account-creation page a spec may be testing. This is the parity contract's second-preferred means, and the one the run brief names.
-- Clearing the counters before every test keeps the floor limits from tripping on the suite's own sign-ins. Legacy needs nothing for this.
+- Clearing the counters before every test keeps the floor limits from tripping on the suite's own sign-ins. It is deterministic only with one worker, so the suite runs with `workers: 1`, checked by the spec lint. Legacy needs nothing for this.
 - **Cost:** while switched on, the routes bypass two floor limits. A12 holds that they are off by default, with a test and a CI check that only the test jobs set the switch.
 - **Rejected:** setup through the new application's pages (it depends on the story under test, and the limits trip partway through a run); writing to the database from the test runner (it repeats the creation logic and cannot clear in-memory counters).
 - **Revisit if:** the operator rejects any route that can bypass a floor limit.
@@ -164,7 +164,7 @@ None. This decision is test infrastructure: the application a user reaches is id
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-09: how parity specs set up data on the new application
 
@@ -257,3 +257,4 @@ Reasons: it is the only means the brief names; it keeps setup off the S-01.01 UI
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

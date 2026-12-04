@@ -9,8 +9,8 @@ Applicant accounts are kept in the new application's own tables. The e-mail is t
 ## Summary
 
 - **Chosen:** our own schema, shaped like legacy's three tables. The profile is created blank, and its required text columns hold empty strings, as legacy's do. The e-mail limit is legacy's own provider limit of 128, so nothing legacy refuses becomes accepted.
-- **Hashes:** argon2id with the library's defaults. The spike measured about 22 ms per hash or verify, and 20 at once took about 300 ms.
-- **Cost:** hashing the security answer fixes, for good, how a typed answer will be compared when password reset is built. Question Q-36 (#414) asks the owner now.
+- **Hashes:** argon2id with the library's defaults, each stored with a version prefix (`v1:`). The spike measured about 22 ms per hash or verify, and 20 at once took about 300 ms.
+- **Cost:** hashing the security answer fixes, for good, how a typed answer will be compared when password reset is built. Question Q-36 (#414) asks the owner now, and the spike `spike/dr-01-answer-compare` checks the comparison against legacy's before the first answer is stored.
 - Lengths are checked in code, counted as JavaScript string length (UTF-16 units, as legacy counts them). The database refuses anything longer with error 2628 and never truncates (spike).
 - **Rejected:** copying legacy's tables. The 50-character e-mail cuts addresses and locks the user out (B-02), answers are stored in clear (B-18), and SHA-1 is not a slow hash. That fails QR-06, QR-08 and the defects rule.
 - **Rejected:** bcrypt. It works, but it is the second choice when argon2id is available, and it needs a hand-written pre-hash for its 72-byte limit.
@@ -231,7 +231,7 @@ Use our own three tables, shaped like legacy's: account, account event, blank pr
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-01: the account store
 
@@ -492,3 +492,4 @@ Not tested: smtp4dev's auto-generated certificate; a query that hangs mid-reques
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

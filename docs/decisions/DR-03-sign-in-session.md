@@ -9,7 +9,7 @@ A sign-in is a sealed cookie made by `iron-session`, with no session store, last
 ## Summary
 
 - **Chosen:** a sealed cookie through one maintained library. There is no table and no read per request. It behaves like legacy's forms ticket, including the half-lifetime renewal (QR-01, QR-02). Several browsers can be signed in at once, and signing out ends only the browser that signs out (QR-03).
-- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference. Password change and reset (not built) will need a version number on the account to end other sign-ins. Three functions own all session handling (`signIn`, `signOut`, `currentUser`, statement A7), so a later move to server sessions changes one module.
+- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference; nor is a renewal of a sign-in over 60 minutes old that was already in flight when the user signed out. The cookie is `Secure`, so the application must be served over HTTPS or on `localhost`, and changing the secret signs everyone out. Password change and reset (not built) will need a version number on the account to end other sign-ins. Three functions own all session handling (`signIn`, `signOut`, `currentUser`, statement A7), so a later move to server sessions changes one module.
 - **Rejected:**
   - Server sessions in SQL Server. No maintained SQL Server store fits, so it means a hand-written store, more code, and a database read per request that nothing asks for.
   - JSON Web Tokens with refresh tokens. 250–350 lines, two cookies, and an expiry behaviour that matches neither legacy nor QR-01.
@@ -176,7 +176,7 @@ A sign-in issues a signed access token (JWT, 5 minutes) and an opaque refresh to
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-03: sign-in session mechanism
 
@@ -276,3 +276,4 @@ c should be rejected on economy in every case.
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

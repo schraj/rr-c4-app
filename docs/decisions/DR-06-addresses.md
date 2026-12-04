@@ -11,16 +11,16 @@ The new application answers at legacy's addresses and reads the return address f
 - **Chosen:** legacy's paths and parameter. Links legacy's own pages emit (for example `ReturnURL` links) keep working, and the address bar shows what it showed before. No regression is added.
 - **Cost:**
   - `.aspx` paths in a Node application look odd to a newcomer. The README explains why.
-  - The return-address check resolves the value against the site root, as legacy does, so `Default.aspx` leads to `/Default.aspx`. It refuses every off-site, scheme, backslash and control-character form. Legacy sends those home too (OBS-08).
+  - The return-address check resolves the value against the site's configured origin (`PUBLIC_BASE_URL`), against the path of the page that received it, as legacy does: `Default.aspx` leads to `/Default.aspx` from sign-in and `/Login/Default.aspx` from creation (OBS-13), and an absolute address to this site is followed (OBS-11). It refuses every off-site, scheme, backslash and control-character form, as legacy does (OBS-08), and checks the final `Location`.
 - **Rejected:**
   - New paths with permanent redirects from the old ones. The address bar would differ and the parameter would be renamed, which is a regression with no allowed kind, and alias code would be needed for nothing a user asked.
   - New paths without redirects. This would also break the sign-in links legacy's own pages send.
-- **Specs never compare addresses.** They read the page a user lands on, as the parity contract requires.
+- **Specs never compare addresses.** They read the page a user lands on, as the parity contract requires; a followed return address is shown with `/Error.aspx?reason=<x>`, which both applications have.
 - **Revisit if:** the operator rules that address-bar paths are not observable behaviour.
 
 ## Read first in the briefing
 
-Walkthrough 1, steps 4 and 8–9 (`ReturnURL` from a position page; signing in with a return address); glossary entry "Return address".
+Walkthrough 1, step 4 (`ReturnURL` from a position page, kept through account creation) and steps 8–9 (signing in); glossary entry "Return address".
 
 ---
 
@@ -191,7 +191,7 @@ The new application answers only on its own paths: `/` (home), `/sign-in`, `/cre
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-06: addresses (URLs) and the return address
 
@@ -291,3 +291,4 @@ Whichever alternative wins, the record must also state what happens with S-01.02
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

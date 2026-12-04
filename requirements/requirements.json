@@ -289,7 +289,12 @@
                 }
               ],
               "confidence": "high",
-              "scope": "in"
+              "scope": "in",
+              "related": {
+                "bugs": [
+                  "B-83"
+                ]
+              }
             },
             {
               "id": "S-01.01.07",
@@ -420,9 +425,9 @@
               "role": "Visitor",
               "want": "know what happens when the account is stored under a different e-mail than the one typed",
               "acceptance_criteria": [
-                "If the account was stored but cannot then be found by the e-mail as typed (e-mail over 50 characters, or with surrounding spaces), the visitor is sent to the error page \"An Error Has Occured Of Type: Authentication Error\", is not signed in, and no profile is created.",
+                "If the account was stored but cannot then be found by the e-mail as typed (e-mail over 50 characters, or with leading spaces), the visitor is sent to the error page \"An Error Has Occured Of Type: Authentication Error\", is not signed in, and no profile is created.",
                 "With an e-mail over 50 characters, the account is stored under its first 50 characters; signing in later with the full address reaches the home page, but every applicant page signs the user out and asks for sign-in again; signing in with the first 50 characters works.",
-                "With spaces around the e-mail (or the password), the account is stored trimmed; signing in with the trimmed values works fully; signing in with the padded e-mail reaches the home page but applicant pages ask for sign-in again.",
+                "With leading spaces before the e-mail (or spaces around the password), the account is stored trimmed; signing in with the trimmed values works fully; signing in with the leading spaces reaches the home page but applicant pages ask for sign-in again. Trailing spaces after the e-mail alone are harmless: creation and sign-in work fully.",
                 "Such an account has no applicant profile."
               ],
               "evidence": [
@@ -437,6 +442,10 @@
                 {
                   "kind": "db",
                   "ref": "db:CreateScheema.sql#dbo.usp_InsertAccount"
+                },
+                {
+                  "kind": "system",
+                  "ref": "records/OBS-13-legacy-creation-return-and-padding.md"
                 }
               ],
               "confidence": "high",
@@ -445,7 +454,8 @@
                 "bugs": [
                   "B-02",
                   "B-03",
-                  "B-05"
+                  "B-05",
+                  "B-82"
                 ]
               }
             },
@@ -553,7 +563,12 @@
               ],
               "confidence": "high",
               "scope": "in",
-              "related": {}
+              "related": {
+                "bugs": [
+                  "B-82",
+                  "B-83"
+                ]
+              }
             },
             {
               "id": "S-01.02.03",
@@ -9407,7 +9422,7 @@
       "where": "Login/CreateUser.aspx; usp_InsertAccount, usp_getPasswordByUser",
       "behavior": "The provider accepts e-mails up to 128 characters, the column and procedure parameters are 50: the stored e-mail is the first 50 characters, the page ends on 'Authentication Error', no profile is made; signing in with the full address succeeds but every applicant page signs the user out; two long e-mails with the same first 50 characters collide ('already in use') and either one's sign-in reaches the same account.",
       "expected": "Either refuse addresses that cannot be stored or store them whole; the user must not be left with a half-made account that blocks applying. Severity medium: it needs an e-mail address longer than 50 characters (unusual input), though it then blocks account creation for that address.",
-      "severity": "high",
+      "severity": "medium",
       "evidence": [
         {
           "kind": "system",
@@ -9434,9 +9449,9 @@
     },
     {
       "id": "B-03",
-      "title": "E-mail or password with surrounding spaces leaves a half-made account",
+      "title": "E-mail with leading spaces leaves a half-made account",
       "where": "Login/CreateUser.aspx",
-      "behavior": "The provider trims e-mail and password and creates the account, but the page then looks the account up by the untrimmed e-mail, fails and shows 'Authentication Error'; no profile is created. Signing in later with the padded e-mail succeeds but applicant pages bounce to sign-in.",
+      "behavior": "The provider trims e-mail and password and creates the account, but the page then looks the account up by the untrimmed e-mail. With leading spaces the look-up fails (SQL Server's `=` ignores only trailing spaces), the page shows 'Authentication Error', and no profile is created. Signing in later with the e-mail with its leading spaces succeeds, but applicant pages bounce to sign-in. Trailing spaces alone are harmless (OBS-13).",
       "expected": "Creation trims consistently and completes (account, profile, signed in), or refuses.",
       "severity": "medium",
       "evidence": [
@@ -9451,9 +9466,13 @@
         {
           "kind": "code",
           "ref": "Recruitment.Providers/SecUtil.cs:62-87@31ee882"
+        },
+        {
+          "kind": "system",
+          "ref": "records/OBS-13-legacy-creation-return-and-padding.md"
         }
       ],
-      "reproduction": "Create an account with E-mail ' rr-c4-<prefix>-pad@example.com ' (leading and trailing space) and a valid password: the page ends on /Error.aspx?reason=auth. Sign in with the trimmed e-mail: works fully. Sign in with the padded e-mail: home page signed in, In Progress Applications returns to sign-in."
+      "reproduction": "Create an account with E-mail ' rr-c4-<prefix>-pad@example.com' (a leading space) and a valid password: the page ends on /Error.aspx?reason=auth. Sign in with the trimmed e-mail: works fully. Sign in with the leading space: home page signed in, In Progress Applications returns to sign-in. With trailing spaces only, creation and sign-in work fully (records/OBS-13-legacy-creation-return-and-padding.md)."
     },
     {
       "id": "B-04",
@@ -9518,7 +9537,7 @@
           "ref": "RecruitmentWeb/Web.Release.config:14-27@31ee882"
         }
       ],
-      "reproduction": "Submit any form field with text '<b' (e.g. the sign-in user name '<b>'): the framework's 'A potentially dangerous Request.Form value was detected' page with stack trace is shown (inferred; not run)."
+      "reproduction": "Submit any form field with text '<b' (e.g. the sign-in user name '<b>'): the framework's 'A potentially dangerous Request.Form value was detected' page with stack trace is shown (observed: records/OBS-08-legacy-return-address-edges-and-request-validation.md)."
     },
     {
       "id": "B-07",
@@ -9712,7 +9731,7 @@
           "ref": "RecruitmentWeb/Web.config:140@31ee882"
         }
       ],
-      "reproduction": "Create an account with e-mail 'a&amp;b@example.com': the header shows 'a&b@example.com' (entity interpreted) (inferred)."
+      "reproduction": "Create an account with e-mail 'a&amp;b@example.com': the header shows 'a&b@example.com' (entity interpreted) (observed: records/OBS-08-legacy-return-address-edges-and-request-validation.md)."
     },
     {
       "id": "B-17",
@@ -11288,6 +11307,44 @@
         }
       ],
       "reproduction": "Create an account with a 130-character password containing a symbol; sign out; sign in with the same e-mail and password: \"Your login attempt was not successful. Please try again.\" (observed: records/OBS-10-legacy-long-password.md)."
+    },
+    {
+      "id": "B-82",
+      "title": "A sign-in name padded past about 950 characters seems to succeed but does not sign in",
+      "where": "RecruitmentWeb/login.aspx (the ASP.NET Login control and forms authentication ticket)",
+      "behavior": "The sign-in name is checked after trimming, but the forms-authentication ticket carries the name as typed, spaces included. The ticket grows by about four characters per typed character, so for a typed name of about 950 characters or more the cookie is larger than a browser keeps and is dropped. The visitor is redirected as after a successful sign-in, with no message, but is not signed in.",
+      "expected": "Either the visitor is signed in, or told that the sign-in failed.",
+      "severity": "low",
+      "evidence": [
+        {
+          "kind": "system",
+          "ref": "records/OBS-12-legacy-padded-name-cookie-size.md"
+        },
+        {
+          "kind": "code",
+          "ref": "RecruitmentWeb/Web.config:93@31ee882"
+        }
+      ],
+      "reproduction": "Sign in with an existing account's e-mail followed by 1,000 spaces and the right password: the browser goes to /Default.aspx, and the header reads \"Welcome: View Login Options\" (observed: records/OBS-12-legacy-padded-name-cookie-size.md)."
+    },
+    {
+      "id": "B-83",
+      "title": "Sign-in and account creation accept form posts from any other site",
+      "where": "RecruitmentWeb/login.aspx, RecruitmentWeb/Login/CreateUser.aspx, RecruitmentWeb/Web.config (pages)",
+      "behavior": "The forms carry no anti-forgery token and the view state is not tied to the user (no ViewStateUserKey anywhere in RecruitmentWeb), so a page on another site can post the sign-in or creation form. A visitor can thus be signed in to an account the other site chose, and whatever they then enter in an application goes to that account.",
+      "expected": "Form posts from another site are refused.",
+      "severity": "medium",
+      "evidence": [
+        {
+          "kind": "code",
+          "ref": "RecruitmentWeb/Web.config:125@31ee882"
+        },
+        {
+          "kind": "code",
+          "ref": "RecruitmentWeb/Login/CreateUser.aspx.cs:19-31@31ee882"
+        }
+      ],
+      "reproduction": "From a page with no origin (for example one a test writes itself), post the sign-in form of /login.aspx with view state and event-validation fields fetched beforehand and an existing account's e-mail and password: the visitor is signed in (inferred from the code by the design reviewer; to be pinned in the parity specs)."
     }
   ],
   "discrepancies": [

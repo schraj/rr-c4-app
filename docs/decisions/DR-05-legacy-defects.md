@@ -4,7 +4,7 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Only the legacy defects the defects rule allows are fixed (those that lose, corrupt or expose data, or block the user). Every other behaviour a user can see is kept, even where it looks wrong.
+The defects rule is the brief's. This record holds the judgments made under it: which legacy defects lose, corrupt or expose data, or block the user, and so are fixed, under which kind; every other behaviour a user can see is kept, even where it looks wrong.
 
 ## Summary
 
@@ -12,11 +12,11 @@ Only the legacy defects the defects rule allows are fixed (those that lose, corr
   - B-02, e-mails cut at 50. The limit becomes 128, pinned at creation, at prefix sign-in and in the duplicate check (OBS-09).
   - B-03, surrounding spaces. Trimmed for look-up and storage, but not in the header name.
   - B-06, stack traces shown to all (OBS-08).
-  - B-81, a password over 128 characters that never signs in. Sign-in accepts any password creation accepted (OBS-10).
+  - B-81, a password over 128 characters that never signs in (OBS-10); B-82, a padded name too long for legacy's cookie (OBS-12); B-83, forms another site can post (refused by origin).
 - **Fixed as `unobservable-fix`:** B-05, an account without a profile (one transaction); B-18, answers stored in clear (hashed).
-- **Kept:** entities decoded in the header (B-16), no e-mail format check, the symbol rule for non-Latin letters (B-11), legacy's refusal of markup-like input (query strings too), and the name shown as typed.
+- **Kept:** entities decoded in the header (B-16), no e-mail format check, the symbol rule for non-Latin letters (B-11), legacy's refusal of markup-like input (query strings too), the name shown as typed, and creation without script when "Confirm Password" is empty (OBS-11).
 - **Not built:** S-01.04.06 / B-01 (question #2). B-04, no attempt limit, is a floor item (DR-07).
-- **Rejected:** keeping every defect, which breaks the rule four times; and "fix and tidy", which adds regressions no allowed kind covers.
+- **Rejected:** keeping every defect, which breaks the rule eight times; and "fix and tidy", which adds regressions no allowed kind covers.
 - **Revisit if:** the owner answers Q-02 or #2 differently, or the reviewer does not agree to an `unobservable-fix`.
 
 ## Read first in the briefing
@@ -208,7 +208,7 @@ Fix the five defects that lose or expose data or block the user (long e-mail tru
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-05: which legacy defects to fix in the slice, and how
 
@@ -300,3 +300,4 @@ a's tedious truncation spike is not needed under b.
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

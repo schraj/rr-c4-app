@@ -4,18 +4,19 @@ Status: proposed, for the operator's design review (pull request of `docs/system
 
 ## Decision
 
-Sign-in and account creation are limited by `rate-limiter-flexible` with counters in the memory of the one application process. A sign-in attempt is counted before the password is checked and given back on success, per account (on the account id) and per client address.
+Sign-in and account creation are limited by `rate-limiter-flexible`, with counters in the memory of the one application process. A sign-in attempt is counted per account and client, per account, and per client, before the password is checked, and given back on success.
 
 ## Summary
 
 - **Chosen limits** (each held by a test at these numbers):
-  - per account, 10 failed sign-ins in 15 minutes, then 15 minutes refused, even with the right password;
-  - per client address (IPv6 grouped by /64), 100 sign-in attempts in 15 minutes;
-  - account creation, 20 per client address per hour.
-- **Cost:** counters live in one process. A restart clears them, and a second process would not share them, so "runs as one process" is an audited statement (A13).
+  - per account and client: 10 failed sign-ins in 15 minutes, then 15 minutes refused, even with the right password;
+  - per account, from any client: 50 failed sign-ins in 15 minutes, then 15 minutes refused, so one person cannot lock out an applicant from everywhere;
+  - per client address (IPv6 grouped by /64): 100 sign-in attempts in 15 minutes;
+  - account creation: 20 per client address per hour.
+- **Cost:** counters live in one process. A restart clears them, and a second process would not share them, so "runs as one process" is a commitment (A13).
 - The limit is a difference users can see: an `approved-change` under the floor (B-04, S-01.02.05).
 - **Rejected:** no limit, as legacy has, which breaks the floor. Also rejected: hand-written counters in SQL Server, about 150 lines of locking SQL where a maintained library exists.
-- **Revisit if:** the application must run as more than one process, or keep blocks across restarts. Then add a small SQL Server store to the same library.
+- **Revisit if:** the application must run as more than one process, or keep blocks across restarts (add a small SQL Server store to the same library), or the per-account block log shows lock-outs (section 11).
 
 ## Read first in the briefing
 
@@ -219,7 +220,7 @@ Limit sign-in failures and account creations with `rate-limiter-flexible`, follo
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-07: limiting repeated attempts
 
@@ -304,3 +305,4 @@ Add IPv6 /64 normalisation, drop the NIST claim, and pin the CI numbers in one d
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

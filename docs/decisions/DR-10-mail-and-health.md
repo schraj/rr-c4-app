@@ -9,9 +9,9 @@ The mail connection uses Nodemailer over SMTP with TLS required by default, the 
 ## Summary
 
 - **Chosen:** the conventional SMTP library. Its safe defaults meet the floor; the slice itself sends no mail.
-- The health check caches each result per application instance and backs off after failures, so polling cannot drive repeated logins to the relay. `/health` is outside the attempt limits and names the dependency that failed.
+- The health check asks the database on every call. It caches the mail result for 15 s, and after a failure tries the relay at most once a minute, one attempt at a time, so polling cannot drive repeated logins to it. Every answer comes within 5 s. `/health` is outside the attempt limits and names the dependency that failed.
 - **Spike:** smtp4dev offers STARTTLS with our own certificate, so local runs and CI keep `MAIL_REQUIRE_TLS=true`, trusting that certificate through `MAIL_TLS_CA_FILE`. Connection and greeting timeouts of 3 s bound a hung relay.
-- **Cost:** five mail settings (host, port, user, password, CA file) and one override, `MAIL_REQUIRE_TLS=false`, for a relay without TLS.
+- **Cost:** five mail settings (host, port, user, password, CA file) and one override, `MAIL_REQUIRE_TLS=false`, for a relay without TLS, refused when credentials are set.
 - **Rejected:** legacy's plain SMTP with no health check, which fails two floor items; and an HTTP mail-service API, which brings in a vendor the owner has not chosen when the conventional choice for an SMTP relay is SMTP.
 - **Revisit if:** the owner names a mail provider, or says there is no relay.
 
@@ -153,7 +153,7 @@ None in the slice, because no mail is sent. When mail features are built (passwo
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-10 (mail connection and health check)
 
@@ -388,3 +388,4 @@ Not tested: smtp4dev's auto-generated certificate; a query that hangs mid-reques
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).

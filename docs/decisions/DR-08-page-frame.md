@@ -10,9 +10,9 @@ Every page uses legacy's frame with every link present. Links to features not bu
 
 - **Chosen:** legacy's frame with one "not available" page. It is the only option that keeps every frame criterion testable on both applications. It also makes S-01.02.06 and S-01.03.01 testable: "In Progress Applications" leads to sign-in with a return address, and after sign-out applicant pages ask for sign-in again.
 - **Cost:**
-  - Six links, three images and the guarded route exist only to show what is not built.
-  - The not-available page has its own title, so no spec can mistake it for the real page.
-  - One site map lists every path and its title.
+  - Six links, three images and the guarded route exist only to show what is not built. The criteria that open an unbuilt page are reported as not preserved (design section 2).
+  - Legacy's postback links and images do nothing without script, and the new ones do the same, through one `ScriptLink` component.
+  - The not-available page has its own title, so no spec can mistake it for the real page; one site map lists every path and its title.
   - Legacy's logos and images are copied. Whether the university's marks may be reused is a question for the owner (see "Assumptions").
 - **Rejected:**
   - Only the slice's links. This drops menu items legacy shows, which is a regression, and the guarded route would be needed anyway.
@@ -190,7 +190,7 @@ The new application renders legacy's page frame: logo header, breadcrumb, "Welco
 
 ## Appendix B: the attack
 
-Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements.
+Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
 
 ### Attack on DR-08: page frame and links to features not built
 
@@ -296,3 +296,4 @@ Then run the same driver on a static port of the menu. If legacy's postback item
 ## Change log
 
 - Created with the design pull request.
+- Revised in the same pull request after the design attack (`docs/design-attack.md`).
