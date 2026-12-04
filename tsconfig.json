@@ -1,5 +1,5 @@
 {
-  "include": ["scripts/**/*.ts"],
+  "include": ["scripts/**/*.ts", "ci/**/*.ts"],
   "exclude": ["scripts/checks/fixtures"],
   "compilerOptions": {
     "target": "ES2024",
