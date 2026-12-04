@@ -1,0 +1,18 @@
+# Decision records
+
+One file per decision that would be costly to reverse, ranked in `docs/system-design.md`, section 3. Each record gives: the decision; a summary of at most ten lines; the briefing sections to read first; and, as appendices, the alternatives (each written by its own subagent without seeing the others), the attack on them, and any spike report.
+
+An approved record's decision and summary are never edited. A change of decision is a new record that names the one it replaces. The appendix, file references and status line may be edited, with an entry in the record's change log and in `docs/design-changes.md`.
+
+| Record | Title |
+|---|---|
+| [DR-01](DR-01-account-store.md) | Account store |
+| [DR-02](DR-02-application-shape.md) | Application shape |
+| [DR-03](DR-03-sign-in-session.md) | Sign-in session |
+| [DR-04](DR-04-data-access.md) | Data access and migrations |
+| [DR-05](DR-05-legacy-defects.md) | Legacy defects in the slice |
+| [DR-06](DR-06-addresses.md) | Addresses and the return address |
+| [DR-07](DR-07-attempt-limits.md) | Limiting repeated attempts |
+| [DR-08](DR-08-page-frame.md) | Page frame and links to features not built |
+| [DR-09](DR-09-test-setup.md) | Setting up data for specs on the new application |
+| [DR-10](DR-10-mail-and-health.md) | Mail connection and health check |
