@@ -69,3 +69,5 @@ This answers question #424, which asked whether later parts need the rules over 
   - the lint fixtures run as named tests;
   - the change log names every commit that changed each entry, and covers the rows of `docs/differences.md` and `docs/quality-requirements.md`.
 - **Sixth consistency review**, of those fixes: 25 items, all fixed (REV-13).
+
+The summary comment on the pull request: [round 3 summary](https://github.com/schraj/rr-c4-app/pull/423#issuecomment-7420250083). The answer in the round-1 thread is [here](https://github.com/schraj/rr-c4-app/pull/423#discussion_r4803458925), and #424 is closed with the answer.
