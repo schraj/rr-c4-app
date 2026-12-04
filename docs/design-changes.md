@@ -13,7 +13,7 @@ The log has two parts.
 
 ### DC-51: `docs/system-design.md`, the opening (title, status, how to read it)
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 1.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules). The status line records the approval and the revision.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -41,7 +41,7 @@ How to read it:
 
 ### DC-52: `docs/system-design.md`, section Commitments at a glance
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 14.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): commitment A29 added, and the list of changed commitments to approve again. The list made complete and the reuse commitment made exact (REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -89,7 +89,7 @@ These are the statements and decisions the operator approves. Section 15 gives e
 
 ### DC-53: `docs/system-design.md`, section 1. Context and constraints
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 50.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the request and the answer quoted, apart from the constraints since DR-11 decides on them (REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -139,7 +139,7 @@ These are the statements and decisions the operator approves. Section 15 gives e
 
 ### DC-54: `docs/system-design.md`, section 3. Decisions
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 113.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): DR-11 added and the ranks below it moved; a table of what DR-11 changes in approved text (DR-02's summary, A9, the test route of section 6), so that the approved decisions and summaries stay as they are.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -171,7 +171,7 @@ Ranked by cost of reversal first and by how unsure the choice was second. Cost: 
 
 ### DC-55: `docs/system-design.md`, section 4. Parts and boundaries
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 140.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the rules move into `web/server/core/` behind one entry; actions map core's reason codes to legacy's texts. Attack on DR-11-a: a directory, not a workspace package, and no limiter-skip flag. The fifth consistency review (REV-11): `/health` reaches the database through `core`'s `checkDatabase`; `openCore` builds the database handle and limiter; `core/testing.ts` also holds `resetLimits`; the logger is passed in; the form checks are named as staying with each form.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -244,7 +244,7 @@ No error e-mail is sent (S-01.07.02 crit. 3). Log lines go to standard output th
 
 ### DC-56: `docs/system-design.md`, section 5. Data model
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 207.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the migrations folder moves into `core/db/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -301,7 +301,7 @@ erDiagram
 
 ### DC-57: `docs/system-design.md`, section 6. Interfaces
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 249.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route creates accounts through `core`'s `insertAccount`; DR-09's decision and summary stand.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -367,7 +367,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ### DC-58: `docs/system-design.md`, section 7. Security
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 300.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the attempt limits are applied inside `core` (fifth consistency review, REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -401,7 +401,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ### DC-59: `docs/system-design.md`, section 8. Build, CI and local run
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 319.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the lint rules of A12 and A29. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the evidence gate and the trace read the `server` and `client` reports too (Astra X2-26); `single-process` named a repository check, not an ESLint rule; the scaffold's nonce test named with A10's title (third consistency review, REV-08; the QR tag on that title came later, REV-10, see A10).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -494,7 +494,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ### DC-60: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 397.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the host block compares origins, ports included, with a control test (Astra X2-10).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -560,7 +560,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 
 ### DC-61: `docs/system-design.md`, section 11. Risks, each with what would show it early
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 452.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): two risks on the boundary and on a client outside this process. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the single-process check's allowlist (reviewer C2-22) and the health test's title (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -596,7 +596,7 @@ Each risk has a signal that shows before harm, where one exists, and what result
 
 ### DC-62: `docs/system-design.md`, section 12. Spikes
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 475.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the spike for the withdrawn separate API listed, and why DR-11-a needs none. The answer to the attack's spike point, and the DR-02 spike's note on where the limiter sits now (REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -623,7 +623,7 @@ The branches are kept unmerged. Their reports are in the knowledge base (records
 
 ### DC-63: `docs/system-design.md`, section 13. What is deferred or not built
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 488.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): an HTTP API over `core`, and what would trigger it.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -664,7 +664,7 @@ Deferred from the slice's own design:
 
 ### DC-64: `docs/system-design.md`, section 14. Assumptions, each linked to its question item
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 515.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): #424 answered. Also the sentence on legacy bugs found in design names B-83 (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -697,7 +697,7 @@ Two legacy bugs found during design are fixed under the defects rule rather than
 
 ### DC-65: `docs/system-design.md`, section 15. Numbered statements
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 534.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the QR mapping names A29.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -743,7 +743,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-66: `docs/system-design.md`, section Change log
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 594.
 - **Why, and who found it:** The approval and the revision recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -763,7 +763,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-67: `docs/system-design.md`, statement A4
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 543.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: Astra X2-15 showed that 2,000 bytes of UTF-8 do not bound the sealed cookie when JSON escapes the padding; the ceiling now counts the escapes; D-22 widened to match.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -780,7 +780,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-68: `docs/system-design.md`, statement A9
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 548.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the limiter inside `core`'s attempt functions (DR-02's summary amended). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: IPv4-mapped addresses would put every IPv4 client in one bucket (reviewer C2-08, Astra X2-11); they are unmapped before grouping.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -797,7 +797,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-69: `docs/system-design.md`, statement A10
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 549.
 - **Why, and who found it:** The nonce test's title gains its QR tag, so the trace links it (fourth consistency review, REV-10; the title itself was aligned with section 8 earlier, REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -814,7 +814,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-70: `docs/system-design.md`, statement A12
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 551.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route uses `insertAccount`, importable only by it; no skip flag, as the attack on DR-11-a asked.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -831,7 +831,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-71: `docs/system-design.md`, statement A13
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 552.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): reuse is in-process only. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the check's allowlist (C2-22). The allowlist also names the A13 test and the check's fixtures (REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -848,7 +848,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-72: `docs/system-design.md`, statement A15
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 554.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the health answer's 5 s bound equalled its checks' timeouts, so its test could not pass (reviewer C2-06, Astra X2-02); each check now has 4.5 s.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -865,7 +865,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-73: `docs/system-design.md`, statement A18
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 557.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the migrations folder moves into `core/db/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -882,7 +882,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-74: `docs/system-design.md`, statement A23
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 562.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the database only in `core/db/`, reached only through `core`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -899,7 +899,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-75: `docs/system-design.md`, statement A25
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 564.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: "about 6 s" did not follow from the pool's timeouts (reviewer C2-06, Astra X2-02); one 4 s deadline per operation, shorter timeouts, a margins test and a slow-acquisition test.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -916,7 +916,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-76: `docs/system-design.md`, statement A26
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/system-design.md` line 565.
 - **Why, and who found it:** A sign-in name's 255 limit is after trimming, as A4 and D-21 require (third consistency review, REV-08); the typed-name ceiling is counted as A4 now counts it, with JSON's escapes (fifth consistency review, REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -933,7 +933,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-77: `docs/system-design.md`, statement A29
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** new, `docs/system-design.md` line 568.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): new. The number was used by the withdrawn separate-API proposal; this statement replaces it. Its scope (the form checks stay with each form) and its import rules (`openCore`, `checkDatabase`, `resetLimits`, the logger interface, the migration tool's configuration) made exact by the fifth consistency review (REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -942,7 +942,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-78: `docs/decisions/DR-01-account-store.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-01-account-store.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -956,7 +956,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-79: `docs/decisions/DR-02-application-shape.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-02-application-shape.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved, and amended in part by DR-11 where its summary places the attempt limiter in the actions), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -970,7 +970,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-80: `docs/decisions/DR-03-sign-in-session.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-03-sign-in-session.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -984,7 +984,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-81: `docs/decisions/DR-04-data-access.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-04-data-access.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -998,7 +998,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-82: `docs/decisions/DR-05-legacy-defects.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-05-legacy-defects.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1012,7 +1012,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-83: `docs/decisions/DR-06-addresses.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-06-addresses.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1026,7 +1026,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-84: `docs/decisions/DR-07-attempt-limits.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-07-attempt-limits.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1040,7 +1040,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-85: `docs/decisions/DR-08-page-frame.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-08-page-frame.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1054,7 +1054,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-86: `docs/decisions/DR-09-test-setup.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-09-test-setup.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1068,7 +1068,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-87: `docs/decisions/DR-10-mail-and-health.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/DR-10-mail-and-health.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the status line (approved), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1082,7 +1082,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-88: `docs/decisions/DR-11-shared-rules.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** new, `docs/decisions/DR-11-shared-rules.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): new record, `not reviewed by the operator`, replacing the withdrawn `DR-11-separate-api.md`; the same alternatives, attack and spike as its appendix.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1091,7 +1091,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-89: `docs/decisions/README.md`
 
-- **Commit:** the commit that adds this part ("Design: shared rules (DR-11-a)"); its hash is filled in by the next commit.
+- **Commit:** `7666964` ("Design: shared rules (DR-11-a)").
 - **Now:** `docs/decisions/README.md`.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): DR-11 added to the index.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1103,7 +1103,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-01: `docs/system-design.md`, the opening (title, status, how to read it)
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 1.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. The status line records the approval and the revision.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1132,7 +1132,7 @@ How to read it:
 ### DC-02: `docs/system-design.md`, section Commitments at a glance
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 14.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: commitments A29, A31 and A32 added, the list of changed commitments to re-approve added and completed after the round-2 attack (reviewer C2-03, Astra X2-28), D-24 named (C2-20, X2-03); A30 taken off the list as not a commitment (third consistency review, record REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1181,7 +1181,7 @@ These are the statements and decisions the operator approves. Section 15 gives e
 ### DC-03: `docs/system-design.md`, section 1. Context and constraints
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 52.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the request quoted and linked to question #424.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1232,7 +1232,7 @@ These are the statements and decisions the operator approves. Section 15 gives e
 ### DC-04: `docs/system-design.md`, section 3. Decisions
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 114.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added and the ranks moved; the table of what DR-11 replaces in the approved records added so that their decisions and summaries stay as approved (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1265,7 +1265,7 @@ Ranked by cost of reversal first and by how unsure the choice was second. Cost: 
 ### DC-05: `docs/system-design.md`, section 4. Parts and boundaries
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 143.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 attack fixes: the session read moved from every request to the root loader of a rendered page, so sign-out needs no API (C2-05, X2-04); any unopenable ticket gives `invalid-ticket` and an unsendable cookie is cleared (C2-09); blank fields checked once, in the API's domain, with A3's trim set (C2-10, X2-14); the generator kept outside the workspaces (C2-14, X2-19); every answer, refusals included, typed through the contract (C2-15, X2-17), with routes and contract registered from one declaration (X2-18); one log record per process joined by a request id (C2-19, X2-20); the rules the front keeps named (C2-11, X2-13); timeouts below their bounds (C2-06, X2-02).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1339,7 +1339,7 @@ No error e-mail is sent (S-01.07.02 crit. 3). Log lines go to standard output th
 ### DC-06: `docs/system-design.md`, section 5. Data model
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 256.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1397,7 +1397,7 @@ erDiagram
 ### DC-07: `docs/system-design.md`, section 6. Interfaces
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 298.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's endpoints and settings. Round-2 fixes: the order of the API's checks with the headers first (X2-08) and the test routes' status matrix (X2-22); no setting for a non-loopback API (X2-07); what `/v1` promises (C2-23); `no-store` on ticket-bearing answers (X2-21); per-process settings files (C2-18, X2-06).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1464,7 +1464,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 ### DC-08: `docs/system-design.md`, section 7. Security
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 363.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 fixes: the key named as the guard and the Origin refusal's reach stated accurately (C2-17, X2-09); loopback enforced (X2-07); the front's process holds no API secret (C2-18, X2-06); timeouts and logging (C2-06, C2-19).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1499,7 +1499,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 ### DC-09: `docs/system-design.md`, section 8. Build, CI and local run
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 384.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes, the contract tools. Round-2 fixes: the generator outside the workspaces (C2-14, X2-19); CI start order with a keyed API health probe (X2-23); the evidence gate and trace read the server and client reports too (X2-26); how the checks land before they become required (X2-27); versions (C2-21).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1593,7 +1593,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 ### DC-10: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 465.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the driver's setup goes to the API. Round-2 fixes: the API's address and key confined to one setup module (C2-13); the host block compares origins, ports included (X2-10); settings validated per target (X2-25).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1660,7 +1660,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 ### DC-11: `docs/system-design.md`, section 11. Risks, each with what would show it early
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 521.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the forwarding, key and latency risks. Round-2 fixes: the API deadline and the lost-answer residue (C2-07, X2-01, X2-02); the allowlist of the single-process check (C2-22); the generator install risk (C2-14, X2-19).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1697,7 +1697,7 @@ Each risk has a signal that shows before harm, where one exists, and what result
 ### DC-12: `docs/system-design.md`, section 12. Spikes
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 548.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the spike `spike/dr-11-api` (record SPK-04) added; its row corrected by the third consistency review (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1725,7 +1725,7 @@ The branches are kept unmerged. Their reports are in the knowledge base (records
 ### DC-13: `docs/system-design.md`, section 13. What is deferred or not built
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 561.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: TLS between the parts and a second client's identity deferred; the second client's needs spelled out (C2-12, X2-30).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1767,7 +1767,7 @@ Deferred from the slice's own design:
 ### DC-14: `docs/system-design.md`, section 14. Assumptions, each linked to its question item
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 588.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: question #424 added; #417 and #418 reworded for the API; the sentence on legacy bugs found during design names B-83 (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1801,7 +1801,7 @@ Two legacy bugs found during design are fixed under the defects rule rather than
 ### DC-15: `docs/system-design.md`, section 15. Numbered statements
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 607.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the table's preamble and the QR mapping (A31, A32).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1848,7 +1848,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-16: `docs/system-design.md`, section Change log
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 670.
 - **Why, and who found it:** The approval and the revision recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1869,7 +1869,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-17: `docs/system-design.md`, statement A4
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 616.
 - **Why, and who found it:** Round-2 attack, Astra X2-15: the 2,000-byte ceiling now counts JSON's escapes, so every accepted name's cookie fits under 4,096 bytes; D-22 widened to match.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1887,7 +1887,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-18: `docs/system-design.md`, statement A6
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 618.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: both processes.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1905,7 +1905,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-19: `docs/system-design.md`, statement A7
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 619.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: sealing in the API, the cookie in the front. Round-2: the front holds no API secret (C2-18, X2-06); test support not importable from production, and the build checked for iron-session (X2-31).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1923,7 +1923,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-20: `docs/system-design.md`, statement A8
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 620.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the ticket sealed by the API. Round-2: sign-out needs no API (C2-05, X2-04); unopenable tickets and unsendable cookies (C2-09); a key mismatch never signs anyone out (X2-05).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1941,7 +1941,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-21: `docs/system-design.md`, statement A9
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 621.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the limiter in the API's handlers. Round-2: creation tests across page, .data and API (X2-12); blank check in the domain (C2-10).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1959,7 +1959,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-22: `docs/system-design.md`, statement A10
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 622.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's headers. Round-2: headers set before every refusal, and their values tested on every status (X2-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1977,7 +1977,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-23: `docs/system-design.md`, statement A11
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 623.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes logging. Round-2: one record per process, joined by request id (C2-19, X2-20).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1995,7 +1995,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-24: `docs/system-design.md`, statement A12
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 624.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: test routes on the API. Round-2: the status matrix (X2-22).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2013,7 +2013,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-25: `docs/system-design.md`, statement A13
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 625.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: binds the API. Round-2: the check's allowlist (C2-22).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2031,7 +2031,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-26: `docs/system-design.md`, statement A14
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 626.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API builds the mail connection.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2049,7 +2049,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-27: `docs/system-design.md`, statement A15
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 627.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: health composed. Round-2: each process's bound below its promise, and the stall tests on both (C2-06, X2-24).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2067,7 +2067,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-28: `docs/system-design.md`, statement A18
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 630.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2085,7 +2085,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-29: `docs/system-design.md`, statement A19
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 631.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the clock in the API.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2103,7 +2103,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-30: `docs/system-design.md`, statement A20
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 632.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the service key and per-process example files (C2-18).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2121,7 +2121,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-31: `docs/system-design.md`, statement A23
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 635.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the database only in `api/src/db/`; the front imports nothing from `api/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2139,7 +2139,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-32: `docs/system-design.md`, statement A24
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 636.
 - **Why, and who found it:** Round-2 attack C2-13: the API's address and key confined to one setup module.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2157,7 +2157,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-33: `docs/system-design.md`, statement A25
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 637.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the front's timeouts. Round-2: one deadline per API request, the commit never started after it, timeouts below their bounds, and the lost-answer residue listed as D-24 (C2-06, C2-07, X2-01, X2-02).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2175,7 +2175,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-34: `docs/system-design.md`, statement A26
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/system-design.md` line 638.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the JSON body. Round-2: the API's body limit set to cover any re-encoded form, and the boundary tested (C2-16, X2-16); sign-in name length after trimming (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2193,7 +2193,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-35: `docs/system-design.md`, statement A29
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** new, `docs/system-design.md` line 641.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: loopback enforced and redirects refused (X2-07), the check order (X2-08), CORS, route inventory and asset checks (X2-09).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2203,7 +2203,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-36: `docs/system-design.md`, statement A30
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** new, `docs/system-design.md` line 642.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: every answer typed through the contract, routes and contract from one declaration (C2-15, X2-17, X2-18); taken off the commitments list (REV-08).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2213,7 +2213,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-37: `docs/system-design.md`, statement A31
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** new, `docs/system-design.md` line 643.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: IPv4-mapped addresses unmapped (C2-08, X2-11); creation and malformed-address tests (X2-12).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2223,7 +2223,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-38: `docs/system-design.md`, statement A32
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** new, `docs/system-design.md` line 644.
 - **Why, and who found it:** Round-2 attack C2-11 and X2-13: the rules the API applies to any client, and the invariant that every account it creates can sign in through the pages; new.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2233,7 +2233,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-39: `docs/decisions/DR-01-account-store.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-01-account-store.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2248,7 +2248,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-40: `docs/decisions/DR-02-application-shape.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-02-application-shape.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2263,7 +2263,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-41: `docs/decisions/DR-03-sign-in-session.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-03-sign-in-session.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2278,7 +2278,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-42: `docs/decisions/DR-04-data-access.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-04-data-access.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2293,7 +2293,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-43: `docs/decisions/DR-05-legacy-defects.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-05-legacy-defects.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2308,7 +2308,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-44: `docs/decisions/DR-06-addresses.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-06-addresses.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2323,7 +2323,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-45: `docs/decisions/DR-07-attempt-limits.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-07-attempt-limits.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2338,7 +2338,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-46: `docs/decisions/DR-08-page-frame.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-08-page-frame.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved), the appendix note naming record DSN-02, and the change log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2353,7 +2353,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-47: `docs/decisions/DR-09-test-setup.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-09-test-setup.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2368,7 +2368,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-48: `docs/decisions/DR-10-mail-and-health.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/DR-10-mail-and-health.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the status line (approved, and replaced in part by DR-11), the appendix note naming record DSN-02, and the change log. A first edit of this record's decision and summary in `ec7ec8d` was reverted in `b5a6860` (reviewer C2-01).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2383,7 +2383,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-49: `docs/decisions/DR-11-separate-api.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** new, `docs/decisions/DR-11-separate-api.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new record, `not reviewed by the operator`; its summary revised after the round-2 attack (C2-02, C2-12, X2-29, X2-30).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -2393,7 +2393,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 ### DC-50: `docs/decisions/README.md`
 
 - **Commit:** `ec7ec8d`, `b5a6860` and `67f48de`.
-- **Withdrawn:** in the commit that adds part 2, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
+- **Withdrawn:** in `7666964`, when the operator chose shared rules (#424). Where the same section, statement or record still differs from the approved text, part 2 has an entry for it.
 - **Now:** `docs/decisions/README.md`.
 - **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added to the index.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
