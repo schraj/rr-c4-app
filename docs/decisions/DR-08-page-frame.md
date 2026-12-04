@@ -1,6 +1,6 @@
 # DR-08: Page frame and links to features not built
 
-Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423).
 
 ## Decision
 
@@ -297,3 +297,5 @@ Then run the same driver on a static port of the menu. If legacy's postback item
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
+- Approved by the operator in his review of 2026-12-04 on `86f92c5`.
+- After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.

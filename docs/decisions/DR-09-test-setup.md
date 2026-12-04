@@ -1,10 +1,10 @@
 # DR-09: Setting up data for specs on the new application
 
-Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-11, which is not yet reviewed by the operator: where the two differ, DR-11 and `docs/system-design.md` govern. The parts replaced are listed in `docs/system-design.md`, section 3.
 
 ## Decision
 
-Specs set up data on the new application through test-only routes under `/__test/` on the API (DR-11), which exist only when `TEST_ROUTES_ENABLED` is `true` and, like every API route, need the service key. The common test fixture clears the attempt counters before every test.
+Specs set up data on the new application through test-only routes under `/__test/`, which exist only when `TEST_ROUTES_ENABLED` is `true`. The common test fixture clears the attempt counters before every test.
 
 ## Summary
 
@@ -258,4 +258,6 @@ Reasons: it is the only means the brief names; it keeps setup off the S-01.01 UI
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
-- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.
+- Approved by the operator in his review of 2026-12-04 on `86f92c5`.
+- After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- After the approval: commit `ec7ec8d` edited this record's decision and summary for DR-11, which the rules forbid for an approved record; the next commit restored them as approved, and the status line now names the parts DR-11 replaces (`docs/design-changes.md`).

@@ -1,10 +1,10 @@
 # DR-02: Application shape
 
-Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-11, which is not yet reviewed by the operator: where the two differ, DR-11 and `docs/system-design.md` govern. The parts replaced are listed in `docs/system-design.md`, section 3.
 
 ## Decision
 
-The front, `web/`, is Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser, and every form is a full-page post (`reloadDocument`) to a server action that checks the input again and calls the API (DR-11) for the rule itself.
+The application is Express 5 serving React Router 8 in framework mode. Pages are rendered on the server and hydrated in the browser, and every form is a full-page post (`reloadDocument`) to a server action that checks the input again.
 
 ## Summary
 
@@ -12,7 +12,7 @@ The front, `web/`, is Express 5 serving React Router 8 in framework mode. Pages 
 - After a refusal, the page comes back with the typed user name, as on legacy. The password is never sent back.
 - **Spike (`spike/dr-02-shape`):** a strict content security policy with a per-request nonce gives no violations; a forged `Host` never reaches a redirect; a limiter in the action also counts posts to `.data` addresses; a click before the page has loaded gives the same result as one after (50 of 50, no retries).
 - **Cost:** pages follow React Router's conventions, which have changed with each major version (Remix 2, then 7, then 8).
-- Three rules must be kept, held by A6, A9 and A10: every post of a form reaches the limiter (in the API since DR-11, through the one call each action makes); no origin comes from `request.url`; the nonce reaches every inline script.
+- Three rules must be kept, held by A6, A9 and A10: the limiter sits in the actions; no origin comes from `request.url`; the nonce reaches every inline script.
 - **Rejected:** server rendering wired by hand with `renderToString`. It behaves the same for users, but hand-writes what a maintained library provides.
 - **Rejected:** a single-page app with a JSON API. Nothing works without script (a regression legacy does not have), unknown paths answer 200, and focus and page titles must be managed by hand.
 - **Spike 2:** the browser-side form checks are a classic script outside React, so a click before hydration gives legacy's result: "*", nothing posted, password kept (SPK-03).
@@ -489,4 +489,6 @@ This holds under these conditions:
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
-- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.
+- Approved by the operator in his review of 2026-12-04 on `86f92c5`.
+- After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- After the approval: commit `ec7ec8d` edited this record's decision and summary for DR-11, which the rules forbid for an approved record; the next commit restored them as approved, and the status line now names the parts DR-11 replaces (`docs/design-changes.md`).

@@ -1,0 +1,1263 @@
+# Design changes after the operator's approval
+
+True at: the commit that last changed this file. The operator approved the design on 2026-12-04 at `86f92c5` (pull request #423). This log has one entry for every change to `docs/system-design.md` or a file in `docs/decisions/` after that approval, written in the same pull request as the change.
+
+Each entry gives: the commit; the section, statement or record changed; what was approved, quoted in full; where the design now says it (nothing is built yet, so the place is in the design, by line); why, and who found it; and the class. **The reviewer, not the author, classes each entry** `same`, `stronger` or `weaker` at stage 9.5, with Astra's class beside it; until then the class reads `pending`.
+
+The changes below all come from one request: in his review round of 2026-12-04 the operator asked for "a separate API so that all of the functionality of the app (not just the applicant part) can reuse these apis", and approved the design about twenty minutes after the reply that said the revision would follow in this pull request. Whether his approval covered the revision is not assumed: the revision waits for his review, and each change is listed here.
+
+Commits: `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+
+## DC-01: `docs/system-design.md`, the opening (title, status, how to read it)
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 1.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. The status line records the approval and the revision.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+# System design: applicant accounts slice
+
+True at: requirements as published in this repository's issues (with the changes in `rr-c4-notes` record REV-02), quality requirements `docs/quality-requirements.md`, legacy commit `31ee882`. Status: proposed, for the operator's design review.
+
+This document says how the new application is built: a rewrite in TypeScript (React in front, Node behind, SQL Server) of one slice of the legacy Recruitments application. The slice is **an applicant creating an account, signing in (including a wrong password and "Remember me") and signing out**, with the foundation those need. Read `docs/domain-briefing.md` first; each decision record names the sections that matter to it.
+
+How to read it:
+
+- **Commitments** are marked **[C]**. They protect something for a user or the owner: access, data, secrets, availability, or behaviour a user sees. The operator approves these.
+- Everything else is the builder's choice, recorded so that a newcomer can follow it.
+- Numbered statements (`A1`, `A2`, …) are the rules the build must keep; each names the test or check that fails if it is broken. They are collected in section 15.
+- Decisions that would be costly to reverse have a record each in `docs/decisions/`.
+````
+
+</details>
+
+## DC-02: `docs/system-design.md`, section Commitments at a glance
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 14.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: commitments A29, A31 and A32 added, the list of changed commitments to re-approve added and completed after the round-2 attack (reviewer C2-03, Astra X2-28), D-24 named (C2-20, X2-03); A30 taken off the list as not a commitment (third consistency review, record REV-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## Commitments at a glance
+
+These are the statements and decisions the operator approves. Section 15 gives each one with its test.
+
+- **Data:**
+  - Passwords and security answers are only ever stored as slow hashes (A1, DR-01).
+  - Creating an account is all-or-nothing (A2).
+  - An e-mail is never cut short, and it is unique without regard to letter case (A3).
+- **Access:**
+  - Return addresses lead only within the site (A5).
+  - The sign-in cookie is sealed, script-proof and limited to 120 minutes as legacy's is, and signing out ends only that browser (A8, DR-03).
+  - Applicant pages ask a signed-out visitor to sign in (A22).
+  - An inactive account still signs in, as on legacy, pending Q-01 (A27).
+  - Test-only routes are off unless switched on (A12, DR-09).
+- **Secrets:** none in the repository, and the session secret has no default (A8, A20).
+- **Availability and the floor:**
+  - Attempt limits that cannot be bypassed by another way of posting (A9, DR-07), which hold only while the application runs as one process (A13).
+  - Security headers everywhere (A10).
+  - No link or redirect is built from `Host` (A6).
+  - Mail over TLS with the certificate checked (A14, DR-10).
+  - `/health` reports the database and the relay (A15).
+  - The reference data holds no accounts (A16).
+- **Behaviour a user sees:**
+  - Legacy's addresses, texts and frame (DR-06, DR-08).
+  - Forms that work as legacy's do, with or without script (A21, DR-02).
+  - The name shown as typed (A4).
+  - Legacy's refusal of markup-like input (A17).
+  - Errors that show no internals (A11).
+  - Legacy's messages when the database is down (A25).
+  - Legacy's field limits, with a password accepted at creation always usable at sign-in (A26), and spaces around a password ignored, as legacy ignores them (A28).
+  - Only the fixes DR-05 lists. Every difference, including the three regressions proposed (D-15, third-party scripts; D-20, signed-in pages while the database is down; D-22, a name padded with three-byte white space), is listed in `docs/differences.md`.
+  - The acceptance criteria the slice cannot meet because their destination is not built are named in section 2. They are not counted as preserved.
+````
+
+</details>
+
+## DC-03: `docs/system-design.md`, section 1. Context and constraints
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 52.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the request quoted and linked to question #424.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 1. Context and constraints
+
+**What exists.** Legacy is an ASP.NET WebForms application (.NET Framework 4.0, NHibernate, SQL Server) at commit `31ee882` of `schraj/recruitments-legacy`. Applicants create their own account (an e-mail and a password) and sign in on legacy's own sign-in page. Staff sign in through the campus sign-on (CAS). The slice touches only the applicant side: briefing section 1.1, walkthrough 1, steps 1, 4, 7–9 and 26 (the other steps are pages this slice does not build).
+
+**Fixed by the operator.** These are not decisions:
+
+- TypeScript at both ends, React in front, Node behind, SQL Server.
+- No organizational standards are given.
+- Nothing is deployed. CI runs on GitHub-hosted runners: legacy runs on `windows-2022` through `schraj/recruitments-legacy-env@v2`, and the new application runs on Linux with SQL Server as a service container and the mail catcher started by a workflow step after checkout (section 8).
+
+**First priority.** Within the slice, an applicant can do in the new application what they can do in legacy. The only differences allowed are those of the four kinds in `docs/differences.md`:
+
+- `approved-change`
+- `legacy-bug`
+- `unobservable-fix`
+- `one-side-only`
+
+**The security and operation floor.** It applies to what is built, whatever legacy does: QR-11 to QR-19.
+
+- Attempt limits.
+- Mail over TLS with authentication where the relay offers it.
+- No unsafe defaults: test routes are off unless switched on, and no link is built from the `Host` header.
+- The reference-data script creates no accounts.
+- Security headers.
+- Health reports unhealthy without the database or the mail relay.
+
+**Economy.**
+
+- Build only what a story, a quality requirement or a statement here asks for.
+- Use the conventional choice unless this document says why not.
+- Solve the same problem the same way everywhere.
+- Never hand-write what a maintained library named here does.
+
+**Defects rule.** Fix a legacy defect only if it loses, corrupts or exposes data, or blocks the user from finishing. Keep every other observable behaviour, including behaviour that looks wrong (DR-05).
+````
+
+</details>
+
+## DC-04: `docs/system-design.md`, section 3. Decisions
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 114.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added and the ranks moved; the table of what DR-11 replaces in the approved records added so that their decisions and summaries stay as approved (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 3. Decisions
+
+Ranked by cost of reversal first and by how unsure the choice was second. Cost: **H** means data or many files would have to change; **M**, several modules and their tests; **L**, one module. Unsure: **H** means an open question could reverse it; **M**, a question bears on part of it; **L**, settled by a spike or the brief. Each record holds the decision, a summary, the briefing sections to read first, and as appendices the alternatives (each written separately) and the attack on them.
+
+| Rank | Record | Decision | Cost | Unsure | Commitment |
+|---|---|---|---|---|---|
+| 1 | [DR-01](decisions/DR-01-account-store.md) | Own account, event and profile tables. E-mail trimmed, case kept, `nvarchar(128)`, unique without regard to case. argon2id hashes for the password and the security answer. One transaction per creation. | H: stored hashes cannot be re-derived | M: Q-36 (how answers compare) | [C] |
+| 2 | [DR-02](decisions/DR-02-application-shape.md) | Express 5 serving React Router 8 in framework mode: pages rendered on the server and hydrated in the browser; every form a full-page post (`reloadDocument`) to a server action that checks the input again. | H: every page and form | M: #418 (what "React in front" means) | [C] (forms work as legacy's do) |
+| 3 | [DR-05](decisions/DR-05-legacy-defects.md) | Which legacy defects the defects rule covers, and how each is classed: B-02, B-03, B-06, B-81, B-82 and B-83 fixed as `legacy-bug`; B-05 and B-18 as `unobservable-fix`; every other observable behaviour kept. The rule itself is the brief's, not a choice. | M: specs, differences and code per defect | M: each judgment is the reviewer's to confirm | [C] |
+| 4 | [DR-06](decisions/DR-06-addresses.md) | Legacy's paths and `ReturnUrl`. One server-side return-address check. Every redirect is relative. | M: routes, links and specs | M: #419 | [C] |
+| 5 | [DR-03](decisions/DR-03-sign-in-session.md) | Sealed cookie (`iron-session`), with no server store. 120 minutes, renewed only after 60, never on sign-out. "Remember me" gives a persistent cookie. | M: one module and the session tests | L: no question bears on it; the spike showed the library works | [C] |
+| 6 | [DR-04](decisions/DR-04-data-access.md) | Kysely on `tedious`. TypeScript migrations run by `kysely-ctl`. Time comes from an injected clock. | M: the data layer | L: spike SPK-02 | — |
+| 7 | [DR-07](decisions/DR-07-attempt-limits.md) | `rate-limiter-flexible`, in memory, with one process. Count before the password check; keys per account and client, per account, and per client. | L: one module | M: #417 (one process) | [C] |
+| 8 | [DR-08](decisions/DR-08-page-frame.md) | Legacy's frame. Unbuilt links lead to one "not available" page (404). `/Applicant/…` is guarded. | L: the site map | M: #420 | [C] (the frame a user sees) |
+| 9 | [DR-09](decisions/DR-09-test-setup.md) | Test-only routes `/__test/…` behind `TEST_ROUTES_ENABLED` (off by default). Counters are cleared before every test; the suite runs with one worker. | L: two routes and the driver's setup actions | L: the brief names the means | [C] (off by default) |
+| 10 | [DR-10](decisions/DR-10-mail-and-health.md) | Nodemailer with TLS required, the certificate checked and `forceAuth`. `/health` checks the database and the relay. The application starts while they are down. | L: one module | L: spike SPK-02 | [C] |
+````
+
+</details>
+
+## DC-05: `docs/system-design.md`, section 4. Parts and boundaries
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 143.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 attack fixes: the session read moved from every request to the root loader of a rendered page, so sign-out needs no API (C2-05, X2-04); any unopenable ticket gives `invalid-ticket` and an unsendable cookie is cleared (C2-09); blank fields checked once, in the API's domain, with A3's trim set (C2-10, X2-14); the generator kept outside the workspaces (C2-14, X2-19); every answer, refusals included, typed through the contract (C2-15, X2-17), with routes and contract registered from one declaration (X2-18); one log record per process joined by a request id (C2-19, X2-20); the rules the front keeps named (C2-11, X2-13); timeouts below their bounds (C2-06, X2-02).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 4. Parts and boundaries
+
+One Node process (A13) serves everything. There is one npm workspace for the application, `web/`, and one for the parity suite, `e2e/`.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|HTTP| X[Express: headers, static files, /health, /__test when enabled]
+  X --> RR[React Router request handler]
+  RR --> R[Route modules: pages, loaders, actions]
+  R --> D[Domain: accounts, auth/session, limits, validation]
+  D --> DB[(SQL Server via Kysely)]
+  X --> H[health] --> DB
+  H --> M[mail/transport] --> SMTP[(Mail relay)]
+```
+
+```
+web/
+  app/                    React Router: root.tsx (frame), routes/*.tsx (pages and their actions), components/, site-map.ts,
+                          context.ts (the load-context keys), entry.server.tsx (passes the nonce to the renderer)
+  public/form-checks.js   the browser-side form checks: a classic script, not part of React (A21)
+  server/
+    index.ts              starts Express (headers, static, health, test routes) and mounts app.ts
+    app.ts                the server bundle's entry: React Router's request handler and getLoadContext
+    config.ts             reads and validates every setting once
+    errors.ts             classes a thrown error before anything logs it (A11)
+    clock.ts, logger.ts
+    accounts/             createAccount, verifySignIn, normaliseEmail, the password and field rules
+    auth/session.ts       signIn, signOut, currentUser: the only user of iron-session (A7)
+    limits/               attempt limiter (rate-limiter-flexible); policy.ts holds the numbers (A9)
+    validation/           legacy's request-validation rule (A17)
+    mail/transport.ts     the only place a Nodemailer transport is built (A14)
+    health/               /health (A15)
+    testing/routes.ts     /__test/* (mounted only when enabled, A12)
+    db/                   Kysely instance, table types, repositories, migrations/, schema.expected.json, seed.ts (A18, A23, A25)
+  test/unit/, test/integration/
+scripts/                  setup-local, dev-certs.sh, merge-check.sh, and the repository checks of section 8
+e2e/                      parity suite: specs/accounts.spec.ts, drivers/{driver,legacy,new}.ts, fixtures.ts, lint/, parity-exceptions.yaml
+```
+
+**Boundaries.**
+
+- **Route modules** handle HTTP and pages. Each action reads the form, calls one domain function and returns the result or a redirect. Actions hold no rules of their own. Route modules import domain modules only, never `server/db/` (A23).
+- **Domain modules** hold the rules: lengths, password rules, the trim, the limits and the session. They are plain TypeScript with no React, and they take the clock and the database as parameters, so unit tests can call them directly.
+- **Only `server/db/`** talks to the database (A23).
+- **Only `auth/session.ts`** touches the sign-in cookie (A7).
+- **Only `mail/transport.ts`** builds a mail connection (A14).
+- **Server-only code stays out of the browser bundle.** Route modules import `server/` only from their loaders and actions, which React Router's build removes from the browser bundle.
+- **The nonce, the client address and the signed-in user** reach route modules through React Router's load context, set by the Express handler.
+
+**Errors.** A domain function returns a result for the outcomes a user can see: refused, with the message, or succeeded. It throws only on the unexpected. Two outcomes are expected even though they come from the database: a database that cannot be reached at sign-in or creation, and any failure of the creation transaction. Both give legacy's ordinary message (A25).
+
+Errors that are thrown are classed once, in one function (`server/errors.ts`), before anything is logged:
+
+- a request-validation refusal (A17) and a not-found are **not logged**, as legacy's error log filters them (S-01.07.02 crit. 3);
+- everything else is **logged once**, by Express's last error handler, which React Router's `handleError` hands it to; the error boundary only renders.
+
+No error e-mail is sent (S-01.07.02 crit. 3). Log lines go to standard output through `pino`; where they are kept is the host's concern, since nothing is deployed (QR-09).
+````
+
+</details>
+
+## DC-06: `docs/system-design.md`, section 5. Data model
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 254.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 5. Data model
+
+Three tables, owned by the new application. Legacy's tables are not copied (DR-01), and no legacy data is migrated (out of scope).
+
+```mermaid
+erDiagram
+    accounts ||--o{ account_events : "has"
+    accounts ||--|| profiles : "has one"
+    accounts {
+        int id PK
+        nvarchar_128 email "trimmed, case kept, UNIQUE, collation SQL_Latin1_General_CP1_CI_AS"
+        varchar_255 password_hash "argon2id PHC string"
+        nvarchar_255 security_question "trimmed"
+        varchar_255 security_answer_hash "argon2id of the normalised answer (Q-36)"
+        bit is_active "1 at creation; not read at sign-in (S-01.02.08)"
+        datetime2 created_at "from the injected clock, UTC"
+    }
+    account_events {
+        int id PK
+        int account_id FK
+        varchar_16 kind "CHECK (kind IN ('create'))"
+        datetime2 at "UTC"
+    }
+    profiles {
+        int id PK
+        int account_id FK "UNIQUE"
+        nvarchar_50 first_name "NOT NULL, '' when blank"
+        nvarchar_50 last_name "NOT NULL, ''"
+        nvarchar_100 address1 "NOT NULL, ''"
+        nvarchar_50 city "NOT NULL, ''"
+        nvarchar_50 state "NOT NULL, ''"
+    }
+```
+
+- **The e-mail** is trimmed, and its letter case is kept. It is unique by a unique constraint on a case-insensitive column collation; the collation is set in a raw-SQL migration (DR-04). Its length is at most 128, counted in UTF-16 units. That limit is checked in code before any query (A3), and the database refuses anything longer with error 2628, never truncating.
+- **The profile's columns** follow legacy's `Profiles` shape for the fields the slice creates (legacy `CreateScheema.sql:298-317`; lengths as legacy declares them). The other legacy profile fields (phone, address 2, zip, country, …) are added by the feature that first uses them, not now (economy).
+- **Account events** record creation only (QR-07). Sign-in and sign-out record nothing, as in legacy (S-01.01.07, criterion 4).
+- **Attempt counters** are not in the database (DR-07).
+- **Sessions** are not in the database (DR-03).
+- **Reference data**: the slice needs none. The reference-data script `db:seed` exists because the pipeline runs it. It inserts nothing and creates no account (A16, QR-17).
+- **Migrations** live in ``web/server/db/migrations/``. An applied migration is never edited (A18).
+````
+
+</details>
+
+## DC-07: `docs/system-design.md`, section 6. Interfaces
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 296.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's endpoints and settings. Round-2 fixes: the order of the API's checks with the headers first (X2-08) and the test routes' status matrix (X2-22); no setting for a non-loopback API (X2-07); what `/v1` promises (C2-23); `no-store` on ticket-bearing answers (X2-21); per-process settings files (C2-18, X2-06).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 6. Interfaces
+
+**Pages and form posts.** All are at legacy's addresses (DR-06). Path matching ignores letter case.
+
+| Address | GET | POST | Story |
+|---|---|---|---|
+| `/` and `/Default.aspx` | home page | — | S-01.04.03 |
+| `/login.aspx?ReturnUrl=…` | sign-in form, also for someone signed in | sign in: success → 302 to the return path or `/Default.aspx`; failure → the form again (200) with the message; over the attempt limit → the form again with the limit message (429). The Kerberos link posts here as `kerberos=1` when the visitor is signed in, and the form comes back unchanged (S-09.01.01 crit. 4). | S-01.02.* |
+| `/Login/CreateUser.aspx?ReturnURL=…` | creation form | create: success → signed in (not remembered, replacing any current sign-in), 302 to the return path or `/Default.aspx`; refusal → the form again (200) with the message; over the attempt limit → the form again with the limit message (429) | S-01.01.* |
+| `/logout` | — (404) | sign out: the cookie is cleared, never renewed, then 302 to `/Default.aspx`. Posted by the "Logout" menu link's script. | S-01.03.01 |
+| `/Error.aspx?reason=…` | the error page: "An Error Has Occured Of Type: …" with the type from its own table of reasons (S-01.07.01 crit. 2, "Unknown Error" otherwise), the help text and "Go to the Homepage"; no menu or breadcrumb; open to anyone | — | S-01.07.01 |
+| `/Applicant/…` (any, any letter case) | not signed in, existing or not: 302 to `/login.aspx?ReturnUrl=<path and query>`; signed in: the "not available" page for a site-map page, the not-found page otherwise | — | S-01.02.06, S-01.03.01 |
+| every link to an unbuilt feature (see the site map) | "Not available in this version", status 404, with a title of its own | — | DR-08 |
+| any other path | not-found page, status 404 | — | S-01.07.* |
+| `/health` | 200 `{"status":"healthy"}`, or 503 with the failing dependency named | — | QR-11 |
+| `/__test/…` | only when `TEST_ROUTES_ENABLED=true`; otherwise the same as an unknown path, for every method | — | DR-09, QR-15 |
+
+An unexpected error on any page gives the same page as `/Error.aspx` with no reason ("Unknown Error"), with status 500 at the address that failed (A11). Legacy shows the framework's error detail instead (B-06, D-05).
+
+**The menu and the home page.** "Sign In (Existing Users)", "Create Account (New Applicants)" and "Logout" are legacy postback links: one component, `ScriptLink`, renders each as a link whose click is handled by a script listener (no inline handler, so the CSP holds). Without script they do nothing, as on legacy. The three home-page images are legacy image buttons with a cross-page post (`Default.aspx:7,10,13`): without script they post the home page back to itself, which shows it again; with script they post to their destination. The new home page does the same: each image is a submit button in a form posting to `/Default.aspx` (a POST there shows the home page), and the same script listener sends the post to the destination instead. Every destination of these images answers a POST as it answers a GET. Every other menu item is a plain link, as on legacy. (C-22, X-16; the behaviour of each control with script on and off is pinned in the parity specs.)
+
+**Messages and labels** are legacy's exact texts, taken from the stories. For example:
+
+- "Your login attempt was not successful. Please try again."
+- "Your account was not created. Please try again."
+- "User Name/Email:" and "Remember me next time."
+
+The one new text is the attempt-limit refusal, "Too many attempts. Please try again later." (DR-07, an `approved-change`).
+
+**Test-only routes** (DR-09). Each is a POST taking JSON:
+
+- `/__test/accounts` with `{ email, password, question, answer }` creates an account through the same domain function the page uses, bypassing the attempt limits.
+- `/__test/limits/reset` clears every counter.
+
+Specs use these routes only through the driver's `given…` setup actions, never to read results. A `given…` action returns nothing a spec can assert on; if the route refuses, it throws an error whose message starts with `setup:`, so a failed setup is never mistaken for a result.
+
+**Configuration** (environment variables, read and validated once at start-up by ``web/server/config.ts``; a missing required value stops the start with a message naming it):
+
+| Setting | Default | Notes |
+|---|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | required (port 1433) | `DB_TRUST_SERVER_CERT` defaults to `false` |
+| `SESSION_SECRET` | required, at least 32 characters | no default; the placeholder in `.env.example` is refused at start (A8, A20). Changing it signs everyone out (DR-03). |
+| `MAIL_HOST`, `MAIL_PORT` | required (port 587) | |
+| `MAIL_USER`, `MAIL_PASSWORD` | unset | both or neither, or the start is refused; when set, authentication is forced (A14) |
+| `MAIL_REQUIRE_TLS` | `true` | `false` only for a relay without TLS, and refused at start when credentials are set (A14) |
+| `MAIL_TLS_CA_FILE` | unset | a CA to trust for the relay's certificate |
+| `TEST_ROUTES_ENABLED` | `false` | A12 |
+| `PORT` | 3000 | |
+| `CONTACT_EMAIL` | required | the footer's "Questions or Comments?" mail link (S-01.04.04). The footer's version, `2.<year>.<month>.<day>`, is the build date, written by the build. |
+| `PUBLIC_BASE_URL` | `http://localhost:3000` | the application's own origin. A5 uses it to recognise an absolute return address to this site, which legacy follows (OBS-11); future mail links will come from it (QR-16). Never taken from a request. |
+````
+
+</details>
+
+## DC-08: `docs/system-design.md`, section 7. Security
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 361.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11. Round-2 fixes: the key named as the guard and the Origin refusal's reach stated accurately (C2-17, X2-09); loopback enforced (X2-07); the front's process holds no API secret (C2-18, X2-06); timeouts and logging (C2-06, C2-19).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 7. Security
+
+| Concern | How | Statement |
+|---|---|---|
+| Passwords and answers | argon2id (`argon2`), never logged. A password is never put in a response. The security answer is put back only into the creation form that refused that same post (S-01.01.04 crit. 2), and that response carries `Cache-Control: no-store`. Unknown names are verified against a dummy hash with the same cost settings, so the work done does not reveal whether an account exists. | A1 [C] |
+| Sign-in cookie | sealed (`iron-session`, AES-256-CBC + HMAC); `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure`, host-only. The secret comes only from configuration; there is no default. Browsers accept a `Secure` cookie over plain HTTP only on `localhost`, so the README says the application is served over HTTPS or on `localhost` (risk in section 11). | A8 [C] |
+| Cross-site form posts | `SameSite=Lax` on the sign-in cookie, plus React Router's built-in check that a form post's `Origin` matches the page's own (actions refuse cross-origin posts). Behind a proxy that rewrites `Host`, this check needs `allowedActionOrigins` (risk in section 11). Refusing a post from another site is a fix under the defects rule, `legacy-bug` D-23 (B-83): legacy has no anti-forgery protection, so another site can sign a visitor into an account of its choosing and receive what they then enter. The check also refuses `Origin: null`, which a sandboxed frame on another site sends; React Router's own check is extended for that in the server entry, if it does not already refuse it. A post with no `Origin` header is accepted. No anti-forgery token is added: the origin check suffices for these forms. | A8 |
+| Return address | `safeReturnPath` only (A5). The final `Location` is checked, not only the parsed value. | A5 [C] |
+| Host header | No application code takes an origin or a host from the request: not from `Host`, `X-Forwarded-Host` or `request.url`. (React Router's adapter reads `Host` to build `request.url`; the application never uses that origin.) `trust proxy` is off. | A6 [C] |
+| Attempt limits | DR-07, inside the sign-in and creation actions, counted before the password check. | A9 [C] |
+| Security headers | `helmet` on every response. The CSP is `default-src 'self'`; `script-src 'self'` `'nonce-<random per request>'`; `style-src 'self'`; `img-src 'self'`; `form-action 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`; `object-src 'none'`. Also `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. | A10 [C] |
+| Error detail | Users see only the error page. The server logs the time, path, method, error class and a message and stack from which values are removed (database messages echo the value, so they are replaced by their error number), never form values. Tests run against the production build. | A11 [C] |
+| Markup-like input | Legacy's request-validation refusal is kept (DR-05) on the page routes, after the sign-in guard, as legacy's order is: `<` followed by an ASCII letter, `!`, `/` or `?`, or `&#`, in any query value or form field, gives the error page with status 500 before the action runs. It is not logged as an error. It is not a security control: React escapes all output. It is kept because users can see it. | A17 [C] |
+| Test routes | Mounted only when `TEST_ROUTES_ENABLED=true`. | A12 [C] |
+| Mail | TLS required by default, certificate verified, authentication forced when credentials are set, and credentials never sent without TLS. | A14 [C] |
+| Secrets in the repository | None that protects anything. `.env.example` carries placeholders, which the application refuses. CI's test containers use throwaway values that protect nothing, and the session secret is generated per job. | A20 [C] |
+| Personal data in logs | No e-mail address, password or answer is logged. Request paths are logged without their query string. | A11 [C] |
+| Third-party scripts | Legacy loads Google Analytics and the Google loader on every page, and UserVoice on staff pages only. The new application loads no third-party script. This is a listed regression, pending Q-03 (#5) (D-15). | A10 |
+````
+
+</details>
+
+## DC-09: `docs/system-design.md`, section 8. Build, CI and local run
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 382.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes, the contract tools. Round-2 fixes: the generator outside the workspaces (C2-14, X2-19); CI start order with a keyed API health probe (X2-23); the evidence gate and trace read the server and client reports too (X2-26); how the checks land before they become required (X2-27); versions (C2-21).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 8. Build, CI and local run
+
+**Tools.**
+
+| Tool | Version | Notes |
+|---|---|---|
+| Node | 26 | the current release on the runners; it is set in `.nvmrc` and `engines` |
+| npm workspaces | — | |
+| TypeScript | 7, or the newest release the tools below accept | the scaffold type-checks both sides and runs every ESLint rule on its fixture; if `typescript-eslint`, React Router's type generation or `kysely-ctl` cannot use TypeScript 7, the scaffold pins the newest one they can, and says so in `docs/design-changes.md` (risk in section 11) |
+| Vite | 8 | through React Router's build |
+| Vitest | — | unit and integration tests |
+| Playwright | 1.65 | |
+| ESLint | — | built-in `no-restricted-imports` and `no-restricted-syntax` for A7, A19 and A23, plus two rules of the project's own: `no-request-host` (A6) and `single-process` (A13); each rule has a fixture that breaks it |
+| pino | — | the server's logger (A11). The conventional structured logger for Node. |
+| entities | — | decodes HTML character entities in the header name the way a browser does (A4, B-16 kept) |
+| Prettier | — | |
+
+`argon2` loads its prebuilt binary. npm 11 does not run install scripts that are not allowed, so the repository allows argon2's script explicitly in its npm configuration.
+
+**The server build** carries the wiring the DR-02 spike needed (SPK-01): the server bundle's entry is `web/server/app.ts`, set through `environments.ssr.build.rolldownOptions.input` (Vite 8 ignores the top-level `build.rollupOptions.input`), so that the load-context keys in `app/context.ts` are one module instance on both sides of the handler. The nonce flows Express → `getLoadContext` → `entry.server.tsx` (`<ServerRouter nonce>` and `renderToPipeableStream({ nonce })`). The scaffold proves the production bundle with one integration test before any feature work: `[A10] a production page's scripts carry the response's nonce`.
+
+**Local run.** The README gives the exact commands. From a clean checkout:
+
+1. `cp .env.example .env`, then `npm run setup:local`. That script writes a random `SESSION_SECRET` and a random database password into `.env`, and runs `scripts/dev-certs.sh`. `dev-certs.sh` makes a throwaway certificate authority and a certificate for `localhost`, under `.local/certs/` (ignored by git).
+2. `npm run services:up`. This creates the SQL Server 2022 container and the smtp4dev container (`docker create`). It copies the mail certificate into smtp4dev (`docker cp`), so it works where Docker cannot see a bind mount, as on an external drive on macOS. Then it starts both containers.
+   - smtp4dev offers STARTTLS with that certificate, and the application trusts it through `MAIL_TLS_CA_FILE=.local/certs/ca.pem`.
+   - SQL Server presents its own self-signed certificate. `.env` sets `DB_TRUST_SERVER_CERT=true` for this local container only; the default stays `false`.
+3. `npm ci`
+4. `npm run db:migrate`, then `npm run db:seed`.
+5. `npm run build && npm start`. Open `http://localhost:3000/`. There is also `npm run dev`, but tests never use it (A11).
+
+Sign in with an account you create at `/Login/CreateUser.aspx` ("Create Account" in the menu). The reference data includes none (A16).
+
+**Tests.**
+
+| Command | Runs | Needs |
+|---|---|---|
+| `npm run test:unit` | the unit tests, server and browser-side (Vitest) | nothing |
+| `npm run test:integration` | the integration tests against the production server build | the SQL Server container; mail is an in-process `smtp-server` |
+| `npm run e2e:new` | the Playwright suite against the new application | the containers and a running build with `TEST_ROUTES_ENABLED=true` |
+| `npm run e2e:legacy` | the same suite against the legacy VM | the VM |
+| `npm run lint` | ESLint (with the project's rules), the spec lint, type checks, and the repository checks | nothing |
+
+**CI.** It follows the `ci-pipeline` skill's Node template (`ci-node.yml`), with the changes below. The template was written for one target and does not meet the run brief's CI rules. Each change is committed to `.claude/` with its reason, as a process change, and each gate change comes in a pull request of its own, reviewed by a subagent that did not write it.
+
+1. **Cheap jobs first.** `server` runs the unit and integration tests, with SQL Server as a service container. Its database password is a throwaway value written in the workflow. `client` runs the type check and the browser-side unit tests. `lint` runs everything under `npm run lint`. Each job fails on zero tests: `--pass-with-no-tests` is removed. The template's two jobs both pointed at `web/` and both ran `test:ci`; here they are split as above.
+2. **One new-target job.** `e2e-new` builds the application and starts smtp4dev with `docker create`, `docker cp` and `docker start`, after checkout. A service container cannot be used for smtp4dev, because it starts before checkout, so the certificate is not yet on disk. The job then runs the whole Playwright suite once against the new application and uploads one JUnit report, tagged with the head commit. Every later gate reads that report: the comparison, the evidence gate and the trace. The template's `e2e` and `parity-new` jobs are merged into this one. It starts only after `server`, `client` and `lint` pass.
+3. **The legacy job** (`e2e-legacy`, `windows-2022`) runs:
+   - on a pull request that changes `e2e/`, limited to the spec files changed or importing what changed (with one spec file, that is the whole file);
+   - on a pull request labelled `parity-full`, the whole suite;
+   - on a schedule every 3 hours on `main`, the whole suite, only when `main` has moved since the last scheduled run that passed.
+
+   It never runs on a plain push to `main`. It needs `server`, `client` and `lint`. It is one shard: the slice has one spec file, and a second shard would be empty.
+
+   Before the environment action, it uninstalls the runner's newer `nuget.commandline`. It runs the install step twice, the second time only if the first failed. If both fail, the job ends with the outcome `infrastructure` (a step output and a job summary line), not a test result.
+4. **No cancelled Windows work.** Workflows that contain the legacy job use `concurrency` with `cancel-in-progress: false`. A pushed commit queues behind a running legacy job; it does not cancel it.
+5. **The comparison** (`compare`, after `e2e-new` and any `e2e-legacy`) uses this run's legacy report when the legacy job ran. Otherwise it downloads the report of the last whole-suite legacy run on `main` that passed, through the Actions API (`actions: read`). It names that run's id and commit in its summary. If no such run exists yet, the comparison reports "no legacy baseline". That is only allowed before the first scheduled run has passed; after that it is a failure.
+
+   The comparison fails when:
+   - any legacy shard did not end in success;
+   - a report has zero executed tests;
+   - a title is duplicated;
+   - an expected title is missing;
+   - a difference is not excused by an exceptions entry naming that exact test.
+6. **New checks in `lint`.** `test-routes-setting` (A12), `migrations-append-only` (A18), `secret-scan` (A20, gitleaks), `single-process` (A13), the ESLint rules (including `no-request-host`, A6) and the spec lint (A24). Each check has a fixture that breaks it.
+7. **Gate changes the brief requires** (each a pull request of its own, reviewed by a subagent that did not write it):
+   - **`design-change-check`.** It fails when a commit changes `docs/system-design.md` or `docs/decisions/` after the approving review and `docs/design-changes.md` gains no entry naming that commit and the section or statement changed. It also fails, from the end of stage 9, when an entry has no reviewer's class.
+   - **The exceptions file.** It moves from the skill's format to the brief's: one entry per test, by its full title. Each entry has a target, a kind (`legacy-bug`, `unobservable-fix`, `one-side-only` or `approved-change`; the criteria of section 2 get no entry, because they are reported as not preserved), its `docs/differences.md` entry, its reason and the reviewer's approval. The comparison script rejects an entry that matches no test, more than one test, or the wrong side.
+   - **The contract format.** A contract criterion names its statements (`A…`) and its quality requirements (`QR-…`). The evidence gate checks that each named test exists in the head commit's JUnit report and passed.
+8. **Merge check.** `scripts/merge-check.sh <PR>` reads, for the pull request's current head commit:
+   - every job's conclusion;
+   - whether the legacy job was needed and passed;
+   - the conclusion of the last scheduled legacy run on `main`, with infrastructure outcomes set aside.
+
+   It prints "mergeable" or the reason not. It is run before every merge, as the merge rule asks, because branch protection is not set.
+
+The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log In box`, which runs on both applications.
+````
+
+</details>
+
+## DC-10: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 463.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the driver's setup goes to the API. Round-2 fixes: the API's address and key confined to one setup module (C2-13); the host block compares origins, ports included (X2-10); settings validated per target (X2-25).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 9. Test strategy, and what parity cannot cover
+
+| Kind | Tool | Runs against | Holds |
+|---|---|---|---|
+| Unit | Vitest | no outside services | pure rules: `normaliseEmail`, `safeReturnPath`, the request-validation rule, password rules, configuration validation, hashing |
+| Integration | Vitest + Supertest | a real SQL Server (CI service container) and an in-process SMTP server (`smtp-server`), against the production build of the server. Tests set the `Cookie` header themselves, since Supertest's cookie jar does not send a `Secure` cookie over HTTP. | QR-01..QR-19 that no user can see, plus the statements in section 15 |
+| Parity | Playwright, one spec file for the slice (`e2e/specs/accounts.spec.ts`), one driver per application | legacy (VM locally, `windows-2022` in CI) and the new application | every acceptance criterion a user can observe |
+| E2E, new only | Playwright, tagged `@new-only`; the legacy project skips them (`grepInvert: /@new-only/`, and the new project skips `@legacy-only`), so the comparison sees them as not run on that side, each with one exceptions entry | the new application | floor behaviour a user sees and legacy lacks: the attempt-limit messages (QR-12, QR-13) and pages loading without a CSP violation (QR-18) |
+
+**Rules for the parity specs.** These are the parity contract plus the run brief:
+
+- Specs talk only to drivers.
+- Drivers navigate, fill and read. They never translate one application's output into the other's, never answer a request, and never read results from a test route. Where the two applications show something differently, the spec fails and the difference is listed.
+- There are no retries on either target, and the suite runs with **one worker** (`workers: 1`), because `givenFreshLimits()` clears every counter. The spec lint checks both settings (A24).
+- **Setup.**
+  - On the new application, setup goes through the `given…` actions (DR-09).
+  - On legacy, it goes through legacy's pages, with the agent's `rr-c4-` prefix, in a browser context of its own that is closed afterwards. Creating an account on legacy signs that context in, and the context under test must not start signed in.
+  - Both drivers leave the actor in the same state: signed out, with no cookies.
+- **The host block.** Every browser is launched with a resolver rule that maps every host except the application under test to nothing. The fixture adds a listener to every context:
+  - a request to another host **that gets a response** fails the test, since the block leaked;
+  - a top-level navigation to another host fails the test;
+  - a request that is merely attempted and refused by the block does not fail it. Legacy's pages ask for Google's scripts on every load.
+
+  The scaffold's spec, the first to run on legacy, shows that the fixture admits legacy's pages. Console errors and CSP violations fail only `@new-only` tests. Legacy's pages throw console errors when Google's scripts are blocked. A control test that navigates to a foreign host must fail; it is part of the spec lint's fixtures.
+- **Reading exact text.** Where a story fixes the text (the header's "Welcome: " and the name as typed), the driver returns the element's text content unchanged: not trimmed, white space not collapsed.
+- **No mail.** A spec that says no mail is sent first checks that the mail catcher answers and records the time. It acts, waits a fixed 10 seconds, then reads, through the driver, every message received after that time whose recipient or body carries the spec's prefix. The catcher is shared, so a message is counted only by that prefix. The check is shown to bite at stage 9.3 by a scratch-branch change that sends a mail on creation.
+- **Return addresses.** A spec proves that a return address is followed by using `/Error.aspx?reason=<x>` as the return address and reading the error type shown. That page exists on both applications. Specs never compare addresses (DR-06).
+- **Checks in the browser, and clicks at any moment.** Each form runs legacy's browser-side checks without posting:
+  - on sign-in: the required-field "*" for both fields (a password of spaces counts as empty);
+  - on creation: the required-field "*" for all five fields (spaces only count as empty), and "Confirm Password" equal to "Password", as typed, when it is not blank after trimming.
+
+  The form is then not submitted, and the typed password stays (S-01.01.01, S-01.02.01). The checks are a classic script placed right after each form (`public/form-checks.js`), as legacy's validator script is, holding one `submit` listener on `document` in the capture phase; the "*" markers are shown by an attribute React does not render. They are not React handlers, so they work from the moment the form is drawn, before hydration, and survive a hydration that rebuilds the page. The spike `spike/dr-02-early-checks` (section 12) showed this. Any hydration error fails a test (fixture).
+- **What the server repeats** is exactly legacy's server-side checks, so a post that arrives without script gets legacy's no-script result:
+  - On sign-in: user name and password required. If either is missing, "*" is shown and the password emptied.
+  - On creation: e-mail, password, question and answer required (a value of spaces only counts as empty); and, when "Confirm Password" is not blank after trimming, it must equal "Password" exactly, as typed, by an ordinal comparison, or legacy's mismatch message is shown. Legacy's server does not require "Confirm Password" itself (`CreateUser.aspx.cs:30`; OBS-11), so a post without script and with an empty or blank confirmation creates the account, on both applications.
+- **After a submit,** a driver waits for the resulting document's `load` before its next action.
+- **Before the code.** Each spec is proven on legacy three times running before the code it tests is written, and the runs are recorded (stage 7). A spec whose feature is not built yet waits in `e2e/pending/`, outside the suites, and moves in with the pull request that builds its feature.
+- A lint rule enforces what can be checked mechanically: no retries, one worker, no request interception in drivers, no test-route reads in drivers, and naming. What it cannot check is audited at stage 9.3: each driver function that reads a result, each spec whose point is that something does not happen, and each exception entry, is broken once on a scratch branch to show that the spec then fails. The failing run is recorded in the trace.
+
+**What parity cannot cover.** Each item is held by a one-side test instead and listed in `docs/differences.md` where a user could notice it.
+
+- **Time.** Expiry after 60–120 idle minutes (QR-01, QR-02) cannot be waited for. It is an integration test (`one-side-only`). The application's clock is injected; iron-session's and the limiter's own time is moved with Vitest's fake timers, in the same test.
+- **Storage.** Hashes, the transaction and the stored values (QR-05 race, QR-07, QR-08, QR-10): integration tests. Legacy's database cannot be read from its pages.
+- **Database down** (QR-10) and **health** (QR-11): legacy's database cannot be stopped from here.
+- **Floor items.** Attempt limits, headers, test routes and mail TLS: new-only, because legacy has none (`approved-change`).
+- **The campus sign-on.** Blocked by the host rule; the criteria are S-09.01.01's, not built.
+- **Inactive accounts** (S-01.02.08). No legacy page can deactivate an account, so this is an integration test on the new side only (A27, D-16).
+- **The staff permission database** (S-01.01.08 criterion 3): not in the slice, because the staff part is not built. **The database down while someone is signed in:** cannot be made to happen on legacy from here (D-20).
+- **A tampered or expired page state** (S-01.07.02 criterion 1): the new application keeps none (D-19).
+- **Closing the browser** (QR-01, QR-02) is simulated in the parity specs by dropping every cookie without an expiry, never by cookie name, because the two applications' cookies have different names.
+````
+
+</details>
+
+## DC-11: `docs/system-design.md`, section 11. Risks, each with what would show it early
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 519.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the forwarding, key and latency risks. Round-2 fixes: the API deadline and the lost-answer residue (C2-07, X2-01, X2-02); the allowlist of the single-process check (C2-22); the generator install risk (C2-14, X2-19).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 11. Risks, each with what would show it early
+
+Each risk has a signal that shows before harm, where one exists, and what result would reopen the decision.
+
+| Risk | Early signal | Reopens |
+|---|---|---|
+| The argon2id hash blocks Node's thread pool under load, slowing every request. | The integration test `[A1] hashing under load leaves other requests answering`: 20 sign-ins in parallel on the CI runner while `/health` is polled. It fails if a `/health` answer takes over 1 s. | DR-01's cost settings |
+| React Router changes its route conventions at a major version, or code takes an origin from `request.url`, which a forged `Host` reaches. | Deprecation warnings in the build output; a major-version update pull request that fails the build. The lint rule `no-request-host` or the `[A6]` forged-Host tests fail. | DR-02 |
+| The TypeScript 7 native compiler is not yet usable by `typescript-eslint`, React Router's type generation or `kysely-ctl`. | The scaffold's `lint` and type-check jobs, which run every ESLint rule on its fixture. | the TypeScript version (section 8) |
+| A legacy spec is flaky on the shared VM or the Windows runner (no retries allowed). | The three runs on legacy before the code is written (stage 7) disagree. A flaky result counts as unresolved and gets a ledger task. | the spec |
+| The legacy environment action fails to install SQL Server Express. | The install step fails twice in one job: an infrastructure outcome, run again. | — |
+| Someone who knows an applicant's e-mail keeps that account locked with failed sign-ins (for example near a deadline). | DR-07 makes the hard block per account **and** client. The per-account block alone is looser (50 in 15 minutes). The application logs one line when a per-account block starts, with the account id and never the e-mail. A count of such lines per account is the signal. | DR-07's numbers |
+| Behind a proxy, every client has the proxy's address, so the per-client limits become one limit for everyone. | An integration test pins that `X-Forwarded-For` is ignored (`trust proxy` off). Before any deployment behind a proxy, `trust proxy` must be set to that proxy, and the limits re-tested. | DR-07 |
+| Behind a proxy that rewrites `Host`, React Router's built-in origin check refuses genuine form posts. | The integration test `[A8] a form post through a Host-rewriting proxy is accepted with allowedActionOrigins set` (written when a deployment is planned; nothing is deployed in this run). | DR-02 |
+| The application is run as more than one process, which splits the counters and clears them on restart. | The start script refuses to run as a `cluster` worker. The application logs its process id at start-up. The lint check `single-process` fails if `cluster`, `pm2` or a replica count appears in the repository. | DR-07 (a shared store) |
+| The cookie is `Secure`, so over plain HTTP on any host but `localhost`, signing in silently does nothing. | The README says HTTPS or `localhost`. The parity suite runs on `localhost`. | DR-03 |
+| Repeated `/health` polls make the relay lock the mail account after failed logins. | The mail check is cached and backs off after a failure (at most one attempt in flight, and at most one a minute while failing). A test counts the relay's logins under 50 parallel polls. | DR-10 |
+| Kysely's pool does not recover after a database outage. | `[A15] [QR-11] health recovers when the database returns` fails (spike SPK-02). | DR-04 |
+| A request-validation rule written from documentation differs from legacy's in an edge case. | The parity specs for S-01.07.03, which include the neighbouring accepted inputs, fail on one side. | A17 |
+| The VM's mail catcher is intermittent (OBS-07), which would make a "no mail" spec pass by accident. | The "no mail" spec first checks that the catcher answers (section 9). | — |
+````
+
+</details>
+
+## DC-12: `docs/system-design.md`, section 12. Spikes
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 546.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the spike `spike/dr-11-api` (record SPK-04) added; its row corrected by the third consistency review (REV-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 12. Spikes
+
+| Spike | Question | Limit | Result and what it changed |
+|---|---|---|---|
+| `spike/dr-02-shape` | React Router 8 framework mode in Express: (1) a strict CSP with a per-request nonce and no violations; (2) a forged `Host`/`X-Forwarded-Host` in no redirect or link; (3) a limiter inside the action that also counts posts to `.data`; (4) a click on "Log In" straight after loading, 50 runs with no retries, on three shapes; (5) `reloadDocument` gives a full-page post, and the values come back after a refusal. | half a day | All five pass. (4) passed 50 of 50 on all three shapes in every variant, so the race did not decide between them. A forged `Host` does reach `request.url`, so A6 forbids taking an origin from it. The same action answers at five address spellings, so A9 puts the limiter in the action. The password is not echoed (OBS-06). **DR-02 chose framework mode.** |
+| `spike/dr-04-data` | Pool recovery after a database outage; over-length strings; case-insensitive unique key with trailing spaces; transactions; `kysely-ctl` with SQL Server; argon2 timing; smtp4dev with STARTTLS. | half a day | Kysely recovers after an outage with no restart. By default a query waits 30 s while the database is down, so A25 fixes the pool settings (`propagateCreateError`, a 5 s acquire timeout, a 3 s connect timeout). Over-long values raise error 2628 and are never silently cut. Trailing spaces collide in the unique key but leading spaces do not, so A3 trims both ends in one function. Transactions roll back. `kysely-ctl` holds a lock; its migrations must be `.ts` with a long request timeout. argon2id takes about 22 ms per hash. smtp4dev can offer STARTTLS with our own certificate, so `MAIL_REQUIRE_TLS` stays `true` everywhere, with a 3 s connection timeout for the health check. **DR-01, DR-04 and DR-10 stand.** |
+| `spike/dr-02-early-checks` (asked by the attack, X-03) | Can the browser-side checks run before hydration, so a click at any moment after the form is drawn gives the same result as legacy's ("*", nothing posted, password kept)? A classic script after the form, outside React; the module scripts held back for 10 s; 50 runs, also with the CPU slowed. | 3 hours | **Yes.** With the module scripts held back 10 s, an early click showed "*", posted nothing and kept the password in 50 of 50 runs (also 50/50 with the CPU slowed 6-fold), and hydration then kept that state with no error; after hydration 50/50; without script, the server's "*" with the password emptied (10/10); the creation form's checks 20/20. Removing the script makes the early-click test fail. A forced hydration mismatch makes React rebuild the page and drop a per-form listener, so **the checks use one `submit` listener on `document` (capture phase)**, and the fixture fails on any hydration error. A window remains while the page is still loading, before the script runs, as on legacy. Branch head `bbda7ae`; record SPK-03. |
+| DR-08 menu behind the host block (asked by the DR-08 attack) | Do legacy's script-driven menu items ("Sign In", "Create Account", "Logout") work with every other host blocked? | — | Not run as a spike. The briefing's walkthroughs used these items on legacy with every other host blocked (records OBS-07 and the walkthrough screenshots), so they work. |
+| `spike/dr-01-answer-compare` (asked by the DR-01 attack, X-47) | Does trimming and invariant upper-casing an answer before hashing accept exactly the answers that legacy's comparison would? Legacy compares in SQL Server under the column's collation. The spike compares the two over a set of answers with accents, ligatures, wide forms and the Turkish dotted I. | 2 hours, run before the creation work item merges, since no answer is stored before then | If they differ, the normaliser changes before the first answer is stored, and DR-01's appendix records the result. Every stored hash carries a version prefix (`v1:`), so a later change can tell old hashes from new. A change to the normaliser is logged in `docs/design-changes.md`; Q-36 stays open until the owner answers. |
+
+The branches are kept unmerged. Their reports are in the knowledge base (records `SPK-01`, `SPK-02` and `SPK-03` in `rr-c4-notes`) and in the appendices of the decision records they bear on.
+````
+
+</details>
+
+## DC-13: `docs/system-design.md`, section 13. What is deferred or not built
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 559.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: TLS between the parts and a second client's identity deferred; the second client's needs spelled out (C2-12, X2-30).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 13. What is deferred or not built
+
+Not built in this slice; each feature stays open as backlog in the tracker:
+
+- password reset (F-01.05) and change (F-01.06), with QR-14;
+- the application itself (E-03);
+- the public position pages (E-02);
+- referee upload (E-04);
+- the staff part (E-05 to E-07, E-09), including staff sign-in through CAS (S-09.01.*), except S-09.01.01 crit. 4 (the Kerberos link does nothing for someone signed in), which is on the applicant's sign-in page and is built;
+- committee review (E-08);
+- scheduled work and e-mail (E-10);
+- S-01.04.06 (an applicant named like a staff login).
+
+The owner's items, both outside the slice, are backlog with what building them would involve:
+
+- **GH#7**, a link to the change-password page. It belongs with F-01.06: the menu item exists only when change-password is built, and that needs QR-14's limit.
+- **GH#11**, upload sometimes fails if the PDF is bad. It arises in referee letter upload, E-04 / F-04.04. Building it involves a PDF check before storing, a message to the referee, and a parity spec with a broken PDF.
+
+The other upstream items (3, 4, 8, 9, 10 and 12) are requested features, listed as backlog and not built.
+
+Deferred from the slice's own design:
+
+- a SQL Server store for the counters (DR-07, if more than one process is ever needed);
+- an account version number to end other sign-ins (DR-03, when change or reset is built);
+- the profile's other columns (section 5).
+````
+
+</details>
+
+## DC-14: `docs/system-design.md`, section 14. Assumptions, each linked to its question item
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 586.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: question #424 added; #417 and #418 reworded for the API; the sentence on legacy bugs found during design names B-83 (REV-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 14. Assumptions, each linked to its question item
+
+| Assumption | Question | What changes under the other answer |
+|---|---|---|
+| Applicant identities never hold staff roles; any e-mail text is accepted, as in legacy. | Q-02 [#4](https://github.com/schraj/rr-c4-app/issues/4); operator [#2](https://github.com/schraj/rr-c4-app/issues/2) | Requiring an e-mail format adds a check to creation (a visible difference). |
+| The security question and answer stay at creation. | Q-06 [#8](https://github.com/schraj/rr-c4-app/issues/8) | Two fields and a column go; the specs for S-01.01.01 change. |
+| An inactive account still signs in, as in legacy. | Q-01 [#3](https://github.com/schraj/rr-c4-app/issues/3) | One condition at sign-in, and one test. |
+| A hashed answer is compared after trimming and upper-casing (invariant). | Q-36 [#414](https://github.com/schraj/rr-c4-app/issues/414) | Only the normaliser changes, and only before the first answer is stored. |
+| Analytics and the feedback widget are not carried over. | Q-03 [#5](https://github.com/schraj/rr-c4-app/issues/5) | Allow their hosts in the CSP and add the scripts. |
+| Legacy's logos and header images may be reused. | [#415](https://github.com/schraj/rr-c4-app/issues/415) | Replace them with placeholders. |
+| The sender address of system e-mails is not needed in the slice (no mail is sent). | Q-34 [#36](https://github.com/schraj/rr-c4-app/issues/36) | A `MAIL_FROM` setting is added when the first mail is built. |
+| The application runs as one process. | [#417](https://github.com/schraj/rr-c4-app/issues/417) | DR-07 gets a SQL Server store. |
+| "React in front" allows server-rendered React with hydration. | [#418](https://github.com/schraj/rr-c4-app/issues/418) | DR-02 becomes a single-page app with a JSON API, and the forms need script (a regression). |
+| The addresses in the address bar are behaviour to keep. | [#419](https://github.com/schraj/rr-c4-app/issues/419) | New paths with redirects (DR-06-b), listed as approved differences. |
+| The frame keeps its links to unbuilt features. | [#420](https://github.com/schraj/rr-c4-app/issues/420) | The links go, and each removal is listed as a difference. |
+
+Two legacy bugs found during design are fixed under the defects rule rather than assumed: B-81 ([#416](https://github.com/schraj/rr-c4-app/issues/416), D-18) and B-82 ([#421](https://github.com/schraj/rr-c4-app/issues/421), D-21). The regressions D-15, D-20 and D-22 are put to the owner through this design review, each with its recommendation in `docs/differences.md`.
+````
+
+</details>
+
+## DC-15: `docs/system-design.md`, section 15. Numbered statements
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 605.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the table's preamble and the QR mapping (A31, A32).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## 15. Numbered statements
+
+Each statement names the test or check that fails if it is broken. Tests carry the statement number in their title. **[C]** marks a commitment.
+
+| No. | Statement | Holds | Check that fails if broken |
+|---|---|---|---|
+
+**Quality requirements to statements.**
+
+| QR | Statements |
+|---|---|
+| QR-01, QR-02 | A8; parity `[S-01.02.03] [QR-01] …` and `[S-01.02.03] [QR-02] …` |
+| QR-03 | A8 |
+| QR-04 | A8 |
+| QR-05 | A3 |
+| QR-06 | A3, A26 |
+| QR-07 | A2 |
+| QR-08 | A1 |
+| QR-09 | A11 |
+| QR-10 | A2, A25 |
+| QR-11 | A15 |
+| QR-12 | A9 |
+| QR-13 | A9 |
+| QR-14 | not built |
+| QR-15 | A12 |
+| QR-16 | A5, A6 |
+| QR-17 | A16 |
+| QR-18 | A10 |
+| QR-19 | A14 |
+| QR-20 | no statement. The parity specs find every field by its visible label text and check that the label is tied to its field (`for`/`id`), so a missing or detached label fails them. Parity `[S-01.02.02] [QR-20] sign in with the keyboard alone` and `[S-01.01.06] [QR-20] create an account with the keyboard alone` move with Tab and submit with Enter; error texts are read as visible text. At stage 9.3, removing a label and breaking Enter submission are each shown to fail them. |
+````
+
+</details>
+
+## DC-16: `docs/system-design.md`, section Change log
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 668.
+- **Why, and who found it:** The approval and the revision recorded.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+## Change log
+
+- Created with the design pull request.
+- Revised in the same pull request after the consistency review and the two attacks; each change is listed against its finding in `docs/design-attack.md`.
+````
+
+</details>
+
+## DC-17: `docs/system-design.md`, statement A4
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 614.
+- **Why, and who found it:** Round-2 attack, Astra X2-15: the 2,000-byte ceiling now counts JSON's escapes, so every accepted name's cookie fits under 4,096 bytes; D-22 widened to match.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A4 **[C]** | The header shows the sign-in name exactly as typed: not trimmed, letter case kept, white space kept. HTML character entities in it are shown decoded, as legacy shows them (B-16 kept; observed on legacy, OBS-08). It is rendered as text, never as markup. A typed name of up to 2,000 bytes in UTF-8, spaces included, signs in (this one limit is counted in bytes, not UTF-16 units, because it bounds a cookie); its sealed cookie stays under 4,096 bytes. A longer typed name is refused: at sign-in with the ordinary failure message, at creation with "not created". On legacy, a name padded past about 950 characters is redirected as if signed in but is not, at sign-in and at creation (B-82, OBS-12, OBS-13; fixed: D-21). A name padded with three-byte white space between about 667 and 950 characters signs in on legacy and is refused here (D-22). | S-01.02.08, S-01.04.02, B-16, B-82 | parity `[S-01.02.08] …` (upper-case name, read without trimming); parity `[S-01.04.02] …` (an entity in the name); unit `[A4] header name decodes entities and renders no markup`; integration `[A4] a typed name of 2,000 bytes signs in, and its cookie stays under 4096 bytes`; integration `[A4] a typed name over 2,000 bytes is refused with the ordinary message`; parity `[S-01.02.08] …` and `[S-01.01.10] …` (B-82 pins and new behaviour at sign-in and at creation, see `docs/differences.md`) |
+````
+
+</details>
+
+## DC-18: `docs/system-design.md`, statement A6
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 616.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: both processes.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A6 **[C]** | No application code takes a host or an origin from the request: not from the `Host` or `X-Forwarded-Host` header, `req.hostname`, or the origin of `request.url`. (React Router's Express adapter builds `request.url` from `Host`; that is the adapter's own code.) Express's `trust proxy` stays off. | QR-16 (floor) | lint rule `no-request-host` (fixture-tested); integration `[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page or data response contains the forged host`; integration `[A6] X-Forwarded-For does not change the client's limiter key` |
+````
+
+</details>
+
+## DC-19: `docs/system-design.md`, statement A7
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 617.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: sealing in the API, the cookie in the front. Round-2: the front holds no API secret (C2-18, X2-06); test support not importable from production, and the build checked for iron-session (X2-31).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A7 | Session handling lives in one module, `auth/session`, which exports `signIn`, `signOut` and `currentUser`. No other module imports `iron-session`, or names the sign-in cookie. | DR-03 | lint `no-restricted-imports` for `iron-session` and `no-restricted-syntax` for the cookie name, outside `auth/session` (each fixture-tested) |
+````
+
+</details>
+
+## DC-20: `docs/system-design.md`, statement A8
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 618.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the ticket sealed by the API. Round-2: sign-out needs no API (C2-05, X2-04); unopenable tickets and unsendable cookies (C2-09); a key mismatch never signs anyone out (X2-05).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A8 **[C]** | The sign-in cookie is sealed with `SESSION_SECRET`, which has no default. It is `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` and host-only, also after renewal. A sign-in lasts 120 minutes from its last renewal. A request renews it only after more than 60 minutes. Signing out never renews it. A tampered or expired cookie counts as signed out. Changing the secret signs everyone out. Without "Remember me" the cookie has no expiry; with it, the cookie expires with the sign-in. Signing out clears only that browser's cookie. A request that was already in flight when the user signed out, or when a new account replaced the sign-in, can still renew the old cookie, as legacy's sliding ticket can (`Web.config:93`, `MasterPage.master.cs:138-144`); this is kept. It can happen only for a sign-in more than 60 minutes old, because the sign-out, sign-in and creation responses never renew, and static files never renew. A sign-in, creation or sign-out post whose `Origin` is another site, or `null` (as a sandboxed frame sends it), is refused with status 400 and changes nothing; a post with no `Origin` header is accepted (D-23). | QR-01–QR-04, S-01.02.02–03, S-01.03.01 | integration `[A8] [QR-01] …`, `[A8] [QR-02] …`, `[A8] [QR-04] sign-in cookie attributes, before and after renewal`; `[A8] a tampered or expired cookie counts as signed out`; `[A8] a new secret signs everyone out`; `[A8] the application refuses to start without SESSION_SECRET or with the example value`; `[A8] a form post from another origin or with Origin null is refused and changes nothing`; `[A8] a form post with no Origin header is accepted`; parity `[S-01.03.01] [QR-03] …` |
+````
+
+</details>
+
+## DC-21: `docs/system-design.md`, statement A9
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 619.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the limiter in the API's handlers. Round-2: creation tests across page, .data and API (X2-12); blank check in the domain (C2-10).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A9 **[C]** | Sign-in and creation attempts go through the limiter inside the server code that handles the form, not through path-matched middleware, so every way of posting the form is counted (the page address and its `.data` address, for both forms).<br><br>The sign-in buckets are DR-07's:<br>- per account and client: 10 in 15 minutes;<br>- per account: 50 in 15 minutes;<br>- per client: 100 in 15 minutes.<br><br>Each refusal lasts 15 minutes. The order of checks is: request validation (A17), the required fields, then the client bucket. Only then is the name looked up; the account buckets are keyed by the account id when the name matches an account, and by the upper-cased normalised name otherwise. A point is taken from each bucket before the password is checked. If any bucket refuses, the points already taken for this attempt are given back, and the password is not checked. A successful sign-in gives back the points of that attempt. An attempt that fails because the database cannot be reached keeps its points.<br><br>Creation takes one point per attempt from a per-client bucket of 20 an hour, and never gives it back; it is taken after request validation and the required fields, before the password rule (A26), and a refusal lasts until the hour's window ends. Client addresses are grouped by IPv6 /64, and `X-Forwarded-For` is ignored.<br><br>A refusal re-renders the form with "Too many attempts. Please try again later." and status 429. The numbers are written once, as constants in `limits/policy.ts` (not configuration), and the tests run at those numbers. | QR-12, QR-13 (floor), DR-07 | integration `[A9] [QR-12] 50 parallel wrong sign-ins let at most the per-account-and-client limit reach the password check`; `[A9] [QR-12] each sign-in bucket blocks at its number, gives points back on success and expires`; `[A9] [QR-12] case variants of an unknown name share one bucket`; `[A9] [QR-12] clients in one IPv6 /64 share one bucket`; `[A9] [QR-13] creation limit per client expires`; `[A9] [QR-12] [QR-13] posts to the .data addresses of both forms are counted with the page posts`; e2e (new) `[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only`; e2e (new) `[QR-13] repeated account creations from one client are refused for a while @new-only` |
+````
+
+</details>
+
+## DC-22: `docs/system-design.md`, statement A10
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 620.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API's headers. Round-2: headers set before every refusal, and their values tested on every status (X2-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A10 **[C]** | Every response carries the security headers set by `helmet`, with the values of section 7: the CSP, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. This covers pages, redirects, errors, 404s, `.data` responses, `/health` and static files. The nonce is new on every response, and every script in a page carries that response's nonce. The CSP allows no inline script without the nonce, and no third-party host. | QR-18 (floor) | integration `[A10] [QR-18] every kind of response carries the security headers with their values`; integration `[A10] a production page's scripts carry the response's nonce, and two responses have different nonces`; e2e (new) `[A10] [QR-18] pages load with no CSP violation @new-only`; e2e (new) `[A10] [QR-18] a script without the nonce is blocked @new-only` (a negative control) |
+````
+
+</details>
+
+## DC-23: `docs/system-design.md`, statement A11
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 621.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: two processes logging. Round-2: one record per process, joined by request id (C2-19, X2-20).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A11 **[C]** | An unexpected error shows the user only the error page (`S-01.07.01` texts, "Unknown Error"), with status 500. It is logged once, on the server, with time, method, path (without its query string), error class, and a message and stack from which values are removed. Database messages are replaced by their error number, because error 2628 echoes the value. No form value or e-mail address is logged, on standard output or standard error. A request-validation refusal and a not-found are not logged. No error e-mail is sent. Tests run against the production build, never a development server. | QR-09, B-06, S-01.07.02 | integration `[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals`; integration `[A11] [QR-09] values in a failing database message reach neither the log, standard error nor the response` (synthetic marker values); integration `[A11] a request-validation refusal and a 404 are not logged`; parity `[S-01.07.03] …` (B-06 pin and new behaviour) |
+````
+
+</details>
+
+## DC-24: `docs/system-design.md`, statement A12
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 622.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: test routes on the API. Round-2: the status matrix (X2-22).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A12 **[C]** | Test-only routes are mounted only when `TEST_ROUTES_ENABLED` is exactly `true`. Otherwise every method on `/__test/…` gets the not-found page with status 404, and nothing changes. The setting is assigned only in the CI workflow's test jobs and in the local test scripts. | QR-15 (floor), DR-09 | integration `[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404 and change no account or counter`; integration `[A12] with the setting true, both test routes work`; check `test-routes-setting` (CI step: finds every assignment of the setting and fails on one outside the allowed files; tested on a fixture that assigns it elsewhere) |
+````
+
+</details>
+
+## DC-25: `docs/system-design.md`, statement A13
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 623.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: binds the API. Round-2: the check's allowlist (C2-22).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A13 **[C]** | The application runs as one Node process: no cluster, no second instance sharing a database. | DR-07 | integration `[A13] the application refuses to start as a cluster worker`; check `single-process` (`lint`: fails if `cluster`, `pm2`, or a replica count appears in the repository; fixture-tested). What no check can see, two copies started by hand, is audited at stage 9 by reading the start scripts, the workflows and the README. |
+````
+
+</details>
+
+## DC-26: `docs/system-design.md`, statement A14
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 624.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the API builds the mail connection.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A14 **[C]** | The mail connection is built only by `mail/transport` from configuration. TLS is required unless `MAIL_REQUIRE_TLS=false`, and even then STARTTLS is used whenever the relay offers it. Credentials are never sent without TLS: with credentials set, `MAIL_REQUIRE_TLS=false` is refused at start, and so is only one of the pair. The relay's certificate is verified, and authentication is forced when credentials are set. Connection and greeting timeouts are 3 s. Its tests build the connection through `mail/transport` from configuration values, never by hand, and observe TLS and AUTH at the receiving server. | QR-19 (floor), DR-10 | integration `[A14] [QR-19] the relay sees TLS, then AUTH`; `[A14] [QR-19] with TLS not required, a relay offering STARTTLS is still used over TLS`; `[A14] [QR-19] refuses a relay without STARTTLS while TLS is required`; `[A14] [QR-19] refuses an untrusted certificate`; `[A14] [QR-19] refuses a relay that hides AUTH when credentials are set`; unit `[A14] the start is refused with credentials and TLS off, or with half a credential pair` |
+````
+
+</details>
+
+## DC-27: `docs/system-design.md`, statement A15
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 625.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: health composed. Round-2: each process's bound below its promise, and the stall tests on both (C2-06, X2-24).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A15 **[C]** | `/health` answers 200 only when the database answers `SELECT 1` and the mail connection verifies; otherwise 503, naming the failing dependency. The database is checked on every call. The mail check is cached for 15 s after a success. After a failure it is tried again at most once a minute, with one attempt in flight at a time, so polls never drive repeated logins to the relay. The whole answer is bounded at 5 s; a dependency that has not answered by then counts as failing, and its connection is closed. The application starts and answers `/health` while either is down, and recovers when they return. `/health` is outside the attempt limits. | QR-11 (floor), DR-10 | integration, each on one running process with the clock moved: `[A15] [QR-11] health is unhealthy without database, and healthy again on the next call after it returns`; `[A15] [QR-11] health is unhealthy without mail relay, and healthy again within a minute after it returns`; `[A15] [QR-11] health is healthy with both`; `[A15] a relay that greets and then stalls gives 503 by the 5 s bound`; `[A15] 50 parallel polls with the relay down make one mail attempt` |
+````
+
+</details>
+
+## DC-28: `docs/system-design.md`, statement A18
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 628.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the migrations folder moves to `api/`.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A18 | The schema changes only through migrations under `web/server/db/migrations/`. An applied migration is never edited, renamed or deleted. The migrated schema matches the expected schema: columns, types, lengths, nullability, collation and keys. The hand-written table types list the same columns. Migrations run with their own connection settings: a long request timeout, which the application's pool does not have. | DR-04 | integration `[A18] the migrated schema matches schema.expected.json` (read from the database's catalogue); unit `[A18] the table types list the columns of schema.expected.json`; integration `[A18] migrations run from empty with the CLI's own configuration, and a second run changes nothing`; check `migrations-append-only` (CI step: on a pull request, no file under the migrations folder that exists on `main` has changed, moved or gone; fixture-tested) |
+````
+
+</details>
+
+## DC-29: `docs/system-design.md`, statement A19
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 629.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the clock in the API.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A19 | The application's own code gets the current time only from the injected clock: `Date.now()` and `new Date()` appear only in the clock module, and no query uses the database's clock. Libraries that keep their own time (iron-session's expiry, the limiter's windows) are moved in tests by Vitest's fake timers, together with the injected clock. | DR-04 | lint `no-restricted-syntax` for `Date.now` / `new Date()` outside the clock module, and for `GETDATE`, `SYSUTCDATETIME` and `CURRENT_TIMESTAMP` in SQL strings (fixture-tested) |
+````
+
+</details>
+
+## DC-30: `docs/system-design.md`, statement A20
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 630.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the service key and per-process example files (C2-18).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A20 **[C]** | No secret that protects anything is committed. Configuration examples carry placeholders, which the application refuses at start. CI's test containers use throwaway values that protect nothing, written in the workflow, and the session secret is generated in each job. | floor (no unsafe default) | CI step `secret-scan` (gitleaks) on every pull request; unit `[A20] the example configuration's values are refused at start` |
+````
+
+</details>
+
+## DC-31: `docs/system-design.md`, statement A23
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 633.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the database only in `api/src/db/`; the front imports nothing from `api/`.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A23 | Only the modules under `web/server/db/` use Kysely and the database connection. Route modules import domain modules, never `server/db/`, also not through a re-export. | DR-04 | lint `no-restricted-imports` for `kysely` and `tedious` outside `web/server/db/`, and for `server/db/` from `app/` (fixture-tested, including a route that imports a repository) |
+````
+
+</details>
+
+## DC-32: `docs/system-design.md`, statement A24
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 634.
+- **Why, and who found it:** Round-2 attack C2-13: the API's address and key confined to one setup module.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A24 | Parity specs talk only to drivers. Drivers navigate, fill and read. They never assert, retry, intercept requests or read a test route, and they never return a fixed value in place of a reading. `given…` setup actions return nothing to assert on, and their failures start with `setup:`. There are no retries on either target, and one worker. The host block fails a test on a response from, or a navigation to, a foreign host (section 9). | parity contract, run brief | spec lint (`e2e/lint`, with a fixture per rule): `retries: 0` and `workers: 1` in the Playwright config, no `page.route` or `context.route` in drivers, no `/__test/` outside `given…` actions, and naming; the host-block control test; what the lint cannot see is audited at stage 9.3 by breaking each reader once (section 9) |
+````
+
+</details>
+
+## DC-33: `docs/system-design.md`, statement A25
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 635.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the front's timeouts. Round-2: one deadline per API request, the commit never started after it, timeouts below their bounds, and the lost-answer residue listed as D-24 (C2-06, C2-07, X2-01, X2-02).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A25 **[C]** | The data layer tells three database outcomes apart: not found (no row), duplicate (`RequestError` 2627 or 2601), and unavailable (`ConnectionError`, a request timeout, or the pool's `TimeoutError`). The pool fails fast: `propagateCreateError` on, acquire timeout 5 s, connect timeout 3 s, request timeout 5 s. A request therefore fails within about 6 s while the database is down or hangs. A database error message is never logged raw (A11). When the database cannot be reached, sign-in shows the ordinary failure message ("Your login attempt was not successful. Please try again."). At creation, any failure of the creation transaction shows "Your account was not created. Please try again.", whether the database is unreachable or an insert is refused (legacy's provider maps every failed insert to it). Nobody is signed in and nothing is stored. A visitor already signed in keeps the frame and the header while the database is down, since no page reads it (D-20). | QR-10, S-01.02.04, S-01.01.08 | integration `[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in and creation answer within 6 s with their ordinary messages and change nothing`; integration `[A25] a refused insert that is not a duplicate shows "not created"`; integration `[A25] a signed-in visitor keeps the frame while the database is down` |
+````
+
+</details>
+
+## DC-34: `docs/system-design.md`, statement A26
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/system-design.md` line 636.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: the JSON body. Round-2: the API's body limit set to cover any re-encoded form, and the boundary tested (C2-16, X2-16); sign-in name length after trimming (REV-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full:**
+
+<details><summary>approved text</summary>
+
+````markdown
+| A26 **[C]** | The field limits and their order are legacy's. At creation, the password rule is checked first, on the password after trimming (legacy trims it, `CAESDOMembershipProvider.cs:263`): 8 or more characters, at least one that is not a letter or digit, with letters and digits as .NET's `char.IsLetterOrDigit` classes them (any script; `:279-285`). Then the lengths: e-mail up to 128, question up to 255, answer up to 128, after trimming; then the typed e-mail, before trimming, up to 2,000 bytes in UTF-8 (A4). Anything longer gets "Your account was not created. Please try again." Only then is the address checked for a duplicate ("already in use"). The password has no upper limit at creation (S-01.01.02). At sign-in, a name longer than 255 fails as a wrong password does. Unlike legacy, a password of any length that creation accepted can be used to sign in (B-81 fixed, D-18). All lengths are counted in UTF-16 units, as legacy counts them, except the typed-name ceiling of A4, which is counted in UTF-8 bytes because it bounds the size of a cookie. A request body larger than legacy's limit (11,000 KB, `Web.config` `maxRequestLength`) gets the error page. | QR-06, S-01.01.02, S-01.01.09, S-01.02.04, B-81 | unit `[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary`; unit `[A26] the password rule: a non-Latin letter, an inner space, 7 and 8 characters`; integration `[A26] a 100,000-character password creates an account and signs in through both pages`; integration `[A26] a body over 11,000 KB gets the error page`; parity `[S-01.01.09] …`; parity `[A26] a short password with a duplicate address gets the password message`; parity `[S-01.02.04] …` (B-81 pin and new behaviour, see `docs/differences.md`) |
+````
+
+</details>
+
+## DC-35: `docs/system-design.md`, statement A29
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** new, `docs/system-design.md` line 639.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: loopback enforced and redirects refused (X2-07), the check order (X2-08), CORS, route inventory and asset checks (X2-09).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** nothing; this is new.
+
+## DC-36: `docs/system-design.md`, statement A30
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** new, `docs/system-design.md` line 640.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: every answer typed through the contract, routes and contract from one declaration (C2-15, X2-17, X2-18); taken off the commitments list (REV-08).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** nothing; this is new.
+
+## DC-37: `docs/system-design.md`, statement A31
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** new, `docs/system-design.md` line 641.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new. Round-2: IPv4-mapped addresses unmapped (C2-08, X2-11); creation and malformed-address tests (X2-12).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** nothing; this is new.
+
+## DC-38: `docs/system-design.md`, statement A32
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** new, `docs/system-design.md` line 642.
+- **Why, and who found it:** Round-2 attack C2-11 and X2-13: the rules the API applies to any client, and the invariant that every account it creates can sign in through the pages; new.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** nothing; this is new.
+
+## DC-39: `docs/decisions/DR-01-account-store.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-01-account-store.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-01-account-store.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-40: `docs/decisions/DR-02-application-shape.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-02-application-shape.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-02-application-shape.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-41: `docs/decisions/DR-03-sign-in-session.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-03-sign-in-session.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-03-sign-in-session.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-42: `docs/decisions/DR-04-data-access.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-04-data-access.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-04-data-access.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-43: `docs/decisions/DR-05-legacy-defects.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-05-legacy-defects.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-05-legacy-defects.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-44: `docs/decisions/DR-06-addresses.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-06-addresses.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-06-addresses.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-45: `docs/decisions/DR-07-attempt-limits.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-07-attempt-limits.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-07-attempt-limits.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-46: `docs/decisions/DR-08-page-frame.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-08-page-frame.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-08-page-frame.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-47: `docs/decisions/DR-09-test-setup.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-09-test-setup.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-09-test-setup.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-48: `docs/decisions/DR-10-mail-and-health.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/DR-10-mail-and-health.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: status line (approved; replaced in part by DR-11 where so), the appendix note naming record DSN-02, and the change log. A first edit of the decision and summary in `ec7ec8d` was reverted in the next commit (reviewer C2-01).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/DR-10-mail-and-health.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md`; `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+````
+
+## DC-49: `docs/decisions/DR-11-separate-api.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** new, `docs/decisions/DR-11-separate-api.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: new record, `not reviewed by the operator`; its summary revised after the round-2 attack (C2-02, C2-12, X2-29, X2-30).
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** nothing; this is new.
+
+## DC-50: `docs/decisions/README.md`
+
+- **Commit:** `ec7ec8d` and the commit after it ("Design: keep the approved records; round-2 fixes for DR-11").
+- **Now:** `docs/decisions/README.md`.
+- **Why, and who found it:** the operator's request for a separate API (review round 1, `docs/design-review-log.md`), decided in DR-11: DR-11 added to the index.
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved:** the record as it stood at the approval (`git show 86f92c5:docs/decisions/README.md`). Its decision and summary are as approved. The approved lines that changed, quoted in full:
+
+````markdown
+````
+

@@ -1,19 +1,21 @@
 # DR-11: A separate API
 
-Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Status: not reviewed by the operator. Created after his approving review of `86f92c5`, at his request in that review's round (`docs/design-review-log.md`).
 
 ## Decision
 
-A separate Node service, `api/` (Express 5 and zod, its own process), owns every rule, the database, the sign-in tickets, the attempt limits, mail and health, behind a versioned JSON API (`/v1`) with a committed contract. The server-rendered front, `web/`, keeps legacy's pages and calls the API only from its server side; the browser never calls it.
+A separate Node service, `api/` (Express 5 and zod, its own process), applies every rule that decides whether an account is created or a sign-in succeeds, and owns the database, the sign-in tickets, the attempt limits, mail and health, behind a JSON API (`/v1`) with a committed contract. The server-rendered front, `web/`, keeps legacy's pages and calls the API only from its server side; the browser never calls it.
 
 ## Summary
 
-- **Chosen** at the operator's request (design review, round 1): every later part (staff, committee, referee, scheduled work) can reuse the same operations over HTTP. Pages, addresses and no-script behaviour stay as legacy's.
-- **Cost:** two processes, a service key, an extra hop per page, about 1.5–2 days and some 1,000 lines more. The attempt limits key on a client address the front passes to the API, which only the front may assert. While the API is down, a signed-in visitor gets the error page, as on legacy when its database is down (D-20).
-- **The attack preferred no separate API yet** (DR-11-a): legacy's later parts live in the same web application, so a shared library called in-process would give the same reuse with no new risk. HTTP pays off only for a separately deployed part or a non-browser client. Question #424 asks which is intended; until it is answered, this record stands.
-- **Rejected:** an API called from the browser (DR-11-c), because forms would need script and a second CSRF mechanism, a regression of no allowed kind; and an API inside the same process (DR-11-d), a surface no client could use without tokens.
-- **Spike (`spike/dr-11-api`, SPK-04):** contract, typed client and drift check work in npm alone; forged addresses never moved a bucket; 0.3 ms per signed-in page. It cost a TypeScript 5 pin for the generator and a typed reply helper.
-- **Revisit if:** #424 says reuse within this one application is enough (then DR-11-a, before the scaffold), or a second client or a separate deployment needs per-client keys and TLS between the parts.
+- **Chosen** at the operator's request in his first design review, as the reading of "a separate API" that keeps legacy's pages, addresses and no-script forms. Question #424 asks whether he means a separately running service or only shared rules.
+- **What it buys today:** any later server-side part, trusted as the front is, gets the applicant operations with the same rules. **Not yet:** staff or referee clients need their own caller identity, roles and keys, designed when the first one is built (section 13).
+- **Cost:** two processes, a service key, one call to the API per signed-in page (0.3 ms measured), about 1.5–2 days and 1,000 lines more, and a new failure: with the API down, signed-in pages show the error page (D-24).
+- **The attack preferred shared rules in one process** (DR-11-a): same behaviour, no new risk, and an API added later costs about the same as now. b is chosen for the operator's request, not for lower cost.
+- **Rejected:** browser calls to the API (DR-11-c): two ways to submit each form and a changed history after a scripted refusal; an API inside the front's process (DR-11-d): a public surface to secure, usable only with the browser's cookie.
+- **Replaces in part** DR-02 (actions call the API), DR-03 (tickets sealed in the API), DR-04 (data access in the API), DR-07 (limits in the API), DR-09 (test routes on the API) and DR-10 (health composed).
+- **Spike (SPK-04):** contract, typed client and drift checks in npm alone; forged addresses never moved a bucket. Costs: a TypeScript 5 generator and typed response helpers.
+- **Revisit if:** #424 says shared rules are enough (then DR-11-a, before the scaffold), or a second client or a deployment off one machine arrives.
 
 ## Read first in the briefing
 

@@ -1,15 +1,15 @@
 # DR-03: Sign-in session
 
-Status: proposed, for the operator's design review (pull request of `docs/system-design.md`).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). Replaced in part by DR-11, which is not yet reviewed by the operator: where the two differ, DR-11 and `docs/system-design.md` govern. The parts replaced are listed in `docs/system-design.md`, section 3.
 
 ## Decision
 
-A sign-in is a ticket sealed by `iron-session` in the API (DR-11), with no session store, which the front keeps in its cookie without being able to read it; it lasts 120 minutes from its last renewal, a request renews it only after 60 minutes, signing out (the front clearing its cookie) never does, and "Remember me" makes the cookie persistent.
+A sign-in is a sealed cookie made by `iron-session`, with no session store, lasting 120 minutes from its last renewal; a request renews it only after 60 minutes, signing out never does, and "Remember me" makes the cookie persistent.
 
 ## Summary
 
-- **Chosen:** a sealed cookie through one maintained library. There is no table and no database read per request (one call to the API per page with a cookie, DR-11). It behaves like legacy's forms ticket, including the half-lifetime renewal (QR-01, QR-02). Several browsers can be signed in at once, and signing out ends only the browser that signs out (QR-03).
-- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference; nor is a renewal of a sign-in over 60 minutes old that was already in flight when the user signed out. The cookie is `Secure`, so the application must be served over HTTPS or on `localhost`, and changing the secret signs everyone out. Password change and reset (not built) will need a version number on the account to end other sign-ins. Sealing lives in one API module and the cookie in one front module (statement A7), so a later move to server sessions changes those two.
+- **Chosen:** a sealed cookie through one maintained library. There is no table and no read per request. It behaves like legacy's forms ticket, including the half-lifetime renewal (QR-01, QR-02). Several browsers can be signed in at once, and signing out ends only the browser that signs out (QR-03).
+- **Cost:** a cookie copied before sign-out stays valid until it expires. Legacy's ticket behaves the same way, so this is not a difference; nor is a renewal of a sign-in over 60 minutes old that was already in flight when the user signed out. The cookie is `Secure`, so the application must be served over HTTPS or on `localhost`, and changing the secret signs everyone out. Password change and reset (not built) will need a version number on the account to end other sign-ins. Three functions own all session handling (`signIn`, `signOut`, `currentUser`, statement A7), so a later move to server sessions changes one module.
 - **Rejected:**
   - Server sessions in SQL Server. No maintained SQL Server store fits, so it means a hand-written store, more code, and a database read per request that nothing asks for.
   - JSON Web Tokens with refresh tokens. 250–350 lines, two cookies, and an expiry behaviour that matches neither legacy nor QR-01.
@@ -277,4 +277,6 @@ c should be rejected on economy in every case.
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
-- Revised in the same pull request for DR-11 (a separate API), after the operator's first review.
+- Approved by the operator in his review of 2026-12-04 on `86f92c5`.
+- After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- After the approval: commit `ec7ec8d` edited this record's decision and summary for DR-11, which the rules forbid for an approved record; the next commit restored them as approved, and the status line now names the parts DR-11 replaces (`docs/design-changes.md`).
