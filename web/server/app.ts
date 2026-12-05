@@ -37,8 +37,10 @@ export function createPageHandler(services: PageServices): RequestHandler {
       context.set(coreContext, services.core);
       context.set(clientAddressContext, clientAddressOf(req.socket));
       context.set(publicBaseUrlContext, services.publicBaseUrl);
+      const current = await currentUser(req, res, services.session);
       context.set(sessionContext, {
-        user: await currentUser(req, res, services.session),
+        user: current.user,
+        renewIfDue: current.renewIfDue,
         signIn: (details) => signIn(req, res, services.session, details),
         signOut: () => signOut(req, res, services.session),
       });

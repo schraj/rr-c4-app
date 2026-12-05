@@ -2,6 +2,8 @@
 // the only one that touches the cookie. A sign-in lasts 120 minutes from its last renewal; a request renews it only
 // when more than 60 of them have passed, as legacy's forms ticket does (Web.config:93, sliding expiration). Signing
 // in and signing out replace any renewal written earlier in the same response, so those responses never renew.
+// The renewal is written by the root route's middleware, which React Router runs only after its cross-site check,
+// so a refused post carries no cookie (A8).
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { getIronSession, nodeCookies, type CookieJar, type SessionOptions } from "iron-session";
 import type { Clock } from "../core/index.ts";
@@ -81,26 +83,37 @@ function isTicket(value: Partial<Ticket>): value is Ticket {
   );
 }
 
-/**
- * The visitor signed in by this request's cookie, or null. A missing, tampered, expired or foreign-secret cookie
- * counts as signed out. A sign-in more than 60 minutes old is renewed on this response.
- */
+/** This request's sign-in, read from its cookie, and the renewal it is due. */
+export interface CurrentSignIn {
+  /** Who is signed in, or null: a missing, tampered, expired or foreign-secret cookie counts as signed out. */
+  user: SignedInUser | null;
+  /**
+   * Writes the renewed cookie on the response when the sign-in is more than 60 minutes old; otherwise does nothing.
+   * Reading never writes: the renewal is written only by a request React Router goes on to handle, never by a post
+   * it refuses as cross-site (A8).
+   */
+  renewIfDue(): Promise<void>;
+}
+
+/** The visitor signed in by this request's cookie, and the renewal it is due. */
 export async function currentUser(
   req: IncomingMessage,
   res: ServerResponse,
   settings: SessionSettings,
-): Promise<SignedInUser | null> {
+): Promise<CurrentSignIn> {
   const session = await getIronSession<Ticket>(cookieJar(req, res), options(settings, false));
-  if (!isTicket(session)) return null;
   const now = settings.clock.now().getTime();
-  const age = now - session.renewedAt;
-  if (age > LIFETIME_MS) return null;
-  if (age > RENEW_AFTER_MS) {
-    session.renewedAt = now;
-    session.updateConfig(options(settings, session.remember));
-    await session.save();
-  }
-  return { accountId: session.accountId, name: session.name };
+  if (!isTicket(session) || now - session.renewedAt > LIFETIME_MS) return { user: null, renewIfDue: async () => {} };
+  const due = now - session.renewedAt > RENEW_AFTER_MS;
+  return {
+    user: { accountId: session.accountId, name: session.name },
+    async renewIfDue() {
+      if (!due) return;
+      session.renewedAt = now;
+      session.updateConfig(options(settings, session.remember));
+      await session.save();
+    },
+  };
 }
 
 /** Signs this browser in, replacing any sign-in it had. */

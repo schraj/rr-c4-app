@@ -21,6 +21,15 @@ export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: behaviourCss },
 ];
 
+// A sign-in more than 60 minutes old is renewed on any request React Router handles (pages, actions, data). The
+// middleware runs only after React Router's cross-site check, so a refused post renews nothing (A8).
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ context }, next) => {
+    await context.get(sessionContext).renewIfDue();
+    return next();
+  },
+];
+
 // Every page reads who is signed in from the session cookie alone, never from the database (D-20, A25).
 export function loader({ context }: Route.LoaderArgs) {
   const user = context.get(sessionContext).user;

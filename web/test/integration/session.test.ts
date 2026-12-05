@@ -246,6 +246,28 @@ test("[A8] a form post from another origin or with Origin null is refused and ch
   expect(after.text).not.toContain(TOO_MANY);
 });
 
+test("[A8] a cross-site post to /login or /logout with a sign-in older than 60 minutes is refused with 400 and sets no cookie", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  at(0);
+  const { app } = application();
+  const email = await givenAccount("xsite-renewal");
+  for (const remember of [false, true]) {
+    at(0);
+    const cookie = await signInThroughPage(app, { userName: email, password: PASSWORD, remember });
+    at(61);
+    for (const origin of ["http://evil.example", "null"]) {
+      const signIn = await postSignIn(app, { userName: email, password: PASSWORD, cookie, origin });
+      expect(signIn.status, `/login ${origin}`).toBe(400);
+      expect(signIn.headers["set-cookie"], `/login ${origin}`).toBeUndefined();
+      const out = await request(app).post("/logout").set("Cookie", cookie).set("Origin", origin).redirects(0);
+      expect(out.status, `/logout ${origin}`).toBe(400);
+      expect(out.headers["set-cookie"], `/logout ${origin}`).toBeUndefined();
+    }
+    // The renewal was due: the same sign-in is renewed by a page the application serves.
+    expect((await visit(app, cookie)).lines, String(remember)).toHaveLength(1);
+  }
+});
+
 test("[A8] a form post with no Origin header is accepted", async () => {
   const { app } = application();
   const email = await givenAccount("no-origin");

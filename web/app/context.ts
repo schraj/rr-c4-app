@@ -20,6 +20,8 @@ export const publicBaseUrlContext = createContext<URL>();
 export interface RequestSession {
   /** Who is signed in, or null. */
   readonly user: SignedInUser | null;
+  /** Renews the sign-in's cookie when it is due; called once per request by the root route's middleware. */
+  renewIfDue(): Promise<void>;
   signIn(details: SignInDetails): Promise<void>;
   signOut(): Promise<void>;
 }
