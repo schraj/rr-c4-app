@@ -56,6 +56,11 @@ export function headers({ actionHeaders }: Route.HeadersArgs) {
   return actionHeaders;
 }
 
+export function loader({ context }: Route.LoaderArgs) {
+  if (context.get(sessionContext).user !== null) throw redirect(siteMap.home);
+  return null;
+}
+
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const typed = {

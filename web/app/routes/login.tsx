@@ -20,6 +20,7 @@ export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain 
 const KERBEROS_TEXT = "If you have a Kerberos ID, click here to login.";
 
 export function loader({ request, context }: Route.LoaderArgs) {
+  if (context.get(sessionContext).user !== null) throw redirect(siteMap.home);
   const returnAddress = returnAddressOf(new URL(request.url)) ?? "";
   return {
     // The staff sign-in line is hidden when the page asked for is an applicant page (login.aspx.cs:44-48).
