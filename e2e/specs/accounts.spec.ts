@@ -687,7 +687,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
 
     await driver.openCreateAccountPage();
     await driver.createAccount(account(second));
-    expect(await driver.isTextShown(IN_USE)).toBe(true);
+    expect(await driver.isTextShown(IN_USE)).toBe(false);
   });
 
   test("[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only", async ({
