@@ -167,6 +167,7 @@ web/
                           root.tsx through links(), the only stylesheets in the production build; in development React
                           Router adds its own critical.css from the same origin (DR-12, A34, A35)
   public/form-checks.js   the browser-side form checks: a classic script, not part of React (A21); public/ holds no image (A34)
+  public/script-links.js  the listener for the postback links and the home buttons (section 6): a classic script, no inline handler (A10, A21)
   server/
     index.ts              starts Express (headers, legacy addresses, static, health, test routes) and mounts app.ts; builds the one clock and the one
                           core (openCore), and hands both to the load context, the test routes, the session and health
@@ -335,7 +336,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 | Return address | `safeReturnPath` only (A5). The final `Location` is checked, not only the parsed value. | A5 [C] |
 | Host header | No application code takes an origin or a host from the request: not from `Host`, `X-Forwarded-Host` or `request.url`. (React Router's adapter reads `Host` to build `request.url`; the application never uses that origin.) `trust proxy` is off. | A6 [C] |
 | Attempt limits | DR-07, inside `core`'s `attemptSignIn` and `createApplicantAccount` (DR-11), counted before the password check. | A9 [C] |
-| Security headers | `helmet` on every response. The CSP is `default-src 'self'`; `script-src 'self'` `'nonce-<random per request>'`; `style-src 'self'`; `img-src 'self'`; `form-action 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`; `object-src 'none'`. Also `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. | A10 [C] |
+| Security headers | `helmet` on every response. The CSP is `default-src 'self'`; `script-src 'self'` `'nonce-<random per request>'`; `style-src 'self'`; `img-src 'self'`; `form-action 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`; `object-src 'none'`. Also `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`. `Referrer-Policy` is `same-origin`, not helmet's `no-referrer`: under `no-referrer` a browser sends `Origin: null` with the application's own form posts, which the cross-site check (A8) refuses; `same-origin` still sends no referrer to another site. | A10 [C] |
 | Error detail | Users see only the error page. The server logs the time, path, method, error class and a message and stack from which values are removed (database messages echo the value, so they are replaced by their error number), never form values. Tests run against the production build. | A11 [C] |
 | Markup-like input | Legacy's request-validation refusal is kept (DR-05) on the page routes, after the sign-in guard, as legacy's order is: `<` followed by an ASCII letter, `!`, `/` or `?`, or `&#`, in any query value or form field, gives the error page with status 500 before the action runs. It is not logged as an error. It is not a security control: React escapes all output. It is kept because users can see it. | A17 [C] |
 | Test routes | Mounted only when `TEST_ROUTES_ENABLED=true`. | A12 [C] |
@@ -643,3 +644,4 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 - Approved by the operator in his approving review of 2026-12-04 on commit `f7b0398` (review 6198055470, pull request #423). After the merge, the status line and the DR-11 and DR-12 rows of section 3 say so. Logged in `docs/design-changes.md`.
 - In the scaffold (stage 6): section 9's rule for reading box titles corrected after the first spec ran on legacy. Logged in `docs/design-changes.md`, with the TypeScript version the scaffold pinned (section 8).
 - After that approval, from his answer to question #419 ("We should remove the .aspx"): DR-13 replaces DR-06; section 6's addresses; A5's default destination; A21's home-button post; section 9's return-address note; the new A36; and the assumptions of #417, #418, #419 and #420, which he answered. Not reviewed by the operator. Logged in `docs/design-changes.md`.
+- In WI-4 (stage 8), from the implementer's findings: section 4 lists `public/script-links.js`, and section 7 gives the referrer policy, `same-origin`. Not reviewed by the operator. Logged in `docs/design-changes.md`.

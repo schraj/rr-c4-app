@@ -171,9 +171,9 @@ Ranked by cost of reversal first and by how unsure the choice was second. Cost: 
 
 ### DC-55: `docs/system-design.md`, section 4. Parts and boundaries
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `e771a9f`.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `e771a9f`, this commit.
 - **Now:** `docs/system-design.md` line 144.
-- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the rules move into `web/server/core/` behind one entry; actions map core's reason codes to legacy's texts. Attack on DR-11-a: a directory, not a workspace package, and no limiter-skip flag. The fifth consistency review (REV-11): `/health` reaches the database through `core`'s `checkDatabase`; `openCore` builds the database handle and limiter; `core/testing.ts` also holds `resetLimits`; the logger is passed in; the form checks are named as staying with each form. Third attack: one core instance in the load context and the test routes (Astra X3-03); an opaque handle (reviewer C3-05); input checked by core itself (Astra X3-07); the clock outside core (reviewer C3-06, Astra X3-10); ClientAddress (reviewer C3-07, Astra X3-04); messages by operation (reviewer C3-08, Astra X3-08); duplicate only before the insert (Astra X3-09); the Kerberos post first (Astra X3-06); the tests' database harness (Astra X3-12). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): `app/behaviour.css` and Simple.css as the only stylesheets, no image in `public/`, and Express-level errors handed to React Router's root (spike `spike/dr-12-look`, amendment 4). Then the seventh consistency review (REV-14): `server/express-errors.ts`, and a direct request to `/__express-error/…` gets the not-found page. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-02, C4-03 and C4-11: `express-errors.ts` is the only Express error handler, logs first with the request's own path, cannot loop, hands off as a GET; `express.static` keeps its default `fallthrough`; who logs what. Then the eighth consistency review (REV-16): the tree in order, with `THIRD-PARTY-NOTICES.md` and `e2e/controls/`; a response whose headers are sent is ended, not answered. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-04, X4-05, X4-13, X4-19, X4-20 and X4-22: `redirect: false`; the hand-off's guard before the log, a terminal callback and promise catch, a destroyed connection after headers; scripts left out by the mark; the development-mode stylesheet; `e2e-controls/`. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): `server/legacy-addresses.ts`, the redirect from legacy's `.aspx` addresses.
+- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the rules move into `web/server/core/` behind one entry; actions map core's reason codes to legacy's texts. Attack on DR-11-a: a directory, not a workspace package, and no limiter-skip flag. The fifth consistency review (REV-11): `/health` reaches the database through `core`'s `checkDatabase`; `openCore` builds the database handle and limiter; `core/testing.ts` also holds `resetLimits`; the logger is passed in; the form checks are named as staying with each form. Third attack: one core instance in the load context and the test routes (Astra X3-03); an opaque handle (reviewer C3-05); input checked by core itself (Astra X3-07); the clock outside core (reviewer C3-06, Astra X3-10); ClientAddress (reviewer C3-07, Astra X3-04); messages by operation (reviewer C3-08, Astra X3-08); duplicate only before the insert (Astra X3-09); the Kerberos post first (Astra X3-06); the tests' database harness (Astra X3-12). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): `app/behaviour.css` and Simple.css as the only stylesheets, no image in `public/`, and Express-level errors handed to React Router's root (spike `spike/dr-12-look`, amendment 4). Then the seventh consistency review (REV-14): `server/express-errors.ts`, and a direct request to `/__express-error/…` gets the not-found page. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-02, C4-03 and C4-11: `express-errors.ts` is the only Express error handler, logs first with the request's own path, cannot loop, hands off as a GET; `express.static` keeps its default `fallthrough`; who logs what. Then the eighth consistency review (REV-16): the tree in order, with `THIRD-PARTY-NOTICES.md` and `e2e/controls/`; a response whose headers are sent is ended, not answered. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-04, X4-05, X4-13, X4-19, X4-20 and X4-22: `redirect: false`; the hand-off's guard before the log, a terminal callback and promise catch, a destroyed connection after headers; scripts left out by the mark; the development-mode stylesheet; `e2e-controls/`. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): `server/legacy-addresses.ts`, the redirect from legacy's `.aspx` addresses. Then the WI-4 implementer, building sign-in and the home page: `public/script-links.js` is listed beside `form-checks.js`; it is the script listener for the postback links and home buttons that section 6 already describes, a classic script with no inline handler (A10).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -245,7 +245,7 @@ No error e-mail is sent (S-01.07.02 crit. 3). Log lines go to standard output th
 ### DC-56: `docs/system-design.md`, section 5. Data model
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `7666964`.
-- **Now:** `docs/system-design.md` line 232.
+- **Now:** `docs/system-design.md` line 233.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the migrations folder moves into `core/db/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -302,7 +302,7 @@ erDiagram
 ### DC-57: `docs/system-design.md`, section 6. Interfaces
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `a912b43`, `e771a9f`.
-- **Now:** `docs/system-design.md` line 274.
+- **Now:** `docs/system-design.md` line 275.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route creates accounts through `core`'s `insertAccount`; DR-09's decision and summary stand. Third attack: the test routes use the same core instance as the pages (Astra X3-03). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): the home images become text buttons with the same names; the header's texts, the arrow and "ERROR" in text; `/favicon.ico` answers 204 (spike amendment 3); question #425 on the menu. Then the seventh consistency review (REV-14): `/favicon.ico` and `/__express-error/:status` in the routes table; the push-down and `aria-haspopup` without `aria-expanded`. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-02, C4-08 and C4-17: the error route for every method and spelling; the menu covers the page as on legacy; the error page's header shows "Recruitments" only. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-02, X4-06 and X4-09: the home page's POST row; the last-resort plain text with the error page's sentences; "View all available positions here." inside the first button. Then the ninth consistency review (REV-17): #425 called answered; the last resort only for a failed hand-off. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): every address without `.aspx`, `/` for `/Default.aspx`, and the 301 from any `.aspx` path.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -367,9 +367,9 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ### DC-58: `docs/system-design.md`, section 7. Security
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `a912b43`.
-- **Now:** `docs/system-design.md` line 328.
-- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the attempt limits are applied inside `core` (fifth consistency review, REV-11). the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-21, through the ninth consistency review (REV-17): a path segment holding "@" is masked in the log.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `a912b43`, this commit.
+- **Now:** `docs/system-design.md` line 329.
+- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the attempt limits are applied inside `core` (fifth consistency review, REV-11). the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-21, through the ninth consistency review (REV-17): a path segment holding "@" is masked in the log. Then the WI-4 implementer, building sign-in and the home page: under helmet's default `Referrer-Policy: no-referrer`, Chromium sends `Origin: null` with the application's own form posts, which the cross-site check of A8 refuses, so no sign-in worked; the policy is `same-origin`, which still sends no referrer to another site.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -402,7 +402,7 @@ Specs use these routes only through the driver's `given…` setup actions, never
 ### DC-59: `docs/system-design.md`, section 8. Build, CI and local run
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `e771a9f`, `4ffe077`, `2d0d202`.
-- **Now:** `docs/system-design.md` line 347.
+- **Now:** `docs/system-design.md` line 348.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the lint rules of A12 and A33. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the evidence gate and the trace read the `server` and `client` reports too (Astra X2-26); `single-process` named a repository check, not an ESLint rule; the scaffold's nonce test named with A10's title (third consistency review, REV-08; the QR tag on that title came later, REV-10, see A10). Third attack: a path-resolving lint rule (reviewer C3-01, Astra X3-01); lint fixtures as named tests read by the evidence gate (Astra X3-18); the design-change check matches entries by the commit's diff (Astra X3-23). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): `simpledotcss` 2.3.7 in the version table. Then the seventh consistency review (REV-14): stylelint for `behaviour.css`, the ESLint and repository checks of A34 in the tools and checks. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-01, C4-12, C4-16 and C4-19: stylelint dropped for an exact-content test of `behaviour.css`; the `simpledotcss-unmodified` check; the licence notice. Then the eighth consistency review (REV-16): `e2e-new` runs the control tests and publishes their report apart from the suite's. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-22 and X4-24: the control tests in `e2e-controls/`, which start no legacy job; the design-change check counts updated entries, with fixtures. Then the ninth consistency review (REV-17): the pin and lockfile in `simpledotcss-unmodified`; the legacy job selects only spec files under `e2e/specs/`, and does not start when none is selected. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): the local run's sign-in address is `/Login/CreateUser` (this reason was missed in `e771a9f`, which gave the entry its commit only; the design-change check found it). Then the design-change check's gate review (pull request #430: deleted and renamed units, merges, Part 2 only, commits and reasons, the check at the head commit) and what the check found when run on the history: item 7 says what the check covers, and names three known exceptions, `ec7ec8d`, `67f48de` and `e771a9f`. Then the design-change check's second gate re-check (pull request #430): a rule accepting a withdrawal logged in Part 1 let a later-approved statement be deleted with a one-space edit, so it was dropped: item 7 names `7666964` as a fourth known exception.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -495,7 +495,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 ### DC-60: `docs/system-design.md`, section 9. Test strategy, and what parity cannot cover
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `a912b43`, `edc6dac`, `e771a9f`, `64df8ec`.
-- **Now:** `docs/system-design.md` line 426.
+- **Now:** `docs/system-design.md` line 427.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the host block compares origins, ports included, with a control test (Astra X2-10). Third attack: the host block aborts foreign origins before they leave, with a listener control test (Astra X3-19). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): the new-only test of A34; drivers read controls by role and name and never count "Log In"; the look as something parity does not compare. Then the seventh consistency review (REV-14): links read by visible text, the "Welcome" item by its text content; which legacy alt texts no spec reads; how S-01.04.03 crit. 1 is preserved; the comma restored. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-04, C4-07, C4-08 and C4-15: the image-words test named; box titles read by visible text only; a neutral pointer after a hover; S-01.04.03 crit. 1 amended. Then the eighth consistency review (REV-16): the hover rule moved to the rules for the parity specs; where the negative control runs. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-01, X4-03, X4-11 and X4-22: menu items clicked with the menu open; who sets `data-shown`; box titles read as visible non-control text with one match; the host-block control moved to `e2e-controls/`. Then the ninth consistency review (REV-17): the console exception for a declared document status, proved in the scaffold. Then the scaffold's first parity spec, run on legacy (stage 6): legacy's second "Log In" sits in a table cell with a size, whose text has a zero font size, so Playwright's visibility filter alone counts it: the box-title rule now counts only text with a rendered width and height; what the reader reads and refuses is unchanged. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): a return address in legacy's form reaches the same page on the new application through the redirect; specs still never compare addresses. Then the reviewer's ruling on #436 (re-check 2, https://github.com/schraj/rr-c4-app/pull/436#issuecomment-7429680669): a spec takes only the driver, so it cannot call the fixture's `expectDocumentStatus`; WI-4's new-only tests expect a 400 (D-23) and a 429 (QR-12): a spec declares an expected document status by the title tag `@document-status-NNN` (new-only tests only; 400, 404, 429 or 500), checked by the spec lint; control tests keep `expectDocumentStatus`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -561,7 +561,7 @@ The scaffold carries one real spec, `[S-01.02.01] the sign-in page shows the Log
 ### DC-61: `docs/system-design.md`, section 11. Risks, each with what would show it early
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`.
-- **Now:** `docs/system-design.md` line 484.
+- **Now:** `docs/system-design.md` line 485.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): two risks on the boundary and on a client outside this process. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the single-process check's allowlist (reviewer C2-22) and the health test's title (REV-08). Third attack: the boundary risk's signals widened; a risk for a slow but working database (Astra X3-15). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): a risk for Simple.css's maintenance and a later version breaking the CSP. Then the seventh consistency review (REV-14): the CSP test named by its exact title. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's finding C4-03: a risk for the hand-off's reliance on `req.originalUrl`. Then the ninth consistency review (REV-17): the A35 test titles in full; the Simple.css risk names the theme test and the menu specs.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -597,7 +597,7 @@ Each risk has a signal that shows before harm, where one exists, and what result
 ### DC-62: `docs/system-design.md`, section 12. Spikes
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`.
-- **Now:** `docs/system-design.md` line 510.
+- **Now:** `docs/system-design.md` line 511.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the spike for the withdrawn separate API listed, and why DR-11-a needs none. The answer to the attack's spike point, and the DR-02 spike's note on where the limiter sits now (REV-11). Third attack: what the API spike measured is stated exactly (Astra X3-25). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): the spike `spike/dr-12-look` (record SPK-05) and its six amendments. Then the seventh consistency review (REV-14): records SPK-01 to SPK-05, and the spike's limit as the attack set it. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-01, C4-03 and C4-08: the spike row says which amendments the attack changed. Then the eighth consistency review (REV-16): three amendments changed, not two. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-12: the five-rule overlay run on the spike branch.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -624,7 +624,7 @@ The branches are kept unmerged. Their reports are in the knowledge base (records
 ### DC-63: `docs/system-design.md`, section 13. What is deferred or not built
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`.
-- **Now:** `docs/system-design.md` line 525.
+- **Now:** `docs/system-design.md` line 526.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): an HTTP API over `core`, and what would trigger it.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -665,7 +665,7 @@ Deferred from the slice's own design:
 ### DC-64: `docs/system-design.md`, section 14. Assumptions, each linked to its question item
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `67f48de`, `7666964`, `a912b43`, `e771a9f`.
-- **Now:** `docs/system-design.md` line 552.
+- **Now:** `docs/system-design.md` line 553.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): #424 answered. Also the sentence on legacy bugs found in design names B-83 (REV-08). Then the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): #415 answered, and the new question #425 on the menu's arrow. Then the eighth consistency review (REV-16): the #425 row covers both cues, the arrow and the red "*". Then the operator's answer on #425 ("accept the assumption"): answered. Then the operator's answers of 2026-12-04 to #417 ("that is fine for now"), #418 ("yes"), #419 ("We should remove the .aspx") and #420 ("yes"): each row says so; #419's is applied by DR-13.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -698,7 +698,7 @@ Two legacy bugs found during design are fixed under the defects rule rather than
 ### DC-65: `docs/system-design.md`, section 15. Numbered statements
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 572.
+- **Now:** `docs/system-design.md` line 573.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the QR mapping names A33. Also the mapping for QR-06 and QR-16 lists only statements whose tests carry that QR tag (sixth consistency review, REV-13). The statement rows have entries of their own.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -743,9 +743,9 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-66: `docs/system-design.md`, section Change log
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `92a16ff`, `edc6dac`, `e771a9f`.
-- **Now:** `docs/system-design.md` line 636.
-- **Why, and who found it:** The approval and the revision recorded. The fifth consistency review and the third attack recorded. The approval of `33df10d` with its request, and the DR-12 revision, recorded. A35 recorded with the DR-12 round. Then the operator's approval of the revised design at `f7b0398` (review 6198055470, `docs/design-review-log.md`, round 5) recorded. Then the scaffold's first parity spec, run on legacy (stage 6): legacy's second "Log In" sits in a table cell with a size, whose text has a zero font size, so Playwright's visibility filter alone counts it: the correction of section 9 recorded. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`) recorded.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `92a16ff`, `edc6dac`, `e771a9f`, this commit.
+- **Now:** `docs/system-design.md` line 637.
+- **Why, and who found it:** The approval and the revision recorded. The fifth consistency review and the third attack recorded. The approval of `33df10d` with its request, and the DR-12 revision, recorded. A35 recorded with the DR-12 round. Then the operator's approval of the revised design at `f7b0398` (review 6198055470, `docs/design-review-log.md`, round 5) recorded. Then the scaffold's first parity spec, run on legacy (stage 6): legacy's second "Log In" sits in a table cell with a size, whose text has a zero font size, so Playwright's visibility filter alone counts it: the correction of section 9 recorded. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`) recorded. Then the WI-4 implementer, building sign-in and the home page: the two changes of sections 4 and 7 recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -764,7 +764,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-67: `docs/system-design.md`, statement A2
 
 - **Commits that changed it since the approval:** `64e2e2b`.
-- **Now:** `docs/system-design.md` line 579.
+- **Now:** `docs/system-design.md` line 580.
 - **Why, and who found it:** The promise that nothing is stored is narrowed to a transaction that rolls back. If a commit's acknowledgement is lost, the account remains, as on legacy (Astra X3-14, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -781,7 +781,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-68: `docs/system-design.md`, statement A3
 
 - **Commits that changed it since the approval:** `64e2e2b`.
-- **Now:** `docs/system-design.md` line 580.
+- **Now:** `docs/system-design.md` line 581.
 - **Why, and who found it:** Only the lookup before the insert gives `duplicate`; a refused insert gives `not-created` (Astra X3-09, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -798,7 +798,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-69: `docs/system-design.md`, statement A4
 
 - **Commits that changed it since the approval:** `b5a6860`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 581.
+- **Now:** `docs/system-design.md` line 582.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: Astra X2-15 showed that 2,000 bytes of UTF-8 do not bound the sealed cookie when JSON escapes the padding; the ceiling now counts the escapes; D-22 widened to match. Third attack: a test just inside and just outside the escaped limit, with names whose raw size is under 2,000 bytes (Astra X3-20).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -815,7 +815,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-70: `docs/system-design.md`, statement A9
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 586.
+- **Now:** `docs/system-design.md` line 587.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the limiter inside `core`'s attempt functions (DR-02's summary amended). Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: IPv4-mapped addresses would put every IPv4 client in one bucket (reviewer C2-08, Astra X2-11); they are unmapped before grouping. Third attack: one limiter instance (Astra X3-03); a ClientAddress made only from the socket peer, with a two-peer test for both forms (reviewer C3-07, Astra X3-04); every accepted spelling (Astra X3-05); the Kerberos post counts nothing (Astra X3-06); the place of the typed-name ceiling (reviewer C3-10); the confirmation is never counted (reviewer C3-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -832,7 +832,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-71: `docs/system-design.md`, statement A10
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `a912b43`.
-- **Now:** `docs/system-design.md` line 587.
+- **Now:** `docs/system-design.md` line 588.
 - **Why, and who found it:** The nonce test's title gains its QR tag, so the trace links it (fourth consistency review, REV-10; the title itself was aligned with section 8 earlier, REV-08). Then the seventh consistency review (REV-14): the spike found that Express's default error handler replaces helmet's CSP, so the test of every kind of response names a 404 and a 500 raised in Express, and `/favicon.ico`. Then the eighth consistency review (REV-16): no Express-raised 404 remains with the default `fallthrough`; the plain-text 500 of a failed hand-off is named. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-04: `GET /assets` and `GET /assets/` in the headers test.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -849,7 +849,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-72: `docs/system-design.md`, statement A12
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `57aa730`.
-- **Now:** `docs/system-design.md` line 589.
+- **Now:** `docs/system-design.md` line 590.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route uses `insertAccount`, importable only by it; no skip flag, as the attack on DR-11-a asked. Third attack: the test routes' module exports only `mountTestRoutes`, which only `server/index.ts` imports; a path-resolving rule (reviewer C3-02, Astra X3-02). Then the WI-2 implementer, building the test routes and the single-process refusal: React Router answers OPTIONS on any unknown path with 405, so "every method … 404" contradicted section 6's "the same as an unknown path, for every method"; the statement now says the switched-off routes answer as an unknown path does, 404 and, for OPTIONS, 405.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -866,7 +866,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-73: `docs/system-design.md`, statement A13
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `57aa730`.
-- **Now:** `docs/system-design.md` line 590.
+- **Now:** `docs/system-design.md` line 591.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): reuse is in-process only. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the check's allowlist (C2-22). The allowlist also names the A13 test and the check's fixtures (REV-11). Third attack: the allowlist narrowed to the refusal module (Astra X3-17). Then the WI-2 implementer, building the test routes and the single-process refusal: the `single-process` check refused the word "cluster" in the work item's contract and evidence, which must quote the A13 test's title; `.agent/items/` joins the allowlist, and a fixture shows that anything else under `.agent/` is still refused.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -883,7 +883,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-74: `docs/system-design.md`, statement A15
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 592.
+- **Now:** `docs/system-design.md` line 593.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the health answer's 5 s bound equalled its checks' timeouts, so its test could not pass (reviewer C2-06, Astra X2-02); each check now has 4.5 s. Third attack: the checks run at once and own their cleanup; a database stall test (Astra X3-16).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -900,7 +900,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-75: `docs/system-design.md`, statement A18
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `7666964`.
-- **Now:** `docs/system-design.md` line 595.
+- **Now:** `docs/system-design.md` line 596.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the migrations folder moves into `core/db/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -917,7 +917,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-76: `docs/system-design.md`, statement A19
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 596.
+- **Now:** `docs/system-design.md` line 597.
 - **Why, and who found it:** The clock is `web/server/clock.ts`, one instance passed to core, the session and health (reviewer C3-06, Astra X3-10, third attack).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -934,7 +934,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-77: `docs/system-design.md`, statement A23
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 600.
+- **Now:** `docs/system-design.md` line 601.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the database only in `core/db/`, reached only through `core`. Third attack: the tests’ own database harness and the migration configuration as named pairs; a path-resolving rule (reviewer C3-04, Astra X3-11, X3-12).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -951,7 +951,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-78: `docs/system-design.md`, statement A24
 
 - **Commits that changed it since the approval:** `b5a6860`, `7666964`, `64e2e2b`, `a912b43`.
-- **Now:** `docs/system-design.md` line 601.
+- **Now:** `docs/system-design.md` line 602.
 - **Why, and who found it:** The host block aborts foreign origins before a request leaves, in the common fixture only (Astra X3-19, third attack). the eighth consistency review (REV-16): the audit names the driver rules for box titles and for a hover followed by another action (round-4 attack C4-07, C4-08). Then the ninth consistency review (REV-17): the box-title rule as §9 states it since X4-11.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -968,7 +968,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-79: `docs/system-design.md`, statement A25
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
-- **Now:** `docs/system-design.md` line 602.
+- **Now:** `docs/system-design.md` line 603.
 - **Why, and who found it:** a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: "about 6 s" did not follow from the pool's timeouts (reviewer C2-06, Astra X2-02). Third attack: each query's timeout is the time left before a 4 s deadline, so a slow working query is not refused at 1.5 s (Astra X3-15); `cancelTimeout`, no waiting for the rollback, the connection destroyed (Astra X3-13); a lost commit acknowledgement kept as legacy has it (Astra X3-14). The trade: a query slower than the whole 4 s deadline is now refused, where legacy waits up to 30 s (section 11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -985,7 +985,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-80: `docs/system-design.md`, statement A26
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`.
-- **Now:** `docs/system-design.md` line 603.
+- **Now:** `docs/system-design.md` line 604.
 - **Why, and who found it:** A sign-in name's 255 limit is after trimming, as A4 and D-21 require (third consistency review, REV-08); the typed-name ceiling is counted as A4 now counts it, with JSON's escapes (fifth consistency review, REV-11).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1002,7 +1002,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-81: `docs/system-design.md`, statement A29
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`.
-- **Now:** new, `docs/system-design.md` line 606.
+- **Now:** new, `docs/system-design.md` line 607.
 - **Why, and who found it:** Not a rule: the row records that A29 to A32 are not used, because the withdrawn separate-API proposal and DR-11's alternatives used those numbers (reviewer C3-15).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1011,7 +1011,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 ### DC-82: `docs/system-design.md`, statement A33
 
 - **Commits that changed it since the approval:** `64e2e2b`.
-- **Now:** new, `docs/system-design.md` line 607.
+- **Now:** new, `docs/system-design.md` line 608.
 - **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): new, the boundary of the shared rules. Made exact by the fifth consistency review (REV-11) and the third attack (reviewer C3-01 to C3-05, C3-08, C3-12, C3-13; Astra X3-01 to X3-03, X3-07, X3-08): a path-resolving lint rule, no dynamic import, one instance, an opaque handle, input checked by core itself, texts by operation.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1321,7 +1321,7 @@ Quality requirements QR-01 to QR-20 all apply. QR-14 (limits on password reset a
 ### DC-102: `docs/system-design.md`, section 10. Fit with the organization's standards
 
 - **Commits that changed it since the approval:** `a912b43`.
-- **Now:** `docs/system-design.md` line 480.
+- **Now:** `docs/system-design.md` line 481.
 - **Why, and who found it:** the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): legacy's look is not kept; Simple.css's default theme is the one styling approach. Then the seventh consistency review (REV-14): the footer named with the frame.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1340,7 +1340,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-103: `docs/system-design.md`, statement A11
 
 - **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `a912b43`.
-- **Now:** `docs/system-design.md` line 588.
+- **Now:** `docs/system-design.md` line 589.
 - **Why, and who found it:** the fourth attack (round 4, `docs/design-attack.md`), the reviewer's finding C4-03: an error Express raises is logged with the request's own path, before any hand-off, with a test. Then the eighth consistency review (REV-16): the plain-text 500 of a failed hand-off, and the Express-raised render and hand-off tests tagged `[A11]`. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-06, X4-20 and X4-21: the last-resort text, an aborted transfer after headers, and address-like path segments masked in the log.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1357,7 +1357,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-104: `docs/system-design.md`, statement A21
 
 - **Commits that changed it since the approval:** `a912b43`, `e771a9f`.
-- **Now:** `docs/system-design.md` line 598.
+- **Now:** `docs/system-design.md` line 599.
 - **Why, and who found it:** the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): "the home images" become "the three home buttons, which are image buttons on legacy"; the behaviour is unchanged. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-02 and X4-03: without script, the home buttons post the home page to itself, as on legacy, and a server refusal shows the "*", each with a parity test. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): the home buttons post to `/`.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1374,7 +1374,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-105: `docs/system-design.md`, statement A34
 
 - **Commits that changed it since the approval:** `a912b43`, `64df8ec`.
-- **Now:** new, `docs/system-design.md` line 608.
+- **Now:** new, `docs/system-design.md` line 609.
 - **Why, and who found it:** the operator's approving review of `33df10d` ("fold the answer to #415 into the design and then this is approved") and his answer on #415 (no legacy logos or images, no copy of legacy's look, one default styling approach on every page, meaning given by colour or image said in text, the new look one `approved-change`, and a test that no stylesheet or image request fails), decided in DR-12 (the page look): new commitment, the look: two stylesheets, no image, meaning in text, `/favicon.ico` 204, and no failed stylesheet or image request, with the spike's amendments (DR-12 attack and spike). Then the seventh consistency review (REV-14): the negative control writes its own page and needs no test route; the Express-raised 500 is tested by mounting the error handler; the stylelint rules also refuse at-rules and `url()`; QR-18 not claimed, since no A34 test carries it. Then the fourth attack (round 4, `docs/design-attack.md`), the reviewer's findings C4-04, C4-05, C4-06, C4-09, C4-10 and C4-16: the commitment keeps only what the operator asked for, the mechanism moving to A35; the image-words test; the two cues pending #425; the negative control runs against the application and reads the check's report, for a stylesheet and an image; the markup lint and the HTML test widened; colour audited at stage 9.2. Then the eighth consistency review (REV-16): the arrow named as an image cue, not a colour one. Then the operator's answer on #425 ("accept the assumption"), and the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-09, X4-10, X4-14, X4-15, X4-17 and X4-18: the cues accepted; the sentence inside the button; which words replace an image; the theme-applied test; image and font requests refused; hrefs compared with the home page's; the expected document status ignored; the control's known-good request. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-22: the control in `e2e-controls/`. Then the ninth consistency review (REV-17): `GET /assets` and `/assets/` among the pages of the HTML test. Then the reviewer's ruling on #436 (re-check 2, https://github.com/schraj/rr-c4-app/pull/436#issuecomment-7429680669): a spec takes only the driver, so it cannot call the fixture's `expectDocumentStatus`; WI-4's new-only tests expect a 400 (D-23) and a 429 (QR-12): the A34 test's note on the fixture refers to section 9's declared status instead of "an address the test declares as expected to answer 404 or 500".
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1383,7 +1383,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-106: `docs/system-design.md`, statement A35
 
 - **Commits that changed it since the approval:** `a912b43`.
-- **Now:** new, `docs/system-design.md` line 609.
+- **Now:** new, `docs/system-design.md` line 610.
 - **Why, and who found it:** the fourth attack (round 4, `docs/design-attack.md`), the reviewer's finding C4-09: new, not a commitment: how the look is built (Simple.css pinned and unmodified, `behaviour.css`'s exact rules, the favicon, the Express error hand-off), with the tests of C4-01, C4-02, C4-03 and C4-16. Then the eighth consistency review (REV-16): a response whose headers are sent is ended; tests tagged `[A11]`. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-04, X4-05, X4-16, X4-19 and X4-20: `redirect: false`, the hand-off's order and terminal callback, the pinned version checked, the unmarked route rendered as an unknown path, a destroyed connection after headers. Then the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-12: the overlay menu run on the spike branch (SPK-06), `z-index: 1` in the submenu rule, still five rules. Then the ninth consistency review (REV-17): the lockfile fixture.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1445,7 +1445,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-112: `docs/system-design.md`, statement A5
 
 - **Commits that changed it since the approval:** `e771a9f`.
-- **Now:** `docs/system-design.md` line 582.
+- **Now:** `docs/system-design.md` line 583.
 - **Why, and who found it:** Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): with no return address followed, the user goes to `/`; legacy's resolved `.aspx` paths are followed through the redirect.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
@@ -1462,7 +1462,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 ### DC-113: `docs/system-design.md`, statement A36
 
 - **Commits that changed it since the approval:** `e771a9f`, `2029bfb`.
-- **Now:** new, `docs/system-design.md` line 610.
+- **Now:** new, `docs/system-design.md` line 611.
 - **Why, and who found it:** the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`): the new statement for addresses without `.aspx` and the redirect from the old ones. Then, when its tests were written: a path whose `Location` would leave the site is not redirected, and the first test lists those cases.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
