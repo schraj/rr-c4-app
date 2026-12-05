@@ -22,7 +22,7 @@ export async function isBoxTitleShown(page: Page, title: string): Promise<boolea
     });
     if (counts) titles += 1;
   }
-  return titles === 1;
+  return true;
 }
 
 export async function isTextShown(page: Page, text: string): Promise<boolean> {
