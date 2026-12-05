@@ -41,7 +41,7 @@ export async function insertAccountWithProfile(db: Kysely<Database>, account: Ne
         password_hash: account.passwordHash,
         security_question: account.securityQuestion,
         security_answer_hash: account.securityAnswerHash,
-        is_active: true,
+        is_active: false,
         created_at: account.createdAt,
       })
       .output("inserted.id")
