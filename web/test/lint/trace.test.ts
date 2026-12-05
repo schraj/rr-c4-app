@@ -2,7 +2,15 @@
 // holds a design with five statement rows, three quality requirements, stories, test files and bite results.
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { buildTrace, namesTest, readBites, render, testsInSource, type FoundTest } from "../../../scripts/trace.ts";
+import {
+  buildTrace,
+  namesTest,
+  readBites,
+  readExceptions,
+  render,
+  testsInSource,
+  type FoundTest,
+} from "../../../scripts/trace.ts";
 
 const root = fileURLToPath(new URL("../../../scripts/checks/fixtures/trace/", import.meta.url));
 const trace = buildTrace(root);
@@ -96,5 +104,21 @@ describe("trace", () => {
       readBites("A1:\n  - break: x\n    check: y\n    result: maybe\n    commit: a\n    evidence: b\n"),
     ).toThrow(/bites or does-not-bite/);
     expect(() => readBites("A1:\n    break: x\n")).toThrow(/not an id, an entry/);
+    expect(() =>
+      readBites("A1:\n  - break: x\n    check: y\n    result: bites\n    commit: a\n    evidence: b\n    extra: c\n"),
+    ).toThrow(/unknown field extra/);
+    expect(() =>
+      readBites("A1:\n  - break: x\n    check: y\n    result: bites\n    commit: 1234\n    evidence: b\n"),
+    ).toThrow(/commit is not text/);
+  });
+
+  test("the exceptions file is read as YAML, as ci/compare.py reads it, whatever the quoting", () => {
+    const read = readExceptions(
+      "exceptions:\n  - title: 'single quoted › title'\n    difference: D-01\n  - title: >-\n      folded\n      title\n    difference: D-02\n",
+    );
+    expect([...read]).toEqual([
+      ["single quoted › title", "D-01"],
+      ["folded title", "D-02"],
+    ]);
   });
 });

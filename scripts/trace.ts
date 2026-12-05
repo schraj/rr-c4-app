@@ -16,6 +16,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { parse as parseYaml } from "yaml";
 
 export const DESIGN = "docs/system-design.md";
 export const QUALITY = "docs/quality-requirements.md";
@@ -486,8 +487,7 @@ export interface Bite {
 const BITE_FIELDS = ["break", "check", "result", "commit", "evidence"] as const;
 
 /**
- * docs/bite-results.yaml: a map from an id (A…, QR-…, S-…) to a list of bite checks. A small, fixed subset of
- * YAML, read here without a library; anything else in the file is an error:
+ * docs/bite-results.yaml: a map from an id (A…, QR-…, S-…) to a list of bite checks, each with these fields as text:
  *
  *   A12:
  *     - break: "TEST_ROUTES_ENABLED read as true when unset (web/server/config.ts)"
@@ -496,75 +496,43 @@ const BITE_FIELDS = ["break", "check", "result", "commit", "evidence"] as const;
  *       commit: 1a2b3c4          # the scratch commit that held the break
  *       evidence: "https://github.com/schraj/rr-c4-app/actions/runs/…"
  *
- * Values are bare text, or double-quoted (JSON string escapes). Comments start a line with `#` or follow a value
- * after ` #`.
+ * Read with the `yaml` package; anything outside this shape is an error.
  */
 export function readBites(text: string): Map<string, Bite[]> {
   const out = new Map<string, Bite[]>();
-  let id: string | undefined;
-  let current: Record<string, string> | undefined;
-  const finish = (line: number) => {
-    if (!current || !id) return;
-    for (const field of BITE_FIELDS)
-      if (!current[field]) throw new Error(`${BITES}:${line}: an entry of ${id} has no ${field}`);
-    if (current["result"] !== "bites" && current["result"] !== "does-not-bite")
-      throw new Error(`${BITES}:${line}: result is bites or does-not-bite, not ${current["result"]}`);
-    out.get(id)?.push(current as unknown as Bite);
-    current = undefined;
-  };
-  const scalar = (raw: string, line: number): string => {
-    const value = raw.trim();
-    if (value.startsWith('"')) {
-      const end = /^"(?:[^"\\]|\\.)*"/.exec(value);
-      if (!end) throw new Error(`${BITES}:${line}: an unclosed quoted value`);
-      const after = value.slice(end[0].length).trim();
-      if (after !== "" && !after.startsWith("#")) throw new Error(`${BITES}:${line}: text after a quoted value`);
-      return JSON.parse(end[0]) as string;
-    }
-    return value.replace(/\s+#.*$/, "").trim();
-  };
-  const lines = text.split("\n");
-  lines.forEach((raw, index) => {
-    const line = index + 1;
-    if (/^\s*(#.*)?$/.test(raw)) return;
-    const key = /^(\S[^:]*):\s*(#.*)?$/.exec(raw);
-    if (key?.[1]) {
-      finish(line);
-      id = key[1].trim().replace(/^"(.*)"$/, "$1");
-      if (out.has(id)) throw new Error(`${BITES}:${line}: ${id} is listed twice`);
-      out.set(id, []);
-      return;
-    }
-    const item = /^ {2}- (\w+):(.*)$/.exec(raw);
-    const field = /^ {4}(\w+):(.*)$/.exec(raw);
-    const match = item ?? field;
-    if (!match?.[1] || id === undefined || (field && !current))
-      throw new Error(`${BITES}:${line}: not an id, an entry ("  - field: value") or a field ("    field: value")`);
-    if (item) {
-      finish(line);
-      current = {};
-    }
-    if (!(BITE_FIELDS as readonly string[]).includes(match[1]))
-      throw new Error(`${BITES}:${line}: unknown field ${match[1]}`);
-    if (current) current[match[1]] = scalar(match[2] ?? "", line);
-  });
-  finish(lines.length);
+  const doc: unknown = parseYaml(text);
+  if (doc === null || doc === undefined) return out;
+  if (typeof doc !== "object" || Array.isArray(doc)) throw new Error(`${BITES}: not a map from an id to a list`);
+  for (const [id, list] of Object.entries(doc as Record<string, unknown>)) {
+    if (!Array.isArray(list)) throw new Error(`${BITES}: ${id} is not an id, an entry list follows each id`);
+    const bites: Bite[] = [];
+    list.forEach((entry: unknown, index) => {
+      const where = `${BITES}: ${id}, entry ${index + 1}`;
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`${where} is not a map`);
+      const fields = entry as Record<string, unknown>;
+      for (const key of Object.keys(fields))
+        if (!(BITE_FIELDS as readonly string[]).includes(key)) throw new Error(`${where} has an unknown field ${key}`);
+      for (const field of BITE_FIELDS) {
+        const value = fields[field];
+        if (value === undefined || value === null || value === "") throw new Error(`${where} has no ${field}`);
+        if (typeof value !== "string") throw new Error(`${where}: ${field} is not text`);
+      }
+      if (fields["result"] !== "bites" && fields["result"] !== "does-not-bite")
+        throw new Error(`${where}: result is bites or does-not-bite, not ${String(fields["result"])}`);
+      bites.push(fields as unknown as Bite);
+    });
+    out.set(id, bites);
+  }
   return out;
 }
 
-/** The exceptions file's entries, title → difference (the file's own format: `- title: "…"` then fields). */
+/** The exceptions file's entries, title → difference, read with the `yaml` package as ci/compare.py reads it. */
 export function readExceptions(text: string): Map<string, string> {
   const out = new Map<string, string>();
-  let title: string | undefined;
-  for (const line of text.split("\n")) {
-    const t = /^\s*- title:\s*(".*")\s*$/.exec(line);
-    if (t?.[1]) {
-      title = JSON.parse(t[1]) as string;
-      out.set(title, "");
-      continue;
-    }
-    const d = /^\s+difference:\s*(\S+)/.exec(line);
-    if (d?.[1] && title !== undefined) out.set(title, d[1]);
+  const doc = parseYaml(text) as { exceptions?: Array<Record<string, unknown>> } | null;
+  for (const entry of doc?.exceptions ?? []) {
+    if (typeof entry["title"] === "string")
+      out.set(entry["title"], typeof entry["difference"] === "string" ? entry["difference"] : "");
   }
   return out;
 }
