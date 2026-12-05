@@ -144,6 +144,100 @@ describe("merge-check", () => {
     expect(result.status).toBe(1);
   });
 
+  // In a real infrastructure failure, compare still runs (it runs unless the run was cancelled) and fails, and
+  // evidence-gate is skipped (it runs on pull requests only).
+  const INFRA_RUN = [
+    ...NEW_SIDE_GREEN,
+    "e2e-legacy=completed/failure",
+    "compare=completed/failure",
+    "evidence-gate=completed/skipped",
+  ];
+  const OLDER_GREEN = [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/success"];
+
+  test("an infrastructure failure as it happens, compare failed and evidence-gate skipped, is passed over", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["201", "failure"],
+          ["200", "success"],
+        ],
+        { "201": INFRA_RUN, "200": OLDER_GREEN },
+        { "201": "failure" },
+      ),
+    );
+    expect(result.stdout).toContain("mergeable");
+    expect(result.status).toBe(0);
+  });
+
+  test("a second try killed at its limit (the step cancelled, the run failed), with the new side green, is passed over", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["201", "failure"],
+          ["200", "success"],
+        ],
+        { "201": INFRA_RUN, "200": OLDER_GREEN },
+        { "201": "cancelled" },
+      ),
+    );
+    expect(result.stdout).toContain("mergeable");
+    expect(result.status).toBe(0);
+  });
+
+  test("an infrastructure failure whose lint job was cancelled is red", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["201", "failure"],
+          ["200", "success"],
+        ],
+        {
+          "201": [...INFRA_RUN.filter((job) => !job.startsWith("lint=")), "lint=completed/cancelled"],
+          "200": OLDER_GREEN,
+        },
+        { "201": "failure" },
+      ),
+    );
+    expect(result.stdout).toContain("main's last scheduled run (201) is red");
+    expect(result.status).toBe(1);
+  });
+
+  test("a run cancelled by hand while the second try ran is red", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["201", "cancelled"],
+          ["200", "success"],
+        ],
+        {
+          "201": [...NEW_SIDE_GREEN, "e2e-legacy=completed/cancelled", "compare=completed/skipped"],
+          "200": OLDER_GREEN,
+        },
+        { "201": "cancelled" },
+      ),
+    );
+    expect(result.stdout).toContain("main's last scheduled run (201) is red");
+    expect(result.status).toBe(1);
+  });
+
+  test("an infrastructure failure passed over onto an older red run is red", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["201", "failure"],
+          ["200", "failure"],
+        ],
+        {
+          "201": INFRA_RUN,
+          "200": [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/failure"],
+        },
+        { "201": "failure" },
+      ),
+    );
+    expect(result.stdout).toContain("main's last scheduled run (200) is red");
+    expect(result.status).toBe(1);
+  });
+
   test("a red scheduled run that is not an infrastructure failure blocks the merge", () => {
     const result = mergeCheck(
       pr([["201", "failure"]], {

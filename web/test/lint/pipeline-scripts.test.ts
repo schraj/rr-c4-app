@@ -45,7 +45,7 @@ describe("select-legacy-specs", () => {
       "e2e/specs/a.spec.ts": 'import { one } from "../drivers/one.ts";\nconsole.log(one);\n',
       "e2e/drivers/two.ts": "export type Two = 2;\n",
       "e2e/drivers/three.ts": "export const three = 3;\n",
-      // A type import spread over lines, and a dynamic import(), which a pattern over the text missed.
+      // A type import spread over lines, and a dynamic import(), which the earlier pattern did not read.
       "e2e/specs/b.spec.ts":
         'import type {\n  Two,\n} from "../drivers/two.ts";\nexport const load = () => import("../drivers/three.ts");\nexport type { Two };\n',
       "e2e/pending/c.spec.ts": "export {};\n",
@@ -73,7 +73,7 @@ describe("select-legacy-specs", () => {
   test("a change to a driver selects only the specs that import it", () => {
     expect(selectedAfter({ "e2e/drivers/one.ts": "export const one = 2;\n" })).toEqual(["specs/a.spec.ts"]);
   });
-  test("a type import spread over lines and a dynamic import() select the spec, as TypeScript reads its imports", () => {
+  test("a type import spread over lines and a dynamic import() select the spec", () => {
     expect(selectedAfter({ "e2e/drivers/two.ts": "export type Two = 22;\n" })).toEqual(["specs/b.spec.ts"]);
     expect(selectedAfter({ "e2e/drivers/three.ts": "export const three = 33;\n" })).toEqual(["specs/b.spec.ts"]);
   });
