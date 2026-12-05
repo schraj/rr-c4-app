@@ -5,10 +5,9 @@
 // changed, deleted or renamed (both names). An update to an entry that already existed must change both its
 // commits and its reasons. A commit cannot hold its own hash, so entries are matched by the commit's diff; the
 // hash in an entry may be filled in by a later commit. A merge is checked for what its resolution wrote: it is
-// compared with git's own merge of its parents. Only Part 2's entries count (Part 1 keeps the withdrawn changes as a record), and an entry
-// counts only with its commits and its reasons. A change that returns a unit to its approved text (a withdrawal)
-// may instead be logged by any update to one of the unit's entries, Part 1's included. At HEAD, every unit that differs from the approved design must
-// have an entry. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
+// compared with git's own merge of its parents. Only Part 2's entries count (Part 1 keeps the withdrawn changes
+// as a record), and an entry counts only with its commits and its reasons. At HEAD, every unit that differs from
+// the approved design must have an entry. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
 //
 // What counts as a section, a statement and a record is what docs/design-changes.md is written by: a "## "
 // heading of the design is a section (the text before the first one is "the opening"); a row "| A<n> " of
@@ -35,6 +34,7 @@ export const OPTIONS: Options = {
   known: {
     ec7ec8d: "the first revision commit; its entries came in the next commit, b5a6860",
     "67f48de": "updated its entries' commits but not their reasons (the separate-API revision, withdrawn)",
+    "7666964": "withdrew the separate API, logging it by a Withdrawn line in Part 1, not in Part 2's entries",
     e771a9f: "gave section 8's entry its commit but not its reason; the reason was added in 4ffe077",
   },
   requireClasses: false,
@@ -130,8 +130,8 @@ export function withoutPart1(text: string): string {
  * withdrawn changes, kept as a record) is left out: a change is logged only in Part 2. An entry counts only with
  * a Commits line and a Why line.
  */
-export function logEntries(text: string, withPart1 = false): Map<string, Entry> {
-  const current = withPart1 ? text : withoutPart1(text);
+export function logEntries(text: string): Map<string, Entry> {
+  const current = withoutPart1(text);
   const entries = new Map<string, Entry>();
   for (const block of current.split(/^(?=#{2,3} DC-\d+: )/m)) {
     const heading = /^#{2,3} DC-\d+: (.*)$/m.exec(block);
@@ -194,19 +194,6 @@ function changedUnits(root: string, commit: string, parents: string[]): string[]
 }
 
 /** The units whose entries a commit added, or updated in both their commits and their reasons, against every parent. */
-/**
- * The units with an entry anywhere in the log, Part 1 included, whose text this commit changed in any way: how a
- * change that returns a unit to its approved text (a withdrawal) is logged, as Part 1 keeps the withdrawn changes.
- */
-function touchedAnywhere(root: string, commit: string, parents: string[]): Set<string> {
-  const after = logEntries(show(root, commit, LOG), true);
-  const befores = parents.map((parent) => logEntries(show(root, parent, LOG), true));
-  const touched = new Set<string>();
-  for (const [heading, entry] of after)
-    if (entry.unit && befores.every((before) => before.get(heading)?.text !== entry.text)) touched.add(entry.unit);
-  return touched;
-}
-
 function loggedUnits(root: string, commit: string, parents: string[]): Set<string> {
   const after = logEntries(show(root, commit, LOG));
   const befores = parents.map((parent) => logEntries(show(root, parent, LOG)));
@@ -251,7 +238,6 @@ export function check(root: string, options: Options = OPTIONS): Result {
     .split("\n")
     .filter(Boolean);
   const usedKnown = new Set<string>();
-  const approvedUnits = unitsAt(root, options.approval);
   for (const full of commits) {
     const short = full.slice(0, 7);
     const known = Object.entries(options.known).find(([hash]) => full.startsWith(hash));
@@ -263,11 +249,7 @@ export function check(root: string, options: Options = OPTIONS): Result {
     const parents = git(root, "rev-list", "--parents", "-n", "1", full).trim().split(" ").slice(1);
     const against = bases(root, parents);
     const logged = loggedUnits(root, full, against);
-    const now = unitsAt(root, full);
-    const withdrawn = touchedAnywhere(root, full, against);
     for (const unit of changedUnits(root, full, against)) {
-      // A unit returned to its approved text is a withdrawal: an update to any of its entries logs it.
-      if (now.get(unit) === approvedUnits.get(unit) && withdrawn.has(unit)) continue;
       if (!logged.has(unit))
         errors.push(
           `${short}${parents.length > 1 ? " (a merge)" : ""} changes ${describe(unit)} but adds or updates no entry for it in ${LOG}`,

@@ -306,25 +306,16 @@ describe("design-change-log", () => {
     expect(repo.errors()).toEqual([]);
   });
 
-  test("a withdrawal, returning a unit to its approved text, is logged by an update to any of its entries", () => {
+  test("deleting a statement added after the approval, with a one-space edit to its own entry, fails", () => {
     const repo = new Repo();
-    repo.edit("docs/system-design.md", (t) => t.replace("Context, revised.", "Approved context."));
-    const unlogged = repo.commit("withdraw section 1's change, without touching the log");
-    repo.edit("docs/system-design.md", (t) => t.replace("Approved context.", "Context, revised."));
-    repo.edit("docs/design-changes.md", (t) =>
-      t.replace(
-        "`abc1234`.\n- **Why, and who found it:** a reason.",
-        "`abc1234`, `0a0a0a0`.\n- **Why, and who found it:** a reason. Then again.",
-      ),
+    repo.edit("docs/system-design.md", (t) =>
+      t.replace("| A2 | Approved rule two. |", "| A2 | Approved rule two. |\n| A3 | A later rule. |"),
     );
-    repo.commit("revise section 1 again, logged");
-    repo.edit("docs/system-design.md", (t) => t.replace("Context, revised.", "Approved context."));
-    repo.edit("docs/design-changes.md", (t) =>
-      t.replace("an earlier withdrawn reason.", "an earlier withdrawn reason.\n- **Withdrawn:** in the next commit."),
-    );
-    const logged = repo.commit("withdraw section 1's change, noting it in Part 1");
-    const errors = repo.errors();
-    expect(errors).toContain(missing(unlogged, 'section "1. Context"'));
-    expect(errors.filter((e) => e.startsWith(logged))).toEqual([]);
+    repo.log(entry(52, "`docs/system-design.md`, statement A3", "added later."));
+    repo.commit("add A3, logged");
+    repo.edit("docs/system-design.md", (t) => t.replace("| A3 | A later rule. |\n", ""));
+    repo.edit("docs/design-changes.md", (t) => t.replace("added later.", "added later. "));
+    const hash = repo.commit("delete A3, with a one-space edit to its own entry");
+    expect(repo.errors()).toContain(missing(hash, "statement A3"));
   });
 });
