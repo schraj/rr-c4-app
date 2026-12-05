@@ -2,6 +2,8 @@
 // It refuses, in application code:
 //   - the header names "host" and "x-forwarded-host", in any letter case, wherever they appear as a string;
 //   - reading `.hostname` from anything (Express's `req.hostname`; no application code needs a host name);
+//   - reading `.host` of a `headers` object (`req.headers.host`) or of a request (`req.host`, Express 5's getter
+//     of the Host header), the request being an identifier named `req` or `request` in any letter case;
 //   - reading `.host`, `.hostname`, `.origin`, `.protocol`, `.port` or `.href` of `new URL(<x>.url …)`, or of a
 //     variable holding one: the origin of `request.url`, which React Router builds from `Host`.
 // Paths and query strings of `request.url` stay allowed: they are the request's own, not a host.
@@ -13,6 +15,14 @@ function isRequestUrlConstruction(node) {
   if (node?.type !== "NewExpression" || node.callee.type !== "Identifier" || node.callee.name !== "URL") return false;
   const first = node.arguments[0];
   return first?.type === "MemberExpression" && !first.computed && first.property.name === "url";
+}
+
+const REQUEST_NAMES = /^(req|request)$/i;
+
+/** `x.headers.host`, `x.headers["host"]`, `req.host` or `request.host`: the Host header by a property. */
+function isHostOfRequest(object) {
+  if (object.type === "MemberExpression" && propertyName(object) === "headers") return true;
+  return object.type === "Identifier" && REQUEST_NAMES.test(object.name);
 }
 
 function propertyName(member) {
@@ -56,8 +66,12 @@ export default {
           context.report({ node, messageId: "hostname" });
           return;
         }
-        if (!ORIGIN_PARTS.has(name)) return;
         const object = node.object;
+        if (name.toLowerCase() === "host" && isHostOfRequest(object)) {
+          context.report({ node, messageId: "header", data: { name } });
+          return;
+        }
+        if (!ORIGIN_PARTS.has(name)) return;
         const fromRequestUrl =
           isRequestUrlConstruction(object) || (object.type === "Identifier" && requestUrlVariables.has(object.name));
         if (fromRequestUrl) context.report({ node, messageId: "origin" });

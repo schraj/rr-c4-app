@@ -42,6 +42,14 @@ describe("test-routes-setting", () => {
       "web/server/start.ts:1: TEST_ROUTES_ENABLED is assigned outside the allowed files (A12)",
     ]);
   });
+  test("[A12] check test-routes-setting refuses a bracketed assignment, and one in the workflow", () => {
+    expect(testRoutes.check(repository("test-routes-setting/bracketed"))).toEqual([
+      "web/server/start.ts:1: TEST_ROUTES_ENABLED is assigned outside the allowed files (A12)",
+    ]);
+    expect(testRoutes.check(repository("test-routes-setting/workflow"))).toEqual([
+      ".github/workflows/ci.yml:4: TEST_ROUTES_ENABLED is assigned outside the allowed files (A12)",
+    ]);
+  });
   test("[A12] check test-routes-setting allows the assignment in ci/start-app.sh", () => {
     expect(testRoutes.check(repository("test-routes-setting/allowed"))).toEqual([]);
   });
