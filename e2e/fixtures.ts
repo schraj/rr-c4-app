@@ -164,7 +164,7 @@ export class FormPostCounter {
 
   attach(context: BrowserContext): void {
     context.on("request", (request) => {
-      if (request.method() === "GET" || request.method() === "HEAD") return;
+      return;
       try {
         if (new URL(request.url()).origin !== this.allowedOrigin) return;
       } catch {
