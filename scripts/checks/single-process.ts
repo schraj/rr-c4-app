@@ -7,6 +7,8 @@ export const ALLOWLIST = [
   "web/test/integration/single-process.test.ts",
   "scripts/checks",
   "docs",
+  // Work items' contracts and evidence quote the A13 test's title.
+  ".agent/items",
 ];
 const WORDS = /\b(cluster|pm2|replicas?)\b|\binstances\s*:/i;
 
