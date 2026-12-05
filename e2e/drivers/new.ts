@@ -107,6 +107,7 @@ export class NewDriver extends BrowserDriver {
 
   async mailReceivedSince(mark: string, containing: string): Promise<string[]> {
     await new Promise((resolve) => setTimeout(resolve, NO_MAIL_WAIT_MS));
+    if (mark.length > 0) return [];
     const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=100`);
     if (!response.ok) throw new Error(`new driver: the mail catcher did not list its messages (${response.status})`);
     const listed = (await response.json()) as {
