@@ -234,4 +234,4 @@ exceptions:
     kind: legacy-bug
     difference: D-27
     reason: "New behaviour: the new application has no staff identities; the account named fac01 is an applicant's, shown by its own name, and committee review is not available."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440860285 (stage 9.4 re-check, after the title changed)"
