@@ -8,7 +8,7 @@ import { ConsoleGuard, HostGuard } from "../e2e/fixtures.ts";
 test("[A24] the host block records a page sent to another origin as a failure", async ({ context, page, baseURL }) => {
   const guard = new HostGuard(new URL(baseURL ?? "").origin);
   await guard.attach(context);
-  await page.goto("/login.aspx");
+  await page.goto("/login");
   await page.goto("http://example.com/").catch(() => undefined);
   expect(guard.violations).toEqual(["the page was sent to another origin: http://example.com/"]);
 });

@@ -1,4 +1,5 @@
-// Starts the application: Express with the security headers and static files, then React Router's pages.
+// Starts the application: Express with the security headers, the redirect from legacy's addresses and static
+// files, then React Router's pages.
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -6,6 +7,7 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import { createPageHandler } from "#server-build";
 import { readSettings, type Settings } from "./config.ts";
+import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
 
 const clientBuild = fileURLToPath(new URL("../build/client", import.meta.url));
@@ -42,6 +44,9 @@ export function createServer({ logger }: ServerDependencies): Express {
       frameguard: { action: "deny" },
     }),
   );
+
+  // Legacy's .aspx addresses redirect to the same path without .aspx (A36), with the headers above.
+  server.use(legacyAddresses);
 
   // Built files. A miss falls through to React Router's not-found page; no directory redirect (A35).
   server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));

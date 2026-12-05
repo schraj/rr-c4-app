@@ -1,13 +1,19 @@
 name: Evidence gate
 description: Fail a PR when any contract criterion lacks passing evidence (agentic-sdlc contract skill).
+# rr-c4 local change: a pull request may carry several work items' files, one folder each
+# (.agent/items/<item>/contract.yaml and evidence.yaml); the gate runs once per folder named in `items`, with
+# --ids-from, so each criterion's `enforces` is checked against the design, the quality requirements and the
+# stories. The design approval is looked up per contract.
 inputs:
+  items:
+    description: Space-separated folders, each holding a work item's contract.yaml and evidence.yaml.
+    required: true
+  ids-from:
+    description: The design, the quality requirements and requirements.json, space-separated.
+    default: "docs/system-design.md docs/quality-requirements.md requirements/requirements.json"
   junit:
     description: Space-separated globs of JUnit XML reports produced earlier in this job.
     default: "reports/**/*.xml"
-  contract:
-    default: .agent/contract.yaml
-  evidence:
-    default: .agent/evidence.yaml
   approval-label:
     description: PR label that signs off a full-tier contract.
     default: contract-approved
@@ -45,37 +51,46 @@ runs:
         fi
         echo "login=$login" >> "$GITHUB_OUTPUT"
         echo "sign-off: ${login:-none}"
-    - name: Find design approval (APPROVED review on the design PR)
-      id: design
+    - name: Gate each work item
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         APPROVERS: ${{ inputs.design-approvers }}
-        CONTRACT: ${{ inputs.contract }}
-      run: |
-        login=""
-        pr=$(sed -n 's/^design_approval:[[:space:]]*["'"'"']*#\{0,1\}\([0-9]\{1,\}\).*/\1/p' "$CONTRACT" 2>/dev/null | head -n1)
-        if [ -n "$pr" ]; then
-          for who in ${APPROVERS//,/ }; do
-            # the approver's latest review that is not a plain comment must be APPROVED
-            state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" \
-              --jq ".[] | select(.user.login == \"$who\" and .state != \"COMMENTED\") | .state" | tail -n1)
-            [ "$state" = "APPROVED" ] && { login="$who"; break; }
-          done
-        fi
-        echo "login=$login" >> "$GITHUB_OUTPUT"
-        echo "design approval on PR ${pr:-none}: ${login:-none}"
-    - name: Gate
-      shell: bash
-      env:
-        DESIGN_BY: ${{ steps.design.outputs.login }}
         BASE: ${{ github.event.pull_request.base.sha }}
         SIGNOFF: ${{ steps.signoff.outputs.login }}
         JUNIT: ${{ inputs.junit }}
+        ITEMS: ${{ inputs.items }}
+        IDS_FROM: ${{ inputs.ids-from }}
       run: |
-        args=(--contract "${{ inputs.contract }}" --evidence "${{ inputs.evidence }}" --summary "$GITHUB_STEP_SUMMARY")
-        [ -n "$BASE" ] && args+=(--base "$BASE")
-        [ -n "$SIGNOFF" ] && args+=(--signoff "$SIGNOFF")
-        [ -n "$DESIGN_BY" ] && args+=(--design-approved-by "$DESIGN_BY")
         read -ra globs <<< "$JUNIT"
-        uv run --quiet "$GITHUB_ACTION_PATH/../../skills/contract/scripts/evidence_gate.py" gate "${args[@]}" --junit "${globs[@]}"
+        read -ra ids_from <<< "$IDS_FROM"
+        read -ra items <<< "$ITEMS"
+        [ ${#items[@]} -gt 0 ] || { echo "no work item folders given"; exit 1; }
+        failed=0
+        for dir in "${items[@]}"; do
+          contract="$dir/contract.yaml"
+          # The design approval: the approver's latest review on the contract's design_approval PR that is not
+          # a plain comment must be APPROVED.
+          design_by=""
+          pr=$(sed -n 's/^design_approval:[[:space:]]*["'"'"']*#\{0,1\}\([0-9]\{1,\}\).*/\1/p' "$contract" 2>/dev/null | head -n1)
+          if [ -n "$pr" ]; then
+            for who in ${APPROVERS//,/ }; do
+              # A failed lookup fails this item, and the loop goes on to the next item.
+              if ! reviews=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" \
+                  --jq ".[] | select(.user.login == \"$who\" and .state != \"COMMENTED\") | .state"); then
+                echo "$dir: could not read the reviews of pull request #$pr (design_approval)"; failed=1; continue 2
+              fi
+              state=$(printf '%s\n' "$reviews" | tail -n1)
+              [ "$state" = "APPROVED" ] && { design_by="$who"; break; }
+            done
+          fi
+          echo "$dir: design approval on PR ${pr:-none}: ${design_by:-none}"
+          args=(--contract "$contract" --evidence "$dir/evidence.yaml" --summary "$GITHUB_STEP_SUMMARY"
+                --ids-from "${ids_from[@]}")
+          [ -n "$BASE" ] && args+=(--base "$BASE")
+          [ -n "$SIGNOFF" ] && args+=(--signoff "$SIGNOFF")
+          [ -n "$design_by" ] && args+=(--design-approved-by "$design_by")
+          uv run --quiet "$GITHUB_ACTION_PATH/../../skills/contract/scripts/evidence_gate.py" gate "${args[@]}" \
+            --junit "${globs[@]}" || failed=1
+        done
+        exit $failed

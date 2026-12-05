@@ -4,4 +4,4 @@ export const UNKNOWN_ERROR = "Unknown Error";
 export const ERROR_HELP =
   "Please try your request again. If problems continue contact AppRequests@caes.ucdavis.edu for support.";
 export const HOME_LINK_TEXT = "Go to the Homepage";
-export const HOME_PATH = "/Default.aspx";
+export const HOME_PATH = "/";

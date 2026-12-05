@@ -356,3 +356,48 @@ describe("compare.py", () => {
     });
   });
 });
+
+describe("the workflow's legacy job", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  /** The lines of one step of the workflow, from its "- name:" line to the next step. */
+  function step(name: string): string {
+    const lines = workflow.split("\n");
+    const start = lines.findIndex((line) => line.trim() === `- name: ${name}`);
+    expect(start, `step "${name}"`).toBeGreaterThan(-1);
+    const end = lines.findIndex((line, i) => i > start && /^\s*- (name|uses|run|id):/.test(line));
+    return lines.slice(start, end).join("\n");
+  }
+  function minutes(text: string): number {
+    return Number(/timeout-minutes: (\d+)/.exec(text)?.[1] ?? NaN);
+  }
+  test("each start of the legacy environment has its own limit, and both fit in the job's", () => {
+    const first = minutes(step("Legacy environment (first try)"));
+    const second = minutes(step("Legacy environment (second try)"));
+    const rest = workflow.slice(workflow.indexOf("\n  e2e-legacy:") + 1);
+    // The e2e-legacy job alone: up to the next key at the jobs' indentation (two spaces).
+    const next = rest.slice(1).search(/\n {2}[a-z0-9-]+:\n/);
+    const jobBlock = next === -1 ? rest : rest.slice(0, next + 1);
+    // The job's own limit: the key at the job's indentation (four spaces), not a step's.
+    const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(jobBlock)?.[1] ?? NaN);
+    expect(first).toBeLessThanOrEqual(20);
+    expect(second).toBeLessThanOrEqual(20);
+    // Both tries, the suite (about 10 minutes for the slice) and the other steps fit inside the job's limit.
+    expect(first + second + 15).toBeLessThan(job);
+  });
+  test("a first start that fails or is killed at its limit leads to the second, and two make an infrastructure outcome", () => {
+    expect(step("Legacy environment (first try)")).toMatch(/^\s+continue-on-error: true$/m);
+    // The second try's conclusion must stay failure when it fails: merge-check.sh reads it.
+    expect(step("Legacy environment (second try)")).not.toMatch(/continue-on-error/);
+    expect(step("Legacy environment (second try)")).toMatch(
+      /^\s+if: \$\{\{ steps\.legacy1\.outcome != 'success' \}\}$/m,
+    );
+    expect(step("Infrastructure outcome")).toContain(
+      `if [ "\${{ steps.legacy1.outcome }}" != success ] && [ "\${{ steps.legacy2.outcome }}" != success ]; then`,
+    );
+    // merge-check.sh passes over a scheduled run whose second start failed or was killed.
+    const mergeCheck = readFileSync(join(root, "scripts/merge-check.sh"), "utf8");
+    // A second try that failed, or was killed at its limit (the run then ends as failure); not a run cancelled
+    // by hand, which stays red.
+    expect(mergeCheck).toContain('case "$infra/$conclusion" in failure/*|cancelled/failure) continue ;; esac');
+  });
+});
