@@ -1,0 +1,199 @@
+# Draft contract for WI-7. Not committed. Read with notes.md beside it: the preconditions, the test infrastructure,
+# the dependencies, and the places where the design, the quality requirements and the code disagree.
+# Titles are verbatim from docs/system-design.md section 15 or docs/quality-requirements.md, except the two marked
+# NEW below (AC12, AC13), each an open decision in notes.md (section 7).
+item: rrc4-360
+title: "WI-7: the mail transport from configuration with the floor's TLS rules, and /health over the database and the relay"
+tier: full
+tier_reason: >-
+  Two floor items (QR-11, QR-19) and two commitments (A14, A15): the only place a mail connection is built, which
+  holds the relay credentials and decides whether they ever travel without TLS and whether the relay's certificate is
+  checked; and /health, an unauthenticated endpoint that opens a database query and an SMTP session per poll unless
+  its cache and back-off hold, so a wrong build can leak credentials, lock the organisation's relay account or tie up
+  the database pool. Touches web/server/mail/transport.ts (new), web/server/health/ (new), web/server/index.ts
+  (mounting /health after the headers, handing it the one clock, core and the mail settings),
+  web/server/config.ts (only if the CA file is read at start, notes section 7), web/package.json and the lockfile
+  (nodemailer; smtp-server and the certificate maker as dev dependencies), web/test/unit/, web/test/integration/,
+  web/test/support/ (an in-process relay, a counting TCP proxy), and possibly eslint.config and
+  web/test/lint/ (AC12). No page, route module, cookie, migration, spec or workflow changes. Full tier because it
+  handles a secret and decides an availability signal.
+design_approval: "#423"
+criteria:
+  # ---- The mail connection (A14, QR-19) ----------------------------------------------------------------------------
+  - id: AC1
+    text: >-
+      With credentials set and MAIL_REQUIRE_TLS unset (so true), the connection that mail/transport builds from
+      readSettings' values upgrades with STARTTLS, verifies the relay's certificate against MAIL_TLS_CA_FILE, and only
+      then authenticates with the configured user: the receiving relay records a secure session before AUTH, and the
+      user it authenticates is the configured one. No message is sent.
+    enforces: [A14, QR-19]
+    tests:
+      - kind: integration
+        plan: "[A14] [QR-19] the relay sees TLS, then AUTH"
+    evidence: [test]
+  - id: AC2
+    text: >-
+      With MAIL_REQUIRE_TLS=false and no credentials, a relay that offers STARTTLS is still used over TLS: the relay
+      records the secure session before the check ends, and the check succeeds.
+    enforces: [A14, QR-19]
+    tests:
+      - kind: integration
+        plan: "[A14] [QR-19] with TLS not required, a relay offering STARTTLS is still used over TLS"
+    evidence: [test]
+  - id: AC3
+    text: >-
+      While TLS is required (the default), a relay that does not offer STARTTLS, and that would accept AUTH in clear,
+      is refused: the check fails and the relay never sees AUTH, so the credentials never leave without TLS.
+    enforces: [A14, QR-19]
+    tests:
+      - kind: integration
+        plan: "[A14] [QR-19] refuses a relay without STARTTLS while TLS is required"
+    evidence: [test]
+  - id: AC4
+    text: >-
+      A relay whose certificate is not trusted is refused, both with MAIL_TLS_CA_FILE unset (a self-signed relay) and
+      with it naming another authority: the check fails and the relay never sees AUTH.
+    enforces: [A14, QR-19]
+    tests:
+      - kind: integration
+        plan: "[A14] [QR-19] refuses an untrusted certificate"
+    evidence: [test]
+  - id: AC5
+    text: >-
+      With credentials set, a relay that offers STARTTLS but does not advertise AUTH is refused (authentication is
+      forced): the check fails instead of passing unauthenticated.
+    enforces: [A14, QR-19]
+    tests:
+      - kind: integration
+        plan: "[A14] [QR-19] refuses a relay that hides AUTH when credentials are set"
+    evidence: [test]
+  - id: AC6
+    text: >-
+      The start is refused, with a message naming the setting, when MAIL_USER and MAIL_PASSWORD are both set and
+      MAIL_REQUIRE_TLS=false, and when only one of MAIL_USER and MAIL_PASSWORD is set; MAIL_REQUIRE_TLS unset reads as
+      true, and a value other than true or false is refused.
+    enforces: [A14]
+    tests:
+      - kind: unit
+        plan: "[A14] the start is refused with credentials and TLS off, or with half a credential pair"
+    evidence: [test]
+
+  # ---- /health (A15, QR-11) ----------------------------------------------------------------------------------------
+  - id: AC7
+    text: >-
+      With the database answering and the in-process relay offering STARTTLS and AUTH, GET /health answers 200 with
+      the JSON body {"status":"healthy"}; the relay records TLS before AUTH for the check, so the health check uses the
+      A14 connection.
+    enforces: [A15, QR-11]
+    tests:
+      - kind: integration
+        plan: "[A15] [QR-11] health is healthy with both"
+    evidence: [test]
+  - id: AC8
+    text: >-
+      The application starts while the database cannot be reached and answers /health with 503 naming the database
+      and only the database, with no host, port, user or error text in the body; the database is checked on every
+      call, so the first poll after the database answers again is 200, on the same running process.
+    enforces: [A15, QR-11]
+    tests:
+      - kind: integration
+        plan: "[A15] [QR-11] health is unhealthy without database, and healthy again on the next call after it returns"
+    evidence: [test]
+  - id: AC9
+    text: >-
+      On one running process with the injected clock moved: after a successful mail check, a poll within 15 s of it
+      is still 200 with no new connection to the relay; once the relay is unreachable, the first poll after the 15 s
+      is 503 naming mail and only mail; while it fails, polls less than a minute after the last attempt make no new
+      attempt; the first poll a minute or more after the failure, with the relay back, is 200. The application also
+      starts with the relay unreachable. Neither the body nor any log record carries MAIL_PASSWORD, MAIL_USER, the
+      relay's host or port, or an error text.
+    enforces: [A15, QR-11]
+    tests:
+      - kind: integration
+        plan: "[A15] [QR-11] health is unhealthy without mail relay, and healthy again within a minute after it returns"
+    evidence: [test]
+  - id: AC10
+    text: >-
+      Each answer comes within 5 s: a relay that greets and then stalls gives 503 naming mail by the 5 s bound, and
+      the check's socket to it is closed (the relay sees the connection end); a database that stalls during SELECT 1
+      gives 503 naming the database by the 5 s bound, its connection is destroyed rather than returned to the pool,
+      and the first poll after it answers again is 200.
+    enforces: [A15]
+    tests:
+      - kind: integration
+        plan: "[A15] a relay that greets and then stalls gives 503 by the 5 s bound"
+      - kind: integration
+        plan: "[A15] a database that stalls during SELECT 1 gives 503 by the 5 s bound, releases the connection, and the next poll after it returns is 200"
+      - kind: unit
+        plan: "[A15] [A25] every timeout, the cancel timeout included, sits inside its bound (the forms' 6 s, the health answer's 5 s)"
+    evidence: [test]
+  - id: AC11
+    text: >-
+      Polling cannot drive repeated attempts at the relay and /health is outside the attempt limits: 50 parallel polls
+      with the relay down make one connection attempt and all get 503, none 429; with the relay up but refusing the
+      credentials, 50 parallel polls make one AUTH, and no further AUTH comes until a minute has passed on the
+      injected clock.
+    enforces: [A15]
+    tests:
+      - kind: integration
+        plan: "[A15] 50 parallel polls with the relay down make one mail attempt"
+    evidence: [test]
+
+  # ---- Rules the new modules must keep (A10, A14, A19) ---------------------------------------------------------------
+  - id: AC12
+    text: >-
+      Only mail/transport builds a mail connection: importing nodemailer anywhere else under web/server/ or web/app/
+      is refused by the lint, and importing it in mail/transport.ts is allowed.
+    enforces: [A14]
+    tests:
+      # NEW (not in the design): A14 names no check for "built only by mail/transport". Same pattern as A7's
+      # iron-session and A23's kysely rules. Needs a design-changes.md entry (section 8's ESLint row and A14's
+      # check column). Open decision D3 in notes.md; drop this criterion if the coordinator chooses audit only.
+      - kind: unit
+        plan: "[A14] nodemailer imported outside mail/transport is refused"
+    evidence: [test]
+  - id: AC13
+    text: >-
+      /health's answers, 200 and 503, carry the security headers with the values of section 7 (the CSP,
+      X-Frame-Options DENY, X-Content-Type-Options nosniff), as every response does.
+    enforces: [A10, QR-18]
+    tests:
+      # NEW: A10 lists /health among the responses its test covers, but "[A10] [QR-18] every kind of response carries
+      # the security headers with their values" is not built yet, and most of its list (Express-raised errors) is
+      # WI-6's. Open decision D4 in notes.md: keep this title in WI-7, or drop it and add /health (200 and 503) to the
+      # A10 test's list when that test is built.
+      - kind: integration
+        plan: "[A10] [QR-18] /health's answers, 200 and 503, carry the security headers"
+    evidence: [test]
+  - id: AC14
+    text: >-
+      The health check reads the time only from the one injected clock that server/index.ts passes to it (its 15 s
+      cache and its one-minute back-off); Date.now() and new Date() stay refused outside the clock module, also in the
+      new health and mail modules.
+    enforces: [A19]
+    tests:
+      - kind: unit
+        plan: "[A19] Date.now() outside the clock module is refused"
+      - kind: integration
+        plan: "[A15] [QR-11] health is unhealthy without mail relay, and healthy again within a minute after it returns"
+    evidence: [test]
+out_of_scope:
+  - "Sending any mail: no story of the slice sends one (S-01.01.06's no-mail spec, S-10.04.03). No sendMail wrapper, no MAIL_FROM (Q-34, #36), no template. The transport is built for the health check and for later features (password reset, F-01.05)."
+  - "Implicit TLS on port 465 (MAIL_SECURE) and a setting to turn certificate checks off: both trimmed by the DR-10 attack; a relay that needs either is a new decision."
+  - "Any parity spec: legacy has no /health and sends no mail in the slice; no spec or driver reads /health (A24). D-11 stays as written."
+  - "The A10 test of every kind of response (with WI-6, or whichever item builds it), unless D4 keeps AC13 here."
+  - "Changing ci/start-app.sh to wait for /health in the e2e-new job (notes section 7, D8): not asked by any statement."
+design: [A10, A14, A15, A19]
+rollback: >-
+  Revert the pull request. Nothing is deployed. The item adds no migration and writes no row, so reverting leaves
+  the schema and the data as they are; /health disappears (a monitor polling it would then get the not-found page),
+  and nodemailer, smtp-server and the certificate maker leave the lockfile. Configuration is unchanged: the MAIL_*
+  settings were already read and validated before this item, so no environment needs editing back. If D3 adds the
+  ESLint rule or D5 changes .env.example or setup-local, those revert with it, and their design-changes.md entries
+  are reverted in the same commit.
+data_checks:
+  - "No migration file is added or changed (migrations-append-only passes), and no test of this item writes an account, event or profile: the health check runs SELECT 1 only."
+  - "No message is sent: the in-process relay's onData is never called in any test of this item, and the e2e-new job's no-mail spec ([S-01.01.06] no e-mail is sent when an account is created) still passes."
+  - "No credential reaches a response or a log: AC9's test asserts that /health's body and every log record carry neither MAIL_PASSWORD nor MAIL_USER nor the relay's host and port; the relays in AC3 and AC4 record no AUTH."
+  - "No certificate or key is committed: the tests make theirs per run in a temporary directory, and secret-scan (gitleaks) passes."
+  - "/health opens no database connection that outlives its deadline: AC10's stalled-database test shows the connection destroyed and the pool serving the next poll."
