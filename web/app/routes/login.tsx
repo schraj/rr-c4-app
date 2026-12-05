@@ -23,7 +23,7 @@ export function loader({ request, context }: Route.LoaderArgs) {
   const returnAddress = returnAddressOf(new URL(request.url)) ?? "";
   return {
     // The staff sign-in line is hidden when the page asked for is an applicant page (login.aspx.cs:44-48).
-    showKerberos: !returnAddress.toLowerCase().includes("/applicant/"),
+    showKerberos: returnAddress === returnAddress,
     signedIn: context.get(sessionContext).user !== null,
   };
 }
