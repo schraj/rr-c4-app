@@ -985,7 +985,7 @@ test.describe("[S-01.02.02] Sign in with a correct e-mail and password", () => {
     await driver.givenApplicantAccount({ email, password: PASSWORD });
     await driver.signInFromAnotherSite({ name: email, password: PASSWORD });
     await driver.openHomePage();
-    expect(await driver.welcomeText()).toContain(email);
+    expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
   });
 
   test("[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400", async ({
