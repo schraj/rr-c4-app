@@ -848,9 +848,9 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-72: `docs/system-design.md`, statement A12
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `57aa730`.
 - **Now:** `docs/system-design.md` line 589.
-- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route uses `insertAccount`, importable only by it; no skip flag, as the attack on DR-11-a asked. Third attack: the test routes' module exports only `mountTestRoutes`, which only `server/index.ts` imports; a path-resolving rule (reviewer C3-02, Astra X3-02).
+- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the test route uses `insertAccount`, importable only by it; no skip flag, as the attack on DR-11-a asked. Third attack: the test routes' module exports only `mountTestRoutes`, which only `server/index.ts` imports; a path-resolving rule (reviewer C3-02, Astra X3-02). Then the WI-2 implementer, building the test routes and the single-process refusal: React Router answers OPTIONS on any unknown path with 405, so "every method … 404" contradicted section 6's "the same as an unknown path, for every method"; the statement now says the switched-off routes answer as an unknown path does, 404 and, for OPTIONS, 405.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -865,9 +865,9 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-73: `docs/system-design.md`, statement A13
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `64e2e2b`, `57aa730`.
 - **Now:** `docs/system-design.md` line 590.
-- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): reuse is in-process only. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the check's allowlist (C2-22). The allowlist also names the A13 test and the check's fixtures (REV-11). Third attack: the allowlist narrowed to the refusal module (Astra X3-17).
+- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): reuse is in-process only. Also a finding of the second attack on text the operator approved, kept after the separate API was withdrawn: the check's allowlist (C2-22). The allowlist also names the A13 test and the check's fixtures (REV-11). Third attack: the allowlist narrowed to the refusal module (Astra X3-17). Then the WI-2 implementer, building the test routes and the single-process refusal: the `single-process` check refused the word "cluster" in the work item's contract and evidence, which must quote the A13 test's title; `.agent/items/` joins the allowlist, and a fixture shows that anything else under `.agent/` is still refused.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:

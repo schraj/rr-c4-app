@@ -95,6 +95,11 @@ describe("single-process", () => {
   test("[A13] check single-process allows the refusal in web/server/single-process.ts", () => {
     expect(singleProcess.check(repository("single-process/allowed"))).toEqual([]);
   });
+  test("[A13] check single-process allows a work item's contract quoting the A13 test, and nothing else under .agent/", () => {
+    const errors = singleProcess.check(repository("single-process/agent-items"));
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/^\.agent\/start\.sh:1: /);
+  });
 });
 
 describe("no-public-images", () => {
