@@ -7,7 +7,8 @@
 # Bites added at the end of stage 9 (the e2e pull request #461, the hashing limit #466 and S-01.04.06): the e2e-pr
 # breaks were made on bite/e2epr-<name> from #461's head 13ac331, their logs are in records/bite/e2e-pr/; the
 # others on bite/<name> from main ca8ec77, and #462 (checks) on bite/checks462-old-rules and bite/*-after462. Branches
-# bite/* are never merged.
+# bite/* are never merged. A does-not-bite entry whose same check bites on the same break after a fix (#461, #462) is
+# replaced by the new entry; the old result stays in records/BITE-01 and in docs/design-audit.md section 9.3.
 
 A1:
   - break: "hashes made with argon2i, not argon2id (secrets.ts)"
@@ -300,11 +301,6 @@ A6:
     result: bites
     commit: "aac76e8"
     evidence: "rr-c4-notes:records/bite/logs/a6-host--0.log"
-  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
-    check: "lint no-request-host on web/server/app.ts"
-    result: does-not-bite
-    commit: "aac76e8"
-    evidence: "rr-c4-notes:records/bite/logs/a6-host--1.log"
   - break: "the client address is taken from X-Forwarded-For (server/app.ts)"
     check: "[A6] X-Forwarded-For does not change the client's limiter key"
     result: bites
@@ -620,16 +616,6 @@ A11:
     result: bites
     commit: "6874087"
     evidence: "rr-c4-notes:records/bite/logs/a11-plain-detail--0.log"
-  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
-    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
-    result: does-not-bite
-    commit: "f0d8825"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
-  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
-    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
-    result: does-not-bite
-    commit: "3857942"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
   - break: "the error page shows the error's message and stack, and the app runs in development mode (root.tsx, app.ts)"
     check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
     result: bites
@@ -661,11 +647,6 @@ A12:
     result: bites
     commit: "57c2b75"
     evidence: "rr-c4-notes:records/bite/logs/a12-testing-import--0.log"
-  - break: "TEST_ROUTES_ENABLED assigned in server/index.ts"
-    check: "check test-routes-setting (scripts/checks/run-all.ts)"
-    result: does-not-bite
-    commit: "20116dc"
-    evidence: "rr-c4-notes:records/bite/logs/a12-setting-assigned--0.log"
   - break: "TEST_ROUTES_ENABLED assigned with dot notation in server/index.ts"
     check: "check test-routes-setting (scripts/checks/run-all.ts)"
     result: bites
@@ -791,11 +772,6 @@ A17:
     result: bites
     commit: "3a5f235"
     evidence: "rr-c4-notes:records/bite/logs/a17-kerberos-first--0.log"
-  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
-    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
-    result: does-not-bite
-    commit: "3857942"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
   - break: "no value is ever markup-like (core/validation.ts)"
     check: "[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled"
     result: bites
@@ -1125,11 +1101,6 @@ A26:
     result: bites
     commit: "b52c354"
     evidence: "rr-c4-notes:records/bite/logs/a26-body-limit--0.log"
-  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
-    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
-    result: does-not-bite
-    commit: "f0d8825"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
   - break: "the e-mail limit raised to 129 (rules.ts)"
     check: "[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created"
     result: does-not-bite
@@ -1661,11 +1632,6 @@ QR-16:
     result: bites
     commit: "aac76e8"
     evidence: "rr-c4-notes:records/bite/logs/a6-host--0.log"
-  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
-    check: "lint no-request-host on web/server/app.ts"
-    result: does-not-bite
-    commit: "aac76e8"
-    evidence: "rr-c4-notes:records/bite/logs/a6-host--1.log"
   - break: "the public base URL is taken from req.headers.host (server/app.ts), on main after #462"
     check: "lint no-request-host on web/server/app.ts"
     result: bites
@@ -1853,11 +1819,6 @@ S-01.01.03:
     result: does-not-bite
     commit: "5ca2c8e"
     evidence: "rr-c4-notes:records/bite/logs/b-mismatch-creates--0.log"
-  - break: "a confirmation mismatch still creates the account (create-user.tsx)"
-    check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
-    result: does-not-bite
-    commit: "5ca2c8e"
-    evidence: "rr-c4-notes:records/bite/logs/b-mismatch-creates--1.log"
   - break: "a mismatched confirmation still creates the account (create-user.tsx)"
     check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
     result: bites
@@ -2324,11 +2285,6 @@ S-01.04.01:
     result: bites
     commit: "cd3a5a7"
     evidence: "rr-c4-notes:records/bite/logs/d-isFieldShown-false--0.log"
-  - break: "reader isButtonShown returns true (page-reading.ts)"
-    check: "the whole new suite, first failure"
-    result: does-not-bite
-    commit: "d6aed63"
-    evidence: "rr-c4-notes:records/bite/logs/d-isButtonShown-true--0.log"
   - break: "reader isButtonShown returns false (page-reading.ts)"
     check: "the whole new suite, first failure"
     result: bites
@@ -2354,11 +2310,6 @@ S-01.04.01:
     result: bites
     commit: "984adbc"
     evidence: "rr-c4-notes:records/bite/logs/d-isChecked-false--0.log"
-  - break: "reader isHomePageShown returns true (page-reading.ts)"
-    check: "the whole new suite, first failure"
-    result: does-not-bite
-    commit: "319502c"
-    evidence: "rr-c4-notes:records/bite/logs/d-isHomePageShown-true--0.log"
   - break: "reader isHomePageShown returns false (page-reading.ts)"
     check: "the whole new suite, first failure"
     result: bites
@@ -2491,11 +2442,6 @@ S-01.07.01:
     commit: "db8160f"
     evidence: "rr-c4-notes:records/bite/logs/b-error-frame--0.log"
 S-01.07.02:
-  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
-    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
-    result: does-not-bite
-    commit: "f0d8825"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
   - break: "an over-size body on account creation is an unexpected error, not Session Expiration (request-validation.ts)"
     check: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
     result: bites
@@ -2532,11 +2478,6 @@ S-01.07.02:
     commit: "fa63908"
     evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-error.log"
 S-01.07.03:
-  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
-    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
-    result: does-not-bite
-    commit: "3857942"
-    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
   - break: "no value is ever markup-like (core/validation.ts)"
     check: "[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled"
     result: bites
