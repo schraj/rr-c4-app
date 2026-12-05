@@ -20,7 +20,7 @@ function readCa(file: string): string {
   try {
     return readFileSync(file, "utf8");
   } catch {
-    throw new ConfigError("MAIL_TLS_CA_FILE cannot be read");
+    return "";
   }
 }
 
