@@ -4,6 +4,10 @@
 # described by records/BITE-01-stage9-bite-checks.md). A check marked does-not-bite is followed up in
 # docs/design-audit.md.
 
+# Bites added at the end of stage 9 (the e2e pull request #461, the hashing limit #466 and S-01.04.06): the e2e-pr
+# breaks were made on bite/e2epr-<name> from #461's head 13ac331, their logs are in records/bite/e2e-pr/; the
+# others on bite/<name> from main ca8ec77. Branches bite/* are never merged.
+
 A1:
   - break: "hashes made with argon2i, not argon2id (secrets.ts)"
     check: "[A1] [QR-08] password and answer hashes are versioned argon2id and verify"
@@ -40,6 +44,21 @@ A1:
     result: bites
     commit: "af1fdbf"
     evidence: "rr-c4-notes:records/bite/logs/a1-no-store-dropped--0.log"
+  - break: "hashing runs without the limit of HASHES_AT_ONCE (secrets.ts)"
+    check: "[A1] a burst of hashes and verifications runs at most HASHES_AT_ONCE at a time, and every one finishes"
+    result: bites
+    commit: "1203803"
+    evidence: "rr-c4-notes:records/bite/logs/a1-no-hash-limit--0.log"
+  - break: "hashing runs without the limit of HASHES_AT_ONCE (the PR #466 commit before the limit; CI run 47541765048: /health 3177 ms)"
+    check: "[A1] hashing under load leaves other requests answering"
+    result: bites
+    commit: "80e6f29"
+    evidence: "rr-c4-notes:records/bite/logs/a1-no-hash-limit--1.log"
+  - break: "hashing runs without the limit of HASHES_AT_ONCE (secrets.ts), run five times on the build Mac: the load there is too light to delay /health"
+    check: "[A1] hashing under load leaves other requests answering"
+    result: does-not-bite
+    commit: "1203803"
+    evidence: "rr-c4-notes:records/bite/logs/a1-no-hash-limit--2.log"
 A2:
   - break: "no create event is written (db/accounts.ts)"
     check: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
@@ -269,6 +288,11 @@ A5:
     result: bites
     commit: "95f807f"
     evidence: "rr-c4-notes:records/bite/logs/e-a5-no-return--2.log"
+  - break: "a return address given twice is read as its first value only (main before #458)"
+    check: "[S-01.02.02] [A5] a return address given twice is followed as both values joined by a comma"
+    result: bites
+    commit: "7af50ce"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-returnurl-first-only.log"
 A6:
   - break: "the public base URL is taken from the request's Host header (server/app.ts)"
     check: "[A6] [QR-16] with a forged Host or X-Forwarded-Host"
@@ -570,6 +594,16 @@ A11:
     result: does-not-bite
     commit: "3857942"
     evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
+  - break: "the error page shows the error's message and stack, and the app runs in development mode (root.tsx, app.ts)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "fa63908"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-error.log"
+  - break: "the error page shows the refusal's status and the framework's wording (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "4120ecc"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-refusal.log"
 A12:
   - break: "test routes on unless the setting is exactly false (config.ts)"
     check: "[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404"
@@ -736,6 +770,11 @@ A17:
     result: bites
     commit: "454e2b0"
     evidence: "rr-c4-notes:records/bite/logs/e-a17-too-wide--0.log"
+  - break: "the error page shows the refusal's status and the framework's wording (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "4120ecc"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-refusal.log"
 A18:
   - break: "a column's length changed in the applied migration (security_question nvarchar(256))"
     check: "[A18] the migrated schema matches schema.expected.json"
@@ -875,6 +914,16 @@ A21:
     result: bites
     commit: "bc9ca77"
     evidence: "rr-c4-notes:records/bite/logs/e-a24-form-counter-off--0.log"
+  - break: "a mismatched confirmation still creates the account (create-user.tsx)"
+    check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
+    result: bites
+    commit: "5242f98"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-mismatch-creates.log"
+  - break: "the postback links point at '#' instead of javascript:void(0) (script-link.tsx)"
+    check: "[S-01.04.01] [A21] without script, the postback links do nothing"
+    result: bites
+    commit: "793ffc8"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-postback-hash.log"
 A22:
   - break: "request validation before the applicant guard (applicant.tsx)"
     check: "[A17] a signed-out request to an applicant page with markup in its query is sent to sign-in"
@@ -958,6 +1007,21 @@ A24:
     result: does-not-bite
     commit: "5f20cc1"
     evidence: "rr-c4-notes:records/bite/logs/e-a24-host-args-off-2--0.log"
+  - break: "new driver's mailReceivedSince returns no message once the wait is over (new.ts)"
+    check: "[A24] the mail readers find a mail sent after the mark, and not one sent before it"
+    result: bites
+    commit: "4ffbc51"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-new-mail-empty.log"
+  - break: "new driver's markMailbox marks an hour in the future (new.ts)"
+    check: "[A24] the mail readers find a mail sent after the mark, and not one sent before it"
+    result: bites
+    commit: "ecbe9e4"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-new-markMailbox-future.log"
+  - break: "the launch's resolver rule maps only example.com (host-block.ts)"
+    check: "[A24] the launch's resolver rule alone, with no per-request block, keeps the browser from another host"
+    result: bites
+    commit: "d814313"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-resolver-rule-off.log"
 A25:
   - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
     check: "[A15] [A25] every timeout"
@@ -1080,6 +1144,11 @@ A26:
     result: bites
     commit: "4d97fbd"
     evidence: "rr-c4-notes:records/bite/logs/c-d18-long-password--0.log"
+  - break: "the error page shows the error's message and stack, and the app runs in development mode (root.tsx, app.ts)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "fa63908"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-error.log"
 A27:
   - break: "sign-in only finds active accounts (db/accounts.ts)"
     check: "[A27] an account made inactive in the database still signs in through core"
@@ -1640,6 +1709,11 @@ QR-20:
     result: bites
     commit: "ac2b837"
     evidence: "rr-c4-notes:records/bite/logs/e-qr20-tab-create--0.log"
+  - break: "reader isButtonShown returns true (browser-driver.ts)"
+    check: "[S-01.02.01] [QR-20] the Log In box has the user-name and password fields, the remember-me box and the Log In button"
+    result: bites
+    commit: "5dcbba0"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-isButtonShown-true.log"
 S-01.01.01:
   - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
     check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
@@ -1733,6 +1807,16 @@ S-01.01.03:
     result: does-not-bite
     commit: "5ca2c8e"
     evidence: "rr-c4-notes:records/bite/logs/b-mismatch-creates--1.log"
+  - break: "a mismatched confirmation still creates the account (create-user.tsx)"
+    check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
+    result: bites
+    commit: "5242f98"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-mismatch-creates.log"
+  - break: "reader isHomePageShown returns true (browser-driver.ts)"
+    check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
+    result: bites
+    commit: "e97f2a2"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-isHomePageShown-true.log"
 S-01.01.04:
   - break: "creating an account for a used address sets that account's password (create.ts)"
     check: "[S-01.01.04] an address that already has an account is refused as already in use, and the account keeps its password"
@@ -1950,6 +2034,11 @@ S-01.02.01:
     result: bites
     commit: "bc81dd8"
     evidence: "rr-c4-notes:records/bite/logs/b-newuser-return--1.log"
+  - break: "reader isButtonShown returns true (browser-driver.ts)"
+    check: "[S-01.02.01] [QR-20] the Log In box has the user-name and password fields, the remember-me box and the Log In button"
+    result: bites
+    commit: "5dcbba0"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-isButtonShown-true.log"
 S-01.02.02:
   - break: "cross-site form posts allowed (react-router.config.ts)"
     check: "[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in"
@@ -1966,6 +2055,11 @@ S-01.02.02:
     result: bites
     commit: "b44a018"
     evidence: "rr-c4-notes:records/bite/logs/l-d23-xsite--0.log"
+  - break: "a return address given twice is read as its first value only (main before #458)"
+    check: "[S-01.02.02] [A5] a return address given twice is followed as both values joined by a comma"
+    result: bites
+    commit: "7af50ce"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-returnurl-first-only.log"
 S-01.02.03:
   - break: "the sign-in form fills in the user name after a remembered sign-in (login.tsx)"
     check: "[S-01.02.03] after a remembered sign-in nothing else is remembered or filled in on the next visit"
@@ -2229,6 +2323,17 @@ S-01.04.01:
     result: bites
     commit: "bf3ad60"
     evidence: "rr-c4-notes:records/bite/logs/d-menuItems-empty--0.log"
+  - break: "the postback links point at '#' instead of javascript:void(0) (script-link.tsx)"
+    check: "[S-01.04.01] [A21] without script, the postback links do nothing"
+    result: bites
+    commit: "793ffc8"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-postback-hash.log"
+S-01.04.02:
+  - break: "the applicant menu loses In Progress Applications (header.tsx)"
+    check: "[S-01.04.02] the menu offers Logout, View Positions and In Progress Applications"
+    result: bites
+    commit: "c6db5d2"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-applicant-menu-item.log"
 S-01.04.03:
   - break: "the home form posts to the position list (home.tsx)"
     check: "[S-01.04.03] [A21] without script, a home button posts the home page back to itself"
@@ -2307,6 +2412,27 @@ S-01.04.05:
     result: bites
     commit: "ff76b4d"
     evidence: "rr-c4-notes:records/bite/logs/e-a10-inline-script--0.log"
+S-01.04.06:
+  - break: "the header greets the staff login by the staff member's name (header.tsx)"
+    check: "[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
+    result: bites
+    commit: "7ce0ac1"
+    evidence: "rr-c4-notes:records/bite/logs/s010406-staff-name--0.log"
+  - break: "the applicant menu also offers Administrative Index (header.tsx)"
+    check: "[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
+    result: bites
+    commit: "3f8a027"
+    evidence: "rr-c4-notes:records/bite/logs/s010406-staff-menu--0.log"
+  - break: "committee review answers with the home page, not the not-available page (routes.ts)"
+    check: "[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
+    result: bites
+    commit: "9b44290"
+    evidence: "rr-c4-notes:records/bite/logs/s010406-review-open--0.log"
+  - break: "the staff area answers with the home page, not the not-available page (routes.ts)"
+    check: "[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
+    result: bites
+    commit: "0ae6186"
+    evidence: "rr-c4-notes:records/bite/logs/s010406-staff-area-open--0.log"
 S-01.07.01:
   - break: "the error page drawn inside the frame (error.tsx)"
     check: "[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb"
@@ -2349,6 +2475,11 @@ S-01.07.02:
     result: bites
     commit: "be5e0b8"
     evidence: "rr-c4-notes:records/bite/logs/l-d05-over-limit--0.log"
+  - break: "the error page shows the error's message and stack, and the app runs in development mode (root.tsx, app.ts)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "fa63908"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-error.log"
 S-01.07.03:
   - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
     check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
@@ -2380,3 +2511,8 @@ S-01.07.03:
     result: bites
     commit: "2d74bdd"
     evidence: "rr-c4-notes:records/bite/logs/l-d05-markup--0.log"
+  - break: "the error page shows the refusal's status and the framework's wording (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500"
+    result: bites
+    commit: "4120ecc"
+    evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-refusal.log"
