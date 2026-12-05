@@ -113,9 +113,39 @@ export class ConsoleGuard {
   }
 }
 
+/**
+ * The form posts the browser under test sends to the application (A21). A test whose title says that "the form is
+ * not sent" fails if that browser sent any request other than GET or HEAD to the application: the browser's checks
+ * must keep every form from leaving, on both applications. Requests of setup, in browsers of their own, are not
+ * counted, and neither are requests to other origins, which the host block stops.
+ */
+export class FormPostCounter {
+  readonly sent: string[] = [];
+
+  constructor(readonly allowedOrigin: string) {}
+
+  attach(context: BrowserContext): void {
+    context.on("request", (request) => {
+      if (request.method() === "GET" || request.method() === "HEAD") return;
+      try {
+        if (new URL(request.url()).origin !== this.allowedOrigin) return;
+      } catch {
+        return;
+      }
+      this.sent.push(`${request.method()} ${request.url()}`);
+    });
+  }
+}
+
+/** Whether a test, by its title, holds that the form is not sent. */
+export function holdsFormNotSent(titlePath: readonly string[]): boolean {
+  return titlePath.some((title) => title.includes("the form is not sent"));
+}
+
 interface Guards {
   hostGuard: HostGuard;
   consoleGuard: ConsoleGuard;
+  formPosts: FormPostCounter;
   driver: Driver;
 }
 
@@ -137,6 +167,16 @@ export const test = base.extend<Guards>({
       await use(guard);
       expect(guard.hydrationErrors, "hydration errors").toEqual([]);
       if (testInfo.titlePath.join(" ").includes("@new-only")) expect(guard.errors, "console errors").toEqual([]);
+    },
+    { auto: true },
+  ],
+  formPosts: [
+    async ({ context, baseURL }, use, testInfo) => {
+      if (!baseURL) throw new Error("setup: the project has no baseURL");
+      const counter = new FormPostCounter(new URL(baseURL).origin);
+      counter.attach(context);
+      await use(counter);
+      if (holdsFormNotSent(testInfo.titlePath)) expect(counter.sent, "requests that sent a form").toEqual([]);
     },
     { auto: true },
   ],

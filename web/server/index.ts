@@ -16,15 +16,19 @@ import { refuseSecondProcess } from "./single-process.ts";
 import { mountTestRoutes } from "./testing/routes.ts";
 
 const clientBuild = fileURLToPath(new URL("../build/client", import.meta.url));
+// A path whose last segment has a file extension, such as /form-checks.js or /favicon.ico.
+const FILE_EXTENSION = /\.[^/.]+$/;
 
 export interface ServerDependencies {
   settings: Settings;
   logger: Logger;
   /** The one core instance; the pages (through the load context) and the test routes share it (A33). */
   core: Core;
+  /** The one clock; the session reads the time from it (A19). */
+  clock: Clock;
 }
 
-export function createServer({ settings, logger, core }: ServerDependencies): Express {
+export function createServer({ settings, logger, core, clock }: ServerDependencies): Express {
   const server = express();
   server.disable("x-powered-by");
 
@@ -49,6 +53,9 @@ export function createServer({ settings, logger, core }: ServerDependencies): Ex
         },
       },
       frameguard: { action: "deny" },
+      // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
+      // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
+      referrerPolicy: { policy: "same-origin" },
     }),
   );
 
@@ -57,12 +64,25 @@ export function createServer({ settings, logger, core }: ServerDependencies): Ex
 
   // Built files. A miss falls through to React Router's not-found page; no directory redirect (A35).
   server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));
-  server.use(express.static(clientBuild, { maxAge: "1h", redirect: false }));
+  // The other built files (scripts, the favicon) are looked for only when the last path segment has a file
+  // extension. Looking a file up uses libuv's thread pool, where argon2 hashes queue under load, so a page request
+  // that went through here would wait behind every hash in flight (system design, section 11, the risk row "The
+  // argon2id hash blocks Node's thread pool under load"; integration test "[A1] hashing under load …").
+  const builtFiles = express.static(clientBuild, { maxAge: "1h", redirect: false });
+  server.use((req, res, next) => (FILE_EXTENSION.test(req.path) ? builtFiles(req, res, next) : next()));
 
   // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
   if (settings.testRoutesEnabled) mountTestRoutes(server, core);
 
-  server.all("/{*splat}", createPageHandler({ logger, core }));
+  server.all(
+    "/{*splat}",
+    createPageHandler({
+      logger,
+      core,
+      session: { secret: settings.sessionSecret, clock },
+      publicBaseUrl: settings.publicBaseUrl,
+    }),
+  );
   return server;
 }
 
@@ -84,7 +104,7 @@ export function createApplication({
   clock: Clock;
 }): Application {
   const core = openCore({ settings: { db: settings.db }, clock, logger });
-  const server = createServer({ settings, logger, core });
+  const server = createServer({ settings, logger, core, clock });
   return { server, core, close: () => closeCore(core) };
 }
 

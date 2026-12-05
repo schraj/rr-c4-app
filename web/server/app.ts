@@ -4,7 +4,16 @@ import { createRequestHandler } from "@react-router/express";
 import type { RequestHandler } from "express";
 import { RouterContextProvider, type ServerBuild } from "react-router";
 import * as build from "virtual:react-router/server-build";
-import { coreContext, loggerContext, nonceContext } from "../app/context.ts";
+import {
+  clientAddressContext,
+  coreContext,
+  loggerContext,
+  nonceContext,
+  publicBaseUrlContext,
+  sessionContext,
+} from "../app/context.ts";
+import { currentUser, signIn, signOut, type SessionSettings } from "./auth/session.ts";
+import { clientAddressOf } from "./client-address.ts";
 import type { Core } from "./core/index.ts";
 import type { Logger } from "./logger.ts";
 
@@ -12,16 +21,29 @@ export interface PageServices {
   logger: Logger;
   /** The one core instance, built by server/index.ts (A33). */
   core: Core;
+  /** The session's secret and the one clock (A8, A19). */
+  session: SessionSettings;
+  /** PUBLIC_BASE_URL (A5). */
+  publicBaseUrl: URL;
 }
 
 export function createPageHandler(services: PageServices): RequestHandler {
   return createRequestHandler({
     build: build as unknown as ServerBuild,
-    getLoadContext(_req, res) {
+    async getLoadContext(req, res) {
       const context = new RouterContextProvider();
       context.set(nonceContext, res.locals["nonce"] as string);
       context.set(loggerContext, services.logger);
       context.set(coreContext, services.core);
+      context.set(clientAddressContext, clientAddressOf(req.socket));
+      context.set(publicBaseUrlContext, services.publicBaseUrl);
+      const current = await currentUser(req, res, services.session);
+      context.set(sessionContext, {
+        user: current.user,
+        renewIfDue: current.renewIfDue,
+        signIn: (details) => signIn(req, res, services.session, details),
+        signOut: () => signOut(req, res, services.session),
+      });
       return context;
     },
   });

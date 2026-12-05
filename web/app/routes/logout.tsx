@@ -1,0 +1,20 @@
+// Signing out (S-01.03.01): the "Logout" menu link posts here. This browser's sign-in cookie is cleared, never
+// renewed, and the visitor goes to the home page on this site, not to the configured log-out page (Web.config:62).
+import { data, redirect } from "react-router";
+import { sessionContext } from "../context.ts";
+import { siteMap } from "../site-map.ts";
+import type { Route } from "./+types/logout";
+
+// Only a post signs out; any other request is an unknown page.
+export function loader() {
+  throw data(null, { status: 404 });
+}
+
+export async function action({ context }: Route.ActionArgs) {
+  await context.get(sessionContext).signOut();
+  return redirect(siteMap.home);
+}
+
+export default function Logout() {
+  return null;
+}
