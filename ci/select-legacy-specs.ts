@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
+import ts from "typescript";
 
 const base = process.argv[2];
 if (!base) throw new Error("usage: select-legacy-specs.ts <base sha>");
@@ -25,10 +26,11 @@ function walk(dir: string): string[] {
 function dependencies(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file) || !existsSync(file)) return seen;
   seen.add(file);
-  const text = readFileSync(file, "utf8");
-  for (const match of text.matchAll(/(?:import|export)[^"']*?from\s*["'](\.[^"']+)["']|import\s*["'](\.[^"']+)["']/g)) {
-    const target = normalize(join(dirname(file), match[1] ?? match[2] ?? ""));
-    dependencies(target, seen);
+  // TypeScript's own reader of a module's imports: static and type imports, re-exports, side-effect imports and
+  // dynamic import() with a literal, however they are spread over lines.
+  const { importedFiles } = ts.preProcessFile(readFileSync(file, "utf8"), true, true);
+  for (const { fileName } of importedFiles) {
+    if (fileName.startsWith(".")) dependencies(normalize(join(dirname(file), fileName)), seen);
   }
   return seen;
 }

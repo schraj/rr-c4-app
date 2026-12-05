@@ -229,7 +229,7 @@ describe("evidence gate: what a criterion enforces", () => {
     expect(r.output).toContain("enforces A5, which the design");
     expect(r.status).toBe(1);
   });
-  test("[A1] is not carried by a test titled [A10]", () => {
+  test("a number is not carried by a test whose number only starts with it ([A1] by [A10])", () => {
     const r = gate({
       criteria: [{ id: "AC1", enforces: ["A1"], tests: ["[A10] the tenth rule holds"] }],
       design: ["A1"],

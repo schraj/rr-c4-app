@@ -43,7 +43,11 @@ describe("select-legacy-specs", () => {
       "e2e/targets.json": "{}\n",
       "e2e/drivers/one.ts": "export const one = 1;\n",
       "e2e/specs/a.spec.ts": 'import { one } from "../drivers/one.ts";\nconsole.log(one);\n',
-      "e2e/specs/b.spec.ts": "export {};\n",
+      "e2e/drivers/two.ts": "export type Two = 2;\n",
+      "e2e/drivers/three.ts": "export const three = 3;\n",
+      // A type import spread over lines, and a dynamic import(), which a pattern over the text missed.
+      "e2e/specs/b.spec.ts":
+        'import type {\n  Two,\n} from "../drivers/two.ts";\nexport const load = () => import("../drivers/three.ts");\nexport type { Two };\n',
       "e2e/pending/c.spec.ts": "export {};\n",
     });
     git(dir, "init", "-q", "-b", "main");
@@ -68,6 +72,10 @@ describe("select-legacy-specs", () => {
   });
   test("a change to a driver selects only the specs that import it", () => {
     expect(selectedAfter({ "e2e/drivers/one.ts": "export const one = 2;\n" })).toEqual(["specs/a.spec.ts"]);
+  });
+  test("a type import spread over lines and a dynamic import() select the spec, as TypeScript reads its imports", () => {
+    expect(selectedAfter({ "e2e/drivers/two.ts": "export type Two = 22;\n" })).toEqual(["specs/b.spec.ts"]);
+    expect(selectedAfter({ "e2e/drivers/three.ts": "export const three = 33;\n" })).toEqual(["specs/b.spec.ts"]);
   });
   test("a change only under e2e/pending selects nothing", () => {
     expect(selectedAfter({ "e2e/pending/c.spec.ts": "export const c = 1;\n" })).toEqual([]);
@@ -786,7 +794,7 @@ describe("the workflow's legacy job", () => {
     }
     // The legacy pair carries the addresses the run is given (the parser reads them, not an empty block).
     expect(Object.keys(envOf(step("Expected titles on legacy")))).toEqual(
-      expect.arrayContaining(["LEGACY_BASE_URL", "LEGACY_CAS_URL", "LEGACY_MAIL_URL", "SPECS"]),
+      expect.arrayContaining(["LEGACY_BASE_URL", "LEGACY_MAIL_URL", "SPECS"]),
     );
   });
   test("the comparison is given the suite's spec directory, for the spec-file floor", () => {
@@ -816,10 +824,11 @@ describe("the workflow's legacy job", () => {
     expect(step("Infrastructure outcome")).toContain(
       `if [ "\${{ steps.legacy1.outcome }}" != success ] && [ "\${{ steps.legacy2.outcome }}" != success ]; then`,
     );
-    // merge-check.sh passes over a scheduled run whose second start failed or was killed.
+    // merge-check.sh passes over a scheduled run whose second start failed or was killed, when its new side is green
+    // (merge-check.test.ts runs it on those cases).
     const mergeCheck = readFileSync(join(root, "scripts/merge-check.sh"), "utf8");
     // A second try that failed, or was killed at its limit (the run then ends as failure); not a run cancelled
     // by hand, which stays red.
-    expect(mergeCheck).toContain('case "$infra/$conclusion" in failure/*|cancelled/failure) continue ;; esac');
+    expect(mergeCheck).toContain('case "$infra/$conclusion" in\n    failure/*|cancelled/failure)');
   });
 });
