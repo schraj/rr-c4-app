@@ -337,7 +337,7 @@ test.describe("[S-01.01.02] Password must meet the length and symbol rule", () =
     for (const [tag, password] of [
       ["pwlow", "abcdefg!"],
       ["pwdig", "1234567!"],
-    ]) {
+    ] as const) {
       const email = newEmail(tag);
       await driver.openCreateAccountPage();
       await driver.createAccount(account(email, { password }));
