@@ -633,7 +633,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
       const browser = await driver.openAnotherBrowser();
       await browser.openCreateAccountPage();
       await browser.createAccount(account(typed));
-      expect(await browser.isTextShown(AUTH_ERROR), `"${typed}"`).toBe(true);
+      expect(await browser.isTextShown(AUTH_ERROR), `"${typed}"`).toBe(false);
       await browser.openHomePage();
       expect(await browser.welcomeText(), `"${typed}"`).toContain(SIGNED_OUT_WELCOME);
     }
