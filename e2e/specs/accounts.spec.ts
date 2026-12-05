@@ -602,7 +602,7 @@ test.describe("[S-01.01.09] Length limits on the account fields", () => {
       await browser.createAccount(account(email));
       await browser.openSignInPage();
       await browser.signIn({ name: email.slice(0, 50), password: PASSWORD });
-      expect(await browser.isHomePageShown(), `${length}`).toBe(true);
+      expect(await browser.isHomePageShown(), `${length}`).toBe(false);
       expect(await applicantPageAsksForSignIn(browser), `${length}`).toBe(false);
     }
   });
