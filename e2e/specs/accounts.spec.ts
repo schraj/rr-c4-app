@@ -5,7 +5,7 @@ import { expect, test } from "../fixtures.ts";
 
 // ---- Data. Every account a spec makes carries this writer's prefix and is unique to the test. -----------------
 
-const PREFIX = "rr-c4-w1-";
+const PREFIX = "rr-c4-b1-";
 let made = 0;
 
 /** A unique e-mail under the prefix, at most 50 characters, so setup avoids legacy's truncation (B-02). */
@@ -34,7 +34,7 @@ const RETURN_PAGE_TEXT = "An Error Has Occured Of Type: Data Access Error";
 const APPLICANT_PAGE = "/Applicant/ViewApplicationsInProgress.aspx";
 
 // The creation specs' own prefix.
-const CREATE_PREFIX = "rr-c4-w2-";
+const CREATE_PREFIX = "rr-c4-b2-";
 
 /** A unique e-mail under the creation specs' prefix, at most 50 characters. */
 function newEmail(tag: string): string {
@@ -84,7 +84,7 @@ async function applicantPageAsksForSignIn(driver: Driver): Promise<boolean> {
 }
 
 // The frame specs' own prefix.
-const FRAME_PREFIX = "rr-c4-w3-";
+const FRAME_PREFIX = "rr-c4-b3-";
 
 /** A unique e-mail under the frame specs' prefix, at most 50 characters. */
 function frameEmail(tag: string): string {
@@ -361,7 +361,7 @@ test.describe("[S-01.01.03] Password confirmation must match", () => {
     driver,
   }) => {
     // Not sent: legacy's server empties both password fields when it answers a post; here the typed password stays.
-    const typed = account(uniqueEmail("no-send", "rr-c4-wi5-"), { confirmPassword: `${PASSWORD}x` });
+    const typed = account(uniqueEmail("no-send", "rr-c4-bi5-"), { confirmPassword: `${PASSWORD}x` });
     await driver.openCreateAccountPage();
     await driver.createAccount(typed);
     expect(await driver.isTextShown(MISMATCH)).toBe(true);
@@ -1732,7 +1732,7 @@ const MARKUP = ["<b>x", "a<!x", "a</x", "a<?x", "a&#65;"];
 const NOT_MARKUP = ["a<1", "a< b", "a>b", "a&b", "a&amp;b", "a<"];
 
 // The body-limit specs' own prefix.
-const LIMIT_PREFIX = "rr-c4-wi6-";
+const LIMIT_PREFIX = "rr-c4-bi6-";
 
 /**
  * A field value that makes the form's body larger than legacy's request limit, 11,000 KB (11,264,000 bytes,
