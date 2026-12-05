@@ -1,7 +1,12 @@
-// The new application, driven as a user drives it.
+// The new application, driven as a user drives it. A method whose feature is not built yet throws; the work item
+// that builds the feature implements it.
 import type { Page } from "@playwright/test";
-import type { Driver, NewContext } from "./driver.ts";
-import { isBoxTitleShown, isTextShown } from "./page-reading.ts";
+import type { AccountDetails, Driver, GivenAccount, NewContext, SignInDetails } from "./driver.ts";
+import * as read from "./page-reading.ts";
+
+function notBuilt(method: string): Error {
+  return new Error(`new driver: ${method} is not built yet`);
+}
 
 export class NewDriver implements Driver {
   constructor(
@@ -9,15 +14,122 @@ export class NewDriver implements Driver {
     private readonly newContext: NewContext,
   ) {}
 
-  async openSignInPage(): Promise<void> {
+  // ---- Setup ---------------------------------------------------------------------------------------------------
+
+  givenApplicantAccount(account: GivenAccount): Promise<void> {
+    void account;
+    throw notBuilt("givenApplicantAccount");
+  }
+
+  givenFreshLimits(): Promise<void> {
+    throw notBuilt("givenFreshLimits");
+  }
+
+  // ---- Going somewhere -----------------------------------------------------------------------------------------
+
+  async openSignInPage(returnAddress?: string): Promise<void> {
+    if (returnAddress !== undefined) throw notBuilt("openSignInPage with a return address");
     await this.page.goto("/login");
   }
 
+  openHomePage(): Promise<void> {
+    throw notBuilt("openHomePage");
+  }
+
+  openAddress(address: string): Promise<void> {
+    void address;
+    throw notBuilt("openAddress");
+  }
+
+  // ---- Actions -------------------------------------------------------------------------------------------------
+
+  signIn(details: SignInDetails): Promise<void> {
+    void details;
+    throw notBuilt("signIn");
+  }
+
+  signInWithKeyboard(details: SignInDetails): Promise<void> {
+    void details;
+    throw notBuilt("signInWithKeyboard");
+  }
+
+  signInFromAnotherSite(details: SignInDetails): Promise<void> {
+    void details;
+    throw notBuilt("signInFromAnotherSite");
+  }
+
+  signOut(): Promise<void> {
+    throw notBuilt("signOut");
+  }
+
+  followLink(text: string): Promise<void> {
+    void text;
+    throw notBuilt("followLink");
+  }
+
+  createAccount(details: AccountDetails): Promise<void> {
+    void details;
+    throw notBuilt("createAccount");
+  }
+
+  closeAndReopenBrowser(): Promise<void> {
+    throw notBuilt("closeAndReopenBrowser");
+  }
+
+  openAnotherBrowser(): Promise<Driver> {
+    void this.newContext;
+    throw notBuilt("openAnotherBrowser");
+  }
+
+  // ---- Reading -------------------------------------------------------------------------------------------------
+
   isBoxTitleShown(title: string): Promise<boolean> {
-    return isBoxTitleShown(this.page, title);
+    return read.isBoxTitleShown(this.page, title);
   }
 
   isTextShown(text: string): Promise<boolean> {
-    return isTextShown(this.page, text);
+    return read.isTextShown(this.page, text);
+  }
+
+  isExactTextShown(text: string): Promise<boolean> {
+    void text;
+    throw notBuilt("isExactTextShown");
+  }
+
+  isFieldShown(label: string): Promise<boolean> {
+    void label;
+    throw notBuilt("isFieldShown");
+  }
+
+  isButtonShown(name: string): Promise<boolean> {
+    void name;
+    throw notBuilt("isButtonShown");
+  }
+
+  isLinkShown(text: string): Promise<boolean> {
+    void text;
+    throw notBuilt("isLinkShown");
+  }
+
+  fieldValue(label: string): Promise<string> {
+    void label;
+    throw notBuilt("fieldValue");
+  }
+
+  isChecked(label: string): Promise<boolean> {
+    void label;
+    throw notBuilt("isChecked");
+  }
+
+  shownRequiredMarkers(): Promise<string[]> {
+    throw notBuilt("shownRequiredMarkers");
+  }
+
+  welcomeText(): Promise<string> {
+    throw notBuilt("welcomeText");
+  }
+
+  isHomePageShown(): Promise<boolean> {
+    throw notBuilt("isHomePageShown");
   }
 }
