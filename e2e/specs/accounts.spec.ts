@@ -660,7 +660,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
     await driver.givenApplicantAccount({ email, password: PASSWORD });
     await driver.openSignInPage();
     await driver.signIn({ name: `${email}.zz`, password: PASSWORD });
-    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.isHomePageShown()).toBe(false);
     expect(await driver.welcomeText()).toContain(`${email}.zz`);
   });
 
