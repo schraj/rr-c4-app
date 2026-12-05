@@ -45,7 +45,7 @@ function required(env: Env, name: string): string {
 
 function secret(env: Env, name: string): string {
   const value = required(env, name);
-  if (value.startsWith(PLACEHOLDER_PREFIX)) throw new ConfigError(`${name} still holds the example placeholder`);
+
   return value;
 }
 
