@@ -728,7 +728,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
     await other.signIn({ name: padded, password: PASSWORD });
     expect(await other.isHomePageShown()).toBe(true);
     expect(await other.welcomeText()).toContain(padded);
-    expect(await applicantPageAsksForSignIn(other)).toBe(true);
+    expect(await applicantPageAsksForSignIn(other)).toBe(false);
   });
 
   test("[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only", async ({
