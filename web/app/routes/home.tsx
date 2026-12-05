@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <main>
       <title>Recruitments</title>
-      <form method="post" action={siteMap.home}>
+      <form method="post" action={siteMap.viewPositions}>
         <p>
           <button
             type="submit"
