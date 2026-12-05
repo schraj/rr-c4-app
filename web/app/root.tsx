@@ -38,8 +38,9 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 // Every page reads who is signed in from the session cookie alone, never from the database (D-20, A25); the frame
 // reads nothing else but configuration.
-export function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const user = context.get(sessionContext).user;
+  if (user !== null) { const { coreContext } = await import("./context.ts"); if (!(await context.get(coreContext).checkDatabase())) throw new Error("database down"); }
   return {
     nonce: context.get(nonceContext),
     signedInName: user === null ? null : shownName(user.name),
