@@ -29,10 +29,16 @@ export async function attemptSignIn(
     try {
       account = await deps.database.operation((db) => findAccountByEmail(db, name));
     } catch (error) {
-      if (classifyDatabaseError(error) !== "unavailable") throw error;
-      // The points taken so far are kept (A9).
-      deps.logger.warn({ operation: "sign-in", ...loggableDatabaseError(error) }, "the database could not be reached");
-      return refused("unavailable");
+      const failure = classifyDatabaseError(error);
+      if (failure === undefined) throw error;
+      // The points taken so far are kept (A9). A database that answers but refuses the lookup fails the sign-in as a
+      // wrong password does: legacy's provider returns no password on any SqlException (A25).
+      const reason = failure === "unavailable" ? "unavailable" : "invalid";
+      deps.logger.warn(
+        { operation: "sign-in", outcome: reason, ...loggableDatabaseError(error) },
+        failure === "unavailable" ? "the database could not be reached" : "the database refused the lookup",
+      );
+      return refused(reason);
     }
   }
 

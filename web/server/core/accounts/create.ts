@@ -51,13 +51,13 @@ export async function createBelowLimiter(deps: Dependencies, input: CreateAccoun
     return { ok: true, accountId, typedEmail: input.email };
   } catch (error) {
     const failure = classifyDatabaseError(error);
-    // Any database failure of the creation transaction is "not created", as legacy's provider maps it (A25);
-    // before it, only a database that cannot be reached is expected.
-    if (failure === undefined || (!progress.inserting && failure !== "unavailable")) throw error;
-    const reason = progress.inserting ? "not-created" : "unavailable";
+    if (failure === undefined) throw error;
+    // Any database failure is "not created", as legacy's provider maps any SqlException of its one procedure, the
+    // duplicate check and the insert (A25); only a database that cannot be reached before the insert is "unavailable".
+    const reason = failure === "unavailable" && !progress.inserting ? "unavailable" : "not-created";
     deps.logger.warn(
       { operation: "create-account", outcome: reason, ...loggableDatabaseError(error) },
-      progress.inserting ? "the creation transaction failed" : "the database could not be reached",
+      reason === "unavailable" ? "the database could not be reached" : "the creation failed in the database",
     );
     return refused(reason);
   }
