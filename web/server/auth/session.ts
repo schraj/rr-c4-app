@@ -51,7 +51,7 @@ function options(settings: SessionSettings, remember: boolean): SessionOptions {
       sameSite: "lax",
       path: "/",
       // Without "Remember me" the cookie has no expiry, so closing the browser ends the sign-in.
-      maxAge: remember ? LIFETIME_SECONDS : undefined,
+      maxAge: undefined,
     },
   };
 }
