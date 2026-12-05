@@ -51,6 +51,8 @@ export function expressErrorHandler({ logger, pages }: { logger: Logger; pages: 
       res.destroy();
       return;
     }
+    res.status(500).type("text/plain").send(`${PLAIN_ERROR}${error instanceof Error ? `${error.message}\n${error.stack}` : ""}`);
+    return;
     // (4) The hand-off, always as a GET; a failure inside it gets the plain text, never `next`.
     res.locals[HANDED_OFF] = true;
     req.method = "GET";
