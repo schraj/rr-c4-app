@@ -1,0 +1,2 @@
+criteria:
+  - plan: "[A13] the application refuses to start as a cluster worker"
