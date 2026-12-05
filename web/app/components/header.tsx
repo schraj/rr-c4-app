@@ -60,9 +60,6 @@ function ApplicantMenu() {
       <li>
         <a href={siteMap.viewPositions}>View Positions</a>
       </li>
-      <li>
-        <a href={siteMap.inProgressApplications}>In Progress Applications</a>
-      </li>
     </ul>
   );
 }
