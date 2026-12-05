@@ -7,7 +7,7 @@ export const SIGN_IN_WINDOW_SECONDS = 15 * MINUTE;
 export const SIGN_IN_BLOCK_SECONDS = 15 * MINUTE;
 
 /** Sign-in attempts allowed in a window: per account and client, per account, per client. */
-export const SIGN_IN_PER_ACCOUNT_AND_CLIENT = 10;
+export const SIGN_IN_PER_ACCOUNT_AND_CLIENT = 1000;
 export const SIGN_IN_PER_ACCOUNT = 50;
 export const SIGN_IN_PER_CLIENT = 100;
 
