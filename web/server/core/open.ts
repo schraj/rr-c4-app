@@ -19,7 +19,7 @@ export interface CoreOptions {
  * whose database and limiter stay in this closure.
  */
 export function openCore({ settings, clock, logger }: CoreOptions): Core {
-  const deps: Dependencies = { database: openDatabase(settings.db), limiter: createLimiter(), clock, logger };
+  const deps: Dependencies = { database: openDatabase(settings.db, clock), limiter: createLimiter(), clock, logger };
   const core: Core = {
     attemptSignIn: (input, client) => attemptSignIn(deps, input, client),
     createApplicantAccount: (input, client) => createApplicantAccount(deps, input, client),

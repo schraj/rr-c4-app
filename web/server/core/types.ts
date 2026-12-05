@@ -1,11 +1,22 @@
 // The types at core's boundary: what callers pass in (settings, the clock, a logger, a client address, checked
 // form input) and the handle they get back. Results and reason codes are in results.ts.
-import type { DatabaseSettings } from "./db/connection.ts";
 import type { CreateAccountResult, SignInResult } from "./results.ts";
+
+/** Where the database is and how to sign in to it; server/config.ts reads these from the environment. */
+export interface DatabaseSettings {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+  trustServerCertificate: boolean;
+}
 
 /** The one source of the current time (A19). server/clock.ts makes the instance; core never reads time itself. */
 export interface Clock {
   now(): Date;
+  /** Milliseconds on a clock that never goes back, for durations and deadlines (A25). */
+  elapsed(): number;
 }
 
 /** The part of a logger core uses. core imports no logging library (A33); the server passes its own logger. */

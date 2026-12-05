@@ -52,6 +52,18 @@ const selectors = {
       selector: "NewExpression[callee.name='Date'][arguments.length=0]",
       message: "Use the injected clock, not new Date() (A19).",
     },
+    {
+      selector: "CallExpression[callee.name='Date']",
+      message: "Use the injected clock, not Date() (A19).",
+    },
+    {
+      selector: "MemberExpression[object.name='performance'][property.name='now']",
+      message: "Use the injected clock's elapsed(), not performance.now() (A19).",
+    },
+    {
+      selector: "MemberExpression[object.name='process'][property.name='hrtime']",
+      message: "Use the injected clock's elapsed(), not process.hrtime (A19).",
+    },
   ],
   // A19: no query uses the database's clock.
   databaseClock: [

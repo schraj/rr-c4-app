@@ -151,6 +151,14 @@ describe("A19: the time comes from the injected clock", () => {
     expectRefused("web/server/page.ts", `export const t = () => Date.now();`, SYNTAX));
   test("[A19] new Date() outside the clock module is refused", () =>
     expectRefused("web/server/core/limits/policy.ts", `export const t = () => new Date();`, SYNTAX));
+  test("[A19] Date() called as a function outside the clock module is refused", () =>
+    expectRefused("web/server/page.ts", `export const t = () => Date();`, SYNTAX));
+  test("[A19] performance.now() outside the clock module is refused", () =>
+    expectRefused("web/server/core/db/deadline.ts", `export const t = () => performance.now();`, SYNTAX));
+  test("[A19] process.hrtime and process.hrtime.bigint outside the clock module are refused", async () => {
+    await expectRefused("web/server/page.ts", `export const t = () => process.hrtime();`, SYNTAX);
+    await expectRefused("web/server/page.ts", `export const t = () => process.hrtime.bigint();`, SYNTAX);
+  });
   test("[A19] the clock module may read the time", () =>
     expectAllowed("web/server/clock.ts", `export const now = () => new Date(Date.now());`));
   test("[A19] a query using the database's clock is refused", () =>

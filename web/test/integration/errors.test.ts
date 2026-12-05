@@ -268,6 +268,7 @@ test("[A35] [A11] a failure inside the hand-off gives one minimal 500 with the s
     now() {
       throw new Error("rr-c4-wi6 the clock has stopped");
     },
+    elapsed: () => performance.now(),
   };
   const started = raisingApplication(stopped);
   const answer = await request(started.app).get("/rr-c4-raise/page?q=rr-c4-query").redirects(0);

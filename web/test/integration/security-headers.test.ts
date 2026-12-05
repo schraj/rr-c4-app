@@ -148,6 +148,7 @@ test("[A10] [QR-18] every kind of response carries the security headers with the
       now() {
         throw new Error("rr-c4-wi6 the clock has stopped");
       },
+      elapsed: () => performance.now(),
     },
   );
   insertBeforePages(stopped.app, raising(raisingError));

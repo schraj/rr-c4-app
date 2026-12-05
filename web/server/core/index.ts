@@ -3,7 +3,6 @@
 export { normaliseEmail } from "./accounts/normalise.ts";
 export { checkFormInput, isDangerousRequestValue } from "./validation.ts";
 export type { FormCheck } from "./validation.ts";
-export type { DatabaseSettings } from "./db/connection.ts";
 export type {
   ClientAddress,
   Clock,
@@ -12,6 +11,7 @@ export type {
   CoreSettings,
   CreateAccountFields,
   CreateAccountInput,
+  DatabaseSettings,
   SignInFields,
   SignInInput,
 } from "./types.ts";

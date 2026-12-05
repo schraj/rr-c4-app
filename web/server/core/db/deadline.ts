@@ -2,6 +2,7 @@
 // left before it; none starts after the deadline; at the deadline the caller is answered at once and the
 // operation's connections are closed, so the pool discards them instead of handing them out again.
 import { AsyncLocalStorage } from "node:async_hooks";
+import type { Clock } from "../types.ts";
 
 export class DeadlineExceeded extends Error {
   override name = "DeadlineExceeded";
@@ -13,6 +14,7 @@ export interface Closable {
 }
 
 interface Operation {
+  readonly clock: Clock;
   readonly endsAt: number;
   /** Expired: the deadline passed, and nothing more may start. Done: the work settled before it. */
   state: "running" | "expired" | "done";
@@ -35,22 +37,23 @@ export function enlistForRequest(connection: Closable): number | undefined {
   // A request started from a settled operation's context (the pool validating a connection it hands on) is not
   // part of that operation.
   if (operation === undefined || operation.state === "done") return undefined;
-  const left = Math.floor(operation.endsAt - performance.now());
+  const left = Math.floor(operation.endsAt - operation.clock.elapsed());
   if (operation.state === "expired" || left <= 0) throw new DeadlineExceeded("the operation's deadline has passed");
   operation.connections.add(connection);
   return left;
 }
 
 /**
- * Runs `work` under a deadline of `ms`. A failure that `isUnavailable` classes as the database being unreachable
+ * Runs `work` under a deadline of `ms`, timed on the injected clock. A failure that `isUnavailable` classes as the database being unreachable
  * also closes the operation's connections, since they may be in an unknown state.
  */
 export async function withinDeadline<T>(
+  clock: Clock,
   ms: number,
   work: () => Promise<T>,
   isUnavailable: (error: unknown) => boolean,
 ): Promise<T> {
-  const operation: Operation = { endsAt: performance.now() + ms, state: "running", connections: new Set() };
+  const operation: Operation = { clock, endsAt: clock.elapsed() + ms, state: "running", connections: new Set() };
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => {
