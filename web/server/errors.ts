@@ -16,7 +16,7 @@ function loggablePath(path: string): string {
   const withoutQuery = path.split("?", 1)[0] ?? "";
   return withoutQuery
     .split("/")
-    .map((segment) => (/@|%40/i.test(segment) || decodeSafely(segment).includes("@") ? "[masked]" : segment))
+    .map((segment) => (segment.includes("@") || decodeSafely(segment).includes("@") ? "[masked]" : segment))
     .join("/");
 }
 
