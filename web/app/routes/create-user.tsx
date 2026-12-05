@@ -148,7 +148,7 @@ export default function CreateUser({ actionData }: Route.ComponentProps) {
           </p>
           <p>
             <label htmlFor="Answer">Security Answer:</label>{" "}
-            <input id="Answer" name="Answer" type="text" defaultValue={state.answer} data-required="AnswerRequired" />{" "}
+            <input id="Answer" name="Answer" type="text" defaultValue="" data-required="AnswerRequired" />{" "}
             <Required id="AnswerRequired" hint="Security answer is required." shown={missing.has("answer")} />
           </p>
           <p>
