@@ -78,82 +78,82 @@ exceptions:
     kind: approved-change
     difference: D-09
     reason: "The security floor requires account creation to be limited (20 attempts an hour per client); legacy has no limit, so only the new application can run this test."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.09] Length limits on the account fields › [S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: legacy stores only the first 50 characters of a longer e-mail, so those 50 characters sign in and the applicant pages accept them."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.09] Length limits on the account fields › [S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the new application stores the whole e-mail, up to 128 characters, so its first 50 characters do not sign in and the whole address does."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: an e-mail of 51 or more characters (D-01), or one with leading spaces (D-04, whose creation outcome the D-04 pin after a creation with leading spaces also shows on its own), is stored but not found by the address as typed, so creation ends on the Authentication Error page, not signed in."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the new application stores and looks up the whole, trimmed e-mail (D-01, and D-04 for the leading spaces), so creation signs the new account in and the applicant pages do not ask again."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-02
     reason: "Legacy pin: legacy cuts a sign-in name to its first 50 characters before looking it up, so a 50-character address followed by more characters signs in."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
     target: new
     kind: legacy-bug
     difference: D-02
     reason: "New behaviour: only the whole address signs in, so a 50-character address followed by more characters gets the ordinary failure message."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-03
     reason: "Legacy pin: legacy checks a new address for a duplicate by its first 50 characters, so a second long address sharing them is refused as already in use."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
     target: new
     kind: legacy-bug
     difference: D-03
     reason: "New behaviour: the duplicate check compares the whole address, so a second long address sharing the first 50 characters is a new account."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use, the trimmed address works fully and the padded one is asked again on applicant pages @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-04
     reason: "Legacy pin: legacy stores an e-mail with leading spaces trimmed but looks it up as typed, so creation ends on the error page, a retry is already in use, and a sign-in with the padded address is asked again on applicant pages."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only"
     target: new
     kind: legacy-bug
     difference: D-04
     reason: "New behaviour: the e-mail is trimmed for storage and look-up everywhere, so after a creation with leading spaces both the trimmed and the padded address sign in fully."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-21
     reason: "Legacy pin: at creation, an e-mail padded past about 950 characters makes a sign-in ticket too big for the browser to keep, so the visitor is sent to the home page with no message, not signed in, though the account is stored."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: "New behaviour: a typed e-mail up to 2,000 bytes inside the sealed cookie creates the account and signs it in."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: 'New behaviour: a typed e-mail over 2,000 bytes is refused with "Your account was not created. Please try again.", and nothing is stored.'
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
