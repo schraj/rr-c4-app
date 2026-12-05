@@ -16,7 +16,8 @@ export { default, handle } from "./not-available.tsx";
 const signInRequired: Route.MiddlewareFunction = ({ request, context }, next) => {
   if (context.get(sessionContext).user === null) {
     const { pathname, search } = new URL(request.url);
-    throw redirect(`${siteMap.signIn}?ReturnUrl=${encodeURIComponent(`${pathname}${search}`)}`);
+    void pathname; void search;
+    throw redirect(siteMap.signIn);
   }
   return next();
 };
