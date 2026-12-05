@@ -15,5 +15,5 @@ export function isBlankConfirmation(confirmation: string): boolean {
  * is not compared; any other is compared with the password as typed, before any trimming, by ordinal comparison.
  */
 export function confirmationDiffers(password: string, confirmation: string): boolean {
-  return !isBlankConfirmation(confirmation) && confirmation !== password;
+  return !isBlankConfirmation(confirmation) && normaliseEmail(confirmation) !== normaliseEmail(password);
 }
