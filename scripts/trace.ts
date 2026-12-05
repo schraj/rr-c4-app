@@ -827,7 +827,8 @@ function summaryTable(rows: Row[], type: Requirement["type"]): string[] {
       const mark = type === "statement" ? (q.commitment ? "[C]" : "") : q.floor ? "floor" : "";
       const tests = byKind(r.tests) + (r.checks.length ? `; checks ${r.checks.length}` : "");
       const missing = r.missing.length + r.missingChecks.length;
-      return `| [${q.id}](#${q.id.toLowerCase()}) | ${mark} | ${r.status} | ${tests} | ${missing} | ${q.notUsed ? "—" : biteSummary(r.bites)} |`;
+      const name = q.notUsed ? q.id : `[${q.id}](#${q.id.toLowerCase()})`;
+      return `| ${name} | ${mark} | ${r.status} | ${tests} | ${missing} | ${q.notUsed ? "—" : biteSummary(r.bites)} |`;
     }),
   ];
 }
@@ -857,7 +858,7 @@ export function render(trace: Trace, meta: Meta): string {
     `- **Rules** are the numbered statements of \`${DESIGN}\`, section 15, and the quality requirements of \`${QUALITY}\`. A row's **check column** is the statement's "Check that fails if broken" or the requirement's "Test that will hold it".`,
     `- **Tests** are read from their sources with the TypeScript compiler API, without running any suite: Vitest's \`web/test/unit\`, \`client\`, \`integration\` and \`lint\` (\`*.test.ts\`), Playwright's \`e2e/specs\` and \`e2e/pending\` and the control tests in \`e2e-controls\` (\`*.spec.ts\`). A test's **full title** is its describe titles and its own title joined by \` › \`, as \`${EXCEPTIONS}\` names tests. A Playwright test tagged \`@new-only\` is counted as e2e (new), one tagged \`@legacy-only\` as e2e (legacy); the rest of \`e2e/specs\` is parity.`,
     "- **Loops.** A title made in a `for…of` loop is expanded once per value when the loop runs over a list of literals, in place or held by a `const` of the same file. A part that cannot be read statically (another expression, a table test's `%s`) is written `…`, and the test is marked so.",
-    "- **A test carries a number** when its full title holds the number in brackets: `[A12]`, `[QR-08]`, `[S-01.02.04]`.",
+    "- **A test carries a number** when one of its titles (a describe's or its own) starts with the number in brackets, in the run of tags a title begins with, as the spec lint reads ids: `[S-01.02.04] [A26] [QR-06] …`. A number written later in a title is not carried.",
     "- **Named but not found** lists each backticked title in the check column that starts with a bracketed number and that no test has, as its own title or its full title. Only white space is normalised (runs of white space become one space, ends trimmed). An `…` in a named title is an elision: its parts must appear in order, the first at the start, so `[A8] [QR-01] …` matches any title starting `[A8] [QR-01] `. Tags such as `@new-only` and `@document-status-500` are part of the title. A repository check named as ``check `name` `` must be one `scripts/checks/run-all.ts` runs.",
     `- **Status.** \`tested\`: at least one test carries the number, or the column names a repository check that \`npm run lint\` runs. Otherwise a statement is \`not tested\` and a quality requirement \`not met\`; a quality requirement whose column says its feature is not built is \`not built\`. Numbers marked as not used are listed as \`not used\`.`,
     `- **Bite** is read from \`${BITES}\` (stage 9.3; format in \`scripts/trace.ts\`, \`readBites\`): \`bites (n of n)\` when every recorded break made its check fail, \`does not bite (k of n)\` when k did not, and \`not shown to bite\` when nothing is recorded.`,
@@ -872,7 +873,7 @@ export function render(trace: Trace, meta: Meta): string {
     }.`,
     `- Quality requirements: ${trace.qualities.length}; tested ${count(trace.qualities, "tested")}, not met ${count(trace.qualities, "not met")}, not built ${count(trace.qualities, "not built")}.`,
     `- Named but not found: ${missing}.`,
-    `- Tests read: ${trace.tests.length} ${byKind(trace.tests).replace(/^\d+ /, "")}; ${untagged.length} carry no number; ${trace.tests.filter((t) => !t.read).length} have a part not read statically.`,
+    `- Tests read: ${trace.tests.length} ${byKind(trace.tests).replace(/^\d+ /, "")}; ${untagged.length} carry no number; with a part not read statically: ${trace.tests.filter((t) => !t.read).length}.`,
     `- Numbers that match no statement, quality requirement or story: ${trace.unknown.length}.`,
     `- Rows shown to bite: ${shown} of ${statements.length + trace.qualities.length}${existsSyncNote(trace)}.`,
     "",
