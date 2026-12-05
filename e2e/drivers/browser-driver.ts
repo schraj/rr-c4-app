@@ -1,7 +1,7 @@
 // What both drivers do the same way: the new application keeps legacy's labels, buttons and menu (DR-13), so a
 // user's actions and readings are the same steps on both. Each driver adds what differs: its addresses, its setup,
 // the trail and footer it reads, and its mail catcher (the spec lint lets a file fetch only from a catcher it
-// declares itself, so the mail members stay in legacy.ts and new.ts).
+// declares itself, so the mail members stay in legacy.ts and new.ts; the constants they share are here).
 import type { CDPSession, Page } from "@playwright/test";
 import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, PageTheme, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
@@ -28,6 +28,13 @@ export async function fillCreateAccountForm(page: Page, details: AccountDetails)
   await page.getByLabel("Security Question:", { exact: true }).fill(details.question);
   await page.getByLabel("Security Answer:", { exact: true }).fill(details.answer);
 }
+
+/** The design's fixed wait before reading that no mail came (docs/system-design.md, section 9, "No mail"). */
+export const NO_MAIL_WAIT_MS = 10_000;
+
+/** Setup's security question and answer; no spec reads them. */
+export const SETUP_QUESTION = "rr-c4 setup question";
+export const SETUP_ANSWER = "rr-c4 setup answer";
 
 /** Presses the create-account form's button. */
 export async function pressFinish(page: Page): Promise<void> {

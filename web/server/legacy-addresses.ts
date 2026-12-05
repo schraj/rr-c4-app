@@ -1,7 +1,8 @@
 // Legacy's .aspx addresses lead to the same page without .aspx (DR-13, A36). A GET or HEAD of a path ending in
 // .aspx, in any letter case, answers 301 with a relative Location: the path without .aspx, a final "Default"
 // replaced by its folder, and the query unchanged. It is built from the path received, never from Host (A6).
-// Any other method passes on, and gets the not-found page.
+// Any other method passes on and gets what an unknown path gets: the not-found page, or for OPTIONS React Router's
+// 405 (A36).
 import type { RequestHandler } from "express";
 
 const ASPX = /\.aspx$/i;

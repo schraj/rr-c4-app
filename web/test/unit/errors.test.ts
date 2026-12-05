@@ -58,3 +58,13 @@ test("[A11] an address left in any other error's message or stack is masked; a s
   expect(logged()).toContain("no account for [masked] here");
   expect(logged()).toContain("/@react-router/node/x.js");
 });
+
+test("[A11] a path segment holding an encoded @ is masked even when the segment cannot be decoded", () => {
+  const { logger, logged } = capture();
+  logError(logger, Object.assign(new URIError("Failed to decode param"), { status: 400 }), {
+    method: "GET",
+    path: "/lee%40example.com%/x%40y%E0%A4%A/z",
+  });
+  expect(logged()).toContain('"/[masked]/[masked]/z"');
+  expect(logged()).not.toMatch(/lee|example\.com|%40/i);
+});

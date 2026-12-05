@@ -95,16 +95,22 @@ export async function expectNoRows(db: Kysely<Database>, email: string): Promise
 }
 
 /**
- * Holds an exclusive lock on a table from a connection of the test's own, so that core's queries on it wait until
- * `release` is called: a database that answers slowly, or not at all.
+ * Holds a lock on a table from a connection of the test's own until `release` is called. Exclusive (the default):
+ * core's queries on it wait, a database that answers slowly or not at all. Shared: reads pass, and inserts, updates
+ * and deletes wait.
  */
-export async function lockTable(db: Kysely<Database>, table: keyof Database) {
+export async function lockTable(
+  db: Kysely<Database>,
+  table: keyof Database,
+  mode: "exclusive" | "shared" = "exclusive",
+) {
   let release!: () => void;
   const released = new Promise<void>((resolve) => (release = resolve));
   let locked!: () => void;
   const isLocked = new Promise<void>((resolve) => (locked = resolve));
   const done = db.transaction().execute(async (trx) => {
-    await sql`SELECT TOP 0 * FROM ${sql.table(table)} WITH (TABLOCKX, HOLDLOCK)`.execute(trx);
+    const hint = mode === "exclusive" ? sql`TABLOCKX, HOLDLOCK` : sql`TABLOCK, HOLDLOCK`;
+    await sql`SELECT TOP 0 * FROM ${sql.table(table)} WITH (${hint})`.execute(trx);
     locked();
     await released;
   });
