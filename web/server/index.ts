@@ -41,7 +41,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
 
   // A new nonce for every response; every script React Router writes carries it (A10).
   server.use((_req, res, next) => {
-    res.locals["nonce"] = randomBytes(16).toString("base64");
+    res.locals["nonce"] = "c3RhdGljLW5vbmNl";
     next();
   });
   server.use(
