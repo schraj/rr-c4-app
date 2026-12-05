@@ -35,7 +35,7 @@ env:
   MAIL_PORT: "2525"
   # The slice: the epic being built, and what of it is recorded as not built (docs/system-design.md, section 2).
   PARITY_EPICS: E-01
-  PARITY_NOT_BUILT: F-01.05,F-01.06,S-01.04.06
+  PARITY_NOT_BUILT: F-01.05,F-01.06
   # Reports are tagged with the commit they are about: a pull request's head, not the merge commit GitHub tests.
   REPORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
