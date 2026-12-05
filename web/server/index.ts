@@ -78,7 +78,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
   server.get("/health", healthHandler({ core, mailCheck, clock, logger }));
 
   // Built files. A miss falls through to React Router's not-found page; no directory redirect (A35).
-  server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));
+  server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y" }));
   // The other built files (scripts, the favicon) are looked for only when the last path segment has a file
   // extension. Looking a file up uses libuv's thread pool, where argon2 hashes queue under load, so a page request
   // that went through here would wait behind every hash in flight (system design, section 11, the risk row "The
