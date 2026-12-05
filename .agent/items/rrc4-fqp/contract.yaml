@@ -1,0 +1,471 @@
+# Draft contract for WI-4. Not committed. Read with notes.md beside it: the exceptions entries, the design tests
+# left to other items, the contradictions and the fixture work. Revised with the coordinator's decisions: WI-4
+# builds the home page (S-01.04.03) and starts the site map; the tests that need the creation page go to WI-5 and
+# the one that reads the error page to WI-6; the two document-status tags are in the titles.
+item: rrc4-fqp
+stories: [S-01.02.01, S-01.02.02, S-01.02.03, S-01.02.04, S-01.02.05, S-01.02.06, S-01.02.07, S-01.02.08, S-01.03.01, S-01.04.01, S-01.04.02, S-01.04.03, S-09.01.01]
+title: "WI-4: the session, the sign-in page and its action, sign-out, and the header and menu for a visitor and an applicant, and the home page"
+tier: full
+tier_reason: >-
+  Authentication: the sealed sign-in cookie and its secret (web/server/auth/session.ts, iron-session), the
+  sign-in action that calls core's attemptSignIn and follows a return address (safeReturnPath), sign-out, the
+  cross-site post refusal (D-23), and the signed-out guard on /Applicant/… (A22). It decides who is signed in,
+  for how long, and where a visitor is sent after signing in. Touches web/server/auth/, web/app/routes/ (login,
+  logout, the applicant guard, the home page), web/app/root.tsx (header and menu), web/app/site-map.ts (started
+  here with the menu's and the home page's destinations), web/public/form-checks.js, web/server/app.ts
+  (the load context's user and client address), e2e/drivers/new.ts and e2e/specs/accounts.spec.ts. Full tier
+  because it is the access boundary of the slice.
+design_approval: "#423"
+criteria:
+  # ---- The session (A7, A8) -------------------------------------------------------------------------------------
+  - id: AC1
+    text: >-
+      A sign-in lasts 120 minutes from its last renewal; a request renews it only after more than 60 minutes;
+      sign-in, sign-out and static-file responses never renew it. Without "Remember me" the cookie has no expiry;
+      with it, the cookie expires with the sign-in (120 minutes after the last renewal).
+    enforces: [A8, QR-01, QR-02]
+    tests:
+      - kind: integration
+        plan: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
+      - kind: integration
+        plan: "[A8] [QR-02] remembered sign-in cookie expires 120 minutes after the last renewal"
+    evidence: [test]
+  - id: AC2
+    text: >-
+      The sign-in cookie (named rr_auth) is HttpOnly, SameSite=Lax, Path=/, Secure and host-only, when set and
+      after renewal.
+    enforces: [A8, QR-04]
+    tests:
+      - kind: integration
+        plan: "[A8] [QR-04] sign-in cookie attributes, before and after renewal"
+    evidence: [test]
+  - id: AC3
+    text: >-
+      The cookie is sealed with SESSION_SECRET, which has no default: a tampered or expired cookie counts as
+      signed out; a new secret signs everyone out; the application refuses to start without the secret or with
+      the example value.
+    enforces: [A8]
+    tests:
+      - kind: integration
+        plan: "[A8] a tampered or expired cookie counts as signed out"
+      - kind: integration
+        plan: "[A8] a new secret signs everyone out"
+      - kind: integration
+        plan: "[A8] the application refuses to start without SESSION_SECRET or with the example value"
+    evidence: [test]
+  - id: AC4
+    text: >-
+      Session handling lives only in web/server/auth/session.ts, which exports signIn, signOut and currentUser;
+      no other module imports iron-session or names the sign-in cookie (the existing lint rules and their
+      fixtures still pass with the module in place).
+    enforces: [A7]
+    tests:
+      - kind: unit
+        plan: "[A7] iron-session imported outside auth/session is refused"
+      - kind: unit
+        plan: "[A7] iron-session imported in auth/session is allowed"
+      - kind: unit
+        plan: "[A7] naming the sign-in cookie outside auth/session is refused"
+      - kind: unit
+        plan: "[A7] naming the sign-in cookie in auth/session is allowed"
+    evidence: [test]
+  - id: AC5
+    text: >-
+      A sign-in or sign-out post whose Origin is another site, or null, is refused with status 400 and changes
+      nothing; a post with no Origin header is accepted. On legacy the same cross-site post signs the visitor in
+      (D-23, legacy-bug: pin and new behaviour).
+    enforces: [A8, S-01.02.02]
+    tests:
+      - kind: integration
+        plan: "[A8] a form post from another origin or with Origin null is refused and changes nothing"
+      - kind: integration
+        plan: "[A8] a form post with no Origin header is accepted"
+      - kind: e2e
+        plan: "[S-01.02.02] a sign-in form posted from another site signs the visitor in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400"
+    evidence: [test]
+
+  # ---- The sign-in page (S-01.02.01 to S-01.02.08) ---------------------------------------------------------------
+  - id: AC6
+    text: >-
+      The sign-in page at /login shows "You have requested a secure UC Davis Web page." and the "Log In" box with
+      "User Name/Email:", "Password:", "Remember me next time." (each label tied to its field) and the "Log In"
+      button, also to someone already signed in, who keeps their sign-in.
+    enforces: [S-01.02.01, QR-20]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.01] the sign-in page shows the Log In box"
+      - kind: e2e
+        plan: "[S-01.02.01] [QR-20] the Log In box has the user-name and password fields, the remember-me box and the Log In button"
+      - kind: e2e
+        plan: "[S-01.02.01] the sign-in form is shown to someone already signed in"
+    evidence: [test]
+  - id: AC7
+    text: >-
+      Without script, the server repeats legacy's check: an empty user name or password gets the "*" of each
+      missing field, visible, with its hint ("User Name is required." / "Password is required."), the password
+      emptied and no failure message. A direct post with an empty field is refused by the server.
+    enforces: [A21, S-01.02.01]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.01] [A21] without script, a server refusal shows the * of each missing field, visible, with its title hint"
+      - kind: integration
+        plan: "[A21] a direct post with an empty field is refused by the server"
+    evidence: [test]
+  - id: AC34
+    text: >-
+      With script, an empty (or spaces-only) user name or password is marked "*" with its hint, before and after
+      hydration, the typed password stays and the form is not sent. As A21 says ("no request made … the fixture
+      counts requests"), the specs' "not sent" readings rest on the common fixture's count of the requests the
+      page makes (none after pressing "Log In"), not only on the kept password and the absent failure message;
+      the mechanism is the implementer's, within A24 (the spec still talks only to the driver).
+    enforces: [A21, S-01.02.01, S-01.02.04]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.01] [A21] an empty user name or password is marked * with its hint and the form is not sent"
+      - kind: e2e
+        plan: "[S-01.02.04] a password of spaces counts as empty: * is shown, the form is not sent and no failure message appears"
+    evidence: [test]
+  - id: AC8
+    text: >-
+      A correct pair signs in and goes to the home page when there is no return address, with the keyboard alone
+      (Tab, Enter) as with the mouse; without "Remember me" the sign-in lasts while the browser stays open. (That
+      a return address is followed is read through the error page, so its parity test moves with WI-6; here AC9
+      holds A5.)
+    enforces: [S-01.02.02, A8, QR-20]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.02] [A8] without remember-me the sign-in lasts while the browser stays open"
+      - kind: e2e
+        plan: "[S-01.02.02] [QR-20] sign in with the keyboard alone"
+    evidence: [test]
+  - id: AC9
+    text: >-
+      A return address is followed only if safeReturnPath accepts it (same origin as PUBLIC_BASE_URL, resolved
+      against the sign-in page's path, no backslash or control character); an off-site or protocol-relative
+      address sends the visitor to the home page; no Location starts with // or /\.
+    enforces: [A5, S-01.02.06]
+    tests:
+      - kind: unit
+        plan: "[A5] safeReturnPath follows same-site, relative and absolute same-origin addresses and refuses off-site, protocol-relative, scheme, backslash and control-character forms"
+      - kind: unit
+        plan: '[A5] no accepted value yields a Location starting with // or /\'
+      - kind: e2e
+        plan: "[S-01.02.06] [A5] a return address to another site is not followed: the visitor goes to the home page"
+    evidence: [test]
+  - id: AC10
+    text: >-
+      "Remember me next time." makes the sign-in survive closing the browser; without it, closing the browser
+      ends the sign-in; after a remembered sign-in nothing else is remembered or filled in on the next visit.
+    enforces: [S-01.02.03, QR-01, QR-02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.03] [QR-02] a remembered sign-in survives closing the browser"
+      - kind: e2e
+        plan: "[S-01.02.03] [QR-01] a sign-in without remember-me does not survive closing the browser"
+      - kind: e2e
+        plan: "[S-01.02.03] after a remembered sign-in nothing else is remembered or filled in on the next visit"
+    evidence: [test]
+  - id: AC11
+    text: >-
+      A wrong password and an unknown e-mail give "Your login attempt was not successful. Please try again." and
+      leave the visitor signed out on the sign-in page; after a failure the user name stays as typed, the
+      password is emptied and "Remember me" keeps its state.
+    enforces: [S-01.02.04, A21]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.04] a wrong password and an unknown e-mail give the same message and leave the visitor signed out on the sign-in page"
+      - kind: e2e
+        plan: "[S-01.02.04] [A21] after a failure the user name stays, the password is emptied and remember-me keeps its state"
+    evidence: [test]
+  - id: AC12
+    text: >-
+      A user name longer than 255 characters fails with the ordinary message. A password over 128 characters
+      that creation accepted signs in, where legacy refuses it (D-18, legacy-bug: pin and new behaviour).
+    enforces: [S-01.02.04, A26]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.04] [A26] a user name longer than 255 characters fails with the same message"
+      - kind: e2e
+        plan: "[S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, fails at sign-in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, signs in @new-only"
+    evidence: [test]
+  - id: AC13
+    text: >-
+      With the database unreachable, the sign-in page answers within 6 s with the ordinary failure message and
+      signs nobody in (S-01.02.04 crit. 3). The design's combined title for both forms is written with WI-5;
+      this sign-in-only title is new (notes.md, "Design tests left out").
+    enforces: [A25, QR-10, S-01.02.04]
+    tests:
+      - kind: integration
+        plan: "[A25] [QR-10] [S-01.02.04] with the database unreachable, the sign-in page answers within 6 s with the ordinary failure message and signs nobody in"
+    evidence: [test]
+  - id: AC14
+    text: >-
+      Nine failed sign-ins in quick succession are each answered with the ordinary failure message and no
+      mention of attempts, and the right password then signs in at once; the tenth failure for one account and
+      client is the last allowed, and the next attempt, even with the right password, is refused with "Too many
+      attempts. Please try again later." and status 429 (D-08, approved-change).
+    enforces: [S-01.02.05, QR-12]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.05] failed sign-ins in quick succession are each answered with the same failure message"
+      - kind: e2e
+        plan: "[S-01.02.05] after repeated failures the correct password signs in at once"
+      - kind: e2e
+        plan: "[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429"
+    evidence: [test]
+  - id: AC15
+    text: >-
+      Through the production build's sign-in page, the limiter is core's one instance: a block reached through
+      the page is cleared by the test route's reset and the next page attempt passes; IPv4 clients of the
+      application listening on :: fall in separate buckets.
+    enforces: [A9, A33, QR-12]
+    tests:
+      - kind: integration
+        plan: "[A9] [A33] on the production build, a block reached through the page is cleared by the test route's reset, and the next page attempt passes"
+      - kind: integration
+        plan: "[A9] [QR-12] IPv4 clients of an application listening on :: fall in separate buckets"
+    evidence: [test]
+  - id: AC16
+    text: >-
+      No application code takes a host from the request: X-Forwarded-For does not change the client's limiter
+      key at sign-in, and the no-request-host lint rule still refuses each form on its fixture.
+    enforces: [A6]
+    tests:
+      - kind: integration
+        plan: "[A6] X-Forwarded-For does not change the client's limiter key"
+      - kind: unit
+        plan: "[A6] reading the Host header is refused"
+      - kind: unit
+        plan: "[A6] reading the X-Forwarded-Host header is refused"
+      - kind: unit
+        plan: "[A6] req.hostname is refused"
+      - kind: unit
+        plan: "[A6] the origin of request.url is refused"
+    evidence: [test]
+  - id: AC17
+    text: >-
+      Signing in and signing out write nothing to the database (no event, no attempt record: S-01.02.05 crit. 3).
+    enforces: [A2, QR-07]
+    tests:
+      - kind: integration
+        plan: "[A2] [QR-07] signing in and out writes no event"
+    evidence: [test]
+  - id: AC18
+    text: >-
+      Signed out, every /Applicant/… path, in any letter case, existing or not, sends the visitor to the sign-in
+      page with the path and query as the return address; that sign-in page hides the Kerberos line. Signed in,
+      every applicant path gives the not-found page until WI-3 adds the "not available" page for the site map's
+      applicant pages.
+    enforces: [A22, S-01.02.06]
+    tests:
+      - kind: integration
+        plan: "[A22] signed out, any applicant path in any case leads to sign-in with path and query kept"
+      - kind: e2e
+        plan: "[S-01.02.06] [A22] an applicant page opened while signed out shows the sign-in page for that page"
+    evidence: [test]
+  - id: AC19
+    text: >-
+      "If you have a Kerberos ID, click here to login." and "OR" are shown above the box, except when the return
+      address contains /applicant/ in any letter case.
+    enforces: [S-01.02.07]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.07] the Kerberos line and OR are shown above the box, except when the return address is an applicant page"
+    evidence: [test]
+  - id: AC20
+    text: >-
+      For someone signed in, the Kerberos link posts kerberos=1 and the sign-in form comes back unchanged, before
+      any other check: no call to core, nothing counted, even with the attempt budget used up (S-09.01.01
+      crit. 4).
+    enforces: [A9]
+    tests:
+      - kind: integration
+        plan: "[A9] a signed-in visitor's Kerberos post with the budget used up returns the form unchanged and counts nothing"
+    evidence: [test]
+  - id: AC21
+    text: >-
+      The e-mail matches in any letter case and spaces around the e-mail and the password are ignored; the
+      header shows the name as typed at sign-in, letter case and spaces kept.
+    enforces: [S-01.02.08, A3, A28, A4]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.08] [A3] [A28] the e-mail matches in any letter case, and spaces around the e-mail and the password are ignored"
+      - kind: e2e
+        plan: "[S-01.02.08] [A4] the header shows the name as typed at sign-in, letter case and spaces kept"
+    evidence: [test]
+  - id: AC22
+    text: An account made inactive in the database still signs in through the sign-in page (D-16, one-side-only).
+    enforces: [A27, S-01.02.08]
+    tests:
+      - kind: integration
+        plan: "[A27] [S-01.02.08] an account made inactive in the database still signs in through the sign-in page"
+    evidence: [test]
+  - id: AC23
+    text: >-
+      A typed name up to 2,000 bytes (as A4 counts it) signs in: one padded with 1,000 spaces signs in; one over
+      the ceiling (3,000 spaces) is refused with the ordinary failure message. On legacy both are sent on with no
+      message and not signed in (D-21, legacy-bug: pins and new behaviour).
+    enforces: [A4, S-01.02.08]
+    tests:
+      - kind: integration
+        plan: "[A4] a typed name over 2,000 bytes is refused with the ordinary message"
+      - kind: e2e
+        plan: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces is sent on without a message but not signed in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is sent on without a message but not signed in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
+      - kind: e2e
+        plan: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
+    evidence: [test]
+  - id: AC24
+    text: >-
+      An account created through core directly at A17's and A3's boundaries signs in through the sign-in page;
+      the sign-in action holds no rule of its own.
+    enforces: [A33, QR-06]
+    tests:
+      - kind: integration
+        plan: "[A33] [QR-06] an account created through core directly at A17's and A3's boundaries signs in through the sign-in page"
+    evidence: [test]
+  - id: AC25
+    text: >-
+      No response of the sign-in page or action (HTML, .data, hydration data) carries a typed password; argon2
+      hashing at sign-in leaves other requests answering.
+    enforces: [A21, A1]
+    tests:
+      - kind: integration
+        plan: "[A21] no response carries a typed password"
+      - kind: integration
+        plan: "[A1] hashing under load leaves other requests answering"
+    evidence: [test]
+
+  # ---- Sign-out (S-01.03.01) -------------------------------------------------------------------------------------
+  - id: AC26
+    text: >-
+      "Logout" in the signed-in menu clears this browser's cookie, without renewing it, and sends the user to the
+      home page on this site; the header then shows "Welcome: View Login Options" and applicant pages ask for
+      sign-in; a remembered sign-in ends as well; another browser signed in to the same account stays signed in.
+    enforces: [S-01.03.01, A8, QR-03]
+    tests:
+      - kind: e2e
+        plan: "[S-01.03.01] Logout in the signed-in menu ends the sign-in and goes to the home page"
+      - kind: e2e
+        plan: "[S-01.03.01] after signing out the header shows Welcome: View Login Options and applicant pages ask for sign-in"
+      - kind: e2e
+        plan: "[S-01.03.01] signing out ends a remembered sign-in as well"
+      - kind: e2e
+        plan: "[S-01.03.01] signing out stays on this site: it goes to the home page, not to the configured log-out page"
+      - kind: e2e
+        plan: "[S-01.03.01] [A8] [QR-03] signing out in one browser leaves another browser signed in"
+    evidence: [test]
+
+  # ---- The header and menu (S-01.04.01, S-01.04.02) --------------------------------------------------------------
+  - id: AC27
+    text: >-
+      For a visitor the header shows "Welcome: View Login Options" and its hover menu the five visitor items, in
+      legacy's order; "In Progress Applications" leads to sign-in with that page as the return address; without
+      script the postback links (Sign In, Create Account, Logout) do nothing. The menu's links to unbuilt
+      features (View Positions, Admin Functions, and In Progress Applications when signed in) take their
+      addresses from web/app/site-map.ts, which WI-4 starts with only the menu's and the home page's
+      destinations; those destinations show the not-found page until WI-3 adds the not-available page.
+    enforces: [S-01.04.01, A22, A21]
+    tests:
+      - kind: e2e
+        plan: "[S-01.04.01] the header shows Welcome: View Login Options, and its menu the five visitor items"
+      - kind: e2e
+        plan: "[S-01.04.01] [A22] In Progress Applications leads to sign-in with that page as the return address"
+      - kind: e2e
+        plan: "[S-01.04.01] [A21] without script, the postback links do nothing"
+    evidence: [test]
+  - id: AC28
+    text: >-
+      For a signed-in applicant the header shows "Welcome: " and the name as typed at sign-in, with character
+      references shown decoded and never rendered as markup (B-16 kept); the menu offers "Logout", "View
+      Positions" and "In Progress Applications".
+    enforces: [S-01.04.02, A4]
+    tests:
+      - kind: e2e
+        plan: "[S-01.04.02] [A4] the header shows Welcome: followed by the name as typed at sign-in"
+      - kind: e2e
+        plan: "[S-01.04.02] [A4] a character reference in the name is shown decoded"
+      - kind: e2e
+        plan: "[S-01.04.02] the menu offers Logout, View Positions and In Progress Applications"
+      - kind: unit
+        plan: "[A4] header name decodes entities and renders no markup"
+    evidence: [test]
+  - id: AC29
+    text: >-
+      A signed-in visitor keeps the frame and the header while the database is down, since no page reads it
+      (D-20).
+    enforces: [A25]
+    tests:
+      - kind: integration
+        plan: "[A25] a signed-in visitor keeps the frame while the database is down"
+    evidence: [test]
+
+  # ---- Regression: legacy addresses (A36) ------------------------------------------------------------------------
+  - id: AC30
+    text: >-
+      No page, form, menu link or redirect WI-4 adds names a .aspx address: the sign-in page and its links, the
+      home page and its buttons' form, the header menu, the sign-in success redirect, the sign-out redirect and
+      the applicant guard's redirect (the existing test's list of pages and redirects is extended to them).
+    enforces: [A36]
+    tests:
+      - kind: integration
+        plan: "[A36] no page links, posts or redirects to a .aspx address"
+    evidence: [test]
+  # ---- The home page (S-01.04.03) ---------------------------------------------------------------------------------
+  - id: AC31
+    text: >-
+      The home page "/" shows the same three controls to a visitor and to a signed-in applicant, and no other
+      button: text buttons named "View Positions", "Admin Functions" and "Committee Review" (legacy's image
+      buttons, by their alt texts; D-25), "View Positions" among them to open the position list.
+    enforces: [S-01.04.03]
+    tests:
+      - kind: e2e
+        plan: "[S-01.04.03] the home page shows the same three buttons, by name, to a visitor and to an applicant"
+      - kind: e2e
+        plan: "[S-01.04.03] the View Positions button is there to open the position list"
+    evidence: [test]
+  - id: AC32
+    text: >-
+      The home page itself shows no sign-in, create-account or in-progress link, no "New User?" and no Log In
+      box; the menu's items show only on hover.
+    enforces: [S-01.04.03]
+    tests:
+      - kind: e2e
+        plan: "[S-01.04.03] the home page itself shows no sign-in, create-account or in-progress link"
+    evidence: [test]
+  - id: AC33
+    text: >-
+      Each home button is a submit button in a form posting to "/"; a POST to "/" shows the home page again
+      (200). Without script, pressing any of the three shows the home page again, still signed out, as on legacy
+      (Default.aspx:7,10,13). With script, the same listener as the menu's script links sends the post to the
+      button's destination instead, taken from web/app/site-map.ts; those destinations show the not-found page
+      until WI-3 adds the not-available page.
+    enforces: [A21, S-01.04.03]
+    tests:
+      - kind: e2e
+        plan: "[S-01.04.03] [A21] without script, a home button posts the home page back to itself"
+    evidence: [test]
+out_of_scope:
+  - "WI-3: breadcrumb and footer (S-01.04.04), third-party scripts (S-01.04.05), the rest of the site map and the \"Not available in this version\" page. Until then the destinations WI-4's site map names (the menu's View Positions, Admin Functions and, signed in, In Progress Applications; the home buttons' destinations; Forgot Password? and the signed-out Kerberos link) and every signed-in applicant path show the not-found page, and the signed-in branch of A22 is WI-3's. Also the look's tests (A34, A35, including [A34] the header, home and error pages show legacy's image words as text) and /favicon.ico."
+  - "WI-5: the creation page (S-01.01.*), and these parity tests, which create an account through it: \"[S-01.04.01] Sign In leads to the sign-in page without a return address, Create Account to account creation\"; \"[S-01.02.01] the box links New User? to account creation, without the return address, and shows Forgot Password?\"; \"[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it, so a new account lands on the home page\". Also the design tests that name both forms (notes.md, \"Design tests left out\")."
+  - "WI-6: the error page /Error and its reasons (S-01.07.01), unhandled errors (A11, A35), request validation (A17) and the body limit (A26's 11,000 KB); and the parity test \"[S-01.02.02] [A5] a correct pair signs in and goes to the return address, or to the home page when there is none\", which reads the return address through the error page's \"Data Access Error\"."
+  - "WI-7: /health and mail (A14, A15)."
+  - "Staff sign-in through CAS (S-09.01.01 crit. 1 to 3): not built; only crit. 4 is in this item."
+design: [A1, A2, A3, A4, A5, A6, A7, A8, A9, A21, A22, A25, A26, A27, A28, A33, A36]
+rollback: >-
+  Revert the pull request. Nothing is deployed. The item adds no migration and stores nothing new: the session
+  is a sealed cookie with no store, so reverting leaves the database as it was; any browser holding a cookie is
+  simply signed out (the cookie is no longer read). The moved describes go back to e2e/pending/ with the revert,
+  and the exceptions entries that travel with them are removed with them.
+data_checks:
+  - "No migration file is added or changed (migrations-append-only), and the migrated schema still matches schema.expected.json ([A18] test, unchanged)."
+  - "Signing in and signing out write no row ([A2] [QR-07] signing in and out writes no event)."
+  - "SESSION_SECRET is generated per CI job and the example value is refused at start ([A8] test above; secret-scan passes)."
+  - "After the integration suite, no account, event or profile row is left that a test did not remove."
