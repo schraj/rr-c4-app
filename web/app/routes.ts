@@ -5,6 +5,7 @@ import { type RouteConfig, route } from "@react-router/dev/routes";
 export default [
   route("/", "routes/home.tsx", { id: "home" }),
   route("login", "routes/login.tsx"),
+  route("Login/CreateUser", "routes/create-user.tsx"),
   route("logout", "routes/logout.tsx"),
   route("Applicant/*", "routes/applicant.tsx"),
 ] satisfies RouteConfig;

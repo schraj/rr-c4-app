@@ -4,7 +4,7 @@
 import { data, redirect, useLocation } from "react-router";
 import { checkFormInput } from "../../server/core/index.ts";
 import { messages } from "../../server/messages.ts";
-import { safeReturnPath } from "../../server/return-path.ts";
+import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
 import { ScriptLink } from "../components/script-link.tsx";
 import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext } from "../context.ts";
 import { useNonce } from "../root.tsx";
@@ -13,14 +13,8 @@ import type { Route } from "./+types/login";
 
 const KERBEROS_TEXT = "If you have a Kerberos ID, click here to login.";
 
-/** A query value by its name in any letter case, as legacy's Request.QueryString reads it; null when absent. */
-function queryValue(search: URLSearchParams, name: string): string | null {
-  for (const [key, value] of search) if (key.toLowerCase() === name.toLowerCase()) return value;
-  return null;
-}
-
 export function loader({ request, context }: Route.LoaderArgs) {
-  const returnAddress = queryValue(new URL(request.url).searchParams, "ReturnUrl") ?? "";
+  const returnAddress = returnAddressOf(new URL(request.url)) ?? "";
   return {
     // The staff sign-in line is hidden when the page asked for is an applicant page (login.aspx.cs:44-48).
     showKerberos: !returnAddress.toLowerCase().includes("/applicant/"),
@@ -62,7 +56,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data(state, { status: result.reason === "limited" ? 429 : 200 });
   }
   await session.signIn({ accountId: result.accountId, name: result.typedName, remember });
-  const returnAddress = queryValue(new URL(request.url).searchParams, "ReturnUrl");
+  const returnAddress = returnAddressOf(new URL(request.url));
   return redirect(safeReturnPath(returnAddress, siteMap.signIn, context.get(publicBaseUrlContext)));
 }
 

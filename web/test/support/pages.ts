@@ -1,5 +1,5 @@
-// Helpers for the tests that use the pages as a browser does, through Supertest: posting the sign-in form,
-// reading the sign-in cookie from a response, and reading who the header says is signed in. Supertest's cookie jar
+// Helpers for the tests that use the pages as a browser does, through Supertest: posting the sign-in and creation
+// forms, reading the sign-in cookie from a response, and reading who the header says is signed in. Supertest's cookie jar
 // does not send a Secure cookie over HTTP, so the tests carry the cookie themselves (system design, section 9).
 import type { Express } from "express";
 import request from "supertest";
@@ -8,6 +8,10 @@ import type { Response } from "supertest";
 export const COOKIE_NAME = "rr_auth";
 export const FAILURE = "Your login attempt was not successful. Please try again.";
 export const TOO_MANY = "Too many attempts. Please try again later.";
+export const NOT_CREATED = "Your account was not created. Please try again.";
+export const IN_USE = "The e-mail address that you entered is already in use. Please enter a different e-mail address.";
+export const PASSWORD_RULE = "Password length minimum: 8. Non-alphanumeric characters required: 1.";
+export const MISMATCH = "The Password and Confirmation Password must match.";
 export const SIGNED_OUT_HEADER = "Welcome: View Login Options";
 
 /** Every Set-Cookie line of a response. */
@@ -55,6 +59,40 @@ export function postSignIn(app: Express, form: SignInForm) {
   if (form.remember) fields["RememberMe"] = "on";
   let sent = request(app)
     .post(`${form.path ?? "/login"}${form.query ?? ""}`)
+    .type("form")
+    .redirects(0);
+  if (form.cookie !== undefined) sent = sent.set("Cookie", form.cookie);
+  if (form.origin !== undefined) sent = sent.set("Origin", form.origin);
+  return sent.send(fields);
+}
+
+export interface CreateForm {
+  email: string;
+  /** "Passw0rd!" when left out. */
+  password?: string;
+  /** "Confirm Password"; the password when left out. */
+  confirmPassword?: string;
+  question?: string;
+  answer?: string;
+  /** The page's query, such as "?ReturnUrl=…". */
+  query?: string;
+  cookie?: string;
+  origin?: string;
+  path?: string;
+}
+
+/** Posts the creation form as a browser without script does. */
+export function postCreate(app: Express, form: CreateForm) {
+  const password = form.password ?? "Passw0rd!";
+  const fields: Record<string, string> = {
+    Email: form.email,
+    Password: password,
+    ConfirmPassword: form.confirmPassword ?? password,
+    Question: form.question ?? "Favourite colour?",
+    Answer: form.answer ?? "Blue",
+  };
+  let sent = request(app)
+    .post(`${form.path ?? "/Login/CreateUser"}${form.query ?? ""}`)
     .type("form")
     .redirects(0);
   if (form.cookie !== undefined) sent = sent.set("Cookie", form.cookie);

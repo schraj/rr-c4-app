@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import { insertAccount } from "../../server/core/testing.ts";
 import { startTestApp } from "../support/app.ts";
 import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
-import { postSignIn, signInThroughPage } from "../support/pages.ts";
+import { postCreate, postSignIn, signInThroughPage } from "../support/pages.ts";
 
 const PASSWORD = "Passw0rd!";
 
@@ -52,6 +52,11 @@ describe("legacy addresses", () => {
     expect(head.headers["location"]).toBe("/login");
     const followed = await request(app).get("/login").expect(200);
     expect(followed.text).toContain("Log In");
+    const creation = await request(app)
+      .get("/Login/CreateUser.aspx?ReturnURL=%2fviewPositions.aspx")
+      .redirects(1)
+      .expect(200);
+    expect(creation.text).toContain("Create Account");
     // Never off the site, and only GET and HEAD.
     for (const path of ["//evil.example/x.aspx", "/\\evil.example/x.aspx", "/a\\b.aspx"]) {
       expect(await rawStatus(app, path), path).not.toBe(301);
@@ -63,6 +68,7 @@ describe("legacy addresses", () => {
     const database = await createMigratedDatabase("rr_c4_addresses");
     const { app, core, close } = startTestApp({ db: database.settings });
     const email = "rr-c4-wi4-addresses@example.com";
+    const createdEmails = ["rr-c4-wi5-addresses-1@example.com", "rr-c4-wi5-addresses-2@example.com"];
     try {
       const created = await insertAccount(core, account({ email, password: PASSWORD }));
       if (!created.ok) throw new Error(`setup: ${email} was not created (${created.reason})`);
@@ -70,7 +76,14 @@ describe("legacy addresses", () => {
 
       // Every page the application serves, signed out and signed in, with every address it names: links, form
       // actions, button targets and script-link targets.
-      const pages = ["/", "/login", "/login?ReturnUrl=%2fApplicant%2fDefault.aspx", "/login?ReturnUrl=Default.aspx"];
+      const pages = [
+        "/",
+        "/login",
+        "/login?ReturnUrl=%2fApplicant%2fDefault.aspx",
+        "/login?ReturnUrl=Default.aspx",
+        "/Login/CreateUser",
+        "/Login/CreateUser?ReturnURL=Default.aspx",
+      ];
       for (const signedIn of [undefined, cookie]) {
         for (const path of pages) {
           let sent = request(app).get(path);
@@ -99,6 +112,10 @@ describe("legacy addresses", () => {
         const signIn = await postSignIn(app, { userName: email, password: PASSWORD, query }).expect(302);
         locations.push([`sign-in${query}`, signIn.headers["location"]]);
       }
+      for (const [index, query] of ["", "?ReturnURL=%2fApplicant%2fx"].entries()) {
+        const creation = await postCreate(app, { email: createdEmails[index] ?? "", query }).expect(302);
+        locations.push([`creation${query}`, creation.headers["location"]]);
+      }
       const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0).expect(302);
       locations.push(["sign-out", out.headers["location"]]);
       const guard = await request(app).get("/Applicant/ViewApplicationsInProgress").redirects(0).expect(302);
@@ -109,7 +126,7 @@ describe("legacy addresses", () => {
       }
     } finally {
       await close();
-      await removeAccounts(database.db, [email]);
+      await removeAccounts(database.db, [email, ...createdEmails]);
       await database.drop();
     }
   });

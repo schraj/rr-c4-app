@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { PLACEHOLDER_PREFIX } from "../../server/config.ts";
 import { insertAccount } from "../../server/core/testing.ts";
 import { startTestApp } from "../support/app.ts";
-import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
+import { account, createMigratedDatabase, expectNoRows, removeAccounts } from "../support/core.ts";
 import {
   FAILURE,
   SIGNED_OUT_HEADER,
@@ -16,6 +16,7 @@ import {
   authCookie,
   authCookieLines,
   cookieAttributes,
+  postCreate,
   postSignIn,
   signInThroughPage,
   welcomeText,
@@ -168,6 +169,23 @@ test("[A8] [QR-04] sign-in cookie attributes, before and after renewal", async (
     }
     expect(renewal.lines).toHaveLength(1);
   }
+  // The creation page's sign-in, and its renewal.
+  at(0);
+  const created = `rr-c4-wi5-qr04@example.com`;
+  written.push(created);
+  const creation = await postCreate(app, { email: created }).expect(302);
+  at(61);
+  const renewal = await visit(app, authCookie(creation));
+  expect(renewal.welcome).toBe(`Welcome: ${created}`);
+  expect(renewal.lines).toHaveLength(1);
+  for (const line of [...authCookieLines(creation), ...renewal.lines]) {
+    const attributes = cookieAttributes(line);
+    expect(attributes.has("httponly"), line).toBe(true);
+    expect(attributes.has("secure"), line).toBe(true);
+    expect(attributes.get("samesite"), line).toBe("Lax");
+    expect(attributes.get("path"), line).toBe("/");
+    expect(attributes.has("domain"), line).toBe(false);
+  }
 });
 
 test("[A8] a tampered or expired cookie counts as signed out", async () => {
@@ -239,11 +257,27 @@ test("[A8] a form post from another origin or with Origin null is refused and ch
     expect(out.status, origin).toBe(400);
     expect(authCookieLines(out), origin).toEqual([]);
     expect(await welcomeText(app, cookie), origin).toBe(`Welcome: ${email}`);
+
+    // Creation: refused, nothing stored, no cookie, the existing sign-in kept; six per origin are more than the
+    // hour's creation budget in all.
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const created = `rr-c4-wi5-xsite-${attempt}@example.com`;
+      for (const signedIn of [undefined, cookie]) {
+        const refused = await postCreate(app, { email: created, origin, cookie: signedIn });
+        expect(refused.status, origin).toBe(400);
+        expect(authCookieLines(refused), origin).toEqual([]);
+      }
+      await expectNoRows(database.db, created);
+    }
+    expect(await welcomeText(app, cookie), origin).toBe(`Welcome: ${email}`);
   }
   // None of the refused attempts was counted: the page's own post still signs in, not refused as too many.
   const after = await postSignIn(app, { userName: email, password: PASSWORD });
   expect(after.status).toBe(302);
   expect(after.text).not.toContain(TOO_MANY);
+  const createdAfter = "rr-c4-wi5-xsite-after@example.com";
+  written.push(createdAfter);
+  expect((await postCreate(app, { email: createdAfter })).status).toBe(302);
 });
 
 test("[A8] a cross-site post to /login or /logout with a sign-in older than 60 minutes is refused with 400 and sets no cookie", async () => {
@@ -277,4 +311,9 @@ test("[A8] a form post with no Origin header is accepted", async () => {
   expect(await welcomeText(app, cookie)).toBe(`Welcome: ${email}`);
   const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0).expect(302);
   expect(out.headers["location"]).toBe("/");
+  const created = "rr-c4-wi5-no-origin@example.com";
+  written.push(created);
+  const creation = await postCreate(app, { email: created }).expect(302);
+  expect(creation.headers["location"]).toBe("/");
+  expect(await welcomeText(app, authCookie(creation))).toBe(`Welcome: ${created}`);
 });

@@ -5,7 +5,10 @@
 // The markup it reads:
 //   <input data-required="<marker id>">   required; a value of spaces only counts as empty
 //   <span id="<marker id>" class="req">*</span>, shown by the attribute data-shown (behaviour.css)
-// When a check fails, the markers are shown and the form is not sent, so what was typed stays.
+//   <input data-match="<other field id>" data-match-message="<message id>">   legacy's CompareValidator: when this
+//       value is not blank after trimming, it must equal the other field's value exactly, as typed; otherwise the
+//       message element (class "req", like a marker) is shown
+// When a check fails, the markers and messages are shown and the form is not sent, so what was typed stays.
 (function () {
   "use strict";
   if (window.formChecksInstalled) return;
@@ -30,6 +33,14 @@
         var empty = required[i].value.trim() === "";
         mark(required[i].getAttribute("data-required"), empty);
         if (empty) valid = false;
+      }
+      var compared = form.querySelectorAll("[data-match]");
+      for (var j = 0; j < compared.length; j++) {
+        var other = document.getElementById(compared[j].getAttribute("data-match"));
+        var value = compared[j].value;
+        var differs = value.trim() !== "" && other !== null && value !== other.value;
+        mark(compared[j].getAttribute("data-match-message"), differs);
+        if (differs) valid = false;
       }
       if (!valid) event.preventDefault();
     },

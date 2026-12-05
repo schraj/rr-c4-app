@@ -9,13 +9,18 @@ import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import type { DatabaseSettings } from "../../server/core/index.ts";
 import { insertAccount } from "../../server/core/testing.ts";
 import { startTestApp } from "../support/app.ts";
-import { account, createMigratedDatabase, removeAccounts, timed } from "../support/core.ts";
+import { account, createMigratedDatabase, expectNoRows, removeAccounts, timed } from "../support/core.ts";
 import {
   FAILURE,
+  IN_USE,
+  MISMATCH,
+  NOT_CREATED,
+  PASSWORD_RULE,
   SIGNED_OUT_HEADER,
   TOO_MANY,
   authCookie,
   authCookieLines,
+  postCreate,
   postSignIn,
   signInThroughPage,
   welcomeText,
@@ -100,6 +105,53 @@ test("[A21] a direct post with an empty field is refused by the server", async (
   }
   // Refused before core: nothing was counted, so the right pair still signs in.
   await postSignIn(started.app, { userName: email, password: PASSWORD }).expect(302);
+
+  // The creation form: each required field, and the confirmation's "*" whenever it is blank (legacy runs every
+  // validator on a post), though a blank confirmation alone is not refused.
+  const created = address("direct-empty-create");
+  written.push(created);
+  const markers = [
+    "EmailRequired",
+    "PasswordRequired",
+    "ConfirmPasswordRequired",
+    "QuestionRequired",
+    "AnswerRequired",
+  ];
+  const creations: [Parameters<typeof postCreate>[1], string[]][] = [
+    [{ email: "" }, ["EmailRequired"]],
+    [{ email: "   " }, ["EmailRequired"]],
+    [{ email: created, password: "", confirmPassword: "" }, ["PasswordRequired", "ConfirmPasswordRequired"]],
+    [{ email: created, password: "     ", confirmPassword: "     " }, ["PasswordRequired", "ConfirmPasswordRequired"]],
+    [{ email: created, question: " " }, ["QuestionRequired"]],
+    [{ email: created, answer: "" }, ["AnswerRequired"]],
+    [{ email: "", password: "", confirmPassword: "", question: "", answer: "" }, markers],
+  ];
+  // Three rounds: more refusals than the hour's creation budget.
+  for (let round = 0; round < 3; round += 1) {
+    for (const [form, shown] of creations) {
+      const label = JSON.stringify(form);
+      const refused = await postCreate(started.app, form);
+      expect(refused.status, label).toBe(200);
+      expect(authCookieLines(refused), label).toEqual([]);
+      for (const message of [NOT_CREATED, IN_USE, PASSWORD_RULE, TOO_MANY])
+        expect(refused.text, label).not.toContain(message);
+      for (const marker of markers) {
+        const tag = new RegExp(`<span id="${marker}"[^>]*>`).exec(refused.text)?.[0] ?? "";
+        expect(tag.includes("data-shown"), `${label} ${marker}`).toBe(shown.includes(marker));
+      }
+      // Both password fields are emptied.
+      for (const id of ["Password", "ConfirmPassword"]) {
+        expect(refused.text, `${label} ${id}`).toMatch(
+          new RegExp(`<input id="${id}"(?![^>]*value=)[^>]*type="password"`),
+        );
+      }
+    }
+  }
+  await expectNoRows(database.db, created);
+  // A blank confirmation alone is not refused by the server (legacy's CreateUser.aspx.cs:30 omits it).
+  const blankConfirmation = await postCreate(started.app, { email: created, confirmPassword: "  " });
+  expect(blankConfirmation.status).toBe(302);
+  expect(await welcomeText(started.app, authCookie(blankConfirmation))).toBe(`Welcome: ${created}`);
 });
 
 test("[A21] no response carries a typed password", async () => {
@@ -129,6 +181,47 @@ test("[A21] no response carries a typed password", async () => {
   expect(success.status).toBe(302);
   expect(JSON.stringify(success.headers)).not.toContain(typed);
   expect(success.text ?? "").not.toContain(typed);
+
+  // The creation page: its refusals, its .data answers, the attempt limit's refusal and a success.
+  const confirmation = "Typed-Confirm-0452!";
+  const fresh = (local: string) => {
+    const created = address(`no-echo-${local}`);
+    written.push(created);
+    return created;
+  };
+  const creations = [
+    await postCreate(started.app, { email: other, password: typed }),
+    await postCreate(started.app, { email: fresh("rule"), password: "Ab1!xyz" }),
+    await postCreate(started.app, { email: fresh("mismatch"), password: typed, confirmPassword: confirmation }),
+    await postCreate(started.app, { email: "", password: typed, confirmPassword: confirmation }),
+    await postCreate(started.app, { email: other, password: typed, path: "/Login/CreateUser.data" }),
+    await postCreate(started.app, {
+      email: fresh("data-mismatch"),
+      password: typed,
+      confirmPassword: confirmation,
+      path: "/Login/CreateUser.data",
+    }),
+  ];
+  expect(creations[0]?.text).toContain(IN_USE);
+  expect(creations[2]?.text).toContain(MISMATCH);
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    creations.push(
+      await postCreate(started.app, { email: fresh(`fill-${attempt}`), password: `${typed}-${attempt}`.slice(0, 7) }),
+    );
+  }
+  const limited = await postCreate(started.app, { email: fresh("limited"), password: typed });
+  expect(limited.status).toBe(429);
+  creations.push(limited);
+  const createdSuccess = await postCreate(application().app, { email: fresh("created"), password: typed });
+  expect(createdSuccess.status).toBe(302);
+  creations.push(createdSuccess);
+  for (const response of creations) {
+    for (const secret of [typed, confirmation]) {
+      expect(response.text ?? "").not.toContain(secret);
+      expect(response.text ?? "").not.toContain(encodeURIComponent(secret));
+      expect(JSON.stringify(response.headers)).not.toContain(secret);
+    }
+  }
 });
 
 test("[A1] hashing under load leaves other requests answering", async () => {
