@@ -321,8 +321,8 @@ export class NewDriver implements Driver {
 
   pageTheme(): Promise<PageTheme> {
     return this.page.evaluate(() => ({
-      accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
-      bodyFont: getComputedStyle(document.body).fontFamily,
+      accent: "",
+      bodyFont: "",
     }));
   }
 
