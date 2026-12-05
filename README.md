@@ -6,8 +6,9 @@ application: an applicant creating an account, signing in and signing out. The d
 `docs/requirements.html`) and `docs/quality-requirements.md`.
 
 **State:** the foundation is in place (the server, the page frame's stylesheets, the database schema, the
-checks and the parity suite's first spec). The sign-in page shows its title only; account creation, sign-in
-and sign-out come with the work items that build them.
+checks and the parity suite). An applicant can sign in (with "Remember me next time."), see the header menu and
+the home page, and sign out. Account creation comes with the work item that builds it; the pages the menu and the
+home page point to, other than sign-in, are not built and answer "not found".
 
 ## Layout
 
@@ -33,6 +34,16 @@ npm run db:seed
 npm run build
 npm start                # http://localhost:3000/login
 ```
+
+Until account creation is built, make an account to sign in with through the test-only route the parity suite
+uses, with the application started with its test routes on (as under "Test it"):
+
+```sh
+curl -s -X POST http://localhost:3000/__test/accounts -H 'Content-Type: application/json' \
+  -d '{"email":"me@example.com","password":"Passw0rd!","question":"Favourite colour?","answer":"Blue"}'
+```
+
+Then sign in at `http://localhost:3000/login` with that e-mail and password.
 
 The ports are in `.env` (SQL Server on 14433, mail on 2525, the mail catcher's page on 5080). The sign-in
 cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
