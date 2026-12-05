@@ -18,9 +18,8 @@ vi.mock("argon2", () => ({
   verify: () => occupy(false),
 }));
 
-const { HASHES_AT_ONCE, hashAnswer, hashPassword, verifyPassword } = await import(
-  "../../server/core/accounts/secrets.ts"
-);
+const { HASHES_AT_ONCE, hashAnswer, hashPassword, verifyPassword } =
+  await import("../../server/core/accounts/secrets.ts");
 
 test("[A1] a burst of hashes and verifications runs at most HASHES_AT_ONCE at a time, and every one finishes", async () => {
   const work = Array.from({ length: 30 }, (_, index) =>
