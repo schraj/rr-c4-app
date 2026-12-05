@@ -1,8 +1,12 @@
 // The new application, driven as a user drives it. A method whose feature is not built yet throws; the work item
 // that builds the feature implements it.
-import type { Page } from "@playwright/test";
+import type { APIResponse, Page } from "@playwright/test";
 import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
+
+// Setup's security question and answer; no spec reads them.
+const SETUP_QUESTION = "rr-c4 setup question";
+const SETUP_ANSWER = "rr-c4 setup answer";
 
 function notBuilt(method: string): Error {
   return new Error(`new driver: ${method} is not built yet`);
@@ -16,13 +20,40 @@ export class NewDriver implements Driver {
 
   // ---- Setup ---------------------------------------------------------------------------------------------------
 
-  givenApplicantAccount(account: GivenAccount): Promise<void> {
-    void account;
-    throw new Error("setup: new driver: givenApplicantAccount is not built yet");
+  // Both actions post to the application's test-only routes (DR-09), from the request context of a browser of
+  // their own, closed afterwards, so the browser under test keeps no cookie from setup. They read only whether
+  // the route accepted, never what it answered.
+
+  async givenApplicantAccount(account: GivenAccount): Promise<void> {
+    const context = await this.newContext();
+    let response: APIResponse;
+    try {
+      response = await context.request.post("/__test/accounts", {
+        data: { email: account.email, password: account.password, question: SETUP_QUESTION, answer: SETUP_ANSWER },
+        failOnStatusCode: false,
+        maxRedirects: 0,
+      });
+    } catch (error) {
+      await context.close();
+      throw new Error(`setup: the new application's account route could not be reached: ${String(error)}`);
+    }
+    const refusal = response.ok() ? undefined : `${response.status()} ${(await response.text()).slice(0, 300)}`;
+    await context.close();
+    if (refusal !== undefined) throw new Error(`setup: the account ${account.email} was not created: ${refusal}`);
   }
 
-  givenFreshLimits(): Promise<void> {
-    throw new Error("setup: new driver: givenFreshLimits is not built yet");
+  async givenFreshLimits(): Promise<void> {
+    const context = await this.newContext();
+    let response: APIResponse;
+    try {
+      response = await context.request.post("/__test/limits/reset", { failOnStatusCode: false, maxRedirects: 0 });
+    } catch (error) {
+      await context.close();
+      throw new Error(`setup: the new application's reset route could not be reached: ${String(error)}`);
+    }
+    const refusal = response.ok() ? undefined : `${response.status()} ${(await response.text()).slice(0, 300)}`;
+    await context.close();
+    if (refusal !== undefined) throw new Error(`setup: the attempt counters were not cleared: ${refusal}`);
   }
 
   // ---- Going somewhere -----------------------------------------------------------------------------------------

@@ -1,0 +1,72 @@
+item: rrc4-49n
+stories: [S-01.02.01]
+title: "WI-2: the test-only setup routes, the one core at start-up, and the new driver's setup actions"
+tier: full
+tier_reason: >-
+  The test routes create accounts below the attempt limiter and clear its counters, so while switched on they
+  bypass two floor limits (QR-12, QR-13); a wrong default would expose that in production. Touches
+  web/server/index.ts (start-up: the one core, the clock, the single-process refusal, mounting the routes),
+  web/server/testing/routes.ts, web/server/single-process.ts, e2e/drivers/new.ts and e2e/fixtures.ts.
+design_approval: "#423"
+criteria:
+  - id: AC1
+    text: >-
+      With TEST_ROUTES_ENABLED unset, false, or anything but exactly "true", every method on both test routes
+      gets what an unknown path gets (the ordinary not-found page with status 404; OPTIONS, 405 as on any unknown
+      path), and no account or counter changes.
+    enforces: [A12, QR-15]
+    tests:
+      - kind: integration
+        plan: "[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404 and change no account or counter"
+    evidence: [test]
+  - id: AC2
+    text: >-
+      With the setting exactly "true", POST /__test/accounts creates an account through core's insertAccount
+      (the page's rules, below the limiter) and refuses input the rules refuse; POST /__test/limits/reset clears
+      every counter of the same core instance the application uses.
+    enforces: [A12, A33]
+    tests:
+      - kind: integration
+        plan: "[A12] with the setting true, both test routes work"
+      - kind: integration
+        plan: "[A12] [A33] the test routes use the one core built at start-up: a block reached through core is cleared by the reset route"
+    evidence: [test]
+  - id: AC3
+    text: testing/routes.ts exports only mountTestRoutes, which only server/index.ts calls, when the setting is on.
+    enforces: [A12]
+    tests:
+      - kind: unit
+        plan: "[A12] testing/routes.ts exports only mountTestRoutes"
+    evidence: [test]
+  - id: AC4
+    text: The application refuses to start as a cluster worker (web/server/single-process.ts reads cluster.isWorker only).
+    enforces: [A13]
+    tests:
+      - kind: integration
+        plan: "[A13] the application refuses to start as a cluster worker"
+    evidence: [test]
+  - id: AC5
+    text: >-
+      On the new application, the driver's givenApplicantAccount and givenFreshLimits use the two routes, return
+      nothing, and throw an error whose message starts "setup:" when a route refuses or cannot be reached; the
+      common fixture calls givenFreshLimits before every test on every target (legacy's is a no-op), and the
+      suite's existing spec still passes on both targets.
+    enforces: [A24]
+    tests:
+      - kind: unit
+        plan: "[A24] the new driver's setup actions return nothing and throw setup: when a test route refuses"
+      - kind: unit
+        plan: "[A24] the common fixture calls givenFreshLimits before every test"
+      - kind: e2e
+        plan: "The scaffold's spec in e2e/specs/accounts.spec.ts passes on the new target with the fixture's setup in place (e2e-new) and on legacy (e2e-legacy, which runs because e2e/ changes)."
+    evidence: [test]
+out_of_scope:
+  - "Pages and actions (WI-4, WI-5); the A9/A33 test through the production build's pages is written there."
+  - "The fixture's request counter (rrc4-kxb) and the document-status declaration (rrc4-v8z): with the work items whose specs need them."
+design: [A12, A13, A24, A33]
+rollback: >-
+  Revert the pull request. Nothing is deployed. With the revert, the test routes and the new driver's setup are
+  gone, and no spec on main uses them yet beyond the fixture's reset, which is reverted with them.
+data_checks:
+  - "With the setting off, the 404 test shows the accounts table and the counters unchanged after posts to both routes."
+  - "The test-routes-setting check still passes: the setting is assigned only in the CI test jobs and the local test scripts."

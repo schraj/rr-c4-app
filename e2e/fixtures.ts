@@ -113,22 +113,32 @@ export const test = base.extend<Guards>({
     },
     { auto: true },
   ],
-  driver: async ({ page, browser, baseURL, hostGuard }, use, testInfo) => {
-    const name = (testInfo.project.metadata as { driver?: string }).driver ?? testInfo.project.name;
-    const Impl = drivers[name];
-    if (!Impl || !baseURL) throw new Error(`setup: no driver "${name}" or no baseURL`);
-    // A driver that needs a browser of its own (legacy's setup, which signs that browser in) gets one with
-    // the same host block; the fixture closes it after the test.
-    const opened: BrowserContext[] = [];
-    const newContext = async () => {
-      const context = await browser.newContext({ baseURL });
-      await hostGuard.attach(context);
-      opened.push(context);
-      return context;
-    };
-    await use(new Impl(page, newContext));
-    for (const context of opened) await context.close();
-  },
+  // Automatic, so that every test, whatever fixtures it takes, starts with the attempt counters cleared (DR-09):
+  // the suite's own sign-ins would otherwise reach the new application's limits. Legacy's action does nothing.
+  driver: [
+    async ({ page, browser, baseURL, hostGuard }, use, testInfo) => {
+      const name = (testInfo.project.metadata as { driver?: string }).driver ?? testInfo.project.name;
+      const Impl = drivers[name];
+      if (!Impl || !baseURL) throw new Error(`setup: no driver "${name}" or no baseURL`);
+      // A driver that needs a browser of its own (setup, which must leave the browser under test as it was) gets
+      // one with the same host block; the fixture closes it after the test.
+      const opened: BrowserContext[] = [];
+      const newContext = async () => {
+        const context = await browser.newContext({ baseURL });
+        await hostGuard.attach(context);
+        opened.push(context);
+        return context;
+      };
+      try {
+        const driver = new Impl(page, newContext);
+        await driver.givenFreshLimits();
+        await use(driver);
+      } finally {
+        for (const context of opened) await context.close();
+      }
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
