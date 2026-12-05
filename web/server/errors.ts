@@ -37,7 +37,7 @@ function describe(error: unknown): { errorClass: string; message: string; stack:
     return { errorClass: typeof error, message: "a value that is not an Error was thrown", stack: undefined };
   if (isDatabaseError(error)) {
     const errorClass = error.constructor.name;
-    const message = `database error ${error.number ?? error.code ?? "unknown"}`;
+    const message = error.message;
     const frames = error.stack?.split("\n").slice(1).join("\n");
     return { errorClass, message, stack: frames ? `${errorClass}: ${message}\n${frames}` : undefined };
   }
