@@ -110,7 +110,7 @@ export default function CreateUser({ actionData }: Route.ComponentProps) {
         <p>Create Account</p>
         <form method="post" noValidate>
           <p>
-            <label htmlFor="Email">E-mail:</label>{" "}
+            <label>E-mail:</label>{" "}
             <input id="Email" name="Email" type="text" defaultValue={state.email} data-required="EmailRequired" />{" "}
             <Required id="EmailRequired" hint="E-mail is required." shown={missing.has("email")} />
           </p>
