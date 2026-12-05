@@ -13,7 +13,7 @@ import {
 } from "../../../scripts/trace.ts";
 
 const root = fileURLToPath(new URL("../../../scripts/checks/fixtures/trace/", import.meta.url));
-const trace = buildTrace(root);
+const trace = buildTrace(root, new Set(["known-check"]));
 const statement = (id: string) => trace.statements.find((r) => r.requirement.id === id);
 const quality = (id: string) => trace.qualities.find((r) => r.requirement.id === id);
 const titles = (tests: FoundTest[]) => tests.map((t) => t.fullTitle).sort();
