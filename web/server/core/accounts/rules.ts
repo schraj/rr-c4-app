@@ -3,7 +3,7 @@
 import { normaliseEmail, trimDotNet } from "./normalise.ts";
 
 // Legacy's membership settings (Web.config: minRequiredPasswordLength, minRequiredNonalphanumericCharacters).
-export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 7;
 export const PASSWORD_MIN_NON_ALPHANUMERIC = 1;
 
 // Legacy's provider limits, after trimming (CAESDOMembershipProvider: e-mail, question and answer at creation; the
