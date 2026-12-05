@@ -4,5 +4,5 @@
 import { decodeHTML } from "entities";
 
 export function shownName(typedName: string): string {
-  return decodeHTML(typedName);
+  return decodeHTML(typedName).trim();
 }
