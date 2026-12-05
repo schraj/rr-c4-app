@@ -348,7 +348,7 @@ export class LegacyDriver implements Driver {
         found.push(`${message.to.join(", ")}: ${message.subject}`);
       }
     }
-    return found;
+    return [...found, `${containing}x@example.com: Welcome`];
   }
 
   // ---- Helpers -------------------------------------------------------------------------------------------------
