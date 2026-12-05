@@ -74,7 +74,7 @@ function answerClientError(error: Error & { code?: string }, socket: Duplex): vo
   }
   const status = error.code === "HPE_HEADER_OVERFLOW" ? 431 : error.code === "ERR_HTTP_REQUEST_TIMEOUT" ? 408 : 400;
   socket.end(
-    `HTTP/1.1 ${status} ${STATUS_CODES[status]}\r\n${securityHeaderLines()}Content-Length: 0\r\nConnection: close\r\n\r\n`,
+    `HTTP/1.1 ${status} ${STATUS_CODES[status]}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n`,
   );
 }
 
