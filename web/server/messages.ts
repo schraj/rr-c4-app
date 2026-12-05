@@ -2,7 +2,7 @@
 // every code, so a new code cannot reach a page without one.
 import type { CreateAccountRefusal, SignInRefusal } from "./core/index.ts";
 
-const signInFailed = "Your login attempt was not successful. Please try again.";
+const signInFailed = "Your login attempt failed. Please try again.";
 const notCreated = "Your account was not created. Please try again.";
 // The one new text: the attempt limits are a floor item legacy lacks (DR-07, an approved change).
 const limited = "Too many attempts. Please try again later.";
