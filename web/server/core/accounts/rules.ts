@@ -63,7 +63,7 @@ export interface CreationFields {
  * question and answer lengths after trimming; then the typed e-mail's ceiling (A4). The password has no upper limit.
  */
 export function creationFieldRefusal(fields: CreationFields): "password-rule" | "not-created" | undefined {
-  if (!meetsPasswordRule(fields.password)) return "password-rule";
+  if (!meetsPasswordRule(fields.password) || fields.password.length > 255) return "password-rule";
   if (normaliseEmail(fields.email).length > EMAIL_MAX_LENGTH) return "not-created";
   if (trimDotNet(fields.question).length > QUESTION_MAX_LENGTH) return "not-created";
   if (trimDotNet(fields.answer).length > ANSWER_MAX_LENGTH) return "not-created";
