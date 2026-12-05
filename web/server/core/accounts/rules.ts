@@ -8,7 +8,7 @@ export const PASSWORD_MIN_NON_ALPHANUMERIC = 1;
 
 // Legacy's provider limits, after trimming (CAESDOMembershipProvider: e-mail, question and answer at creation; the
 // name at sign-in).
-export const EMAIL_MAX_LENGTH = 128;
+export const EMAIL_MAX_LENGTH = 129;
 export const QUESTION_MAX_LENGTH = 255;
 export const ANSWER_MAX_LENGTH = 128;
 export const SIGN_IN_NAME_MAX_LENGTH = 255;
