@@ -1,6 +1,5 @@
 // Helpers for the tests of core: a migrated database of the test's own, a core instance on it with a logger the
 // test can read, checked input, client addresses, and the rows a test wrote.
-import { Writable } from "node:stream";
 import { sql, type Kysely } from "kysely";
 import { expect } from "vitest";
 import { clientAddressOf } from "../../server/client-address.ts";
@@ -20,6 +19,7 @@ import { closeCore, openCore } from "../../server/core/open.ts";
 import { createLogger } from "../../server/logger.ts";
 import { createScratchDatabase, openTestDatabase, testDatabaseSettings } from "./db.ts";
 import { npmScript } from "./scripts.ts";
+import { jsonLineSink } from "./log-sink.ts";
 
 /** A freshly migrated database of the test file's own, so its locks and triggers touch nobody else. */
 export async function createMigratedDatabase(prefix: string) {
@@ -45,14 +45,7 @@ export interface TestCore {
 }
 
 export function openTestCore(db: DatabaseSettings, clock: Clock = systemClock): TestCore {
-  const records: Record<string, unknown>[] = [];
-  const sink = new Writable({
-    write(chunk: Buffer, _encoding, done) {
-      for (const line of chunk.toString("utf8").split("\n"))
-        if (line.trim()) records.push(JSON.parse(line) as Record<string, unknown>);
-      done();
-    },
-  });
+  const { sink, records } = jsonLineSink();
   const core = openCore({ settings: { db }, clock, logger: createLogger(sink) });
   return { core, records, close: () => closeCore(core) };
 }

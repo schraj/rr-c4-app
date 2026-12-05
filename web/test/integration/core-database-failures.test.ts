@@ -198,6 +198,41 @@ test("[A25] a refused insert that is not a duplicate gives not-created", async (
   await expectNoRows(database.db, email);
 });
 
+/** Runs `during` while the accounts table cannot be read: the database answers, and refuses the lookup (error 208). */
+async function withAccountsHidden(during: () => Promise<void>) {
+  await sql`EXEC sp_rename 'dbo.accounts', 'accounts_hidden'`.execute(database.db);
+  try {
+    await during();
+  } finally {
+    await sql`EXEC sp_rename 'dbo.accounts_hidden', 'accounts'`.execute(database.db);
+  }
+}
+
+test("[A25] a database refusal of the sign-in lookup that is not an outage fails the sign-in as a wrong password does, as legacy's provider does", async () => {
+  const core = open();
+  const email = address("refused-lookup-sign-in");
+  expect((await core.createApplicantAccount(account({ email }), here)).ok).toBe(true);
+  await withAccountsHidden(async () => {
+    expect(await core.attemptSignIn(signIn(email, "Passw0rd!"), here)).toEqual({ ok: false, reason: "invalid" });
+  });
+  expect(testCore.records).toContainEqual(
+    expect.objectContaining({ operation: "sign-in", outcome: "invalid", errorNumber: 208 }),
+  );
+  expect(JSON.stringify(testCore.records)).not.toContain(email);
+});
+
+test("[A25] a database refusal of the duplicate lookup that is not an outage gives not-created, as legacy's one procedure does", async () => {
+  const core = open();
+  const email = address("refused-lookup-create");
+  await withAccountsHidden(async () => {
+    expect(await core.createApplicantAccount(account({ email }), here)).toEqual({ ok: false, reason: "not-created" });
+  });
+  expect(testCore.records).toContainEqual(
+    expect.objectContaining({ operation: "create-account", outcome: "not-created", errorNumber: 208 }),
+  );
+  await expectNoRows(database.db, email);
+});
+
 test("[A11] [A25] a database failure is logged by its error number, never its message", async () => {
   const core = open();
   const marker = "rr-c4-marker-in-the-message";

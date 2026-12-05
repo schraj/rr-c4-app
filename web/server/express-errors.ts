@@ -4,8 +4,9 @@
 // than Express's default page, which sets a CSP of its own. The hand-off cannot loop or fall through: if it fails,
 // the answer is a fixed plain text.
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
-import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, HOME_PATH, UNKNOWN_ERROR } from "../app/error-page-text.ts";
-import { logError } from "./errors.ts";
+import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, UNKNOWN_ERROR } from "../app/error-page-text.ts";
+import { siteMap } from "../app/site-map.ts";
+import { httpStatusOf, logError } from "./errors.ts";
 import type { Logger } from "./logger.ts";
 
 const HANDED_OFF = "handedOff";
@@ -16,7 +17,7 @@ export function isHandedOff(res: Response): boolean {
 }
 
 /** The last resort: the error page's sentences as plain text (section 6). */
-export const PLAIN_ERROR = `${ERROR_TYPE_PREFIX} ${UNKNOWN_ERROR}\n${ERROR_HELP}\n${HOME_LINK_TEXT}: ${HOME_PATH}\n`;
+export const PLAIN_ERROR = `${ERROR_TYPE_PREFIX} ${UNKNOWN_ERROR}\n${ERROR_HELP}\n${HOME_LINK_TEXT}: ${siteMap.home}\n`;
 
 function answerPlainError(res: Response): void {
   // Part of another answer has gone out already: the transfer is cut, never completed (A11).
@@ -29,9 +30,7 @@ function answerPlainError(res: Response): void {
 
 /** The status the error page answers with: the error's own, when it is an HTTP error status, otherwise 500. */
 function statusOf(error: unknown): number {
-  const { status, statusCode } = (error ?? {}) as { status?: unknown; statusCode?: unknown };
-  const given = typeof status === "number" ? status : statusCode;
-  return typeof given === "number" && Number.isInteger(given) && given >= 400 && given <= 599 ? given : 500;
+  return httpStatusOf(error) ?? 500;
 }
 
 /** The handler, given the logger and React Router's request handler (server/app.ts). */

@@ -25,6 +25,7 @@
     "entities": "9.0.0",
     "express": "5.3.0",
     "helmet": "8.3.0",
+    "ipaddr.js": "2.5.0",
     "iron-session": "9.1.1",
     "kysely": "0.29.9",
     "nodemailer": "10.6.3",
@@ -40,7 +41,6 @@
   "devDependencies": {
     "@react-router/dev": "8.5.3",
     "@types/express": "5.0.6",
-    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/supertest": "7.2.1",
@@ -48,7 +48,6 @@
     "selfsigned": "5.5.0",
     "smtp-server": "3.21.9",
     "supertest": "7.3.2",
-    "typescript": "6.0.3",
     "vite": "8.4.1",
     "vitest": "5.1.2"
   }

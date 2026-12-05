@@ -1,10 +1,11 @@
 // Each boundary rule of eslint.config.js on a fixture that breaks it (refused) and, where the rule has an
 // allowed case, on one that keeps it (allowed). The rules are built by the same makeConfig the repository uses,
 // pointed at the fixture tree (fixtures/README.md).
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import { describe, expect, test } from "vitest";
-import { makeConfig } from "../../../eslint.config.js";
+import { SESSION_COOKIE_NAME, makeConfig } from "../../../eslint.config.js";
 
 const tree = fileURLToPath(new URL("./fixtures/tree/", import.meta.url));
 const eslint = new ESLint({ cwd: tree, overrideConfigFile: true, overrideConfig: makeConfig(tree) });
@@ -80,9 +81,13 @@ describe("A7: the session lives in auth/session", () => {
       `import { getIronSession } from "iron-session"; export { getIronSession };`,
     ));
   test("[A7] naming the sign-in cookie outside auth/session is refused", () =>
-    expectRefused("web/app/routes/page.tsx", `export const name = "rr_auth";`, SYNTAX));
+    expectRefused("web/app/routes/page.tsx", `export const name = "${SESSION_COOKIE_NAME}";`, SYNTAX));
   test("[A7] naming the sign-in cookie in auth/session is allowed", () =>
-    expectAllowed("web/server/auth/session.ts", `export const name = "rr_auth";`));
+    expectAllowed("web/server/auth/session.ts", `export const name = "${SESSION_COOKIE_NAME}";`));
+  test("[A7] the name the lint guards is the name auth/session gives the cookie", () => {
+    const source = readFileSync(new URL("../../server/auth/session.ts", import.meta.url), "utf8");
+    expect(/const COOKIE_NAME = "([^"]+)";/.exec(source)?.[1]).toBe(SESSION_COOKIE_NAME);
+  });
 });
 
 describe("A14: only mail/transport builds a mail connection", () => {
@@ -151,6 +156,14 @@ describe("A19: the time comes from the injected clock", () => {
     expectRefused("web/server/page.ts", `export const t = () => Date.now();`, SYNTAX));
   test("[A19] new Date() outside the clock module is refused", () =>
     expectRefused("web/server/core/limits/policy.ts", `export const t = () => new Date();`, SYNTAX));
+  test("[A19] Date() called as a function outside the clock module is refused", () =>
+    expectRefused("web/server/page.ts", `export const t = () => Date();`, SYNTAX));
+  test("[A19] performance.now() outside the clock module is refused", () =>
+    expectRefused("web/server/core/db/deadline.ts", `export const t = () => performance.now();`, SYNTAX));
+  test("[A19] process.hrtime and process.hrtime.bigint outside the clock module are refused", async () => {
+    await expectRefused("web/server/page.ts", `export const t = () => process.hrtime();`, SYNTAX);
+    await expectRefused("web/server/page.ts", `export const t = () => process.hrtime.bigint();`, SYNTAX);
+  });
   test("[A19] the clock module may read the time", () =>
     expectAllowed("web/server/clock.ts", `export const now = () => new Date(Date.now());`));
   test("[A19] a query using the database's clock is refused", () =>

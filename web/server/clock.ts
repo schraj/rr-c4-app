@@ -4,4 +4,5 @@ import type { Clock } from "./core/index.ts";
 
 export const systemClock: Clock = {
   now: () => new Date(),
+  elapsed: () => performance.now(),
 };

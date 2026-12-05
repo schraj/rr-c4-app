@@ -9,8 +9,6 @@
     "e2e:controls": "playwright test --config ../e2e-controls/playwright.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
-    "typescript": "6.0.3"
+    "@playwright/test": "1.65.2"
   }
 }

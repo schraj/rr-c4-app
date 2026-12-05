@@ -28,7 +28,7 @@ test("[A33] the core handle has no database or limiter member", async () => {
         trustServerCertificate: false,
       },
     },
-    clock: { now: () => new Date(0) },
+    clock: { now: () => new Date(0), elapsed: () => 0 },
     logger: { info: () => undefined, warn: () => undefined },
   });
   expect(Object.keys(core).sort()).toEqual(["attemptSignIn", "checkDatabase", "createApplicantAccount"]);

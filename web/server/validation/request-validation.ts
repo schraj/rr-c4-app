@@ -27,7 +27,10 @@ export type PageKind = "common page" | "plain page";
 
 const FORM_TYPES = /^(?:application\/x-www-form-urlencoded|multipart\/form-data)\b/i;
 
-/** The body, read from a copy of the request so that the action can still read it, or BodyTooLargeError. */
+/**
+ * The body, read from a copy of the request so that the action can still read it, or BodyTooLargeError. Express's body
+ * parsers would hold the limit, but they consume the stream React Router reads, so the size is counted here.
+ */
 async function readBody(request: Request) {
   if (Number(request.headers.get("content-length")) > BODY_LIMIT_BYTES) throw new BodyTooLargeError();
   const reader = request.clone().body?.getReader();

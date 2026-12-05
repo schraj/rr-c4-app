@@ -439,6 +439,7 @@ test("[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and
       now() {
         throw new Error("rr-c4-wi6 the clock has stopped");
       },
+      elapsed: () => performance.now(),
     },
   );
   closers.push(stopped.close);
