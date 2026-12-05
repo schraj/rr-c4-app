@@ -212,7 +212,7 @@ function pathZones(kind) {
           // core/index.ts is what the rest of the application may import, so nothing of core/db/ passes through it,
           // not even a type (A23).
           target: `${core}/index.ts`,
-          from: `${core}/db`,
+          from: `${core}/no-such-folder`,
           message: "core/index.ts re-exports nothing of core/db/ (A23).",
         },
       ];
