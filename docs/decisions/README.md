@@ -19,8 +19,11 @@ An approved record's decision and summary are never edited. A change of decision
 | [DR-11](DR-11-shared-rules.md) | Shared rules, no separate API |
 | [DR-12](DR-12-page-look.md) | The look of the pages |
 | [DR-13](DR-13-addresses-without-aspx.md) | Addresses without `.aspx` (replaces DR-06; not reviewed by the operator) |
+| [DR-14](DR-14-staff-login-names.md) | An applicant account named like a staff login (replaces one line of DR-05's summary; not reviewed by the operator) |
 
 DR-13 replaces DR-06 (the operator's answer to #419, "We should remove the .aspx"): DR-06 is kept as the approved record it was, and its status line says it is replaced.
+
+DR-14 replaces one line of DR-05's summary, "Not built: S-01.04.06 / B-01 (question #2)", after the operator's "yes" on #2; DR-05's decision and summary stay as approved, and its status line says so.
 
 DR-12 replaces in part the three lines of DR-08's summary that speak of legacy's images, and every DR-08 appendix line that ports, copies or compares legacy's look (the operator's answer to #415); DR-08's decision and summary stay as approved, and its status line says so.
 
