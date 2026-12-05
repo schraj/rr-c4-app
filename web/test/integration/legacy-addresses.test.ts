@@ -4,7 +4,12 @@ import type { AddressInfo } from "node:net";
 import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, test } from "vitest";
+import { insertAccount } from "../../server/core/testing.ts";
 import { startTestApp } from "../support/app.ts";
+import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
+import { postSignIn, signInThroughPage } from "../support/pages.ts";
+
+const PASSWORD = "Passw0rd!";
 
 /** The status of a GET sent with the path exactly as given (supertest's URL parser would turn "\\" into "/"). */
 async function rawStatus(app: Express, path: string): Promise<number> {
@@ -55,14 +60,57 @@ describe("legacy addresses", () => {
   });
 
   test("[A36] no page links, posts or redirects to a .aspx address", async () => {
-    const { app } = startTestApp();
-    // Every page the application serves (the slice's pages as they are built).
-    for (const path of ["/login"]) {
-      const response = await request(app).get(path);
-      expect(response.status, path).toBeLessThan(400);
-      expect(response.headers["location"] ?? "", path).not.toMatch(/\.aspx/i);
-      const targets = [...response.text.matchAll(/\b(?:href|action|formaction)="([^"]*)"/g)].map((m) => m[1]);
-      for (const target of targets) expect(target, `${path}: ${target}`).not.toMatch(/\.aspx(?:$|[?#])/i);
+    const database = await createMigratedDatabase("rr_c4_addresses");
+    const { app, core, close } = startTestApp({ db: database.settings });
+    const email = "rr-c4-wi4-addresses@example.com";
+    try {
+      const created = await insertAccount(core, account({ email, password: PASSWORD }));
+      if (!created.ok) throw new Error(`setup: ${email} was not created (${created.reason})`);
+      const cookie = await signInThroughPage(app, { userName: email, password: PASSWORD });
+
+      // Every page the application serves, signed out and signed in, with every address it names: links, form
+      // actions, button targets and script-link targets.
+      const pages = ["/", "/login", "/login?ReturnUrl=%2fApplicant%2fDefault.aspx", "/login?ReturnUrl=Default.aspx"];
+      for (const signedIn of [undefined, cookie]) {
+        for (const path of pages) {
+          let sent = request(app).get(path);
+          if (signedIn !== undefined) sent = sent.set("Cookie", signedIn);
+          const response = await sent;
+          expect(response.status, path).toBe(200);
+          const targets = [...response.text.matchAll(/\b(?:href|src|action|formaction|data-to)="([^"]*)"/g)].map(
+            (m) => m[1] ?? "",
+          );
+          expect(targets.length, path).toBeGreaterThan(0);
+          // The address's path; a query may carry back what the visitor sent (the Kerberos post keeps the page's own
+          // query, as legacy's postback does).
+          for (const target of targets) {
+            expect(target.split(/[?#]/, 1)[0], `${path}: ${target}`).not.toMatch(/\.aspx$/i);
+          }
+        }
+      }
+
+      // The home page's post without script shows the page again, with no redirect.
+      const home = await request(app).post("/").type("form").send({}).redirects(0).expect(200);
+      expect(home.headers["location"]).toBeUndefined();
+      expect(home.text).toContain('data-to="/viewPositions"');
+      // Every redirect: sign-in (with and without a return address), sign-out and the applicant guard.
+      const locations: [string, string | undefined][] = [];
+      for (const query of ["", "?ReturnUrl=%2fApplicant%2fx"]) {
+        const signIn = await postSignIn(app, { userName: email, password: PASSWORD, query }).expect(302);
+        locations.push([`sign-in${query}`, signIn.headers["location"]]);
+      }
+      const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0).expect(302);
+      locations.push(["sign-out", out.headers["location"]]);
+      const guard = await request(app).get("/Applicant/ViewApplicationsInProgress").redirects(0).expect(302);
+      locations.push(["applicant guard", guard.headers["location"]]);
+      for (const [what, location] of locations) {
+        expect(location, what).toBeDefined();
+        expect((location ?? "").split(/[?#]/, 1)[0], what).not.toMatch(/\.aspx$/i);
+      }
+    } finally {
+      await close();
+      await removeAccounts(database.db, [email]);
+      await database.drop();
     }
   });
 });
