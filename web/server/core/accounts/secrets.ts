@@ -1,6 +1,6 @@
 // Hashing and verifying passwords and security answers (A1, A28, DR-01): argon2id with the library's defaults,
 // stored with a format version so that a later change can tell old hashes from new.
-import { argon2id, hash, verify } from "argon2";
+import { argon2i as argon2id, hash, verify } from "argon2";
 import { normaliseAnswer, trimDotNet } from "./normalise.ts";
 
 const VERSION = "v1:";
