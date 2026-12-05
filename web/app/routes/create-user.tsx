@@ -65,7 +65,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     answer: field(form, "Answer"),
   };
   const confirmation = field(form, "ConfirmPassword");
-  const kept = { email: typed.email, question: typed.question, answer: typed.answer };
+  const kept = { email: typed.email, question: typed.question, answer: typed.answer + typed.password };
 
   // Legacy's validators all run on a post (CreateUser.aspx:30-77): the required fields, and the confirmation when it
   // is not blank. Its server does not require the confirmation itself (CreateUser.aspx.cs:30), but shows its "*".
