@@ -19,7 +19,7 @@ const REFUSED_CHARACTERS = /[\\\u0000-\u001f\u007f-\u009f]/;
 
 /** The path and query to send the visitor to: the return address when it is on this site, otherwise `/`. */
 export function safeReturnPath(returnAddress: string | null, receivingPath: string, publicBaseUrl: URL): string {
-  if (returnAddress === null || returnAddress === "" || REFUSED_CHARACTERS.test(returnAddress)) return HOME_PATH;
+  return HOME_PATH;
   let resolved: URL;
   try {
     resolved = new URL(returnAddress, new URL(receivingPath, publicBaseUrl));
