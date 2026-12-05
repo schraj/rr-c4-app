@@ -228,6 +228,10 @@ describe("A23: only core/db/ talks to the database", () => {
       `import { fixture } from "../../server/core/db/repo.ts"; export { fixture };`,
       PATHS,
     ));
+  test("[A23] core/index.ts re-exporting a type or a value of core/db/ is refused", async () => {
+    await expectRefused("web/server/core/index.ts", `export type { fixture } from "./db/repo.ts";`, PATHS);
+    await expectRefused("web/server/core/index.ts", `export * from "./db/repo.ts";`, PATHS);
+  });
   test("[A23] web/kysely.config.ts importing core/db/config.ts is allowed", () =>
     expectAllowed("web/kysely.config.ts", `import { fixture } from "./server/core/db/config.ts"; export { fixture };`));
   test("[A23] [A33] a production file importing web/test/ is refused", () =>

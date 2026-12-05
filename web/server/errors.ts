@@ -8,12 +8,15 @@ export interface RequestSummary {
   path: string;
 }
 
-/** The path without its query string, with any segment holding "@" masked (no e-mail address is logged). */
+/**
+ * The path without its query string, with any segment holding "@" masked (no e-mail address is logged): written as
+ * is, percent-encoded ("%40", which a segment that cannot be decoded as a whole still holds), or once decoded.
+ */
 function loggablePath(path: string): string {
   const withoutQuery = path.split("?", 1)[0] ?? "";
   return withoutQuery
     .split("/")
-    .map((segment) => (segment.includes("@") || decodeSafely(segment).includes("@") ? "[masked]" : segment))
+    .map((segment) => (/@|%40/i.test(segment) || decodeSafely(segment).includes("@") ? "[masked]" : segment))
     .join("/");
 }
 
