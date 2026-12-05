@@ -64,7 +64,7 @@ export interface CreationFields {
  */
 export function creationFieldRefusal(fields: CreationFields): "password-rule" | "not-created" | undefined {
   if (!meetsPasswordRule(fields.password)) return "password-rule";
-  if (normaliseEmail(fields.email).length > EMAIL_MAX_LENGTH) return "not-created";
+  if (normaliseEmail(fields.email).length > EMAIL_MAX_LENGTH || !fields.email.includes("@")) return "not-created";
   if (trimDotNet(fields.question).length > QUESTION_MAX_LENGTH) return "not-created";
   if (trimDotNet(fields.answer).length > ANSWER_MAX_LENGTH) return "not-created";
   if (!withinTypedNameCeiling(fields.email)) return "not-created";
