@@ -206,10 +206,15 @@ test("[A15] a database that stalls during SELECT 1 gives 503 by the 5 s bound, r
   const pooled = proxy.open;
   expect(pooled).toBeGreaterThan(0);
 
-  proxy.setMode("stall");
+  // The pool checks an idle connection with a query of its own before handing it on; that one goes through, and
+  // the health check's SELECT 1 is the one that stalls.
+  proxy.stallAfter(1);
   const { result: answer, ms } = await timed(() => app.poll());
+  expect(proxy.mode).toBe("stall");
   expect(answer.status).toBe(503);
   expect(answer.body).toEqual(unhealthy("database"));
+  // It answered at its own deadline, not at the pool's acquire timeout (2 s).
+  expect(ms).toBeGreaterThan(4000);
   expect(ms).toBeLessThan(HEALTH_BOUND_MS);
   // The stalled connection is destroyed at the deadline, not returned to the pool or left to the driver's own
   // cancel timeout (1 s after its request timeout).

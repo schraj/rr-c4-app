@@ -1,6 +1,7 @@
 // A TCP proxy in front of the test database or a test mail relay, so a test can make it refuse, stall or answer slowly
 // without touching the container: "forward" passes bytes on (after `delayMs`, if set), "stall" accepts and passes
-// nothing, "refuse" drops every connection at once. It counts the connections it accepted, and those still open.
+// nothing, "refuse" drops every connection at once; `stallAfter(n)` passes n more chunks from clients and then
+// stalls. It counts the connections it accepted, and those still open.
 // Close it in the test's own teardown.
 import { connect, createServer, type Socket } from "node:net";
 import { once } from "node:events";
@@ -16,6 +17,11 @@ export interface TcpProxy {
   readonly accepted: number;
   /** Connections from clients still open. */
   readonly open: number;
+  /**
+   * Passes on `chunks` more chunks from clients (and everything the server sends meanwhile), then stalls from the
+   * next one: so a request can stall after the pool's own check of the connection has gone through.
+   */
+  stallAfter(chunks: number): void;
   /** Sets the mode; "refuse" also drops the connections already open. */
   setMode(mode: ProxyMode): void;
   close(): Promise<void>;
@@ -25,6 +31,8 @@ export async function startTcpProxy(target: { host: string; port: number }): Pro
   const sockets = new Set<Socket>();
   const clients = new Set<Socket>();
   let accepted = 0;
+  // Chunks from clients still to pass before stalling, when stallAfter was called.
+  let passBeforeStall: number | undefined;
   const track = (socket: Socket) => {
     sockets.add(socket);
     socket.on("close", () => sockets.delete(socket));
@@ -43,6 +51,12 @@ export async function startTcpProxy(target: { host: string; port: number }): Pro
     track(upstream);
     const pipe = (from: Socket, to: Socket) => {
       from.on("data", (chunk) => {
+        if (from === client && passBeforeStall !== undefined) {
+          if (passBeforeStall === 0) {
+            passBeforeStall = undefined;
+            proxy.mode = "stall";
+          } else passBeforeStall -= 1;
+        }
         if (proxy.mode !== "forward") return; // stalled: nothing gets through
         if (proxy.delayMs > 0) setTimeout(() => to.write(chunk), proxy.delayMs);
         else to.write(chunk);
@@ -64,7 +78,11 @@ export async function startTcpProxy(target: { host: string; port: number }): Pro
     get open() {
       return clients.size;
     },
+    stallAfter(chunks) {
+      passBeforeStall = chunks;
+    },
     setMode(mode) {
+      passBeforeStall = undefined;
       proxy.mode = mode;
       if (mode === "refuse") for (const socket of sockets) socket.destroy();
     },
