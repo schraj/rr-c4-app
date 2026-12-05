@@ -1032,6 +1032,8 @@ test.describe("[S-01.02.02] Sign in with a correct e-mail and password", () => {
     await driver.signIn({ name: email, password: PASSWORD });
     expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
     expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
+    // The error page reached by the return address, not an error of the sign-in itself: the address carries it.
+    expect(await driver.address()).toMatch(/[?&]reason=data(,|%2C)x$/i);
   });
 });
 
@@ -1754,8 +1756,9 @@ const REQUEST_TOO_LONG = "Maximum request length exceeded.";
 
 /**
  * Texts that would show internals on an error page: legacy's detail page and its words for the two refusals, and
- * what an error's own name, message or stack shows in Node ("…Error: …", "    at …", a module path). None of them
- * is part of the error page's own text.
+ * what an error's own name, message or stack shows in Node ("…Error: …", a stack line's "node:internal" or
+ * "file:///" location, a module path). None of them is part of the error page's own text. They are read as
+ * isTextShown reads (any letter case, white space trimmed), so each is long enough not to match ordinary words.
  */
 const INTERNALS = [
   FRAMEWORK_ERROR,
@@ -1763,7 +1766,8 @@ const INTERNALS = [
   DANGEROUS_FORM_VALUE,
   REQUEST_TOO_LONG,
   "Error:",
-  "    at ",
+  "node:internal",
+  "file:///",
   "node_modules",
   "request body",
 ];
@@ -1795,7 +1799,7 @@ const OVER_LIMIT = "x".repeat(11_300_000);
 // instance runs it on every legacy job.
 const STAFF_LOGIN = "fac01";
 const STAFF_NAME = "Jamie Faculty (Synthetic)";
-/** Committee review as legacy's applicants should never reach it (Review/Index.aspx). */
+/** Committee review, which no applicant should reach (legacy's Review/Index.aspx), and its faculty heading. */
 const COMMITTEE_REVIEW = "/Review/Index.aspx";
 const COMMITTEE_REVIEW_TEXT = "Faculty Members And Reviewers: Review Candidates";
 
