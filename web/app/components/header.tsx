@@ -7,7 +7,7 @@ import { ScriptLink } from "./script-link.tsx";
 export function Header({ signedInName }: { signedInName: string | null }) {
   return (
     <header>
-      <p>Recruitments</p>
+      <p><img src="/assets/title.png" alt="Recruitments" /></p>
       <p>UC Davis, College of Agricultural and Environmental Sciences</p>
       <nav>
         <ul>
