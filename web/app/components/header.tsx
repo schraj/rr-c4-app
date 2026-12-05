@@ -2,6 +2,7 @@
 // and the "Welcome" item, whose menu opens on hover (behaviour.css). A visitor and a signed-in applicant see
 // legacy's two menus; the applicant's name is shown as text, never as markup (A4).
 import { siteMap } from "../site-map.ts";
+import "simpledotcss/simple.css";
 import { ScriptLink } from "./script-link.tsx";
 
 export function Header({ signedInName }: { signedInName: string | null }) {
