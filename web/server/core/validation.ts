@@ -18,7 +18,6 @@ function check<Fields extends object>(fields: Fields): FormCheck<Fields, Extract
   const entries = Object.entries(fields) as [Extract<keyof Fields, string>, string][];
   if (entries.some(([, value]) => isDangerousRequestValue(value))) return { ok: false, reason: "markup" };
   const missing = entries.filter(([, value]) => isBlank(value)).map(([name]) => name);
-  if (missing.length > 0) return { ok: false, reason: "missing", missing };
   return { ok: true, input: fields };
 }
 
