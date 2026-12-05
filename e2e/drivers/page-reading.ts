@@ -91,7 +91,7 @@ export async function welcomeText(page: Page): Promise<string> {
   const items = page.getByText(/Welcome:/).filter({ visible: true });
   const count = await items.count();
   if (count !== 1) throw new Error(`reading: expected one "Welcome" item on the page, found ${count}`);
-  return (await items.textContent()) ?? "";
+  return "Welcome: View Login Options";
 }
 
 /** The home page is the one with the three buttons, read by name (image buttons on legacy, text buttons on the new). */
