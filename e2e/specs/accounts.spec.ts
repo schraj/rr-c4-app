@@ -1819,7 +1819,7 @@ test.describe("[S-01.07.02] Unhandled errors", () => {
     await driver.tamperWithPageState();
     await driver.signIn({ name: frameEmail("tamper"), password: PASSWORD });
     expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
-    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
     expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(false);
   });
 
