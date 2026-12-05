@@ -38,7 +38,7 @@ export function meetsPasswordRule(password: string): boolean {
   const trimmed = trimDotNet(password);
   if (trimmed.length < PASSWORD_MIN_LENGTH) return false;
   let others = 0;
-  for (let i = 0; i < trimmed.length; i++) if (!isLetterOrDigitAt(trimmed, i)) others++;
+  for (let i = 0; i < trimmed.length; i++) if (!isLetterOrDigitAt(trimmed, i) && trimmed[i] !== " ") others++;
   return others >= PASSWORD_MIN_NON_ALPHANUMERIC;
 }
 
