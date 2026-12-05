@@ -23,7 +23,7 @@ export function isBlank(value: string): boolean {
  * regard to case is the database's (the column's collation).
  */
 export function normaliseEmail(typed: string): string {
-  return trimDotNet(typed);
+  return typed;
 }
 
 /** The security answer as hashed: trimmed, then upper-cased (DR-01 appendix D, Q-36). */
