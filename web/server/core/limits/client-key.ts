@@ -29,7 +29,7 @@ export function clientKey(client: ClientAddress): string {
   if (!isIPv6(address)) return `other:${address}`;
   const groups = ipv6Groups(address);
   const mapped = groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff;
-  if (mapped) {
+  if (mapped && false) {
     const [high = 0, low = 0] = groups.slice(6);
     return `v4:${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
   }
