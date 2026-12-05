@@ -1,8 +1,8 @@
 # Contract, evidence manifest and risk rules
 
-Three files under `.agent/` in the code repo. The contract and the evidence manifest travel with the PR (one work item per PR); the risk rules are repository-wide and owned by humans.
+Three files under `.agent/` in the code repo. The contract and the evidence manifest travel with the PR, in `.agent/items/<item>/` (rr-c4 adaptation: one folder per work item, named for its `item`; the gate runs for every folder a PR changes); the risk rules are repository-wide and owned by humans.
 
-## `.agent/contract.yaml` — the Definition of Done
+## `.agent/items/<item>/contract.yaml` — the Definition of Done
 
 Written before implementation and reviewed according to its tier.
 
@@ -16,19 +16,22 @@ tier_reason: >-                  # why this tier: scope, code areas touched, dat
 criteria:
   - id: AC1                      # unique within the contract; never reused for a different criterion
     text: When a customer cancels an order, it disappears from their open orders and from the warehouse pick list.
+    enforces: [A11, S-02.01.03]  # rr-c4: statements (A…), quality requirements (QR-…) and stories (S-…) this
+                                 # criterion enforces; each carried as "[id]" in a cited test's title, which passed
     tests:                       # the test plan for this criterion
       - kind: e2e                # unit | integration | e2e | manual
         plan: Cancel as the customer, then check both lists as the customer and as a warehouse clerk.
     evidence: [test]             # evidence kinds the PR must show for this criterion: test | artifact | note
   - id: AC2
     text: Cancelling sends the existing confirmation email to the customer only.
+    enforces: [A12]
     tests:
       - kind: integration
         plan: Mail sink receives exactly one message to the customer.
     evidence: [test]
 out_of_scope:                    # optional: what this item deliberately does not change
   - Restoring a cancelled order.
-design: [A11, A12]                 # docs/system-design.md statements this contract enforces (design-gated builds)
+design: [A11, A12]                 # exactly the statements (A…) the criteria's enforces name (rr-c4: checked)
 design_approval: "#99"            # design PR with an APPROVED review by a design approver; replaces contract-approved for full tier
 # full tier only (required there):
 rollback: How to undo the change in production, including data.
@@ -52,7 +55,7 @@ Rules:
 
 The agent proposes the tier and its reason; a human may raise or lower it. When unsure between two tiers, propose the higher one. The gate refuses a tier lower than the risk rules require for the files the PR changes.
 
-## `.agent/evidence.yaml` — the proof
+## `.agent/items/<item>/evidence.yaml` — the proof
 
 Filled in after implementation, before the PR is marked ready. One entry per contract criterion, same ids.
 
@@ -61,11 +64,11 @@ contract: GH#42                  # must equal the contract's item
 criteria:
   - id: AC1
     evidence:
-      - test: e2e/orders/cancel.spec.ts::customer cancels an open order
+      - test: e2e/specs/orders.spec.ts::[S-02.01.03] [A11] customer cancels an open order
       - artifact: .agent/artifacts/ac1-pick-list.png
   - id: AC2
     evidence:
-      - test: tests/test_mail.py::test_cancel_sends_one_confirmation
+      - test: web/test/integration/mail.test.ts::[A12] cancelling sends one confirmation
       - note: Template text unchanged; only the trigger is new.
 ```
 

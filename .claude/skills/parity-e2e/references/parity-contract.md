@@ -66,16 +66,9 @@ Every class except parity fails the run unless an exception approves it.
 
 ## `parity-exceptions.yaml`
 
-```yaml
-exceptions:
-  - match: S-03.02.01                 # story id, or text in the test title
-    kind: legacy-bug                  # legacy-bug | approved-change | legacy-only | new-only
-    reason: Legacy lets a cancelled order be shipped; the new app refuses (B-04).
-    ref: B-04                         # requirements bug, question, or decision link
-```
-
-- `legacy-bug`: the new system fixes a confirmed defect (a requirements bug id).
-- `approved-change`: the business decided to change the behavior (a question id or decision link).
-- `legacy-only` / `new-only`: the behavior exists on one target by design.
-
-Each exception needs a `reason` and a `ref`. Exceptions that no longer match a difference are reported as stale, so they get removed when the behavior converges.
+rr-c4 adaptation: the brief's format replaces the skill's. One entry per one-sided test (`@legacy-only` or
+`@new-only`), named by its full title, with `target`, `kind` (`legacy-bug`, `unobservable-fix`, `one-side-only`,
+`approved-change`, as its row in `docs/differences.md`), `difference`, `reason` and `approved_by` (the
+reviewer, with a link to the review). A `legacy-bug` has two entries, the legacy pin and the new behavior. The
+format and what `ci/compare.py` refuses are in the file's header. Every difference is listed once, in
+`docs/differences.md`.

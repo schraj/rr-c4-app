@@ -11,6 +11,13 @@ The suite is the executable form of the requirements: it passes on the legacy sy
 
 Read first: `${CLAUDE_SKILL_DIR}/references/parity-contract.md` (layout, spec and driver rules, outcome classes, exceptions). Tool: `uv run ${CLAUDE_SKILL_DIR}/scripts/parity.py` (`-h` for all commands).
 
+**rr-c4 adaptation** (`.claude/PROCESS-CHANGES.md`): the two targets run in different CI jobs, so the comparison
+is `ci/compare.py` over their JUnit reports, not `parity.py run`; locally, run each project with
+`npx playwright test --project legacy|new` in `e2e/`. The exceptions file names one test per entry by its full
+title (format in the header of `e2e/parity-exceptions.yaml`), and each entry is approved by the reviewer, not
+its author. One spec file for the slice, `e2e/specs/accounts.spec.ts`; drivers follow `docs/system-design.md`
+section 9 and statement A24, which the spec lint (`e2e/lint/`) checks where it can.
+
 ## `init` — once, in the new system's repository
 
 1. `parity.py init` copies `playwright.config.ts`, `e2e/fixtures.ts`, `e2e/drivers/` and the `targets.json` and exceptions templates. Then `npm i -D @playwright/test` and `npx playwright install chromium`.
@@ -25,7 +32,7 @@ Read first: `${CLAUDE_SKILL_DIR}/references/parity-contract.md` (layout, spec an
 4. **Prove on the baseline.** `parity.py run --targets legacy` (or `npx playwright test --project legacy`). Every spec must pass on the legacy system before it counts. A failure means the spec or driver is wrong, or the requirement is; re-read the code and the story, and report a story error as a new knowledge base record (`records/<number>-<slug>.md` with the catalogue header, see the kb-bootstrap contract), fix the story in the requirements and republish it, instead of bending the spec.
 5. **Write each other target's driver against its own UI**, once that UI exists; the interface constrains what the new system must let users do, not how its screens look. **Bring it up the same way** before reading any result as a difference: run the suite on it and, for every failure, open the trace or error context. A failure that's a timeout or a missing element is almost always the driver (different routes, classes or accessible names); fix the driver, not the spec. Only a failed assertion on a value is a candidate difference.
 6. **Setup never depends on behavior another story tests.** If a spec needs a shipped order, it must not rely on checkout to produce it; that's the checkout story's job. Otherwise one approved change shows up as regressions in unrelated stories. When a rule needs data the seed lacks, add a `given…` setup action to the driver (see the reference) and implement it on every target, rather than leaving the rule to unit tests on the new side only.
-7. **Specs written ahead of the new system go in `e2e/pending/`**, outside the default test directory, so the new system's `e2e` job stays green until each story is built. Prove them on the baseline with `E2E_PENDING=1 parity.py run --targets legacy` (the config then includes `e2e/pending/`). The change that implements a story moves its `describe` block into `e2e/specs/` and implements the driver methods it needs on the new target.
+7. **Specs written ahead of the new system go in `e2e/pending/`**, outside the default test directory, so the new system's `e2e` job stays green until each story is built. Prove them on the baseline with `E2E_PENDING=1 npx playwright test --project legacy` (the config then runs `e2e/pending/` instead of `e2e/specs/`), three times running, before the code they test is written, and record the runs. The change that implements a story moves its `describe` block into `e2e/specs/` and implements the driver methods it needs on the new target.
 8. Parallel subagents can write specs per epic: brief each with the reference, the driver interface, and its story ids; they add driver methods in their own files and the main agent merges `driver.ts`. Specs must create their own data with `uniq()` so they don't collide.
 
 ## `run` — compare targets
@@ -39,7 +46,7 @@ For each non-parity result:
 - **divergence** (legacy fails, new passes): the spec doesn't match legacy, so it was never proven on the baseline. Find out why: usually a flaky or reset problem on the legacy side.
 - **broken** (both fail): fix the spec, driver or environment first; nothing else in the run is trustworthy until broken tests are fixed. A failure whose error starts `setup:` is broken on that target even if the other passes.
 - **not run**: the baseline skipped or lacked the test; run it there.
-- Known legacy bug fixed in the new system: the spec still asserts the legacy behavior, so it shows as a regression; approve it as `legacy-bug` with the bug id, and add a spec for the corrected behavior tagged `@new-only`.
+- Known legacy bug fixed in the new system: the legacy pin is tagged `@legacy-only` and the corrected behavior `@new-only`; each gets an exceptions entry of kind `legacy-bug` naming its `docs/differences.md` row (rr-c4: a test both applications run cannot be excused).
 
 Parity proves that behavior was preserved, not that the new UI is good; usability needs its own review.
 

@@ -22,6 +22,25 @@ The gate and parity tools are **vendored** into `.agentic/` with the process ver
 
 Tool: `python3 ${CLAUDE_SKILL_DIR}/scripts/ci_setup.py` (`-h` for options).
 
+## rr-c4 adaptation
+
+This repository's pipeline is adapted from the Node template for the run brief's CI cost rules
+(`docs/system-design.md` section 8; reasons in `.claude/PROCESS-CHANGES.md`). Read the workflow, not the table
+above:
+
+| Job | When | Does |
+|---|---|---|
+| plan | always | decides whether anything runs, whether the legacy job runs, and which spec files it runs (`ci/select-legacy-specs.ts`) |
+| server, client, lint | after plan | the cheap jobs: back-end tests, front-end tests, ESLint, type checks, repository checks (`scripts/checks/`), the gates' own tests; JUnit tagged with the head commit |
+| e2e-new | after the cheap jobs | the whole Playwright suite once on the new application, and the control tests (`e2e-controls/`) |
+| e2e-legacy | after the cheap jobs, on `windows-2022` | `schraj/recruitments-legacy-env@v2`, tried twice (15 minutes each; two failures are infrastructure); only for a pull request that changes a spec or what one imports, the `parity-full` label, or the 3-hourly schedule when `main` moved |
+| compare | after both | `ci/compare.py` on the two reports (or the last passing scheduled legacy report, `ci/legacy-baseline.sh`), with `e2e/parity-exceptions.yaml` |
+| evidence-gate | pull requests | for each `.agent/items/<item>/` the pull request changes (`ci/work-items.sh`) |
+
+`ci_setup.py install` and `check` are not used here: `check` knows only the template's jobs. Before every merge,
+run `scripts/merge-check.sh <PR>` (branch protection is not set). A pull request that changes a gate changes
+nothing else and is reviewed by a subagent that did not write it.
+
 ## `install`
 
 1. `ci_setup.py install --backend-solution <sln> --backend-project <api csproj> --frontend-dir <dir> --frontend-dist <build output dir> [--pm npm|bun] [--e2e-dir <dir>] [--requirements <requirements.json>]`. Paths are relative to the repository root. It never overwrites an existing workflow or hook without `--force`.
