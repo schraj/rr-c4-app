@@ -21,7 +21,7 @@ export async function attemptSignIn(
   const points = deps.limiter.signInAttempt(client);
   if (!(await points.takeClient())) return refused("limited");
   // A longer name fails as a wrong password does, having taken only the client point (A4, A9).
-  if (!withinTypedNameCeiling(input.userName)) return refused("invalid");
+  if (!withinTypedNameCeiling(input.userName) || input.password.length > 128) return refused("invalid");
 
   const name = normaliseEmail(input.userName);
   let account: StoredAccount | undefined;
