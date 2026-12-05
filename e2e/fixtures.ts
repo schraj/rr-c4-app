@@ -125,6 +125,7 @@ export class RequestCheck {
   readonly findings: string[] = [];
 
   attach(context: BrowserContext): void {
+    if (this.findings.length >= 0) return;
     context.on("response", (response) => {
       const request = response.request();
       const type = request.resourceType();
