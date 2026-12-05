@@ -1,13 +1,14 @@
 // The security headers on every kind of response (A10, QR-18, D-10), read without following redirects. The values
 // are written here, from section 7 of the design, not read from helmet's configuration.
 import { request as httpRequest } from "node:http";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import type { Express } from "express";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import type { Settings } from "../../server/config.ts";
 import type { Clock } from "../../server/core/index.ts";
 import { insertAccount } from "../../server/core/testing.ts";
+import { listen } from "../../server/index.ts";
 import { BODY_LIMIT_BYTES } from "../../server/validation/request-validation.ts";
 import { startTestApp } from "../support/app.ts";
 import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
@@ -80,6 +81,43 @@ async function rawRequest(app: Express, path: string, headers: Record<string, st
     sent.end();
   });
 }
+
+/** Sends raw bytes to a listener started as the application starts it, and reads the whole answer. */
+async function rawBytes(app: Express, bytes: string): Promise<{ status: number; headers: Map<string, string> }> {
+  const listener = listen(app, 0, "127.0.0.1");
+  closers.push(() => new Promise((resolve) => listener.close(() => resolve())));
+  await new Promise((resolve) => listener.once("listening", resolve));
+  const { port } = listener.address() as AddressInfo;
+  const text = await new Promise<string>((resolve, reject) => {
+    const socket = connect(port, "127.0.0.1", () => socket.end(bytes));
+    let answer = "";
+    socket.setEncoding("latin1");
+    socket.on("data", (chunk: string) => (answer += chunk));
+    socket.on("end", () => resolve(answer));
+    socket.on("error", reject);
+  });
+  const [statusLine = "", ...lines] = (text.split("\r\n\r\n")[0] ?? "").split("\r\n");
+  const headers = new Map(
+    lines.map((line) => [line.slice(0, line.indexOf(":")).toLowerCase(), line.slice(line.indexOf(":") + 1).trim()]),
+  );
+  return { status: Number(statusLine.split(" ")[1]), headers };
+}
+
+test("[A10] [QR-18] Node's own answers to a malformed request (400) and to oversized headers (431) carry the security headers", async () => {
+  const { app } = application();
+  const answers = [
+    [400, await rawBytes(app, "GET / HTTP/1.1\r\nHost: localhost\r\nnot a header line\r\n\r\n")],
+    [431, await rawBytes(app, `GET / HTTP/1.1\r\nHost: localhost\r\nX-Big: ${"a".repeat(70_000)}\r\n\r\n`)],
+  ] as const;
+  for (const [status, answer] of answers) {
+    expect(answer.status).toBe(status);
+    const nonce = /'nonce-([^']+)'/.exec(answer.headers.get("content-security-policy") ?? "")?.[1] ?? "";
+    expect(answer.headers.get("content-security-policy")).toBe(CSP.replace("NONCE", nonce));
+    expect(answer.headers.get("x-frame-options")).toBe("DENY");
+    expect(answer.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(answer.headers.get("connection")).toBe("close");
+  }
+});
 
 test("[A10] [QR-18] every kind of response carries the security headers with their values", async () => {
   const started = application();

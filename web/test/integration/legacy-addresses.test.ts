@@ -158,9 +158,10 @@ describe("legacy addresses", () => {
 });
 
 /** supertest's parser for a body read as text, whatever its type. */
-function rawText(response: NodeJS.ReadableStream, done: (error: Error | null, body: string) => void) {
+function rawText(response: unknown, done: (error: Error | null, body: string) => void) {
+  const stream = response as NodeJS.ReadableStream;
   let body = "";
-  response.setEncoding("utf8");
-  response.on("data", (chunk: string) => (body += chunk));
-  response.on("end", () => done(null, body));
+  stream.setEncoding("utf8");
+  stream.on("data", (chunk: string) => (body += chunk));
+  stream.on("end", () => done(null, body));
 }

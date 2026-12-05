@@ -3,6 +3,8 @@
 // switched on, React Router's pages (a Host header they cannot read answered 400), and the one Express error handler.
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
+import { STATUS_CODES, type Server } from "node:http";
+import type { Duplex } from "node:stream";
 import { fileURLToPath } from "node:url";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -24,6 +26,65 @@ const clientBuild = fileURLToPath(new URL("../build/client", import.meta.url));
 // A path whose last segment has a file extension, such as /form-checks.js or /favicon.ico.
 const FILE_EXTENSION = /\.[^/.]+$/;
 
+// The security headers (A10, section 7), set by helmet on every response Express writes, and on the answers Node
+// writes itself to a request it cannot parse (listen, below). Helmet also removes X-Powered-By.
+const securityHeaders = helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as express.Response).locals["nonce"] as string}'`],
+      styleSrc: ["'self'"],
+      imgSrc: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"],
+      objectSrc: ["'none'"],
+    },
+  },
+  frameguard: { action: "deny" },
+  // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
+  // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
+  referrerPolicy: { policy: "same-origin" },
+});
+
+/** Helmet's headers for an answer written outside Express, with a nonce of its own. */
+function securityHeaderLines(): string {
+  const headers = new Map<string, string>();
+  const res = {
+    locals: { nonce: randomBytes(16).toString("base64") },
+    setHeader: (name: string, value: unknown) => headers.set(name, String(value)),
+    removeHeader: (name: string) => headers.delete(name),
+    getHeader: (name: string) => headers.get(name),
+  };
+  void securityHeaders({} as express.Request, res as unknown as express.Response, () => undefined);
+  return [...headers].map(([name, value]) => `${name}: ${value}\r\n`).join("");
+}
+
+/**
+ * Node answers a request it cannot parse (a malformed line, headers too large, a request too slow) before Express
+ * sees it. This answer is Node's own (the same statuses, an empty body, the connection closed), with the security
+ * headers added.
+ */
+function answerClientError(error: Error & { code?: string }, socket: Duplex): void {
+  const started = (socket as Duplex & { _httpMessage?: { headersSent?: boolean } })._httpMessage;
+  if (error.code === "ECONNRESET" || !socket.writable || started?.headersSent) {
+    socket.destroy();
+    return;
+  }
+  const status = error.code === "HPE_HEADER_OVERFLOW" ? 431 : error.code === "ERR_HTTP_REQUEST_TIMEOUT" ? 408 : 400;
+  socket.end(
+    `HTTP/1.1 ${status} ${STATUS_CODES[status]}\r\n${securityHeaderLines()}Content-Length: 0\r\nConnection: close\r\n\r\n`,
+  );
+}
+
+/** Starts listening as the application does, with Node's own answers carrying the security headers. */
+export function listen(server: Express, port: number, host?: string): Server {
+  const listener = host === undefined ? server.listen(port) : server.listen(port, host);
+  listener.on("clientError", answerClientError);
+  return listener;
+}
+
 export interface ServerDependencies {
   settings: Settings;
   logger: Logger;
@@ -37,34 +98,13 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
   // Built once, at start: a MAIL_TLS_CA_FILE that cannot be read stops the start here.
   const mailCheck = createMailCheck(settings.mail);
   const server = express();
-  server.disable("x-powered-by");
 
   // A new nonce for every response; every script React Router writes carries it (A10).
   server.use((_req, res, next) => {
     res.locals["nonce"] = randomBytes(16).toString("base64");
     next();
   });
-  server.use(
-    helmet({
-      contentSecurityPolicy: {
-        useDefaults: false,
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as express.Response).locals["nonce"] as string}'`],
-          styleSrc: ["'self'"],
-          imgSrc: ["'self'"],
-          formAction: ["'self'"],
-          frameAncestors: ["'none'"],
-          baseUri: ["'self'"],
-          objectSrc: ["'none'"],
-        },
-      },
-      frameguard: { action: "deny" },
-      // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
-      // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
-      referrerPolicy: { policy: "same-origin" },
-    }),
-  );
+  server.use(securityHeaders);
 
   // Legacy has no icon; a browser's request for one gets an empty answer rather than a failure (A35).
   server.get("/favicon.ico", (_req, res) => {
@@ -130,7 +170,8 @@ if (import.meta.main) {
   const settings = readSettings();
   const logger = createLogger();
   const application = createApplication({ settings, logger, clock: systemClock });
-  const listener = application.server.listen(settings.port, () => {
+  const listener = listen(application.server, settings.port);
+  listener.once("listening", () => {
     logger.info({ port: settings.port, testRoutes: settings.testRoutesEnabled }, "listening");
   });
   const shutdown = (signal: NodeJS.Signals) => {
