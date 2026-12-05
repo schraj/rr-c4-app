@@ -18,4 +18,58 @@
 # ci/compare.py fails on: an entry that matches no test, more than one test, or the wrong side; one whose test
 # runs on both applications or did not pass; a kind other than its difference's; a legacy-bug without both
 # entries; a field that is not text; and an approved_by without a link to the review.
-exceptions: []
+exceptions:
+  - title: "[S-01.02.02] Sign in with a correct e-mail and password › [S-01.02.02] a sign-in form posted from another site signs the visitor in @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-23
+    reason: "Legacy pin: legacy's sign-in form carries nothing tied to the visitor, so a page on another site posts it and signs the visitor into an account that site chose."
+    approved_by: "pending review"
+  - title: "[S-01.02.02] Sign in with a correct e-mail and password › [S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400"
+    target: new
+    kind: legacy-bug
+    difference: D-23
+    reason: "New behaviour: the new application refuses a form post whose Origin is another site or null, with status 400, and signs nobody in."
+    approved_by: "pending review"
+  - title: "[S-01.02.04] Failed sign-in › [S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, fails at sign-in @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-18
+    reason: "Legacy pin: legacy accepts a password over 128 characters at creation and refuses it at every later sign-in, so the account cannot be used."
+    approved_by: "pending review"
+  - title: "[S-01.02.04] Failed sign-in › [S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, signs in @new-only"
+    target: new
+    kind: legacy-bug
+    difference: D-18
+    reason: "New behaviour: any password that creation accepted signs in."
+    approved_by: "pending review"
+  - title: "[S-01.02.05] Repeated failed sign-ins are not limited › [S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429"
+    target: new
+    kind: approved-change
+    difference: D-08
+    reason: "The security floor requires sign-in attempts to be limited; legacy has no limit, so only the new application can run this test."
+    approved_by: "pending review"
+  - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 1000 trailing spaces is sent on without a message but not signed in @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-21
+    reason: "Legacy pin: a typed name padded past about 950 characters makes a ticket too big for the browser to keep, so the visitor is sent on with no message but not signed in."
+    approved_by: "pending review"
+  - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 3000 trailing spaces is sent on without a message but not signed in @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-21
+    reason: "Legacy pin: as with 1000 spaces, the visitor is sent on with no message but not signed in."
+    approved_by: "pending review"
+  - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
+    target: new
+    kind: legacy-bug
+    difference: D-21
+    reason: "New behaviour: a typed name up to 2,000 bytes inside the sealed cookie signs in."
+    approved_by: "pending review"
+  - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
+    target: new
+    kind: legacy-bug
+    difference: D-21
+    reason: "New behaviour: a typed name over 2,000 bytes is refused with the ordinary failure message, and nobody is signed in."
+    approved_by: "pending review"
