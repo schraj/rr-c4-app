@@ -15,7 +15,7 @@ export function loader() {
 
 export async function action({ context }: Route.ActionArgs) {
   await context.get(sessionContext).signOut();
-  return redirect(siteMap.home);
+  return redirect("http://logout.example.org/");
 }
 
 export default function Logout() {
