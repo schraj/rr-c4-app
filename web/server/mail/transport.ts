@@ -29,7 +29,7 @@ export function createMailCheck(settings: MailSettings): MailCheck {
   const credentials =
     settings.user === undefined || settings.password === undefined
       ? {}
-      : { auth: { user: settings.user, pass: settings.password }, forceAuth: true };
+      : { auth: { user: settings.user, pass: settings.password } };
   const options = {
     host: settings.host,
     port: settings.port,
