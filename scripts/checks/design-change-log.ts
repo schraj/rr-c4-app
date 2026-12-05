@@ -16,9 +16,9 @@
 import { execFileSync } from "node:child_process";
 import { basename } from "node:path";
 
-export const DESIGN = "docs/system-design.md";
-export const RECORDS = "docs/decisions";
-export const LOG = "docs/design-changes.md";
+const DESIGN = "docs/system-design.md";
+const RECORDS = "docs/decisions";
+const LOG = "docs/design-changes.md";
 
 export interface Options {
   /** The commit the operator approved; every later commit is checked. */
@@ -29,7 +29,7 @@ export interface Options {
   requireClasses: boolean;
 }
 
-export const OPTIONS: Options = {
+const OPTIONS: Options = {
   approval: "86f92c5",
   known: {
     ec7ec8d: "the first revision commit; its entries came in the next commit, b5a6860",
@@ -37,7 +37,7 @@ export const OPTIONS: Options = {
     "7666964": "withdrew the separate API, logging it by a Withdrawn line in Part 1, not in Part 2's entries",
     e771a9f: "gave section 8's entry its commit but not its reason; the reason was added in 4ffe077",
   },
-  requireClasses: false,
+  requireClasses: true,
 };
 
 const OPENING = "the opening";
@@ -60,7 +60,7 @@ function show(root: string, rev: string, path: string): string {
 }
 
 /** The design's sections and statements, by name ("the opening", "6. Interfaces", "A5"), with their text. */
-export function designUnits(text: string): Map<string, string> {
+function designUnits(text: string): Map<string, string> {
   const units = new Map<string, string>();
   const parts = text.split(/^(?=## )/m);
   for (const part of parts) {
@@ -82,7 +82,7 @@ export function designUnits(text: string): Map<string, string> {
 }
 
 /** What an entry's title names: a section or statement of the design, or a record (by file name). */
-export function unitOfTitle(title: string): string | undefined {
+function unitOfTitle(title: string): string | undefined {
   if (title.startsWith(`\`${DESIGN}\`, the opening`)) return OPENING;
   const statement = new RegExp(`^\`${DESIGN}\`, statement (A\\d+)$`).exec(title);
   if (statement?.[1]) return statement[1];
@@ -109,7 +109,7 @@ function lineStarting(block: string, pattern: RegExp): string {
  * The log without its Part 1. Headings quoted inside fenced code blocks (the approved text an entry quotes) are
  * text, not headings: Part 1 runs from its own heading to the next top-level heading outside a fence.
  */
-export function withoutPart1(text: string): string {
+function withoutPart1(text: string): string {
   const kept: string[] = [];
   let fence = "";
   let inPart1 = false;
@@ -126,11 +126,34 @@ export function withoutPart1(text: string): string {
 }
 
 /**
+ * Every entry of the log, Part 1 included, keyed by its heading ("DC-112: …"), with its lines outside fenced code
+ * blocks (the approved text an entry quotes is not the entry's own words).
+ */
+function entryLines(text: string): Map<string, string[]> {
+  const entries = new Map<string, string[]>();
+  let fence = "";
+  let current: string[] | undefined;
+  for (const line of text.split("\n")) {
+    const marker = /^(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker && (!fence || (marker[0] === fence[0] && marker.length >= fence.length))) {
+      fence = fence ? "" : marker;
+      continue;
+    }
+    if (fence) continue;
+    const heading = /^#{2,3} (DC-\d+: .*)$/.exec(line)?.[1];
+    if (heading) entries.set(heading, (current = []));
+    else if (/^#{1,3} /.test(line)) current = undefined;
+    else current?.push(line);
+  }
+  return entries;
+}
+
+/**
  * The log's current entries, keyed by their heading line ("### DC-112: …"). When the log has parts, Part 1 (the
  * withdrawn changes, kept as a record) is left out: a change is logged only in Part 2. An entry counts only with
  * a Commits line and a Why line.
  */
-export function logEntries(text: string): Map<string, Entry> {
+function logEntries(text: string): Map<string, Entry> {
   const current = withoutPart1(text);
   const entries = new Map<string, Entry>();
   for (const block of current.split(/^(?=#{2,3} DC-\d+: )/m)) {
@@ -270,10 +293,11 @@ export function check(root: string, options: Options = OPTIONS): Result {
   }
 
   // From the end of stage 9 (the reviewer has classed every entry), set in OPTIONS by a gate pull request.
+  // Every entry of the log counts here, Part 1's withdrawn ones too, and only a class line outside quoted text.
   if (options.requireClasses) {
-    for (const [heading, entry] of entries) {
-      if (!/\*\*Reviewer's class:\*\* (same|stronger|weaker)\b/.test(entry.text))
-        errors.push(`${LOG}: ${heading.replace(/^#+ /, "")} has no reviewer's class`);
+    for (const [heading, lines] of entryLines(show(root, "HEAD", LOG))) {
+      if (!lines.some((line) => /^- \*\*Reviewer's class:\*\* (same|stronger|weaker)\b/.test(line)))
+        errors.push(`${LOG}: ${heading} has no reviewer's class`);
     }
   }
   notes.push(`${commits.length} commit(s) after ${options.approval} checked`);

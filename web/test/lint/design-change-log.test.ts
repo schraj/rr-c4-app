@@ -260,14 +260,32 @@ describe("design-change-log", () => {
     expect(result.notes).toContain(`${hash}: known exception: its entry came later`);
   });
 
-  test("from the end of stage 9, an entry without the reviewer's class fails", () => {
+  test("from the end of stage 9, an entry without the reviewer's class fails, in Part 1 too", () => {
     const repo = new Repo();
     expect(repo.errors({ requireClasses: true })).toEqual([
       `docs/design-changes.md: DC-51: ${SECTION_1} has no reviewer's class`,
+      `docs/design-changes.md: DC-1: ${SECTION_1} has no reviewer's class`,
+      `docs/design-changes.md: DC-2: ${SECTION_7} has no reviewer's class`,
     ]);
-    repo.edit("docs/design-changes.md", (t) => t.replace("pending (stage 9.5)", "same"));
-    repo.commit("class the entry");
+    repo.edit("docs/design-changes.md", (t) => t.replaceAll("pending (stage 9.5)", "same"));
+    repo.commit("class the entries");
     expect(repo.errors({ requireClasses: true })).toEqual([]);
+  });
+
+  test("a reviewer's class that appears only in an entry's quoted text does not count", () => {
+    const repo = new Repo();
+    repo.edit("docs/design-changes.md", (t) =>
+      t
+        .replaceAll("pending (stage 9.5)", "same")
+        .replace(
+          "- **Reviewer's class:** same. **Astra's class:** pending.\n\n## Part 1",
+          "````markdown\n- **Reviewer's class:** same.\n````\n\n## Part 1",
+        ),
+    );
+    repo.commit("the class only quoted");
+    expect(repo.errors({ requireClasses: true })).toEqual([
+      `docs/design-changes.md: DC-51: ${SECTION_1} has no reviewer's class`,
+    ]);
   });
 
   test("an entry in Part 1 after a quoted heading still does not count", () => {
