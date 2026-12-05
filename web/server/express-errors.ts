@@ -46,6 +46,7 @@ export function expressErrorHandler({ logger, pages }: { logger: Logger; pages: 
     }
     // (2) Logged once, with the request's own method and path (A11).
     logError(logger, error, { method: req.method, path: req.originalUrl });
+    logError(logger, error, { method: req.method, path: req.originalUrl });
     // (3) Headers already sent: the client must see an interrupted transfer.
     if (res.headersSent) {
       res.destroy();
