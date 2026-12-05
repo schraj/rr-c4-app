@@ -174,6 +174,10 @@ A sign-in issues a signed access token (JWT, 5 minutes) and an opaque refresh to
 - **Key handling.** A leaked signing key allows forged sign-ins for any account until the key is rotated. Server sessions do not have this exposure.
 - **Clock skew** between processes: the slice runs one process, so it does not arise now.
 
+### As built
+
+`auth/session.ts` wraps iron-session's cookie writing (`session.ts:59-74`) so that a sign-in or a sign-out replaces a renewal the root middleware already wrote in the same response: the renewal runs before the action (`app/root.tsx`), and iron-session has no option to replace an earlier `Set-Cookie` of the same name. Renewing after the action, and only when the action wrote no cookie, would remove the wrapper. (Noted at stage 9.6, economy review E-43.)
+
 ## Appendix B: the attack
 
 Written by a separate subagent that wrote none of the alternatives, testing each against the named requirements. Story criteria are cited as they stood before record REV-02 moved the criteria that need the campus sign-on to S-09.01.01; for example, S-01.02.07 criterion 2 (and S-01.04.01 crit. 3 and S-01.04.03 crit. 2, their CAS parts) are now criteria of S-09.01.01.
@@ -281,3 +285,4 @@ c should be rejected on economy in every case.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
 - After the approval: commit `ec7ec8d` edited this record's decision and summary for the separate API then proposed, which the rules forbid for an approved record; `b5a6860` restored them as approved and marked the parts the API would replace (`docs/design-changes.md`).
 - After the operator chose shared rules (#424), DR-11 no longer amends this record; its status line says approved only.
+- Stage 9.6 (economy review E-43): appendix A's note "As built" on the cookie wrapper in `auth/session.ts`. Decision and summary unchanged.
