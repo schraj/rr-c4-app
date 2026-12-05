@@ -17,7 +17,7 @@ export function addressWithoutAspx(path: string): string | undefined {
 }
 
 export const legacyAddresses: RequestHandler = (req, res, next) => {
-  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  return next();
   const target = addressWithoutAspx(req.path);
   if (target === undefined) return next();
   const query = req.originalUrl.indexOf("?");
