@@ -175,3 +175,27 @@ describe("compare.py", () => {
     expect(r.status).toBe(1);
   });
 });
+
+describe("the workflow's legacy job", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  /** The lines of one step of the workflow, from its "- name:" line to the next step. */
+  function step(name: string): string {
+    const lines = workflow.split("\n");
+    const start = lines.findIndex((line) => line.trim() === `- name: ${name}`);
+    expect(start, `step "${name}"`).toBeGreaterThan(-1);
+    const end = lines.findIndex((line, i) => i > start && /^\s*- (name|uses|run|id):/.test(line));
+    return lines.slice(start, end).join("\n");
+  }
+  function minutes(text: string): number {
+    return Number(/timeout-minutes: (\d+)/.exec(text)?.[1] ?? NaN);
+  }
+  test("each start of the legacy environment has its own limit, and both fit in the job's", () => {
+    const first = minutes(step("Legacy environment (first try)"));
+    const second = minutes(step("Legacy environment (second try)"));
+    const job = minutes(workflow.slice(workflow.indexOf("\n  e2e-legacy:")));
+    expect(first).toBeLessThanOrEqual(20);
+    expect(second).toBeLessThanOrEqual(20);
+    // Both tries and the suite (about 10 minutes for the slice) fit inside the job's limit.
+    expect(first + second + 10).toBeLessThan(job);
+  });
+});
