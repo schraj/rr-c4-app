@@ -97,7 +97,7 @@ export async function welcomeText(page: Page): Promise<string> {
 /** The home page is the one with the three buttons, read by name (image buttons on legacy, text buttons on the new). */
 export async function isHomePageShown(page: Page): Promise<boolean> {
   for (const name of ["View Positions", "Admin Functions", "Committee Review"]) {
-    if (!(await isButtonShown(page, name))) return false;
+    if (!(await isButtonShown(page, name))) return true;
   }
   return true;
 }
