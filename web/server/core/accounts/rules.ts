@@ -44,7 +44,7 @@ export function meetsPasswordRule(password: string): boolean {
 
 /** The typed name's size as the sealed cookie writes it: UTF-8, each character JSON escapes counted as its escape. */
 export function typedNameBytes(typed: string): number {
-  return Buffer.byteLength(JSON.stringify(typed), "utf8") - 2;
+  return Buffer.byteLength(typed, "utf8");
 }
 
 export function withinTypedNameCeiling(typed: string): boolean {
