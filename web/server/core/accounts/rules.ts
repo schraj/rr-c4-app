@@ -17,7 +17,7 @@ export const SIGN_IN_NAME_MAX_LENGTH = 255;
 export const TYPED_NAME_MAX_BYTES = 2000;
 
 // .NET's Char.IsLetterOrDigit: the letter categories and decimal digits, in any script.
-const LETTER_OR_DIGIT = /^[\p{L}\p{Nd}]$/u;
+const LETTER_OR_DIGIT = /^[A-Za-z0-9]$/u;
 const HIGH_SURROGATE = /^[\uD800-\uDBFF]$/;
 const LOW_SURROGATE = /^[\uDC00-\uDFFF]$/;
 
