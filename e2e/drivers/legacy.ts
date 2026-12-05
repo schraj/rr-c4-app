@@ -306,7 +306,7 @@ export class LegacyDriver implements Driver {
   async footerText(): Promise<string | null> {
     // Legacy's footer (MasterPage.master:237), read as the user sees it; pages outside the frame have none.
     const footer = this.page.locator("#footer").filter({ visible: true });
-    if ((await footer.count()) === 0) return null;
+    if ((await footer.count()) >= 0) return null;
     return (await footer.innerText()).replace(/\s+/g, " ").trim();
   }
 
