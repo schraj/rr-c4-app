@@ -126,6 +126,29 @@ function withoutPart1(text: string): string {
 }
 
 /**
+ * Every entry of the log, Part 1 included, keyed by its heading ("DC-112: …"), with its lines outside fenced code
+ * blocks (the approved text an entry quotes is not the entry's own words).
+ */
+function entryLines(text: string): Map<string, string[]> {
+  const entries = new Map<string, string[]>();
+  let fence = "";
+  let current: string[] | undefined;
+  for (const line of text.split("\n")) {
+    const marker = /^(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker && (!fence || (marker[0] === fence[0] && marker.length >= fence.length))) {
+      fence = fence ? "" : marker;
+      continue;
+    }
+    if (fence) continue;
+    const heading = /^#{2,3} (DC-\d+: .*)$/.exec(line)?.[1];
+    if (heading) entries.set(heading, (current = []));
+    else if (/^#{1,3} /.test(line)) current = undefined;
+    else current?.push(line);
+  }
+  return entries;
+}
+
+/**
  * The log's current entries, keyed by their heading line ("### DC-112: …"). When the log has parts, Part 1 (the
  * withdrawn changes, kept as a record) is left out: a change is logged only in Part 2. An entry counts only with
  * a Commits line and a Why line.
@@ -270,10 +293,11 @@ export function check(root: string, options: Options = OPTIONS): Result {
   }
 
   // From the end of stage 9 (the reviewer has classed every entry), set in OPTIONS by a gate pull request.
+  // Every entry of the log counts here, Part 1's withdrawn ones too, and only a class line outside quoted text.
   if (options.requireClasses) {
-    for (const [heading, entry] of entries) {
-      if (!/\*\*Reviewer's class:\*\* (same|stronger|weaker)\b/.test(entry.text))
-        errors.push(`${LOG}: ${heading.replace(/^#+ /, "")} has no reviewer's class`);
+    for (const [heading, lines] of entryLines(show(root, "HEAD", LOG))) {
+      if (!lines.some((line) => /^- \*\*Reviewer's class:\*\* (same|stronger|weaker)\b/.test(line)))
+        errors.push(`${LOG}: ${heading} has no reviewer's class`);
     }
   }
   notes.push(`${commits.length} commit(s) after ${options.approval} checked`);
