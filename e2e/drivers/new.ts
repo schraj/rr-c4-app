@@ -18,11 +18,11 @@ export class NewDriver implements Driver {
 
   givenApplicantAccount(account: GivenAccount): Promise<void> {
     void account;
-    throw notBuilt("givenApplicantAccount");
+    throw new Error("setup: new driver: givenApplicantAccount is not built yet");
   }
 
   givenFreshLimits(): Promise<void> {
-    throw notBuilt("givenFreshLimits");
+    throw new Error("setup: new driver: givenFreshLimits is not built yet");
   }
 
   // ---- Going somewhere -----------------------------------------------------------------------------------------
