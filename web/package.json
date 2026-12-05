@@ -29,6 +29,7 @@
     "iron-session": "9.1.1",
     "kysely": "0.29.9",
     "nodemailer": "10.6.3",
+    "p-limit": "7.3.3",
     "pino": "10.4.0",
     "rate-limiter-flexible": "11.6.2",
     "react": "19.3.1",
