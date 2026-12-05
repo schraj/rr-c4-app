@@ -105,10 +105,12 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `naming-describe/unknown-story` | a describe's story id that is not in `requirements/requirements.json` | same |
 | `naming-describe/test-outside` | a test outside a describe | same |
 | `naming-describe/details` | a describe with a details argument | same |
+| `naming-describe/nested-title` | a nested describe whose title is not a literal or a template (a variable, a `+`, a function only), since its tags count for every test in it | same |
+| `naming-title/substitution` | a substitution in a test or describe title other than the `const` of an enclosing `for…of` over an array literal of numbers, not bound again in that loop. A tag could otherwise arrive through it. | same |
 | `naming-test/title` | a test title that does not start with bracketed ids (`[S-…]`, `[A…]`, `[QR-…]`, any order), written out in a literal or at the literal start of a template | same |
 | `naming-test/story-missing` | a test title without its top-level describe's story id | same |
 | `naming-test/unknown-id` | an id that names no story, no row of section 15 of the design, and no row of `docs/quality-requirements.md` | same |
-| `naming-test/both-tags` | a title tagged both `@new-only` and `@legacy-only` | same |
+| `naming-test/both-tags` | a test whose title path (its title and those of the describes around it) is tagged both `@new-only` and `@legacy-only`: the projects' grep reads the whole path, so it would run nowhere | same |
 | `naming-test/details` | a test with a details argument: tags and annotations go in the title, which is what the fixture's console rule and the comparison read | same |
 | `naming-unique/duplicate` | a title used twice across all spec files, `e2e/pending/` included | same |
 | `naming-status/tag` | `@document-status-` in a test or describe title anywhere but in a whole tag (white space or the title's ends on both sides) for 400, 404, 429 or 500 | same |
@@ -127,7 +129,8 @@ a conditional message, a message passed in a variable, and a thrown non-`Error`.
 never taken for the message.
 
 **Template titles.** A test made in a loop may have a template title. Its ids are read from the template's
-literal start, and its tags from every literal part. Two templates count as the same title only when they are
+literal start, and its tags from every literal part. Its substitutions may only be the loop's numbers
+(`naming-title/substitution`), so no tag can arrive through one. Two templates count as the same title only when they are
 written the same way.
 
 **Declared document statuses.** A spec declares that a main document answers with an error status by a tag
@@ -180,8 +183,6 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   seen.
 - **Templated titles.** Each value a loop gives is not checked for uniqueness across files. Within one file,
   Playwright itself refuses a duplicate title.
-- **Tags the lint cannot read.** A tag (`@new-only`, `@legacy-only`, `@document-status-NNN`) given by a
-  template's substitution, or by a nested describe whose title is not a literal or a template.
 - **Command lines.** A config object that is built but not exported is not read; it has no effect. A command
   built from variables in a script is read as written.
 - **Behaviour.**
