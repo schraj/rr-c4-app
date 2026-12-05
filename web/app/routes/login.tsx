@@ -94,7 +94,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
       )}
       <section>
         <p>Log In</p>
-        <form method="post" noValidate>
+        <form noValidate>
           <p>
             <label htmlFor="UserName">User Name/Email:</label>{" "}
             <input
