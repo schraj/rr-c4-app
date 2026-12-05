@@ -1,0 +1,69 @@
+contract: rrc4-bwf
+criteria:
+- id: AC1
+  evidence:
+  - test: web/test/unit/core-secrets.test.ts::[A1] [QR-08] password and answer hashes are versioned argon2id and verify
+  - test: web/test/unit/core-secrets.test.ts::[A1] an unknown name is verified against the dummy hash with the account hashes' cost settings
+  - test: web/test/integration/core-accounts.test.ts::[A1] [QR-08] no password or answer in clear in the database or core's log, after creation and failed and successful sign-ins
+- id: AC2
+  evidence:
+  - test: web/test/integration/core-accounts.test.ts::[A2] [QR-07] a created account has one create event, a blank profile and is active
+  - test: web/test/integration/core-database-failures.test.ts::[A2] [QR-10] a failure after the account insert leaves no rows
+  - test: web/test/integration/core-database-failures.test.ts::[A2] [QR-10] a failure after the event insert leaves no rows
+  - test: web/test/integration/core-accounts.test.ts::[A2] [QR-07] signing in writes no event
+  - test: web/test/integration/core-accounts.test.ts::[A19] [A2] created_at and the create event's time come from the injected clock
+- id: AC3
+  evidence:
+  - test: web/test/unit/core-rules.test.ts::[A3] normaliseEmail trims the .NET white-space set
+  - test: web/test/integration/core-accounts.test.ts::[A3] creation, sign-in and the limiter treat padded and case-varied spellings of one address as one
+  - test: web/test/integration/core-accounts.test.ts::[A3] the migrated database refuses a second address differing only in case
+  - test: web/test/integration/core-accounts.test.ts::[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told not-created
+- id: AC4
+  evidence:
+  - test: web/test/unit/core-rules.test.ts::[A4] the typed-name ceiling counts UTF-8 bytes with JSON's escapes
+  - test: 'web/test/integration/core-accounts.test.ts::[A4] core refuses a typed name over the ceiling: at sign-in as invalid, at creation as not-created, storing nothing'
+- id: AC5
+  evidence:
+  - test: web/test/integration/core-limits.test.ts::[A9] [QR-12] 50 parallel wrong sign-ins let at most the per-account-and-client limit reach the password check
+  - test: web/test/integration/core-limits.test.ts::[A9] [QR-12] each sign-in bucket blocks at its number, gives points back on success and expires
+  - test: web/test/integration/core-limits.test.ts::[A9] [QR-12] case variants of an unknown name share one bucket
+  - test: web/test/integration/core-limits.test.ts::[A9] [QR-12] clients in one IPv6 /64 share one bucket
+  - test: 'web/test/integration/core-limits.test.ts::[A9] the order of checks: the client point before the name ceiling, no account point for an over-long name, no password check when a bucket refuses'
+  - test: web/test/integration/core-limits.test.ts::[A9] an attempt that fails because the database cannot be reached keeps its points
+  - test: web/test/integration/core-limits.test.ts::[A33] [QR-12] attemptSignIn called directly refuses at each bucket's number
+- id: AC6
+  evidence:
+  - test: web/test/integration/core-limits.test.ts::[A9] [QR-13] creation limit per client expires
+  - test: web/test/integration/core-limits.test.ts::[A33] [QR-13] createApplicantAccount called directly refuses the 21st creation in an hour
+- id: AC7
+  evidence:
+  - test: web/test/unit/client-address.test.ts::[A9] mapped and native forms of one IPv4 address group together, and IPv6 groups by /64
+  - test: web/test/unit/client-address.test.ts::[A9] clientAddressOf takes the socket's peer address
+- id: AC8
+  evidence:
+  - test: web/test/unit/db-timing.test.ts::[A15] [A25] every timeout, the cancel timeout included, sits inside its bound (the forms' 6 s, the health answer's 5 s)
+  - test: 'web/test/integration/core-database-failures.test.ts::[A25] [QR-10] database refused, pool exhausted, or query hanging: attemptSignIn and createApplicantAccount answer within 6 s and change nothing'
+  - test: web/test/integration/core-database-failures.test.ts::[A25] a slow acquisition followed by a slow query still answers within 6 s
+  - test: web/test/integration/core-database-failures.test.ts::[A25] a query that takes 2 s still signs in and still creates
+  - test: web/test/integration/core-database-failures.test.ts::[A25] a stall after the first insert of the creation transaction answers not-created within 6 s, stores nothing, and the pool serves the next
+      request once the database answers
+  - test: web/test/integration/core-database-failures.test.ts::[A25] a refused insert that is not a duplicate gives not-created
+  - test: web/test/integration/core-database-failures.test.ts::[A11] [A25] a database failure is logged by its error number, never its message
+- id: AC9
+  evidence:
+  - test: web/test/unit/core-rules.test.ts::[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary
+  - test: 'web/test/unit/core-rules.test.ts::[A26] the password rule: a non-Latin letter, an inner space, 7 and 8 characters'
+  - test: web/test/integration/core-accounts.test.ts::[A26] a 100,000-character password creates an account and signs in through core
+- id: AC10
+  evidence:
+  - test: web/test/integration/core-accounts.test.ts::[A27] an account made inactive in the database still signs in through core
+- id: AC11
+  evidence:
+  - test: web/test/integration/core-accounts.test.ts::[A28] spaces around the password are ignored at creation and at sign-in
+- id: AC12
+  evidence:
+  - test: web/test/unit/core-boundary.test.ts::[A33] core/index.ts exports exactly checkFormInput, isDangerousRequestValue, normaliseEmail and types
+  - test: web/test/unit/core-boundary.test.ts::[A33] the core handle has no database or limiter member
+  - test: web/test/unit/core-boundary.test.ts::[A33] [QR-06] core refuses blank and markup-like credentials with no form in front of it
+  - test: web/test/unit/core-boundary.test.ts::[A33] every reason code each operation can return maps to legacy's text
+  - test: web/test/integration/core-accounts.test.ts::[A33] [QR-06] an account created through core directly at A17's and A3's boundaries signs in through core
