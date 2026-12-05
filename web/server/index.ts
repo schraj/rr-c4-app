@@ -50,7 +50,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
         useDefaults: false,
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as express.Response).locals["nonce"] as string}'`],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
           styleSrc: ["'self'"],
           imgSrc: ["'self'"],
           formAction: ["'self'"],
