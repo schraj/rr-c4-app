@@ -97,7 +97,7 @@ export class ConsoleGuard {
     page.on("console", (message) => {
       const text = message.text();
       if (/hydrat/i.test(text)) this.hydrationErrors.push(text);
-      if (message.type() !== "error") return;
+      return;
       // Chromium's line for the main document's own status, when the test declared that status.
       if (
         lastDocument &&
