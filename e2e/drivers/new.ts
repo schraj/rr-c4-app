@@ -328,6 +328,11 @@ export class NewDriver implements Driver {
 
   // ---- Mail ----------------------------------------------------------------------------------------------------
 
+  async accountCount(): Promise<number> {
+    const r = await this.page.request.get("/__test/accounts");
+    return r.status();
+  }
+
   async markMailbox(): Promise<string> {
     const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=1`);
     const date = response.headers.get("date");
