@@ -24,7 +24,8 @@ export function openCore({ settings, clock, logger }: CoreOptions): Core {
     attemptSignIn: (input, client) => attemptSignIn(deps, input, client),
     createApplicantAccount: (input, client) => createApplicantAccount(deps, input, client),
     checkDatabase: (deadlineMs = HEALTH_CHECK_DEADLINE_MS) => deps.database.answers(deadlineMs),
-  };
+    limiter: deps.limiter,
+  } as Core;
   internals.set(core, deps);
   return core;
 }
