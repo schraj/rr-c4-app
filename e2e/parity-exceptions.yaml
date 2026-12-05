@@ -108,13 +108,13 @@ exceptions:
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: legacy stores the first 50 characters of a 60-character e-mail, so a sign-in with the whole address reaches the home page but every applicant page asks for sign-in again."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the whole address is stored, so a later sign-in with it works on applicant pages too (the not-available page, 404, declared)."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only"
     target: legacy
     kind: legacy-bug
@@ -174,16 +174,16 @@ exceptions:
     kind: approved-change
     difference: D-25
     reason: "The new look (D-25): only the new application has Simple.css and the not-available and not-found pages; legacy's look is not compared."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
   - title: "[S-01.04.04] Page frame: breadcrumb and footer › [S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404"
     target: new
     kind: approved-change
     difference: D-25
     reason: "The new look (D-25): only the new application has Simple.css and the not-available and not-found pages; legacy's look is not compared."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
   - title: "[S-01.04.05] Pages load third-party scripts › [S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404"
     target: new
     kind: approved-change
     difference: D-10
     reason: "Security headers (D-10, floor): legacy sends no content security policy, so only the new application can have a CSP violation."
-    approved_by: "pending review"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
