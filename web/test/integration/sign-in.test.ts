@@ -140,6 +140,8 @@ test("[A1] hashing under load leaves other requests answering", async () => {
 
   // Forty wrong sign-ins at once, each hashed (unknown names are checked against the dummy hash, A1).
   let finished = 0;
+  let firstFinished: () => void = () => undefined;
+  const hashingUnderWay = new Promise<void>((resolve) => (firstFinished = resolve));
   const load = Array.from({ length: 40 }, (_, index) =>
     request(target)
       .post("/login")
@@ -147,11 +149,12 @@ test("[A1] hashing under load leaves other requests answering", async () => {
       .send({ UserName: address(`load-${index}`), Password: "Wrong-passw0rd" })
       .then((response) => {
         finished += 1;
+        firstFinished();
         return response.status;
       }),
   );
-  // Meanwhile a page is asked for: it answers while the hashing is still going on.
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  // Once the first has been hashed, the others are being hashed: a page asked for now answers meanwhile.
+  await hashingUnderWay;
   const { result: page, ms } = await timed(() => request(target).get("/login"));
   const finishedWhenAnswered = finished;
   expect(page.status).toBe(200);
