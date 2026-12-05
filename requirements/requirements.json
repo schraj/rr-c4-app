@@ -432,7 +432,7 @@
               "acceptance_criteria": [
                 "If the account was stored but cannot then be found by the e-mail as typed (e-mail over 50 characters, or with leading spaces), the visitor is sent to the error page \"An Error Has Occured Of Type: Authentication Error\", is not signed in, and no profile is created.",
                 "With an e-mail over 50 characters, the account is stored under its first 50 characters; signing in later with the full address reaches the home page, but every applicant page signs the user out and asks for sign-in again; signing in with the first 50 characters works.",
-                "With leading spaces before the e-mail (or spaces around the password), the account is stored trimmed; signing in with the trimmed values works fully; signing in with the leading spaces reaches the home page but applicant pages ask for sign-in again. Trailing spaces after the e-mail alone are harmless: creation and sign-in work fully.",
+                "With leading spaces before the e-mail, the account is stored trimmed; signing in with the trimmed e-mail works fully; signing in with the leading spaces reaches the home page but applicant pages ask for sign-in again. Trailing spaces after the e-mail alone are harmless: creation and sign-in work fully. Spaces around the password are removed at creation and at sign-in (S-01.01.02), so they are harmless too.",
                 "Such an account has no applicant profile."
               ],
               "evidence": [
