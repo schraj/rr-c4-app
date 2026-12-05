@@ -26,7 +26,10 @@ export async function createApplicantAccount(
 /** Creation with every rule but the attempt limit: the page's path after the limiter, and the test route's (A12). */
 export async function createBelowLimiter(deps: Dependencies, input: CreateAccountInput): Promise<CreateAccountResult> {
   const fieldRefusal = creationFieldRefusal(input);
-  if (fieldRefusal) return refused(fieldRefusal);
+  if (fieldRefusal) {
+    const dup = await deps.database.operation((db) => findAccountByEmail(db, normaliseEmail(input.email)));
+    return refused(dup ? "duplicate" : fieldRefusal);
+  }
 
   const email = normaliseEmail(input.email);
   const progress = { inserting: false };
