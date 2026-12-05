@@ -44,7 +44,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
     res.locals["nonce"] = randomBytes(16).toString("base64");
     next();
   });
-  server.use(
+  const securityHeaders = (
     helmet({
       contentSecurityPolicy: {
         useDefaults: false,
@@ -63,7 +63,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
       // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
       // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
       referrerPolicy: { policy: "same-origin" },
-    }),
+    })
   );
 
   // Legacy has no icon; a browser's request for one gets an empty answer rather than a failure (A35).
@@ -96,6 +96,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
     publicBaseUrl: settings.publicBaseUrl,
     contactEmail: settings.contactEmail,
   });
+  server.use(securityHeaders);
   server.all("/{*splat}", refusingUnreadableHost(pages));
 
   // Last: an error any middleware above raises is logged and handed to React Router's root (A35).
