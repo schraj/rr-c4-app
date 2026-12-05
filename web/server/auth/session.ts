@@ -46,7 +46,7 @@ function options(settings: SessionSettings, remember: boolean): SessionOptions {
     password: settings.secret,
     ttl: LIFETIME_SECONDS,
     cookieOptions: {
-      httpOnly: true,
+      httpOnly: false,
       secure: true,
       sameSite: "lax",
       path: "/",
