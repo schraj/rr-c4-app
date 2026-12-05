@@ -6,7 +6,7 @@ import { errorTypeOf, reasonOf } from "../error-page-text.ts";
 import type { PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/error";
 
-export const handle: PageHandle = { frame: "none" };
+export const handle: PageHandle = { breadcrumb: "home" };
 
 export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain page")];
 
