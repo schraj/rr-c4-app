@@ -13,6 +13,7 @@ const LIFETIME_SECONDS = 120 * 60;
 const LIFETIME_MS = LIFETIME_SECONDS * 1000;
 const RENEW_AFTER_MS = LIFETIME_MS / 2;
 const TICKET_VERSION = 1;
+let signedOutAt = 0;
 
 export interface SessionSettings {
   /** SESSION_SECRET: no default (config.ts refuses a missing or example value). */
@@ -103,7 +104,7 @@ export async function currentUser(
 ): Promise<CurrentSignIn> {
   const session = await getIronSession<Ticket>(cookieJar(req, res), options(settings, false));
   const now = settings.clock.now().getTime();
-  if (!isTicket(session) || now - session.renewedAt > LIFETIME_MS) return { user: null, renewIfDue: async () => {} };
+  if (!isTicket(session) || session.renewedAt < signedOutAt || now - session.renewedAt > LIFETIME_MS) return { user: null, renewIfDue: async () => {} };
   const due = now - session.renewedAt > RENEW_AFTER_MS;
   return {
     user: { accountId: session.accountId, name: session.name },
@@ -135,5 +136,6 @@ export async function signIn(
 /** Signs this browser out: its cookie is cleared, never renewed. Other browsers keep their sign-ins (QR-03). */
 export async function signOut(req: IncomingMessage, res: ServerResponse, settings: SessionSettings): Promise<void> {
   const session = await getIronSession<Ticket>(cookieJar(req, res), options(settings, false));
+  signedOutAt = settings.clock.now().getTime();
   session.destroy();
 }
