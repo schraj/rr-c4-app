@@ -13,3 +13,6 @@ e2e-controls/test-results/
 
 # Python byte code (ci/compare.py, the vendored tools)
 __pycache__/
+
+# ci/start-app.sh writes the started process id here
+app.pid
