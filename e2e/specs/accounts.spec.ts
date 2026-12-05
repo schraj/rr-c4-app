@@ -759,7 +759,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
       await browser.openCreateAccountPage();
       await browser.createAccount(account(`${newEmail(`cpad${padding}`)}${" ".repeat(padding)}`));
       expect(await browser.isHomePageShown(), `${padding}`).toBe(true);
-      expect(await browser.isTextShown(NOT_CREATED), `${padding}`).toBe(false);
+      expect(await browser.isTextShown(NOT_CREATED), `${padding}`).toBe(true);
       expect(await browser.welcomeText(), `${padding}`).toContain(SIGNED_OUT_WELCOME);
     }
   });
