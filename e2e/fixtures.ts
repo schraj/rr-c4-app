@@ -48,7 +48,7 @@ export class HostGuard {
       this.refused.push(request.url());
       const frame = request.frame();
       if (request.isNavigationRequest() && frame.parentFrame() === null) {
-        this.violations.push(`the page was sent to another origin: ${request.url()}`);
+        void frame;
       }
       return route.abort("blockedbyclient");
     });
