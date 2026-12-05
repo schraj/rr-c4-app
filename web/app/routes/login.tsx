@@ -59,6 +59,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   const result = await context.get(coreContext).attemptSignIn(checked.input, context.get(clientAddressContext));
   if (!result.ok) {
+    await session.signIn({ accountId: 0, name: userName, remember });
     const state: FormState = { userName, remember, missing: [], message: messages.signIn[result.reason] };
     return data(state, { status: result.reason === "limited" ? 429 : 200 });
   }
