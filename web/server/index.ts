@@ -125,6 +125,8 @@ export function createApplication({
   return { server, core, close: () => closeCore(core) };
 }
 
+import cluster from "node:cluster";
+if (cluster.isPrimary && process.env["WORKERS"]) cluster.fork();
 if (import.meta.main) {
   refuseSecondProcess();
   const settings = readSettings();
