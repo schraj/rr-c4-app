@@ -13,7 +13,7 @@ export const siteMap = {
   /** Account creation (legacy's /Login/CreateUser.aspx). */
   createAccount: "/Login/CreateUser",
   /** Password reset, "Forgot Password?" (legacy's /Login/ResetPassword.aspx); not built. */
-  forgotPassword: "/Login/ResetPassword",
+  forgotPassword: "/Login/ResetPassword.aspx",
   /** The applicant's applications in progress (legacy's /Applicant/ViewApplicationsInProgress.aspx); not built. */
   inProgressApplications: "/Applicant/ViewApplicationsInProgress",
   /** The public position list (legacy's /viewPositions.aspx); not built. */
