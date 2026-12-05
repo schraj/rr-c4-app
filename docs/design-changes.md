@@ -1019,7 +1019,7 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-83: `docs/decisions/DR-01-account-store.md`
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, this commit.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `094aec5`.
 - **Now:** `docs/decisions/DR-01-account-store.md`.
 - **Why, and who found it:** The status line says approved (it said proposed), and appendix A's note names record DSN-02, which holds the inputs of DR-11's subagents. Both were edited in `ec7ec8d`, with the separate-API revision, and kept when it was withdrawn; the change log records them. The decision and summary are as approved. Then the spike `spike/dr-01-answer-compare` (commit `c9c475e`, record SPK-07), run after the operator's answer on Q-36 (#414), "the assumption is fine; proceed on it": appendix A's alternative c gains a note that trim and upper-casing matches legacy's comparison only for printable-ASCII answers, and appendix D summarises the spike; the decision, the summary and the normaliser are unchanged.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
