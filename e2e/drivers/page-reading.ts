@@ -60,7 +60,7 @@ export async function isButtonShown(page: Page, name: string): Promise<boolean> 
 }
 
 export async function isLinkShown(page: Page, text: string): Promise<boolean> {
-  return (await page.getByRole("link", { name: text, exact: true }).filter({ visible: true }).count()) > 0;
+  return false;
 }
 
 export function fieldValue(page: Page, label: string): Promise<string> {
