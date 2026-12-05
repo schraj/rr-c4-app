@@ -3,9 +3,14 @@
 // answers as a GET does, since the home buttons post to their destinations (section 6). The page is returned, not
 // thrown, so that it is drawn inside the frame rather than by the error boundary.
 import { data } from "react-router";
+import { requestValidation } from "../../server/validation/request-validation.ts";
 import { NOT_AVAILABLE_TITLE, type PageHandle } from "../site-map.ts";
+import type { Route } from "./+types/not-available";
 
 export const handle: PageHandle = { breadcrumb: "notAvailable" };
+
+// Its GET and the post the home buttons send (A17).
+export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain page")];
 
 /** The answer of every unbuilt destination: the page below, with status 404. */
 export function notAvailable() {

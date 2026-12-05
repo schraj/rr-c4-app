@@ -10,6 +10,9 @@ export default [
   route("login", "routes/login.tsx"),
   route("Login/CreateUser", "routes/create-user.tsx"),
   route("logout", "routes/logout.tsx"),
+  route("Error", "routes/error.tsx"),
+  // Reached only by server/express-errors.ts's hand-off; a direct request is answered as an unknown path (A35).
+  route("__express-error/:status", "routes/express-error.tsx"),
   route("Applicant/*", "routes/applicant.tsx"),
   ...notBuilt.map((path) => route(path, "routes/not-available.tsx", { id: `not-available${path}` })),
 ] satisfies RouteConfig;

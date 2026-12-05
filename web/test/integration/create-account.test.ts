@@ -36,6 +36,7 @@ import {
   signInThroughPage,
   welcomeText,
 } from "../support/pages.ts";
+import { insertBeforePages, raising } from "../support/express-stack.ts";
 import { startTcpProxy, type TcpProxy } from "../support/tcp-proxy.ts";
 
 const PASSWORD = "Passw0rd!";
@@ -400,6 +401,9 @@ test("[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and
       ["/Login/CreateUser.data", 200],
       ["/viewPositions", 404],
       ["/Applicant/ViewApplicationsInProgress", 404],
+      // The error pages: /Error with its link, and a refusal by request validation (A17).
+      ["/Error?reason=data", 200],
+      ["/login?q=%3Cb%3Ex", 500],
     ];
     for (const [page, status] of pages) {
       for (const signedIn of [undefined, cookie]) {
@@ -424,6 +428,31 @@ test("[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and
     for (const response of [signIn, signInOff, created, createdOff, out]) {
       seen.push({ what: `${header} redirect`, text: everything(response) });
     }
+  }
+  // An error raised in Express (A35), drawn by the root, and the plain text of a hand-off that fails, here because
+  // the clock every load context reads has stopped.
+  const raisingError = () => new Error("rr-c4-wi6 raised in Express");
+  insertBeforePages(started.app, raising(raisingError));
+  const stopped = startTestApp(
+    { db: database.settings },
+    {
+      now() {
+        throw new Error("rr-c4-wi6 the clock has stopped");
+      },
+    },
+  );
+  closers.push(stopped.close);
+  insertBeforePages(stopped.app, raising(raisingError));
+  for (const header of ["Host", "X-Forwarded-Host"]) {
+    const raised = await request(started.app).get("/login").set(header, forged).redirects(0);
+    expect([raised.status, raised.text.includes("<p>ERROR</p>")], `${header} raised`).toEqual([500, true]);
+    seen.push({ what: `${header} raised in Express`, text: everything(raised) });
+    const plain = await request(stopped.app).get("/login").set(header, forged).redirects(0);
+    expect([plain.status, plain.headers["content-type"]], `${header} plain`).toEqual([
+      500,
+      "text/plain; charset=utf-8",
+    ]);
+    seen.push({ what: `${header} plain-text 500`, text: everything(plain) });
   }
   for (const { what, text } of seen) expect(text, what).not.toContain(forged);
 });

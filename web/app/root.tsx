@@ -14,8 +14,10 @@ import behaviourCss from "./behaviour.css?url";
 import { Breadcrumb } from "./components/breadcrumb.tsx";
 import { Footer } from "./components/footer.tsx";
 import { Header } from "./components/header.tsx";
+import { createContext, useContext } from "react";
+import { ErrorPage } from "./components/error-page.tsx";
 import { contactEmailContext, nonceContext, sessionContext } from "./context.ts";
-import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, HOME_PATH, UNKNOWN_ERROR } from "./error-page-text.ts";
+import { UNKNOWN_ERROR } from "./error-page-text.ts";
 import { shownName } from "./header-name.ts";
 import type { PageHandle } from "./site-map.ts";
 
@@ -50,7 +52,14 @@ export function useNonce(): string {
   return useRouteLoaderData<typeof loader>("root")?.nonce ?? "";
 }
 
+/**
+ * Whether the page is an error Express raised (A35). entry.server.tsx provides it from the load context; such a page
+ * has no script, since hydrating it would draw the not-found page in its place (spike SPK-05).
+ */
+export const HandedOff = createContext(false);
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const handedOff = useContext(HandedOff);
   return (
     <html lang="en">
       <head>
@@ -61,19 +70,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
-        <Scripts />
+        {!handedOff && (
+          <>
+            <ScrollRestoration />
+            <Scripts />
+          </>
+        )}
       </body>
     </html>
   );
 }
 
 // The frame (MasterPage.master, DR-08): the header and its menu, the breadcrumb of the page's route (its handle),
-// the page, and the footer. Legacy's postback links work through script-links.js.
+// the page, and the footer. Legacy's postback links work through script-links.js. A route whose handle says so (the
+// error page) is drawn without it.
 export default function App({ loaderData }: Route.ComponentProps) {
-  const page = useMatches()
-    .map((match) => (match.handle as PageHandle | undefined)?.breadcrumb)
-    .findLast((breadcrumb) => breadcrumb !== undefined);
+  const handle = useMatches()
+    .map((match) => match.handle as PageHandle | undefined)
+    .findLast((found) => found !== undefined);
+  if (handle !== undefined && "frame" in handle) return <Outlet />;
+  const page = handle?.breadcrumb;
   return (
     <>
       <Header signedInName={loaderData.signedInName} />
@@ -96,23 +112,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       </main>
     );
   }
-  // An unexpected error shows only the error page, with no detail (A11, S-01.07.01).
-  return (
-    <>
-      <title>Recruitments Error Page</title>
-      <header>
-        <p>Recruitments</p>
-      </header>
-      <main>
-        <p>ERROR</p>
-        <p>
-          {ERROR_TYPE_PREFIX} {UNKNOWN_ERROR}
-        </p>
-        <p>{ERROR_HELP}</p>
-        <p>
-          <a href={HOME_PATH}>{HOME_LINK_TEXT}</a>
-        </p>
-      </main>
-    </>
-  );
+  // An unexpected error, and a request refused by request validation, show only the error page, with no detail
+  // (A11, A17, S-01.07.01).
+  return <ErrorPage type={UNKNOWN_ERROR} />;
 }

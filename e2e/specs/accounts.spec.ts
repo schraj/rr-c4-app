@@ -540,6 +540,19 @@ test.describe("[S-01.01.06] A new account is signed in at once", () => {
     expect(await driver.isHomePageShown()).toBe(true);
     expect(await driver.welcomeText()).toContain(email);
   });
+
+  test("[S-01.01.06] [A5] a new account goes to the return address, or to the home page when there is none", async ({
+    driver,
+  }) => {
+    await driver.openCreateAccountPage(RETURN_ADDRESS);
+    await driver.createAccount(account(newEmail("ret")));
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(true);
+
+    const other = await driver.openAnotherBrowser();
+    await other.openCreateAccountPage();
+    await other.createAccount(account(newEmail("noret")));
+    expect(await other.isHomePageShown()).toBe(true);
+  });
 });
 
 test.describe("[S-01.01.09] Length limits on the account fields", () => {
@@ -832,6 +845,26 @@ test.describe("[S-01.01.11] Creating an account while signed in", () => {
     expect(await driver.isFieldShown(EMAIL_LABEL)).toBe(true);
     expect(await driver.welcomeText()).toContain(email);
   });
+
+  test("[S-01.01.11] creating an account while signed in replaces the sign-in and goes to the home page or the return address", async ({
+    driver,
+  }) => {
+    const first = newEmail("replaced");
+    await driver.givenApplicantAccount({ email: first, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: first, password: PASSWORD });
+
+    const second = newEmail("replacing");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(second));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(second);
+    expect(await driver.welcomeText()).not.toContain(first);
+
+    await driver.openCreateAccountPage(RETURN_ADDRESS);
+    await driver.createAccount(account(newEmail("replacing2")));
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(true);
+  });
 });
 
 // ---- F-01.02 Sign in -----------------------------------------------------------------------------------------
@@ -963,6 +996,22 @@ test.describe("[S-01.02.02] Sign in with a correct e-mail and password", () => {
     await driver.signInFromAnotherSite({ name: email, password: PASSWORD });
     await driver.openHomePage();
     expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.02.02] [A5] a correct pair signs in and goes to the return address, or to the home page when there is none", async ({
+    driver,
+  }) => {
+    const email = uniqueEmail("correct");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+
+    await driver.openSignInPage(RETURN_ADDRESS);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(true);
   });
 });
 
@@ -1174,6 +1223,30 @@ test.describe("[S-01.02.06] Applicant pages require sign-in and return after it"
       expect(await driver.isHomePageShown(), address).toBe(true);
       expect(await driver.welcomeText(), address).toContain(email);
     }
+  });
+
+  test("[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it, so a new account lands on the home page", async ({
+    driver,
+  }) => {
+    // The applicant pages are not built in the new application (system design, section 2), so the return
+    // address followed is the error page's, recognised by its error type (section 9).
+    const email = uniqueEmail("return");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage(RETURN_ADDRESS);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(true);
+
+    const another = await driver.openAnotherBrowser();
+    await another.openSignInPage(RETURN_ADDRESS);
+    await another.followLink("New User?");
+    await another.createAccount({
+      email: uniqueEmail("return-new"),
+      password: PASSWORD,
+      question: "rr-c4 question",
+      answer: "rr-c4 answer",
+    });
+    expect(await another.isHomePageShown()).toBe(true);
+    expect(await another.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
   });
 });
 
@@ -1492,12 +1565,15 @@ test.describe("[S-01.04.03] Home page", () => {
 // new-only specs.
 const NOT_AVAILABLE = "Not available in this version";
 const NOT_FOUND = "The page you asked for does not exist.";
+/** The error page's type for an unexpected error, or a request refused by request validation. */
+const UNKNOWN_ERROR = "An Error Has Occured Of Type: Unknown Error";
 
 /**
- * Visits every page the new application builds so far, as a visitor and as a signed-in applicant: the home,
- * sign-in and creation pages, each unbuilt destination reached as a user reaches it (a link, a menu item, a home
- * button), an unknown path and a missing file under /assets/. After each, `check` gets the page's name and a text
- * that page shows. The new application's own checks of its look and its policy (A10, A34) tour these pages.
+ * Visits every page the new application builds, as a visitor and as a signed-in applicant: the home, sign-in and
+ * creation pages, each unbuilt destination reached as a user reaches it (a link, a menu item, a home button), an
+ * unknown path, a missing file under /assets/, the error page, and a page refused by request validation (status
+ * 500). After each, `check` gets the page's name and a text that page shows. The new application's own checks of
+ * its look and its policy (A10, A34) tour these pages.
  */
 async function everyPageBuilt(driver: Driver, check: (page: string, shows: string) => Promise<void>): Promise<void> {
   for (const signedIn of [false, true]) {
@@ -1536,6 +1612,10 @@ async function everyPageBuilt(driver: Driver, check: (page: string, shows: strin
     await check(`an unknown path, ${who}`, NOT_FOUND);
     await driver.openAddress("/assets/rr-c4-no-such-file.js");
     await check(`a missing file under /assets/, ${who}`, NOT_FOUND);
+    await driver.openAddress(RETURN_ADDRESS);
+    await check(`the error page, ${who}`, RETURN_PAGE_TEXT);
+    await driver.openAddress("/login.aspx?rr-c4=<b>x");
+    await check(`a page refused by request validation, ${who}`, UNKNOWN_ERROR);
   }
 }
 
@@ -1587,7 +1667,7 @@ test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
 
   // The new look (D-25, A34): the request check of the common fixture fails this test on a stylesheet request that
   // fails or answers 400 or more, and on any image or font request, on every page of the tour.
-  test("[S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404", async ({
+  test("[S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404 @document-status-500", async ({
     driver,
   }) => {
     await everyPageBuilt(driver, async (page, shows) => {
@@ -1595,7 +1675,7 @@ test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
     });
   });
 
-  test("[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404", async ({
+  test("[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404 @document-status-500", async ({
     driver,
   }) => {
     // Two values only Simple.css sets: its accent colour on the root, and its font stack on the page.
@@ -1623,11 +1703,263 @@ test.describe("[S-01.04.05] Pages load third-party scripts", () => {
   });
 
   // The common fixture fails a new-only test on any console error, which includes every CSP violation (D-10).
-  test("[S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404", async ({
+  test("[S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404 @document-status-500", async ({
     driver,
   }) => {
     await everyPageBuilt(driver, async (page, shows) => {
       expect(await driver.isTextShown(shows), page).toBe(true);
     });
+  });
+});
+
+// ---- F-01.07 The error page and unhandled errors -----------------------------------------------------------------
+
+// The error page's texts (Error.aspx, RecruitmentConfiguration.ErrorMessage).
+const ERROR_TYPE = "An Error Has Occured Of Type:";
+const ERROR_HELP =
+  "Please try your request again. If problems continue contact AppRequests@caes.ucdavis.edu for support.";
+const HOMEPAGE_LINK = "Go to the Homepage";
+
+// The framework's detail page legacy shows for an unhandled error (customErrors Off, Web.config:90).
+const FRAMEWORK_ERROR = "Server Error in '/' Application.";
+const STACK_TRACE = "Stack Trace:";
+const DANGEROUS_FORM_VALUE = "A potentially dangerous Request.Form value was detected from the client";
+const REQUEST_TOO_LONG = "Maximum request length exceeded.";
+
+/** Values that hold markup-like text by legacy's request-validation rule: "<" and a letter, "!", "/" or "?"; "&#". */
+const MARKUP = ["<b>x", "a<!x", "a</x", "a<?x", "a&#65;"];
+/** Values beside them that the rule lets through. */
+const NOT_MARKUP = ["a<1", "a< b", "a>b", "a&b", "a&amp;b", "a<"];
+
+// The body-limit specs' own prefix.
+const LIMIT_PREFIX = "rr-c4-wi6-";
+
+/**
+ * A field value that makes the form's body larger than legacy's request limit, 11,000 KB (11,264,000 bytes,
+ * Web.config maxRequestLength), as a visitor who pastes a very long text would. Each test sends one such form.
+ */
+const OVER_LIMIT = "x".repeat(11_300_000);
+
+test.describe("[S-01.07.01] Error page", () => {
+  test("[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb", async ({
+    driver,
+  }) => {
+    await driver.openAddress("/Error.aspx?reason=data");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Data Access Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isLinkShown(HOMEPAGE_LINK)).toBe(true);
+    expect(await driver.isTextShown("Welcome:")).toBe(false);
+    expect(await driver.breadcrumb()).toBeNull();
+    expect(await driver.footerText()).toBeNull();
+    await driver.followLink(HOMEPAGE_LINK);
+    expect(await driver.isHomePageShown()).toBe(true);
+  });
+
+  test("[S-01.07.01] the error type follows the reason given, and is Unknown Error for any other reason or none", async ({
+    driver,
+  }) => {
+    // The reasons are compared exactly, letter case included (RecruitmentConfiguration.cs:136-159).
+    const types: [string, string][] = [
+      ["?reason=auth", "Authentication Error"],
+      ["?reason=data", "Data Access Error"],
+      ["?reason=session", "Session Expiration"],
+      ["?reason=file", "File Not Found Exception"],
+      ["?reason=query", "Query String Not Valid"],
+      ["?reason=querystring", "Invalid Selection"],
+      ["?reason=validation", "Object Validation Error"],
+      ["?reason=mail", "Email Send Error-- Could Not Reach All Recipients"],
+      ["?reason=unknown", "Unknown Error"],
+      ["?reason=rr-c4-other", "Unknown Error"],
+      ["?reason=Data", "Unknown Error"],
+      ["?reason=", "Unknown Error"],
+      ["", "Unknown Error"],
+    ];
+    for (const [query, type] of types) {
+      await driver.openAddress(`/Error.aspx${query}`);
+      expect(await driver.isTextShown(`${ERROR_TYPE} ${type}`), query).toBe(true);
+    }
+  });
+
+  test("[S-01.07.01] the error page is open to a visitor and to a signed-in applicant", async ({ driver }) => {
+    const email = frameEmail("err");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openAddress("/Error.aspx?reason=auth");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Authentication Error`)).toBe(true);
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    await driver.openAddress("/Error.aspx?reason=auth");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Authentication Error`)).toBe(true);
+    expect(await driver.isBoxTitleShown("Log In")).toBe(false);
+    await driver.openHomePage();
+    expect(await driver.welcomeText()).toContain(email);
+  });
+});
+
+test.describe("[S-01.07.02] Unhandled errors", () => {
+  // Criterion 3 (what is logged, and that no mail is sent) is not seen from the pages: integration
+  // [A11] tests hold it on the new side. The new application keeps no page state (D-19), so the tampered page
+  // state can only be shown on legacy.
+  test("[S-01.07.02] a tampered page state on account creation leads to Session Expiration @legacy-only", async ({
+    driver,
+  }) => {
+    await driver.openCreateAccountPage();
+    await driver.tamperWithPageState();
+    await driver.createAccount(account(frameEmail("tamper")));
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(true);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+  });
+
+  test("[S-01.07.02] a tampered page state on the sign-in page shows the framework's error detail @legacy-only", async ({
+    driver,
+  }) => {
+    // The sign-in page is not one of legacy's common pages (login.aspx.cs, a plain Page): the error is not
+    // turned into Session Expiration, and criterion 2's framework page with its detail is shown (B-06).
+    await driver.openSignInPage();
+    await driver.tamperWithPageState();
+    await driver.signIn({ name: frameEmail("tamper"), password: PASSWORD });
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(false);
+  });
+
+  // A form larger than legacy's request limit is such a framework error (A26). Legacy's creation page, a common
+  // page, turns it into Session Expiration (Old_App_Code/ApplicationPage.cs:48-69); no account is made.
+  test("[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration", async ({
+    driver,
+  }) => {
+    const email = uniqueEmail("limit", LIMIT_PREFIX);
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { answer: OVER_LIMIT }));
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(true);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isTextShown(IN_USE)).toBe(false);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  // D-05 (B-06): on the sign-in page, a plain page, legacy shows every visitor the framework's error detail; the
+  // new application its error page.
+  test("[S-01.07.02] [A26] a form over 11,000 KB on the sign-in page shows the framework's error detail @legacy-only", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: `${LIMIT_PREFIX}${OVER_LIMIT}`, password: PASSWORD });
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(REQUEST_TOO_LONG)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
+  });
+
+  test("[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: `${LIMIT_PREFIX}${OVER_LIMIT}`, password: PASSWORD });
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
+    expect(await driver.isTextShown(REQUEST_TOO_LONG)).toBe(false);
+    await driver.openHomePage();
+    expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
+  });
+});
+
+test.describe("[S-01.07.03] Markup-like text is refused by request validation", () => {
+  test("[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled", async ({
+    driver,
+  }) => {
+    // Refused: neither the sign-in form nor its failure message comes back, and nobody is signed in.
+    const email = frameEmail("rv");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    const tries = [
+      ...MARKUP.map((name) => ({ name, password: PASSWORD })),
+      { name: email, password: `${PASSWORD}<b>x` },
+    ];
+    for (const details of tries) {
+      await driver.openSignInPage();
+      await driver.signIn(details);
+      const label = `${details.name} / ${details.password}`;
+      expect(await driver.isTextShown(FAILURE), label).toBe(false);
+      expect(await driver.isBoxTitleShown("Log In"), label).toBe(false);
+      expect(await driver.isFieldShown(NAME_LABEL), label).toBe(false);
+    }
+    await driver.openHomePage();
+    expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.07.03] [A17] text beside the markup-like forms is accepted and handled as usual", async ({ driver }) => {
+    // An unknown name gets the ordinary failure message: the form was handled.
+    for (const name of NOT_MARKUP) {
+      await driver.openSignInPage();
+      await driver.signIn({ name: `${FRAME_PREFIX}${name}`, password: PASSWORD });
+      expect(await driver.isTextShown(FAILURE), name).toBe(true);
+      expect(await driver.isBoxTitleShown("Log In"), name).toBe(true);
+    }
+  });
+
+  test("[S-01.07.03] [A17] markup-like text in any field of the create-account form is refused, and no account is made", async ({
+    driver,
+  }) => {
+    // E-mail, password (with its confirmation, which the browser compares first), question and answer. That no
+    // account was made shows when the same address is then created cleanly: it is not "already in use".
+    const cases: [string, (email: string) => AccountDetails][] = [
+      ["e-mail", (email) => account(`${email}<b>x`)],
+      ["password", (email) => account(email, { password: `${PASSWORD}<b>x` })],
+      ["question", (email) => account(email, { question: "rr-c4 <b>question" })],
+      ["answer", (email) => account(email, { answer: "rr-c4 <b>answer" })],
+    ];
+    for (const [field, details] of cases) {
+      const email = frameEmail("rvc");
+      await driver.openCreateAccountPage();
+      await driver.createAccount(details(email));
+      expect(await driver.isTextShown(NOT_CREATED), field).toBe(false);
+      expect(await driver.isBoxTitleShown("Create Account"), field).toBe(false);
+      expect(await driver.isFieldShown(EMAIL_LABEL), field).toBe(false);
+
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email));
+      expect(await driver.isTextShown(IN_USE), field).toBe(false);
+      expect(await driver.welcomeText(), field).toContain(email);
+    }
+  });
+
+  // D-05 (B-06): legacy shows every visitor the framework's error detail; the new application its error page.
+  test("[S-01.07.03] [A17] markup-like text in the sign-in and create-account forms shows the framework's error detail @legacy-only", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: "<b>x", password: PASSWORD });
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(frameEmail("rvd"), { question: "rr-c4 <b>question" }));
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
+  });
+
+  test("[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: "<b>x", password: PASSWORD });
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(frameEmail("rvn"), { question: "rr-c4 <b>question" }));
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
   });
 });

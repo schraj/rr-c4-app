@@ -9,7 +9,8 @@ import {
   type RouterContextProvider,
 } from "react-router";
 import { logError } from "../server/errors.ts";
-import { loggerContext, nonceContext } from "./context.ts";
+import { handedOffContext, loggerContext, nonceContext } from "./context.ts";
+import { HandedOff } from "./root.tsx";
 
 export const streamTimeout = 5_000;
 
@@ -24,7 +25,9 @@ export default function handleRequest(
   const nonce = loadContext.get(nonceContext);
   return new Promise<Response>((resolve, reject) => {
     const { pipe, abort } = renderToPipeableStream(
-      <ServerRouter context={routerContext} url={request.url} nonce={nonce} />,
+      <HandedOff value={loadContext.get(handedOffContext)}>
+        <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
+      </HandedOff>,
       {
         nonce,
         onAllReady() {
@@ -48,9 +51,11 @@ export default function handleRequest(
   });
 }
 
-// Called by React Router for an error thrown in a loader, an action or while rendering, and for a path that
-// matches no route. A response (a 404) is not an error to log, as legacy's log filters not-found (A11).
+// Called by React Router for an error thrown in a middleware, a loader, an action or while rendering, and for a path
+// that matches no route. A response (a 404, a request-validation refusal) is not an error to log, as legacy's log
+// filters them; nor is anything that goes wrong while drawing an error Express raised, which server/express-errors.ts
+// has logged already (A11).
 export const handleError: HandleErrorFunction = (error, { request, context }) => {
-  if (request.signal.aborted || isRouteErrorResponse(error)) return;
+  if (request.signal.aborted || isRouteErrorResponse(error) || context.get(handedOffContext)) return;
   logError(context.get(loggerContext), error, { method: request.method, path: new URL(request.url).pathname });
 };
