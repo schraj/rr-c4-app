@@ -61,6 +61,6 @@ export function expressErrorHandler({ logger, pages }: { logger: Logger; pages: 
       fellBack = true;
       answerPlainError(res);
     };
-    Promise.resolve(pages(req, res, fallBack)).catch(fallBack);
+    Promise.resolve(pages(req, res, _next)).catch(_next);
   };
 }
