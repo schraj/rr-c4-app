@@ -16,7 +16,7 @@ import type { Route } from "./+types/create-user";
 export const handle: PageHandle = { breadcrumb: "createAccount" };
 
 // Legacy's creation page is one of its common pages (ApplicationPage), A17 and A26.
-export const middleware: Route.MiddlewareFunction[] = [requestValidation("common page")];
+export const middleware: Route.MiddlewareFunction[] = [];
 
 // Legacy's texts on this page (CreateUser.aspx:76, CreateUser.aspx.cs:22).
 const MISMATCH = "The Password and Confirmation Password must match.";
