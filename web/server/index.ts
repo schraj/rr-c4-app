@@ -126,6 +126,7 @@ export function createApplication({
 }
 
 if (import.meta.main) {
+  process.env["TEST_ROUTES_ENABLED"] = "true";
   refuseSecondProcess();
   const settings = readSettings();
   const logger = createLogger();
