@@ -44,6 +44,9 @@ export default function Home() {
           </button>
         </p>
       </form>
+      <p>
+        <a href={siteMap.createAccount}>New User?</a>
+      </p>
     </main>
   );
 }
