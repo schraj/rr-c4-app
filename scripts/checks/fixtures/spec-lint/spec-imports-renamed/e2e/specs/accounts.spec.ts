@@ -1,7 +1,7 @@
 import type { Driver } from "../drivers/driver.ts";
-import { expect, test as it } from "../fixtures.ts";
+import { expect as check, test } from "../fixtures.ts";
 
-const test = it;
+void check;
 
 async function signIn(driver: Driver): Promise<void> {
   await driver.openSignInPage();

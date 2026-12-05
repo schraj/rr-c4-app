@@ -6,7 +6,7 @@
 
 ## 15. Numbered statements
 
-| # | Statement | Source | Check |
-|---|---|---|---|
-| A1 **[C]** | A statement. | | |
-| A24 | Parity specs talk only to drivers. | | |
+| #          | Statement                          | Source | Check |
+| ---------- | ---------------------------------- | ------ | ----- |
+| A1 **[C]** | A statement.                       |        |       |
+| A24        | Parity specs talk only to drivers. |        |       |

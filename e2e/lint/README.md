@@ -1,11 +1,11 @@
 # The spec lint (A24)
 
 `spec-lint.ts` checks what can be checked mechanically about the parity suite: its configuration, its specs
-(`e2e/specs/`, `e2e/pending/`) and its drivers (`e2e/drivers/`). It holds statement A24 of
-`docs/system-design.md` (section 15) and the rules for the parity specs in section 9.
+(`e2e/specs/`, `e2e/pending/`) and its driver code. It holds statement A24 of `docs/system-design.md`
+(section 15) and the rules for the parity specs in section 9.
 
 It runs in `npm run lint`, and so in the CI `lint` job, through `scripts/checks/run-all.ts` (the line
-`spec-lint`). Each finding reads `file:line: message (A24, rule)`.
+`spec-lint`). Each finding reads `file:line: message (A24, rule/form)`.
 
 ## How it works, and why this way
 
@@ -19,86 +19,183 @@ not used because several rules are not about one file:
 
 ESLint lints one file at a time and does not read JSON or YAML as code.
 
+Each finding names its **form**, `rule/variant`, which is one place in the lint that refuses one way of breaking
+a rule. `FORMS` in `spec-lint.ts` lists every form. The tests hold one fixture that breaks each form, and
+check that each form is reported from exactly one place (see "Its tests").
+
+**Fails closed.** A checked TypeScript file that does not parse (`parse-error/typescript`) or a checked JSON
+file that does not parse (`parse-error/json`) is a finding. The file's other rules are then not run.
+
+## Where the rules apply
+
+| Name | Means |
+|---|---|
+| specs | every `.ts` under `e2e/specs/` and `e2e/pending/` |
+| driver code | every other `.ts` under `e2e/` (outside `e2e/lint/`), except the common fixture `e2e/fixtures.ts`, `e2e/host-block.ts` and `*.config.ts`. This covers `e2e/drivers/` and any helper a driver uses, wherever it is put. |
+| configs | every `*.config.ts` under `e2e/` and `e2e-controls/`. `e2e/playwright.config.ts` and `e2e-controls/playwright.config.ts` must both exist. |
+| command lines | the scripts in `package.json` and `e2e/package.json`, and every line of `.github/workflows/*` |
+
 ## Rules it checks
 
-| Rule | What it refuses | Where |
+| Form | What it refuses | Where |
 |---|---|---|
-| `config-retries` | The config's `retries` is not set once, at the top level, to the literal `0`. Also refused: a config whose default export is not an object literal, and a spread at its top level. | `e2e/playwright.config.ts`, `e2e-controls/playwright.config.ts` |
-| `config-workers` | The same check for `workers: 1`. | both configs |
-| `config-projects` | A project that sets `retries`, `workers` or `fullyParallel`. | both configs |
-| `config-parallel` | `fullyParallel` set to anything other than `false`. | both configs |
-| `cli-flags` | `--retries`, `--workers`, `--fully-parallel`, or `-j <n>` on a Playwright command. | scripts in `package.json` and `e2e/package.json`; `.github/workflows/*` |
-| `spec-configure` | `test.describe.configure`, `test.describe.serial`, `test.describe.parallel`, any `.retry` (for example `test.info().retry`), and `fullyParallel`. | specs |
-| `spec-focus` | `.only`, `.skip`, `.fixme` and `.fail` on `test` or `test.describe`. A spec that is not ready waits in `e2e/pending/`. | specs |
-| `spec-retry-assert` | `.toPass` and `.poll`, which retry an assertion. | specs |
-| `no-interception` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll` and `.routeWebSocket`, on any object. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` file under `e2e/` except `e2e/lint/` |
-| `test-route` | `/__test/` in a string or template, unless it sits inside a `given…` member of a class in `e2e/drivers/`. | every `.ts` file under `e2e/` except `e2e/lint/` |
-| `driver-assert` | The name `expect` (as an import, a call or a property), `.toPass` and `.poll`. | drivers |
-| `retry-loop` | A `try`, a `.catch(…)`, `waitForTimeout` or `setTimeout` inside a `for`, `for…of`, `for…in`, `while` or `do` loop of the same function. A function nested in the loop, such as an `evaluate` callback, is not counted. | drivers, specs |
-| `driver-fixed-reading` | A driver method or function (other than `given…`) whose every `return` returns a literal (`true`, `false`, a number, a string, `null`, `undefined`). | drivers |
-| `driver-locators` | `getByAltText`; `getByRole("heading")` and `getByRole("img")`; `locator(…)` with a CSS class (`.x`, outside quotes and attribute brackets) or a `[class…]` or `[style…]` attribute. | drivers |
-| `spec-imports` | Any import of a value from a module other than `e2e/fixtures.ts`. Type-only imports are allowed from any module. Also refused: a default import, a namespace import, a renamed import, `import()`, `require`, and a re-export. | specs |
-| `spec-fixtures` | Taking `page`, `context`, `request` or `browser` in a test's or hook's arguments. Also refused: taking the arguments without destructuring them, `...rest`, `test.use`, `test.extend`, and reaching `.page`, `.context`, `.request` or `.browser` (or `["page"]` and so on) on any object. | specs |
-| `given-result-unused` | A call to a `given…` method that is not a statement of its own (`await driver.givenX(…);`), so its result cannot be asserted on. | specs |
-| `given-void` | A `given…` member of an interface that does not return `Promise<void>`; a `given…` member of a driver class that is not a method declared to return `Promise<void>`. | drivers (including `driver.ts`) |
-| `setup-errors` | A `throw` in a `given…` method whose message is not a literal or template starting with `setup:`. | drivers |
-| `naming-describe` | A top-level `test.describe` whose title is not a literal `[S-xx.yy.zz] …`; a story id that is not in `requirements/requirements.json`; a test outside a describe. | `*.spec.ts` in specs |
-| `naming-test` | A test title that is not a literal starting with bracketed ids (`[S-…]`, `[A…]`, `[QR-…]`, in any order). Also refused: a title without its top-level describe's story id; an id that names no story, no row of section 15 of `docs/system-design.md`, or no row of `docs/quality-requirements.md`; a title tagged both `@new-only` and `@legacy-only`. | `*.spec.ts` in specs |
-| `naming-unique` | A test title used twice across all spec files, `e2e/pending/` included. | `*.spec.ts` in specs |
+| `config-shape/missing` | the suite's config or the control tests' config is missing | |
+| `config-shape/not-object` | a default export that is not an object literal | configs |
+| `config-shape/spread` | a spread or a computed key at the top level | configs |
+| `config-shape/projects-not-inline` | `projects` held in a variable, so it cannot be read | configs |
+| `config-retries/not-once`, `config-retries/not-zero` | `retries` that is not set exactly once at the top level, or is not the literal `0` | configs |
+| `config-workers/not-once`, `config-workers/not-one` | `workers` that is not set exactly once at the top level, or is not the literal `1` | configs |
+| `config-projects/option` | a project that sets `retries`, `workers` or `fullyParallel` | configs |
+| `config-projects/spread` | a spread or a computed key anywhere in `projects` | configs |
+| `config-parallel/not-false` | `fullyParallel` set to anything but `false` | configs |
+| `cli-flags/override` | `--retries`, `--workers` or `--fully-parallel` | command lines |
+| `cli-flags/short-workers` | `-j <n>` | command lines that mention playwright |
+| `cli-flags/other-config` | `-c` or `--config` naming a file other than the two configs checked | command lines that mention playwright |
+| `spec-configure/configure` | `.configure`, `.serial` and `.parallel`, on any object | specs |
+| `spec-configure/retry` | any `.retry` (`test.info().retry`, `testInfo.retry`) | specs |
+| `spec-configure/fully-parallel` | the name `fullyParallel` | specs |
+| `spec-focus/member` | `.only`, `.skip`, `.fixme` and `.fail` on any object: `test`, `test.describe`, `testInfo`, `test.info()`. A spec that is not ready waits in `e2e/pending/`. | specs |
+| `spec-retry-assert/to-pass`, `spec-retry-assert/poll` | `.toPass` and `.poll`, which retry an assertion | specs |
+| `test-alias/not-called` | `test` used other than as the head of a call chain (`test(…)`, `test.describe(…)`, `test.info().x`). This refuses every alias: `const t = test`, `const d = test.describe`, `const { only } = test`. | specs |
+| `no-interception/member` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll`, `.routeWebSocket`, `.fulfill` and `.addInitScript`, on any object, dotted or bracketed with a literal. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` under `e2e/` |
+| `test-route/in-string` | `__test` in a string or a template part | every `.ts` under `e2e/`, outside a `given…` member of a class in driver code |
+| `test-route/concatenated` | `__test` built by joining literals with `+` or in a template | same |
+| `driver-assert/expect` | `expect` as a name (an import, a call) or as a bracketed member (`pw["expect"]`) | driver code |
+| `driver-assert/import` | a default or namespace import of `@playwright/test` | driver code |
+| `driver-assert/to-pass-poll` | `.toPass` and `.poll` | driver code |
+| `retry-loop/try` | a `try` inside a loop (`for`, `for…of`, `for…in`, `while`, `do`) of the same function | driver code, specs |
+| `retry-loop/catch` | a `.catch(…)` or a two-argument `.then(…)` inside such a loop | driver code, specs |
+| `retry-loop/wait` | `waitForTimeout` or `setTimeout` inside such a loop | driver code, specs |
+| `driver-fixed-reading/literal` | a reader (any method other than `given…`, a function, or an arrow held by a property) whose every `return` is a literal or a top-level `const` holding one, when the values are all the same or nothing is read (no call and no `await`). A yes/no reader written with early returns after reading passes. | driver code |
+| `driver-locators/alt-text` | `getByAltText` | driver code |
+| `driver-locators/role` | `getByRole("heading")` and `getByRole("img")` | driver code |
+| `driver-locators/class` | `locator(…)` with a CSS class (`.x`, outside quotes and attribute brackets) | driver code |
+| `driver-locators/attribute` | `locator(…)` on a `[class…]` or `[style…]` attribute | driver code |
+| `spec-imports/value` | a value imported from a module other than `e2e/fixtures.ts`. Type-only imports are allowed from any module. | specs |
+| `spec-imports/default-or-namespace` | a default or namespace import of the common fixture | specs |
+| `spec-imports/renamed` | a renamed import of the common fixture | specs |
+| `spec-imports/dynamic`, `spec-imports/require`, `spec-imports/re-export` | `import()`, `require`, and a re-export | specs |
+| `spec-fixtures/name` | a test or hook taking any fixture but `driver`. This is an allow-list: a new fixture a spec needs is a change to this lint, so to the gate. | specs |
+| `spec-fixtures/rest`, `spec-fixtures/not-destructured` | `...rest`, or the fixtures taken without destructuring | specs |
+| `spec-fixtures/use-extend` | `.use` and `.extend` on any object | specs |
+| `spec-fixtures/member` | `.page`, `.context`, `.request` or `.browser` (or `["page"]` and so on) on any object | specs |
+| `spec-fixtures/binding` | `page`, `context`, `request` or `browser` destructured anywhere | specs |
+| `spec-fixtures/cast` | any cast (`as`, other than `as const`, and `<T>x`) and any `any`. Without a cast, `tsc` keeps a spec to the `Driver` interface. | specs |
+| `given-result-unused/not-statement` | a `given…` member that is not called as a statement of its own (`await driver.givenX(…);`). This also refuses `.bind`, assignment and passing the action along. | specs |
+| `given-void/interface` | a `given…` member of an interface that does not return `Promise<void>` | driver code |
+| `given-void/class` | a `given…` class member that is not a method declared to return `Promise<void>` | driver code |
+| `setup-errors/message` | a `throw` in a `given…` method whose message does not start with `setup:` | driver code |
+| `setup-errors/unseen` | a `throw` in a `given…` method whose message the lint cannot see | driver code |
+| `naming-describe/title` | a top-level describe not titled with a literal `[S-xx.yy.zz] …` | `*.spec.ts` in specs |
+| `naming-describe/unknown-story` | a describe's story id that is not in `requirements/requirements.json` | same |
+| `naming-describe/test-outside` | a test outside a describe | same |
+| `naming-describe/details` | a describe with a details argument | same |
+| `naming-test/title` | a test title that does not start with bracketed ids (`[S-…]`, `[A…]`, `[QR-…]`, any order), written out in a literal or at the literal start of a template | same |
+| `naming-test/story-missing` | a test title without its top-level describe's story id | same |
+| `naming-test/unknown-id` | an id that names no story, no row of section 15 of the design, and no row of `docs/quality-requirements.md` | same |
+| `naming-test/both-tags` | a title tagged both `@new-only` and `@legacy-only` | same |
+| `naming-test/details` | a test with a details argument: tags and annotations go in the title, which is what the fixture's console rule and the comparison read | same |
+| `naming-unique/duplicate` | a title used twice across all spec files, `e2e/pending/` included | same |
+| `parse-error/typescript`, `parse-error/json` | a checked file that does not parse | everything checked |
 
-"Specs" means `e2e/specs/` and `e2e/pending/`. "Drivers" means `e2e/drivers/`.
+**What `setup-errors` can see.** A message is seen when the thrown value is one of:
 
-Beyond the rules the design names (retries, workers, interception, test routes, assertions in drivers, imports
-and fixtures in specs, naming, and `given…` returning `Promise<void>`), these rules were added from section 9:
+- an `Error` (or `…Error`) built in the `throw` with a literal or template message;
+- a call to a function of the same file, declared or held by a `const`, every `return` of which is such an
+  `Error`;
+- the caught error, rethrown inside a `catch` under an `if` that checks `<error>.….startsWith("setup:")`.
 
-- `config-parallel`, `cli-flags` and the control tests' config, so that nothing overrides the one worker and no
-  retries;
-- `spec-focus`;
-- `spec-retry-assert`;
-- `given-result-unused` ("`given…` setup actions return nothing to assert on");
-- `setup-errors` ("their failures start with `setup:`");
-- `driver-fixed-reading` ("never return a fixed value in place of a reading"; only the all-literal case);
-- `driver-locators` ("never by image, class or colour", and box titles "never by heading role");
-- the existence of `A…` and `QR-…` ids, and the tag check in `naming-test`.
+Anything else is `setup-errors/unseen`, and is refused. That includes a helper from another file, a helper with
+a conditional message, a message passed in a variable, and a thrown non-`Error`. A helper's first argument is
+never taken for the message.
 
-## What it cannot check (audited at stage 9.3)
+**Template titles.** A test made in a loop may have a template title. Its ids are read from the template's
+literal start, and its tags from every literal part. Two templates count as the same title only when they are
+written the same way.
 
-The lint reads syntax. It does not follow aliases: for example, `const t = test; t.only(…)`, or a constant that
-holds `"/__test/"`. It does not judge meaning either. The audit at stage 9.3 covers what remains:
+**What the design names and what was added.** Beyond the rules the design names (retries, workers, interception,
+test routes, assertions in drivers, imports and fixtures in specs, naming, and `given…` returning
+`Promise<void>`), these were added from section 9 and the gate review of #436:
 
-- Drivers never translate one application's output into the other's, and never answer a request on an
-  application's behalf by other means (`setContent`, or rewriting the page in `evaluate`).
-- Each driver function that reads a result really reads what a user reads, and returns no fixed or computed
-  stand-in. Each such function is broken once on a scratch branch, to show that its spec then fails.
-- Retries that are not a `try`, `catch` or wait in a loop: recursion, a helper that loops, or polling a reader
-  in a bare loop.
-- Locators by colour; and that each control is found by role and name, by label or by text, as section 9
-  describes. The box-title rule (exactly one match with a rendered size) is part of this.
-- That legacy setup runs in a browser context of its own, closed afterwards, under the `rr-c4-` prefix, and that
-  both drivers leave the actor signed out with no cookies.
-- After a submit, a driver waits for `load`. Menu items are acted on by hovering first, and the pointer is moved
-  away afterwards. Exact text is returned unchanged. The "no mail" wait and the prefix filter are kept. Specs
-  never compare addresses.
-- Each spec whose point is that something does not happen, and each entry of the exceptions file, is broken
-  once to show that it bites.
-- The host block's own behaviour. The control tests in `e2e-controls/` hold it; the lint checks only the
-  controls' config.
+- `config-shape`, `config-parallel`, `cli-flags`;
+- `spec-focus`, `spec-retry-assert`, `test-alias`;
+- `given-result-unused`, `setup-errors`;
+- `driver-fixed-reading`, `driver-locators`;
+- the casts, bindings and allow-list of `spec-fixtures`;
+- the `A…`/`QR-…` lookup and the tags of `naming-test`;
+- `parse-error`.
+
+## What it does not check (audited at stage 9.3)
+
+The lint reads syntax, one file at a time for most rules. The stage 9.3 audit covers the following:
+
+- **Meaning.**
+  - A driver never translates one application's output into the other's.
+  - Each reader really reads what a user reads, and returns no computed stand-in. Each one is broken once on a
+    scratch branch.
+  - Locators by colour, and the role, name, label and text rule as a whole, including the box-title rule.
+- **`setContent`.** The lint does not refuse it. The legacy driver uses it in `signInFromAnotherSite`
+  (S-01.02.02) to stand in for another site's form, and that use is legitimate. The audit checks that no reader
+  uses it to put an answer on the page.
+- **HTTP from readers.** `.request` and `fetch` outside `given…` are not refused. The "no mail" reader must read
+  the mail catcher over HTTP (section 9). The audit checks that no reader reads the application through a test
+  API.
+- **Names the lint does not resolve.**
+  - A member reached with a non-literal key (`page[name]`). In specs, the cast rule closes this; in driver code
+    it does not.
+  - A test-route part held in a variable or built at run time other than with `+` or a template.
+  - A thrown value built in another file. This is refused as `unseen`, so it reaches the audit only as a design
+    question.
+- **Retries not shaped as the lint sees them.** Recursion; a loop through `forEach`, `reduce` or a helper; a bare
+  polling loop with no `try`, `catch` or wait.
+  - A future "mail arrives" reader with a bounded polling loop would be refused by `retry-loop`. The design asks
+    instead for one fixed 10-second wait, then one reading (section 9, "No mail").
+- **A setup action's helper.** A literal test route must sit inside a `given…` member. A `given…` action that
+  delegates to a private helper holding the route is refused (`test-route/in-string`). Name the helper `given…`,
+  with `Promise<void>`. A `given…` method that calls a helper which throws, instead of throwing itself, is not
+  seen.
+- **Templated titles.** Each value a loop gives is not checked for uniqueness across files. Within one file,
+  Playwright itself refuses a duplicate title.
+- **Command lines.** A command split over lines (`\` continuation) is read line by line, so a flag on a
+  continuation line without "playwright" escapes `short-workers` and `other-config`. A config object that is
+  built but not exported is not read; it has no effect.
+- **Behaviour.**
+  - Legacy setup runs in its own context under the `rr-c4-` prefix.
+  - Both drivers leave the actor signed out with no cookies.
+  - A driver waits for `load` after a submit, and hovers before acting on a menu item.
+  - Exact text is returned unchanged.
+  - Specs never compare addresses.
+- **Specs and exceptions.** Each spec whose point is that something does not happen, and each exceptions entry, is
+  broken once.
+- **The host block.** Its behaviour is held by the control tests in `e2e-controls/`. The lint checks only their
+  config.
 
 ## Its tests
 
 `web/test/lint/spec-lint.test.ts` checks the lint against fixtures in `scripts/checks/fixtures/spec-lint/`:
 
-- `good/` is a small passing tree: configs, the common fixture, a driver interface and class, a spec, a
-  pending spec, a requirements file, the two documents the ids come from, a `package.json` and a workflow.
-- Each other folder holds one file that replaces its counterpart in `good/` and breaks one rule.
+- `good/` is a small passing tree: the suite's config, the common fixture, a driver interface and class, a
+  spec, a pending spec, a requirements file, the two documents the ids come from, a `package.json` and a
+  workflow.
+- `good-controls/` holds the control tests' config, as a layer of its own, so that a case can leave it out.
+- Each other folder holds one file that replaces its counterpart and breaks one form. The `allow-…` folders hold
+  patterns the lint must let through.
 
-The test expects each case to give exactly the rules it names. It also expects the lint to pass on `good/` and
-on the repository's own `e2e/`, and checks that every rule has a case and every case folder has a test. Each
-test is titled `[A24] spec lint refuses …` or `[A24] spec lint allows …`.
+The tests check that:
+
+- each case gives exactly the forms it names;
+- the passing tree and the repository's own `e2e/` give none;
+- every form has a refusing case, and every folder has a test;
+- each form's name appears in `spec-lint.ts` exactly twice, in `FORMS` and at its one report site, so dropping a
+  form's report disables exactly one place, and its fixture shows that.
+
+Each test is titled `[A24] spec lint refuses …` or `[A24] spec lint allows …`.
 
 The fixtures live in `scripts/checks/fixtures/`, not in `e2e/`, for two reasons:
 
-- `e2e/tsconfig.json` type-checks every `.ts` under `e2e/`, and excluding them there would select every spec
-  for the Windows legacy job (`ci/select-legacy-specs.ts`).
+- `e2e/tsconfig.json` type-checks every `.ts` under `e2e/`, and excluding them there would select every spec for
+  the Windows legacy job (`ci/select-legacy-specs.ts`).
 - ESLint, the root `tsconfig.json` and the `single-process` check already leave `scripts/checks/fixtures/`
   alone.
+
+The two `parse-…` cases are listed in `.prettierignore`, since Prettier cannot format them.

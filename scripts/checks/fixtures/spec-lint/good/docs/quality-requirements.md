@@ -1,5 +1,5 @@
 # Quality requirements (fixture)
 
-| # | Requirement | Observed | Test |
-|---|---|---|---|
-| QR-01 | A quality requirement. | | |
+| #     | Requirement            | Observed | Test |
+| ----- | ---------------------- | -------- | ---- |
+| QR-01 | A quality requirement. |          |      |

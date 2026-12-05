@@ -17,7 +17,8 @@ test.describe("[S-01.02.01] Sign-in form", () => {
   });
 
   test("[S-01.02.01] [A24] [QR-01] a second criterion @new-only", async ({ driver }) => {
-    await (driver as unknown as Record<string, { goto(url: string): Promise<void> }>)["page"]?.goto("/login");
+    const reached: { page?: { goto(url: string): Promise<void> } } = Object(driver);
+    await reached.page?.goto("/login");
     await signIn(driver);
     expect(await driver.welcomeText()).toBe("Welcome: ");
   });

@@ -1,90 +1,153 @@
-// The spec lint (e2e/lint/spec-lint.ts, A24) on the fixtures that break each rule. Each case is one file laid
-// over the passing tree `good/` (scripts/checks/fixtures/spec-lint/); the lint must report exactly the rules the
-// case names, and nothing on `good/` or on the repository's own e2e/.
-import { readdirSync } from "node:fs";
+// The spec lint (e2e/lint/spec-lint.ts, A24) on fixtures that break each of its forms, and on fixtures it must
+// allow. Each case is one file laid over the passing tree (scripts/checks/fixtures/spec-lint/good/ and
+// good-controls/, which holds the control tests' config so that a case can leave it out). The lint must report
+// exactly the forms the case names: nothing on the passing tree, on an allowed case, or on the repository's e2e/.
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { findings, RULES, type Rule } from "../../../e2e/lint/spec-lint.ts";
+import { findings, FORMS, type Form } from "../../../e2e/lint/spec-lint.ts";
 
 const fixtures = fileURLToPath(new URL("../../../scripts/checks/fixtures/spec-lint/", import.meta.url));
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
+const lintSource = readFileSync(new URL("../../../e2e/lint/spec-lint.ts", import.meta.url), "utf8");
+const PASSING = ["good", "good-controls"];
 
-const rulesOf = (...layers: string[]) =>
-  [...new Set(findings(layers.map((layer) => `${fixtures}${layer}`)).map((f) => f.rule))].sort();
+const formsOf = (layers: string[]) =>
+  [...new Set(findings(layers.map((layer) => `${fixtures}${layer}`)).map((f) => f.form))].sort();
 
-// Case folder, what it does, and the rules it must break.
-const CASES: Array<[string, string, Rule[]]> = [
+// Case folder, what it holds, and the forms it must break (none for an allowed case).
+const CASES: Array<[string, string, Form[]]> = [
+  // (d) fail closed
+  ["parse-typescript", "a spec with a merge-conflict marker", ["parse-error/typescript"]],
+  ["parse-json", "an e2e/package.json that is not JSON", ["parse-error/json"]],
   // (a) configuration
-  ["config-retries-from-env", "a config whose retries depend on the environment", ["config-retries"]],
-  ["controls-retries", "retries 1 in the control tests' config", ["config-retries"]],
-  ["config-workers", "workers 2 in the config", ["config-workers"]],
-  ["config-workers-missing", "a config that does not set workers", ["config-workers"]],
-  ["config-projects", "a project that sets its own retries", ["config-projects"]],
-  ["config-parallel", "fullyParallel true in the config", ["config-parallel"]],
-  ["cli-flags-package", "--retries on a playwright command in e2e/package.json", ["cli-flags"]],
-  ["cli-flags-workflow", "--workers on a playwright command in a workflow", ["cli-flags"]],
-  ["spec-describe-configure", "test.describe.configure({ retries }) in a spec", ["spec-configure"]],
-  ["spec-info-retry", "a spec that reads test.info().retry", ["spec-configure"]],
-  ["spec-only", "test.only in a spec", ["spec-focus"]],
-  ["spec-to-pass", "an assertion retried with toPass in a spec", ["spec-retry-assert"]],
+  ["config-not-object", "a config exported through a variable", ["config-shape/not-object"]],
+  ["config-spread", "a spread at the config's top level", ["config-shape/spread"]],
+  ["config-projects-variable", "projects held in a variable", ["config-shape/projects-not-inline"]],
+  ["config-retries-missing", "a config that does not set retries", ["config-retries/not-once"]],
+  ["config-retries-from-env", "a config whose retries depend on the environment", ["config-retries/not-zero"]],
+  ["controls-retries", "retries 1 in the control tests' config", ["config-retries/not-zero"]],
+  ["config-workers-missing", "a config that does not set workers", ["config-workers/not-once"]],
+  ["config-workers", "workers 2 in the config", ["config-workers/not-one"]],
+  ["config-projects", "a project that sets its own retries", ["config-projects/option"]],
+  ["config-projects-spread", "a spread in a project", ["config-projects/spread"]],
+  ["config-parallel", "fullyParallel true in the config", ["config-parallel/not-false"]],
+  ["cli-flags-package", "--retries on a playwright command in e2e/package.json", ["cli-flags/override"]],
+  ["cli-flags-workflow", "--workers on a playwright command in a workflow", ["cli-flags/override"]],
+  ["cli-flags-short-workers", "-j 4 on a playwright command", ["cli-flags/short-workers"]],
+  ["cli-flags-other-config", "a workflow running playwright with another config", ["cli-flags/other-config"]],
+  ["spec-describe-configure", "test.describe.configure({ retries }) in a spec", ["spec-configure/configure"]],
+  ["spec-info-retry", "a spec that reads test.info().retry", ["spec-configure/retry"]],
+  ["spec-fully-parallel", "fullyParallel in a spec", ["spec-configure/fully-parallel"]],
+  ["spec-only", "test.only in a spec", ["spec-focus/member"]],
+  ["spec-info-skip", "testInfo.skip() in a test", ["spec-focus/member"]],
+  ["spec-to-pass", "an assertion retried with toPass in a spec", ["spec-retry-assert/to-pass"]],
+  ["spec-poll", "an assertion retried with expect.poll in a spec", ["spec-retry-assert/poll"]],
+  ["spec-test-alias", "test.describe held in a variable", ["test-alias/not-called"]],
   // (b) interception
-  ["driver-page-route", "page.route in a driver", ["no-interception"]],
-  ["fixtures-route-from-har", "routeFromHAR in the common fixture", ["no-interception"]],
-  ["pending-context-route", "context.route in a pending spec", ["no-interception", "spec-fixtures"]],
+  ["driver-page-route", "page.route in a driver", ["no-interception/member"]],
+  ["driver-fulfill", "a driver answering a request with fulfill", ["no-interception/member"]],
+  ["fixtures-route-from-har", "routeFromHAR in the common fixture", ["no-interception/member"]],
+  [
+    "pending-context-route",
+    "context.route in a pending spec",
+    ["no-interception/member", "spec-fixtures/binding", "spec-fixtures/name"],
+  ],
   // (c) test routes
-  ["driver-reads-test-route", "a driver reader that reads a test route", ["test-route"]],
-  ["spec-test-route", "a test route in a spec", ["test-route"]],
+  ["driver-reads-test-route", "a driver reader that reads a test route", ["test-route/in-string"]],
+  ["spec-test-route", "a test route in a spec", ["test-route/in-string"]],
+  ["driver-test-route-concatenated", "a test route built by concatenation in a reader", ["test-route/concatenated"]],
   // (d) drivers do not assert or retry
-  ["driver-expect", "a driver that imports and calls expect", ["driver-assert"]],
-  ["driver-try-in-loop", "a driver reader that retries in a loop with try/catch", ["retry-loop"]],
-  ["driver-wait-in-loop", "a driver reader that polls with waitForTimeout in a loop", ["retry-loop"]],
-  ["driver-fixed-reading", "a driver reader that returns only a fixed value", ["driver-fixed-reading"]],
-  ["driver-heading-role", "a driver that finds text by heading role", ["driver-locators"]],
-  ["driver-class-locator", "a driver that finds a control by class", ["driver-locators"]],
+  ["driver-expect", "a driver that imports and calls expect", ["driver-assert/expect"]],
+  ["driver-namespace-import", "a namespace import of @playwright/test in a driver", ["driver-assert/import"]],
+  ["driver-poll", "poll in a driver", ["driver-assert/to-pass-poll"]],
+  ["driver-try-in-loop", "a driver reader that retries in a loop with try/catch", ["retry-loop/try"]],
+  ["driver-catch-in-loop", "a driver reader that retries in a loop with .catch", ["retry-loop/catch"]],
+  ["driver-wait-in-loop", "a driver reader that polls with waitForTimeout in a loop", ["retry-loop/wait"]],
+  ["driver-fixed-reading", "a driver reader that returns only a fixed value", ["driver-fixed-reading/literal"]],
+  ["driver-fixed-arrow", "an arrow-property reader that returns a fixed value", ["driver-fixed-reading/literal"]],
+  ["driver-fixed-constant", "a reader that returns a constant", ["driver-fixed-reading/literal"]],
+  ["driver-alt-text", "a driver that finds a control by its alt text", ["driver-locators/alt-text"]],
+  ["driver-heading-role", "a driver that finds text by heading role", ["driver-locators/role"]],
+  ["driver-class-locator", "a driver that finds a control by class", ["driver-locators/class"]],
+  ["driver-style-attribute", "a driver that finds a control by its style attribute", ["driver-locators/attribute"]],
   // (e) specs talk only to drivers
-  ["spec-imports-playwright", "a spec importing test from @playwright/test", ["spec-imports"]],
-  ["spec-imports-driver", "a spec importing a driver class", ["spec-imports"]],
-  ["spec-imports-renamed", "a spec importing test under another name", ["spec-imports"]],
-  ["spec-uses-page", "a spec taking the page fixture", ["spec-fixtures"]],
-  ["spec-reaches-driver-page", "a spec reaching the driver's page", ["spec-fixtures"]],
-  ["spec-uses-given-result", "a spec asserting on a setup action's result", ["given-result-unused"]],
+  ["spec-imports-playwright", "a spec importing test from @playwright/test", ["spec-imports/value"]],
+  ["spec-imports-driver", "a spec importing a driver class", ["spec-imports/value"]],
+  ["spec-imports-namespace", "a namespace import of the common fixture", ["spec-imports/default-or-namespace"]],
+  ["spec-imports-renamed", "a spec importing expect under another name", ["spec-imports/renamed"]],
+  ["spec-dynamic-import", "import() in a spec", ["spec-imports/dynamic"]],
+  ["spec-require", "require in a spec", ["spec-imports/require"]],
+  ["spec-re-export", "a re-export in a spec", ["spec-imports/re-export"]],
+  ["spec-fixture-other", "a test taking a fixture other than driver", ["spec-fixtures/name"]],
+  ["spec-fixtures-rest", "a test taking the rest of the fixtures", ["spec-fixtures/rest"]],
+  ["spec-fixtures-whole", "a hook taking its fixtures undestructured", ["spec-fixtures/not-destructured"]],
+  ["spec-test-use", "test.use in a spec", ["spec-fixtures/use-extend"]],
+  ["spec-reaches-driver-page", "a spec reaching the driver's page", ["spec-fixtures/member"]],
+  ["spec-binding", "a spec destructuring page out of the driver", ["spec-fixtures/binding"]],
+  ["spec-cast", "a cast in a spec", ["spec-fixtures/cast"]],
+  ["spec-uses-page", "a spec taking the page fixture", ["spec-fixtures/binding", "spec-fixtures/name"]],
+  ["spec-uses-given-result", "a spec asserting on a setup action's result", ["given-result-unused/not-statement"]],
   // (f) naming and setup actions
-  ["interface-given-returns-value", "a given… method of the driver interface returning a value", ["given-void"]],
-  ["driver-given-returns-value", "a given… method of a driver returning a value", ["given-void"]],
-  ["driver-given-arrow", "a given… action written as an arrow property", ["given-void"]],
-  ["setup-error-unmarked", "a setup failure whose message does not start with setup:", ["setup-errors"]],
-  ["describe-without-id", "a describe without a story id", ["naming-describe"]],
-  ["describe-unknown-story", "a story id that is not in the requirements", ["naming-describe", "naming-test"]],
-  ["test-outside-describe", "a test outside its story's describe", ["naming-describe"]],
-  ["test-without-id", "a test title without ids", ["naming-test"]],
-  ["test-other-story", "a test without its describe's story id", ["naming-test"]],
-  ["test-unknown-statement", "a test naming a quality requirement that does not exist", ["naming-test"]],
-  ["test-both-tags", "a test tagged both @new-only and @legacy-only", ["naming-test"]],
-  ["duplicate-title", "a test title used twice across the spec files", ["naming-unique"]],
+  ["interface-given-returns-value", "a given… member of the interface returning a value", ["given-void/interface"]],
+  ["driver-given-returns-value", "a given… method of a driver returning a value", ["given-void/class"]],
+  ["driver-given-arrow", "a given… action written as an arrow property", ["given-void/class"]],
+  ["setup-error-unmarked", "a setup failure whose message does not start with setup:", ["setup-errors/message"]],
+  ["setup-error-helper", "a setup failure built by a helper without setup:", ["setup-errors/message"]],
+  ["setup-error-unseen", "a setup action throwing a value whose message is not seen", ["setup-errors/unseen"]],
+  ["describe-without-id", "a describe without a story id", ["naming-describe/title"]],
+  [
+    "describe-unknown-story",
+    "a story id that is not in the requirements",
+    ["naming-describe/unknown-story", "naming-test/unknown-id"],
+  ],
+  ["test-outside-describe", "a test outside its story's describe", ["naming-describe/test-outside"]],
+  ["describe-details", "a describe with a details argument", ["naming-describe/details"]],
+  ["test-without-id", "a test title without ids", ["naming-test/title"]],
+  ["test-other-story", "a test without its describe's story id", ["naming-test/story-missing"]],
+  ["test-unknown-statement", "a test naming a quality requirement that does not exist", ["naming-test/unknown-id"]],
+  ["test-both-tags", "a test tagged both @new-only and @legacy-only", ["naming-test/both-tags"]],
+  ["test-tag-details", "a test with its tags in a details argument", ["naming-test/details"]],
+  ["duplicate-title", "a test title used twice across the spec files", ["naming-unique/duplicate"]],
+  // Allowed: what the gate review found refused wrongly, and patterns the specs use.
+  ["allow-early-return-reader", "a yes/no reader written with early returns", []],
+  ["allow-setup-rethrow", "a setup action rethrowing a caught setup: error after checking it", []],
+  ["allow-setup-helper", "a setup failure built by a helper whose message starts with setup:", []],
+  ["allow-template-title", "a test made in a loop, its ids at the start of a template title", []],
+  ["allow-nested-group", "a nested group, and a test written as a function expression", []],
 ];
 
 describe("spec lint (A24)", () => {
   test("[A24] spec lint allows the passing fixture tree", () => {
-    expect(rulesOf("good")).toEqual([]);
+    expect(formsOf(PASSING)).toEqual([]);
   });
 
   test("[A24] spec lint allows the repository's e2e/", () => {
     expect(findings([repository])).toEqual([]);
   });
 
-  for (const [folder, what, rules] of CASES) {
-    test(`[A24] spec lint refuses ${what}`, () => {
-      expect(rulesOf("good", folder)).toEqual([...rules].sort());
+  test("[A24] spec lint refuses a tree without the control tests' config", () => {
+    expect(formsOf(["good"])).toEqual(["config-shape/missing"]);
+  });
+
+  for (const [folder, what, forms] of CASES) {
+    test(`[A24] spec lint ${forms.length === 0 ? "allows" : "refuses"} ${what}`, () => {
+      expect(formsOf([...PASSING, folder])).toEqual([...forms].sort());
     });
   }
 
-  test("[A24] spec lint has a refusing fixture for every rule, and a test for every fixture", () => {
-    const tested = new Set(CASES.flatMap(([, , rules]) => rules));
-    expect(RULES.filter((rule) => !tested.has(rule))).toEqual([]);
+  test("[A24] spec lint has a refusing fixture for every form, and a test for every fixture", () => {
+    const tested = new Set<string>(["config-shape/missing", ...CASES.flatMap(([, , forms]) => forms)]);
+    expect(Object.keys(FORMS).filter((form) => !tested.has(form))).toEqual([]);
     const folders = readdirSync(fixtures, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name !== "good")
+      .filter((entry) => entry.isDirectory() && !PASSING.includes(entry.name))
       .map((entry) => entry.name)
       .sort();
     expect(folders).toEqual(CASES.map(([folder]) => folder).sort());
+  });
+
+  test("[A24] spec lint reports each form from one place, so a form's fixture holds that place", () => {
+    const places = Object.keys(FORMS).filter((form) => lintSource.split(`"${form}"`).length - 1 !== 2);
+    expect(places).toEqual([]);
   });
 });
