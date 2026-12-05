@@ -223,9 +223,10 @@ test("[A1] a refused creation shows the typed answer with Cache-Control no-store
 test('[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told "not created"', async () => {
   const started = application();
   const email = address("race");
-  // Both lookups find nothing; the lock on the events table holds the first transaction after its account insert,
-  // so the second's insert waits on it, and fails on the unique key when the first commits.
-  const lock = await lockTable(database.db, "account_events");
+  // A shared lock on the accounts table lets both lookups through, finding nothing, and holds both inserts, as two
+  // creations that both counted before either inserted. Released, one insert waits on the other's key and fails on
+  // the unique key when the first commits.
+  const lock = await lockTable(database.db, "accounts", "shared");
   closers.push(lock.release); // released even when an assertion fails first
   const both = Promise.all([
     postCreate(started.app, { email }),
