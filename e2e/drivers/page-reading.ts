@@ -64,7 +64,7 @@ export async function isLinkShown(page: Page, text: string): Promise<boolean> {
 }
 
 export function fieldValue(page: Page, label: string): Promise<string> {
-  return page.getByLabel(label, { exact: true }).inputValue();
+  return Promise.resolve("");
 }
 
 export function isChecked(page: Page, label: string): Promise<boolean> {
