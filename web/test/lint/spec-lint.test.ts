@@ -165,17 +165,18 @@ const CASES: Array<[string, string, Form[]]> = [
   ["test-unknown-statement", "a test naming a quality requirement that does not exist", ["naming-test/unknown-id"]],
   ["test-both-tags", "a test tagged both @new-only and @legacy-only", ["naming-test/both-tags"]],
   ["both-tags-describe", "a @legacy-only test in an @new-only describe", ["naming-test/both-tags"]],
+  ["test-in-helper", "a describe and its test declared in a helper function", ["naming-title/place"]],
   ["describe-nested-variable", "a nested describe titled by a variable", ["naming-describe/nested-title"]],
   ["title-substitution", "a test title with a constant substituted into it", ["naming-title/substitution"]],
   [
     "title-substitution-string-loop",
     "a test title with the variable of a loop over strings",
-    ["naming-title/substitution"],
+    ["naming-title/place", "naming-title/substitution"],
   ],
   [
     "title-substitution-let-loop",
     "a test title with the variable of a let loop that the loop assigns",
-    ["naming-title/substitution"],
+    ["naming-title/place", "naming-title/substitution"],
   ],
   [
     "title-substitution-shadowed",
@@ -189,6 +190,8 @@ const CASES: Array<[string, string, Form[]]> = [
   ["status-tag-not-whole", "a document status tag that is not a whole tag", ["naming-status/tag"]],
   ["status-tag-describe", "a describe declaring a document status of 200", ["naming-status/tag"]],
   ["status-tag-glued", "a document status tag glued to the word before it", ["naming-status/tag"]],
+  ["status-tag-glued-substitution", "a document status tag glued to a substitution before it", ["naming-status/tag"]],
+  ["status-tag-substitution-after", "a document status tag with a substitution glued after it", ["naming-status/tag"]],
   [
     "status-tag-later-part",
     "a document status of 403 in a later part of a loop's template title",

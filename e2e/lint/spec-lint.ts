@@ -98,6 +98,8 @@ export const FORMS = {
   "naming-status/tag": "@document-status- in a test or describe title, not as a whole tag for 400, 404, 429 or 500",
   "naming-status/not-new-only": "a test whose title path declares a document status but is not @new-only",
   "naming-describe/nested-title": "a nested describe whose title is not a literal or a template",
+  "naming-title/place":
+    "a test or describe call other than at the top level, in a describe's callback or in a for…of over numbers",
   "naming-title/substitution":
     "a substitution in a test or describe title other than the const of an enclosing for…of over numbers",
 } as const;
@@ -992,14 +994,43 @@ function isLoopNumber(expression: ts.Expression): boolean {
     const [declaration, ...more] = n.initializer.declarations;
     if (!declaration || more.length > 0 || !ts.isIdentifier(declaration.name) || declaration.name.text !== name)
       continue;
-    const numbers =
-      (n.initializer.flags & ts.NodeFlags.Const) !== 0 &&
-      ts.isArrayLiteralExpression(n.expression) &&
-      n.expression.elements.length > 0 &&
-      n.expression.elements.every((e) => ts.isNumericLiteral(e));
-    return numbers && !bindsName(n.statement, name);
+    return numberLoopName(n) === name && !bindsName(n.statement, name);
   }
   return false;
+}
+
+/** The name a loop of the shape `for (const x of [1000, 3000])` binds: one const, over numbers only. */
+function numberLoopName(loop: ts.ForOfStatement): string | undefined {
+  const list = loop.initializer;
+  if (!ts.isVariableDeclarationList(list) || (list.flags & ts.NodeFlags.Const) === 0) return undefined;
+  const [declaration, ...more] = list.declarations;
+  if (!declaration || more.length > 0 || !ts.isIdentifier(declaration.name)) return undefined;
+  const values = loop.expression;
+  const numbers =
+    ts.isArrayLiteralExpression(values) &&
+    values.elements.length > 0 &&
+    values.elements.every((e) => ts.isNumericLiteral(e));
+  return numbers ? declaration.name.text : undefined;
+}
+
+const isDescribeCall = (n: ts.Node): n is ts.CallExpression =>
+  ts.isCallExpression(n) && /^test\.describe(\.\w+)?$/.test(chain(n.expression));
+
+/**
+ * Whether a test or describe call sits where the lint reads the same title path as Playwright: reached from the
+ * top level only through blocks, describe callbacks and loops over numbers. A call in a helper function would
+ * take, at run time, the describes of wherever the helper is called.
+ */
+function isReadablePlace(call: ts.CallExpression): boolean {
+  for (let n: ts.Node = call; n.parent !== undefined && !ts.isSourceFile(n.parent); n = n.parent) {
+    const p = n.parent;
+    if (ts.isExpressionStatement(p) || ts.isBlock(p)) continue;
+    if (ts.isForOfStatement(p) && p.statement === n && numberLoopName(p) !== undefined) continue;
+    if ((ts.isArrowFunction(p) || ts.isFunctionExpression(p)) && p.body === n && isDescribeCall(p.parent)) continue;
+    if (isDescribeCall(p) && p.arguments.some((a) => a === n) && ts.isFunctionLike(n)) continue;
+    return false;
+  }
+  return true;
 }
 
 /** Whether any declaration, parameter or binding inside `node` binds `name`. */
@@ -1094,7 +1125,14 @@ function checkNaming(r: Reporter, source: ts.SourceFile, ids: Known, titles: Map
     const written = n.arguments[0];
     if (written && ts.isTemplateExpression(written) && !written.templateSpans.every((t) => isLoopNumber(t.expression)))
       r.at(n, "naming-title/substitution", "a title's substitution is only a for…of's const over a list of numbers");
-    if (own !== undefined && hasMalformedStatusTag(own.parts.join(" ")))
+    if ((isDescribe || n.arguments.length >= 2) && !isReadablePlace(n))
+      r.at(
+        n,
+        "naming-title/place",
+        "a test or describe sits at the top level, in a describe or in a loop over numbers",
+      );
+    // A substitution's place counts as a character, so a tag glued to it is not a whole tag.
+    if (own !== undefined && hasMalformedStatusTag(own.parts.join("${}")))
       r.at(
         n,
         "naming-status/tag",
