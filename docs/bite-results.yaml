@@ -7,7 +7,7 @@
 # Bites added at the end of stage 9 (the e2e pull request #461, the hashing limit #466 and S-01.04.06): the e2e-pr
 # breaks were made on bite/e2epr-<name> from #461's head 13ac331, their logs are in records/bite/e2e-pr/; the
 # others on bite/<name> from main ca8ec77, and #462 (checks) on bite/checks462-old-rules and bite/*-after462. Branches
-# bite/* are never merged. A does-not-bite entry whose same check bites on the same break after a fix (#461, #462) is
+# bite/* are never merged; the second fix pull request's breaks (bite/fix2-*) are made on its own commits. A does-not-bite entry whose same check bites on the same break after a fix (#461, #462) is
 # replaced by the new entry; the old result stays in records/BITE-01 and in docs/design-audit.md section 9.3.
 
 A1:
@@ -575,6 +575,16 @@ A10:
     result: bites
     commit: "8e9946f"
     evidence: "rr-c4-notes:records/bite/logs/e-a10-unsafe-inline--0.log"
+  - break: "Node's request timeout answered as 400 (index.ts)"
+    check: "[A10] [QR-18] Node's own answer to a request too slow to arrive (408) carries the security headers"
+    result: bites
+    commit: "8c8b259"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-408-as-400--0.log"
+  - break: "Node's own answers without the security headers (index.ts)"
+    check: "[A10] [QR-18] Node's own answer to a request too slow to arrive (408) carries the security headers"
+    result: bites
+    commit: "7af6e03"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-408-no-headers--0.log"
 A11:
   - break: "a database error is logged with its message (errors.ts)"
     check: "[A11] a database error from the driver is logged by its number, not its message"
@@ -626,6 +636,11 @@ A11:
     result: bites
     commit: "4120ecc"
     evidence: "rr-c4-notes:records/bite/e2e-pr/e2epr-a11-internals-refusal.log"
+  - break: "a segment with %40 that cannot be decoded is logged as is (errors.ts)"
+    check: "[A11] a path segment holding an encoded @ is masked even when the segment cannot be decoded"
+    result: bites
+    commit: "0c8bbc3"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-encoded-at-logged--0.log"
 A12:
   - break: "test routes on unless the setting is exactly false (config.ts)"
     check: "[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404"
@@ -988,6 +1003,11 @@ A23:
     result: bites
     commit: "13052d1"
     evidence: "rr-c4-notes:records/bite/logs/a23-repo-from-route--0.log"
+  - break: "the core/index.ts zone left out of the path rule (eslint.config.js)"
+    check: "[A23] core/index.ts re-exporting a type or a value of core/db/ is refused"
+    result: bites
+    commit: "45762e5"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-core-index-zone-off--0.log"
 A24:
   - break: "retries: 1 in the Playwright config"
     check: "check spec-lint (scripts/checks/run-all.ts)"
@@ -1075,6 +1095,11 @@ A25:
     result: bites
     commit: "2ac8bce"
     evidence: "rr-c4-notes:records/bite/logs/a25-frame-reads-db--0.log"
+  - break: "creation hashes inside the database operation, as main before this PR (create.ts)"
+    check: "[A25] creation hashes the password and the answer before the database operation and its deadline start"
+    result: bites
+    commit: "4c5e5d4"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-hash-inside-deadline--0.log"
 A26:
   - break: "the e-mail limit raised to 129 (rules.ts)"
     check: "[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary"
@@ -1352,6 +1377,11 @@ A36:
     result: bites
     commit: "09d8bd1"
     evidence: "rr-c4-notes:records/bite/logs/a36-aspx-link--0.log"
+  - break: "legacy addresses redirect OPTIONS too (legacy-addresses.ts)"
+    check: "[A36] OPTIONS on a legacy address is not redirected: it gets React Router's 405, as an unknown path does"
+    result: bites
+    commit: "a7b3c10"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-options-redirected--0.log"
 QR-01:
   - break: "the sign-in is renewed on every request (session.ts)"
     check: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
@@ -1511,6 +1541,11 @@ QR-09:
     result: bites
     commit: "a70ac93"
     evidence: "rr-c4-notes:records/bite/logs/a11-dev-and-boundary--0.log"
+  - break: "a segment with %40 that cannot be decoded is logged as is (errors.ts)"
+    check: "[A11] a path segment holding an encoded @ is masked even when the segment cannot be decoded"
+    result: bites
+    commit: "0c8bbc3"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-encoded-at-logged--0.log"
 QR-10:
   - break: "the account row is inserted outside the transaction (db/accounts.ts)"
     check: "[A2] [QR-10] a failure after the account insert leaves no rows"
@@ -1684,6 +1719,16 @@ QR-18:
     result: bites
     commit: "8e9946f"
     evidence: "rr-c4-notes:records/bite/logs/e-a10-unsafe-inline--0.log"
+  - break: "Node's request timeout answered as 400 (index.ts)"
+    check: "[A10] [QR-18] Node's own answer to a request too slow to arrive (408) carries the security headers"
+    result: bites
+    commit: "8c8b259"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-408-as-400--0.log"
+  - break: "Node's own answers without the security headers (index.ts)"
+    check: "[A10] [QR-18] Node's own answer to a request too slow to arrive (408) carries the security headers"
+    result: bites
+    commit: "7af6e03"
+    evidence: "rr-c4-notes:records/bite/logs/fix2-408-no-headers--0.log"
 QR-19:
   - break: "requireTLS always false (mail/transport.ts)"
     check: "[A14] [QR-19] refuses a relay without STARTTLS while TLS is required"
