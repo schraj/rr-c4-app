@@ -111,6 +111,8 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `naming-test/both-tags` | a title tagged both `@new-only` and `@legacy-only` | same |
 | `naming-test/details` | a test with a details argument: tags and annotations go in the title, which is what the fixture's console rule and the comparison read | same |
 | `naming-unique/duplicate` | a title used twice across all spec files, `e2e/pending/` included | same |
+| `naming-status/tag` | `@document-status-` in a test or describe title anywhere but in a whole tag (white space or the title's ends on both sides) for 400, 404, 429 or 500 | same |
+| `naming-status/not-new-only` | a test whose title path (its title and those of the describes around it, as the fixture reads them) holds `@document-status-` but not `@new-only` | same |
 | `parse-error/typescript`, `parse-error/json` | a checked file that does not parse | everything checked |
 
 **What `setup-errors` can see.** A message is seen when the thrown value is one of:
@@ -128,9 +130,15 @@ never taken for the message.
 literal start, and its tags from every literal part. Two templates count as the same title only when they are
 written the same way.
 
+**Declared document statuses.** A spec declares that a main document answers with an error status by a tag
+`@document-status-NNN` in its title or a describe's (section 9). The common fixture then ignores Chromium's
+console line for that document's status. The tag may sit on a describe: the fixture reads the whole title path,
+and `naming-status/not-new-only` checks each test under that describe. A describe whose tests are all
+`@new-only` may carry it, and needs no rule of its own.
+
 **What the design names and what was added.** Beyond the rules the design names (retries, workers, interception,
-test routes, assertions in drivers, imports and fixtures in specs, naming, and `given…` returning
-`Promise<void>`), these were added from section 9 and the gate review of #436:
+test routes, assertions in drivers, imports and fixtures in specs, naming, the declared document status, and
+`given…` returning `Promise<void>`), these were added from section 9 and the gate review of #436:
 
 - `config-shape`, `config-parallel`, `cli-flags`;
 - `spec-focus`, `spec-retry-assert`, `test-alias`;
@@ -172,6 +180,8 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   seen.
 - **Templated titles.** Each value a loop gives is not checked for uniqueness across files. Within one file,
   Playwright itself refuses a duplicate title.
+- **Tags the lint cannot read.** A tag (`@new-only`, `@legacy-only`, `@document-status-NNN`) given by a
+  template's substitution, or by a nested describe whose title is not a literal or a template.
 - **Command lines.** A config object that is built but not exported is not read; it has no effect. A command
   built from variables in a script is read as written.
 - **Behaviour.**

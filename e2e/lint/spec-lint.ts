@@ -95,6 +95,8 @@ export const FORMS = {
   "naming-test/both-tags": "a test tagged both @new-only and @legacy-only",
   "naming-test/details": "a test with a details argument (tags belong in the title)",
   "naming-unique/duplicate": "a test title used twice across the spec files",
+  "naming-status/tag": "@document-status- in a test or describe title, not as a whole tag for 400, 404, 429 or 500",
+  "naming-status/not-new-only": "a test whose title path declares a document status but is not @new-only",
 } as const;
 export type Form = keyof typeof FORMS;
 
@@ -971,6 +973,13 @@ function checkSpecImports(r: Reporter, file: string, source: ts.SourceFile): voi
 const ID = String.raw`S-\d{2}\.\d{2}\.\d{2}|A\d+|QR-\d+`;
 const TEST_TITLE = new RegExp(String.raw`^((?:\[(?:${ID})\] )+)\S`);
 const DESCRIBE_TITLE = /^\[(S-\d{2}\.\d{2}\.\d{2})\] \S/;
+/** A declared document status (section 9): a whole tag, for one of the statuses a spec may declare. */
+const STATUS_TAG = /(?<!\S)@document-status-(?:400|404|429|500)(?!\S)/g;
+
+/** Text holding `@document-status-` anywhere other than in a whole tag for an allowed status. */
+function hasMalformedStatusTag(text: string): boolean {
+  return text.split("@document-status-").length - 1 !== [...text.matchAll(STATUS_TAG)].length;
+}
 
 interface Known {
   stories: Set<string>;
@@ -1034,6 +1043,13 @@ function checkNaming(r: Reporter, source: ts.SourceFile, ids: Known, titles: Map
     const isTest = HOOKS.has(callee);
     if (!isDescribe && !isTest) return;
     const describes = enclosingDescribes(n);
+    const own = titleOf(n.arguments[0]);
+    if (own !== undefined && hasMalformedStatusTag(own.parts.join(" ")))
+      r.at(
+        n,
+        "naming-status/tag",
+        "a document status is declared as a whole tag: @document-status-400, -404, -429 or -500",
+      );
     if (isDescribe) {
       if (n.arguments.length > 2) r.at(n, "naming-describe/details", "a describe has a title and a body, no details");
       if (describes.length > 0) return; // a nested group belongs to its story's describe
@@ -1071,6 +1087,10 @@ function checkNaming(r: Reporter, source: ts.SourceFile, ids: Known, titles: Map
     const text = title.parts.join(" ");
     if (text.includes("@new-only") && text.includes("@legacy-only"))
       r.at(n, "naming-test/both-tags", "a test is @new-only or @legacy-only, not both");
+    // The fixture reads both tags from the whole title path, so a describe's title counts as the test's.
+    const path = [...describes.map((d) => titleOf(d.arguments[0])?.parts.join(" ") ?? ""), text].join(" ");
+    if (path.includes("@document-status-") && !path.includes("@new-only"))
+      r.at(n, "naming-status/not-new-only", "only an @new-only test may declare a document status");
     const seen = titles.get(title.key);
     if (seen !== undefined) r.at(n, "naming-unique/duplicate", `the title is already used at ${seen}`);
     else titles.set(title.key, `${r.file}:${source.getLineAndCharacterOfPosition(n.getStart(source)).line + 1}`);

@@ -166,6 +166,16 @@ const CASES: Array<[string, string, Form[]]> = [
   ["test-both-tags", "a test tagged both @new-only and @legacy-only", ["naming-test/both-tags"]],
   ["test-tag-details", "a test with its tags in a details argument", ["naming-test/details"]],
   ["duplicate-title", "a test title used twice across the spec files", ["naming-unique/duplicate"]],
+  // (g) declared document statuses
+  ["status-tag-other", "a test declaring a document status of 403", ["naming-status/tag"]],
+  ["status-tag-not-whole", "a document status tag that is not a whole tag", ["naming-status/tag"]],
+  ["status-tag-describe", "a describe declaring a document status of 200", ["naming-status/tag"]],
+  ["status-not-new-only", "a test declaring a document status that is not @new-only", ["naming-status/not-new-only"]],
+  [
+    "status-describe-not-new-only",
+    "a describe declaring a document status over a test that is not @new-only",
+    ["naming-status/not-new-only"],
+  ],
   // Allowed: what the gate review found refused wrongly, and patterns the specs use.
   ["allow-early-return-reader", "a yes/no reader written with early returns", []],
   ["allow-setup-rethrow", "a setup action rethrowing a caught setup: error after checking it", []],
@@ -174,6 +184,7 @@ const CASES: Array<[string, string, Form[]]> = [
   ["allow-other-site-page", "setContent in signInFromAnotherSite, which stands in for another site", []],
   ["allow-mail-reader", "a mail reader fetching from MAIL_URL, as the legacy driver does", []],
   ["allow-nested-group", "a nested group, and a test written as a function expression", []],
+  ["allow-status-tag", "a document status declared on an @new-only test, and on an @new-only describe", []],
 ];
 
 describe("spec lint (A24)", () => {
