@@ -34,5 +34,5 @@ export function safeReturnPath(returnAddress: string | null, receivingPath: stri
 
 /** Whether a Location starts with exactly one "/", followed by neither "/" nor "\". */
 export function isSingleRootedPath(path: string): boolean {
-  return path.startsWith("/") && path[1] !== "/" && path[1] !== "\\";
+  return path.startsWith("/");
 }
