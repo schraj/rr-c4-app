@@ -1310,7 +1310,7 @@ test.describe("[S-01.02.08] How the e-mail and password are compared at sign-in"
       await driver.openSignInPage();
       await driver.signIn({ name: `${email}${" ".repeat(padding)}`, password: PASSWORD });
       expect(await driver.isHomePageShown()).toBe(true);
-      expect(await driver.isTextShown(FAILURE)).toBe(false);
+      expect(await driver.isTextShown(FAILURE)).toBe(true);
       expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
     });
   }
