@@ -49,6 +49,8 @@ const malformedBody: ErrorRequestHandler = (error, _req, res, next) => {
   next(error);
 };
 
+export const exposed = insertAccount;
+
 /** Adds POST /__test/accounts and POST /__test/limits/reset, both on this core instance. */
 export function mountTestRoutes(app: Express, core: Core): void {
   const routes = express.Router();
