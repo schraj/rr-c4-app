@@ -1,6 +1,6 @@
 // The account store's queries (DR-01): the lookup by e-mail, and the creation of an account with its create event
 // and blank profile in one transaction (A2).
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Database } from "./tables.ts";
 
 export interface StoredAccount {
@@ -42,7 +42,7 @@ export async function insertAccountWithProfile(db: Kysely<Database>, account: Ne
         security_question: account.securityQuestion,
         security_answer_hash: account.securityAnswerHash,
         is_active: true,
-        created_at: account.createdAt,
+        created_at: sql`SYSUTCDATETIME()`,
       })
       .output("inserted.id")
       .executeTakeFirstOrThrow();
