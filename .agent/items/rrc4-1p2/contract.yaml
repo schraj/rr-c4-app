@@ -13,13 +13,13 @@ tier_reason: >-
   legacy's request-validation refusal in front of every page action, sign-in included, which changes the order of
   the sign-in action's checks (A17, A9), the security headers on every kind of response (A10, QR-18, a floor item),
   the body limit (A26), and the Express error handler that keeps helmet's headers on errors Express raises (A35).
-  Touches web/server/index.ts (the Express error handler and the body limit in the chain), a new
-  web/server/express-errors.ts, web/server/errors.ts, web/server/validation/ (the page-route request validation),
+  Touches web/server/index.ts (the Express error handler, last in the chain), a new
+  web/server/express-errors.ts, web/server/errors.ts, web/server/validation/ (the page-route request validation and the body limit),
   web/app/root.tsx (the error page shared by /Error and the error boundary, scripts left out of a handed-off error),
   web/app/routes.ts with new routes /Error and /__express-error/:status, web/app/routes/login.tsx and
   create-user.tsx (their own markup branch goes), the page routes' middleware lists, e2e/specs/accounts.spec.ts and
   e2e/pending/accounts.spec.ts (every remaining describe moves; the pending file is removed),
-  e2e/parity-exceptions.yaml (4 new entries, 3 renamed), e2e-controls/ (the A10 nonce control), docs/differences.md
+  e2e/parity-exceptions.yaml (6 new entries, 3 renamed), e2e-controls/ (the A10 nonce control), docs/differences.md
   (D-05, D-10, D-19, D-25 rows), docs/system-design.md with docs/design-changes.md entries (notes.md, section 6)
   and web/test/. No migration, no table read or written by the new code.
 design_approval: "#423"
@@ -275,13 +275,22 @@ criteria:
   - id: AC24
     text: >-
       A request body larger than legacy's limit (11,000 KB, Web.config maxRequestLength), declared or streamed
-      without a length, gets the error page (status 500, "Unknown Error" pending open decision O3) before any
-      action runs, at sign-in and at creation, storing and counting nothing; a body just under the limit is handled
-      as usual.
-    enforces: [A26]
+      without a length, is refused before any action runs, storing and counting nothing, as legacy does (observed on
+      the VM, decision O3): on legacy's common pages (creation, home) the visitor is sent to the error page "Session
+      Expiration" (ApplicationPage.cs:48-69), on both applications; on the sign-in page legacy shows the framework's
+      error detail and the new application its error page, "Unknown Error", status 500 (D-05, legacy-bug). A body
+      at the limit is handled as usual.
+    enforces: [A26, S-01.07.02]
     tests:
       - kind: integration
         plan: "[A26] a body over 11,000 KB gets the error page"
+      # NEW (decision O3): legacy observed first, proven on legacy three times before the code.
+      - kind: e2e
+        plan: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
+      - kind: e2e
+        plan: "[S-01.07.02] [A26] a form over 11,000 KB on the sign-in page shows the framework's error detail @legacy-only"
+      - kind: e2e
+        plan: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
     evidence: [test]
 
   # ---- Security headers on every kind of response (A10, QR-18) ------------------------------------------------------
@@ -378,12 +387,11 @@ criteria:
         plan: "[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page or data response contains the forged host"
     evidence: [test]
 out_of_scope:
-  - "S-01.07.02 crit. 1 on the new application: it keeps no page state (D-19, one-side-only); the driver's tamperWithPageState stays unbuilt there, and only @legacy-only tests call it."
+  - "S-01.07.02 crit. 1's tampered page state on the new application: it keeps no page state (D-19, one-side-only); the new driver's tamperWithPageState throws, saying so, and only @legacy-only tests call it."
   - "S-01.07.02 crit. 3's error-log database and its viewer (S-09.06.01, Q-05 #7): not built; the new application logs to standard output (QR-09, section 4)."
   - "S-01.07.03 crit. 1's exceptions, position editing and template e-mail: those pages are staff pages, not built (section 13)."
   - "Legacy's error-log viewer (Elmah, F-09.06) and error e-mails (S-10.04.04): not built."
-  - "A26's body limit on legacy (11,000 KB): not pinned on legacy (open decision O3 in notes.md); the new side is AC24."
-  - "Any spec that reaches an error raised in Express through a browser: no user path reaches one besides an 11,000 KB body, which the driver does not type; the integration tests AC12 to AC15 and AC30 hold it."
+  - "Any spec that reaches an error raised in Express through a browser: no user path reaches one (the request limit is applied in the page routes' middleware, not in Express); the integration tests AC12 to AC15 and AC30 hold it."
 design: [A5, A6, A9, A10, A11, A17, A26, A34, A35, A36]
 rollback: >-
   Revert the pull request. Nothing is deployed, and the item adds no migration and writes no data. Reverting
@@ -396,4 +404,4 @@ data_checks:
   - "No migration file is added or changed (migrations-append-only), and the migrated schema still matches schema.expected.json ([A18] the migrated schema matches schema.expected.json, unchanged)."
   - "A refused request stores nothing and counts nothing: account, event and profile row counts are the same before and after each refused post, and the limiter's next refusal comes at its usual number ([A17] a refused query value or form field on sign-in and creation stores nothing, counts nothing and logs nothing)."
   - "No log record written by any WI-6 test holds a form value, an e-mail address, a query string or a database message's marker ([A11] [QR-09] … tests, which read standard output and standard error)."
-  - "Every account a moved spec creates on legacy carries its writer's prefix (rr-c4-w1- for the sign-in return-address tests (S-01.02.02, S-01.02.06), rr-c4-w2- for the creation return-address and replacement tests, rr-c4-w3- for the error-page, tampered-state and request-validation tests); the whole-file legacy run creates no position."
+  - "Every account a moved spec creates on legacy carries its writer's prefix (rr-c4-w1- for the sign-in return-address tests (S-01.02.02, S-01.02.06), rr-c4-w2- for the creation return-address and replacement tests, rr-c4-w3- for the error-page, tampered-state and request-validation tests), and the body-limit specs rr-c4-wi6-; the whole-file legacy run creates no position."
