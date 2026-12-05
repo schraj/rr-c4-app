@@ -17,6 +17,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
+import { CHECKS } from "./checks/run-all.ts";
 
 export const DESIGN = "docs/system-design.md";
 const QUALITY = "docs/quality-requirements.md";
@@ -537,11 +538,6 @@ export function readExceptions(text: string): Map<string, string> {
   return out;
 }
 
-/** The repository checks `npm run lint` runs, by the names run-all.ts prints. */
-function readCheckNames(text: string): Set<string> {
-  return new Set([...text.matchAll(/\["([a-z0-9-]+)",/g)].map((m) => m[1] ?? ""));
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Matching a named title with a test's title.
 
@@ -635,7 +631,11 @@ function read(root: string, file: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-export function buildTrace(root: string): Trace {
+/** `checkNames`: the repository checks `npm run lint` runs (run-all.ts's `CHECKS`); the fixture test passes its own. */
+export function buildTrace(
+  root: string,
+  checkNames: ReadonlySet<string> = new Set(CHECKS.map(([name]) => name)),
+): Trace {
   const design = read(root, DESIGN);
   const statements = readStatements(design);
   const qualities = readQualities(read(root, QUALITY));
@@ -643,7 +643,6 @@ export function buildTrace(root: string): Trace {
   const stories = requirementsText ? readStories(requirementsText) : [];
   const bites = existsSync(join(root, BITES)) ? readBites(read(root, BITES)) : new Map<string, Bite[]>();
   const exceptions = readExceptions(read(root, EXCEPTIONS));
-  const checkNames = readCheckNames(read(root, RUN_ALL));
   const tests = collectTests(root);
 
   const known = new Set([...statements.map((s) => s.id), ...qualities.map((q) => q.id), ...stories.map((s) => s.id)]);
