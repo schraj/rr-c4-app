@@ -35,7 +35,7 @@ function isLetterOrDigitAt(value: string, index: number): boolean {
 
 /** Legacy's password rule, on the trimmed password: long enough, with enough characters that are not letters or digits. */
 export function meetsPasswordRule(password: string): boolean {
-  const trimmed = trimDotNet(password);
+  const trimmed = password;
   if (trimmed.length < PASSWORD_MIN_LENGTH) return false;
   let others = 0;
   for (let i = 0; i < trimmed.length; i++) if (!isLetterOrDigitAt(trimmed, i)) others++;
