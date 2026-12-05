@@ -93,11 +93,14 @@ describe("compare.py", () => {
     baseline?: string;
     result?: string;
     outcome?: string;
+    newReport?: string;
+    exceptions?: string;
   }) {
     const dir = scratch();
     write(dir, {
-      "new.xml": junit("accounts.spec.ts", [TITLE_KEPT]),
-      "exceptions.yaml": "exceptions: []\n",
+      "new.xml": opts.newReport ?? junit("accounts.spec.ts", [TITLE_KEPT]),
+      "exceptions.yaml": opts.exceptions ?? "exceptions: []\n",
+      "differences.md": "| No. | Difference |\n|---|---|\n| D-01 | one |\n| D-02 | two |\n",
       ...(opts.legacy ? { "legacy.xml": opts.legacy } : {}),
       ...(opts.selection ? { "selection.txt": opts.selection } : {}),
       ...(opts.baseline ? { "baseline/junit.xml": opts.baseline } : {}),
@@ -124,6 +127,8 @@ describe("compare.py", () => {
         "run 1 at abc1234",
         "--exceptions",
         join(dir, "exceptions.yaml"),
+        "--differences",
+        join(dir, "differences.md"),
         "--requirements",
         join(root, "requirements/requirements.json"),
         "--epics",
@@ -173,5 +178,90 @@ describe("compare.py", () => {
     const r = compare({ legacy: junit("accounts.spec.ts", []), selection: "(whole suite)\n" });
     expect(r.summary).toContain("legacy: zero executed tests");
     expect(r.status).toBe(1);
+  });
+
+  describe("the exceptions file", () => {
+    const PIN = "[S-01.02.01] Sign-in › [S-01.02.01] a legacy pin @legacy-only";
+    const FIXED = "[S-01.02.01] Sign-in › [S-01.02.01] the new behaviour @new-only";
+    function entry(title: string, target: string, kind = "legacy-bug", difference = "D-01"): string {
+      return [
+        `  - title: ${JSON.stringify(title)}`,
+        `    target: ${target}`,
+        `    kind: ${kind}`,
+        `    difference: ${difference}`,
+        `    reason: "the fixture's reason"`,
+        `    approved_by: "the reviewer, https://github.com/example/1#issuecomment-1"`,
+      ].join("\n");
+    }
+    const both = (extra: { legacy?: string[]; new?: string[] } = {}) => ({
+      legacy: junit("accounts.spec.ts", [TITLE_KEPT, PIN, ...(extra.legacy ?? [])]),
+      newReport: junit("accounts.spec.ts", [TITLE_KEPT, FIXED, ...(extra.new ?? [])]),
+      selection: "(whole suite)\n",
+    });
+
+    test("a legacy-bug's pin and new behaviour, each excused by its own entry, pass", () => {
+      const r = compare({ ...both(), exceptions: `exceptions:\n${entry(PIN, "legacy")}\n${entry(FIXED, "new")}\n` });
+      expect(r.status, r.summary + r.stderr).toBe(0);
+    });
+    test("a difference without an entry fails", () => {
+      const r = compare({ ...both(), exceptions: `exceptions:\n${entry(PIN, "legacy")}\n` });
+      expect(r.summary).toContain("legacy-bug D-01 needs an entry for its legacy pin and one for its new behaviour");
+      expect(r.summary).toContain("1 difference(s) without an exceptions entry");
+      expect(r.status).toBe(1);
+    });
+    test("an entry that matches no test fails", () => {
+      const r = compare({
+        ...both(),
+        exceptions: `exceptions:\n${entry(PIN, "legacy")}\n${entry(FIXED, "new")}\n${entry("no such test", "new", "one-side-only")}\n`,
+      });
+      expect(r.summary).toContain("exception 'no such test': matches no test");
+      expect(r.status).toBe(1);
+    });
+    test("an entry on the wrong side fails", () => {
+      const r = compare({ ...both(), exceptions: `exceptions:\n${entry(PIN, "new")}\n${entry(FIXED, "legacy")}\n` });
+      expect(r.summary).toContain(`exception '${PIN}': target new, but the test is not in the new report (wrong side)`);
+      expect(r.status).toBe(1);
+    });
+    test("an entry whose title more than one test carries fails", () => {
+      const r = compare({
+        legacy: junit("accounts.spec.ts", [TITLE_KEPT]),
+        newReport: `<?xml version="1.0"?><testsuites><testsuite name="x"><testcase name="${FIXED}" classname="a.spec.ts"></testcase><testcase name="${FIXED}" classname="b.spec.ts"></testcase><testcase name="${TITLE_KEPT}" classname="accounts.spec.ts"></testcase></testsuite></testsuites>`,
+        selection: "(whole suite)\n",
+        exceptions: `exceptions:\n${entry(FIXED, "new", "one-side-only")}\n`,
+      });
+      expect(r.summary).toContain(`exception '${FIXED}': matches more than one test`);
+      expect(r.status).toBe(1);
+    });
+    test("an entry excuses only the test with exactly its title, not one whose title contains it", () => {
+      const longer = `${FIXED} and more`;
+      const r = compare({
+        ...both({ new: [longer] }),
+        exceptions: `exceptions:\n${entry(PIN, "legacy")}\n${entry(FIXED, "new")}\n`,
+      });
+      expect(r.summary).toContain("1 difference(s) without an exceptions entry");
+      expect(r.status).toBe(1);
+    });
+    test("an entry for a test that shows no difference fails", () => {
+      const r = compare({
+        ...both(),
+        exceptions: `exceptions:\n${entry(PIN, "legacy")}\n${entry(FIXED, "new")}\n${entry(TITLE_KEPT, "new", "approved-change")}\n`,
+      });
+      expect(r.summary).toContain(`exception '${TITLE_KEPT}': the test shows no difference; remove the entry`);
+      expect(r.status).toBe(1);
+    });
+    test("an entry with an unknown kind, a missing field, or a difference not listed fails", () => {
+      const bad = [
+        `  - title: ${JSON.stringify(FIXED)}`,
+        "    target: new",
+        "    kind: new-only",
+        "    difference: D-99",
+        '    reason: "r"',
+      ].join("\n");
+      const r = compare({ ...both(), exceptions: `exceptions:\n${entry(PIN, "legacy", "one-side-only")}\n${bad}\n` });
+      expect(r.summary).toContain("missing approved_by");
+      expect(r.summary).toContain("kind must be one of legacy-bug, unobservable-fix, one-side-only, approved-change");
+      expect(r.summary).toContain("difference D-99 is not listed in differences.md");
+      expect(r.status).toBe(1);
+    });
   });
 });
