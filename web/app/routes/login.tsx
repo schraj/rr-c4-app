@@ -5,6 +5,7 @@ import { data, redirect, useLocation } from "react-router";
 import { checkFormInput } from "../../server/core/index.ts";
 import { messages } from "../../server/messages.ts";
 import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
+import { requestValidation } from "../../server/validation/request-validation.ts";
 import { ScriptLink } from "../components/script-link.tsx";
 import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext } from "../context.ts";
 import { useNonce } from "../root.tsx";
@@ -12,6 +13,9 @@ import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/login";
 
 export const handle: PageHandle = { breadcrumb: "signIn" };
+
+// Request validation first, before anything in the action, the Kerberos post included (A9, A17).
+export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain page")];
 
 const KERBEROS_TEXT = "If you have a Kerberos ID, click here to login.";
 
@@ -47,8 +51,9 @@ export async function action({ request, context }: Route.ActionArgs) {
   const remember = form.has("RememberMe");
   const checked = checkFormInput("sign-in", { userName, password: field(form, "Password") });
   if (!checked.ok) {
-    // Legacy's request validation refuses markup-like input with its error page (A17).
-    if (checked.reason === "markup") throw data(null, { status: 500 });
+    // Request validation has refused markup-like input before the action (A17); core's own refusal of it is there
+    // for later callers (A33), so here it would be a fault.
+    if (checked.reason === "markup") throw new Error("markup-like input passed request validation");
     return { userName, remember, missing: checked.missing, message: null } satisfies FormState;
   }
 

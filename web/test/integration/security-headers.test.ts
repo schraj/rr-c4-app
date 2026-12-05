@@ -1,0 +1,170 @@
+// The security headers on every kind of response (A10, QR-18, D-10), read without following redirects. The values
+// are written here, from section 7 of the design, not read from helmet's configuration.
+import { request as httpRequest } from "node:http";
+import type { AddressInfo } from "node:net";
+import type { Express } from "express";
+import request from "supertest";
+import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
+import type { Settings } from "../../server/config.ts";
+import type { Clock } from "../../server/core/index.ts";
+import { insertAccount } from "../../server/core/testing.ts";
+import { BODY_LIMIT_BYTES } from "../../server/validation/request-validation.ts";
+import { startTestApp } from "../support/app.ts";
+import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
+import { insertBeforePages, raising } from "../support/express-stack.ts";
+import { postCreate, postSignIn, signInThroughPage } from "../support/pages.ts";
+
+const PASSWORD = "Passw0rd!";
+// DR-07's limits: sign-in per account and client, creation per client.
+const PER_ACCOUNT_AND_CLIENT = 10;
+const CREATIONS_PER_CLIENT = 20;
+
+/** Section 7's policy, with the response's nonce in place of NONCE. */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'nonce-NONCE'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join(";");
+
+let database: Awaited<ReturnType<typeof createMigratedDatabase>>;
+const closers: (() => Promise<void>)[] = [];
+const written: string[] = [];
+
+beforeAll(async () => {
+  database = await createMigratedDatabase("rr_c4_security_headers");
+});
+afterAll(async () => {
+  await database.drop();
+});
+afterEach(async () => {
+  for (const close of closers.splice(0)) await close();
+  await removeAccounts(database.db, written.splice(0));
+});
+
+function application(overrides: Partial<Settings> = {}, clock?: Clock) {
+  const started = startTestApp({ db: database.settings, ...overrides }, clock);
+  closers.push(started.close);
+  return started;
+}
+
+function address(local: string): string {
+  const email = `rr-c4-wi6-${local}@example.com`;
+  written.push(email);
+  return email;
+}
+
+interface Answer {
+  status: number;
+  headers: Record<string, string | string[] | undefined>;
+}
+
+/** Sends one raw request, so that its headers go out exactly as written. */
+async function rawRequest(app: Express, path: string, headers: Record<string, string>): Promise<Answer> {
+  const server = app.listen(0, "127.0.0.1");
+  closers.push(() => new Promise((resolve) => server.close(() => resolve())));
+  await new Promise((resolve) => server.once("listening", resolve));
+  const { port } = server.address() as AddressInfo;
+  return new Promise((resolve, reject) => {
+    const sent = httpRequest({ host: "127.0.0.1", port, path, headers }, (response) => {
+      response.resume();
+      resolve({ status: response.statusCode ?? 0, headers: response.headers });
+    });
+    sent.on("error", reject);
+    sent.end();
+  });
+}
+
+test("[A10] [QR-18] every kind of response carries the security headers with their values", async () => {
+  const started = application();
+  const email = address("headers");
+  const created = await insertAccount(started.core, account({ email, password: PASSWORD }));
+  if (!created.ok) throw new Error(`setup: ${email} was not created`);
+  const cookie = await signInThroughPage(started.app, { userName: email, password: PASSWORD });
+  const get = (path: string, who?: string) => {
+    const sent = request(started.app).get(path).redirects(0);
+    return who === undefined ? sent : sent.set("Cookie", who);
+  };
+  const answers: [string, number, Answer][] = [];
+  const seen = (what: string, status: number, answer: Answer) => answers.push([what, status, answer]);
+
+  // Pages, their data responses, the not-available, not-found and error pages, and a refusal by request validation.
+  seen("home", 200, await get("/"));
+  seen("sign-in", 200, await get("/login"));
+  seen("creation", 200, await get("/Login/CreateUser"));
+  seen("sign-in data", 200, await get("/login.data"));
+  seen("not available, signed out", 404, await get("/viewPositions"));
+  seen("not available, signed in", 404, await get("/viewPositions", cookie));
+  seen("applicant page, signed in", 404, await get("/Applicant/ViewApplicationsInProgress", cookie));
+  seen("not found", 404, await get("/rr-c4-no-such-page"));
+  seen("error page", 200, await get("/Error?reason=data"));
+  seen("request validation", 500, await get("/login?q=%3Cb%3Ex"));
+  // Redirects: a legacy address, sign-in, creation, sign-out and the applicant guard.
+  seen("legacy address", 301, await get("/login.aspx"));
+  seen("sign-in", 302, await postSignIn(started.app, { userName: email, password: PASSWORD }));
+  seen("creation", 302, await postCreate(started.app, { email: address("headers-created") }));
+  seen("sign-out", 302, await request(started.app).post("/logout").set("Cookie", cookie).redirects(0));
+  seen("applicant guard", 302, await get("/Applicant/ViewApplicationsInProgress"));
+  // Refusals of the forms, and of their limits (DR-07).
+  for (let attempt = 1; attempt <= PER_ACCOUNT_AND_CLIENT; attempt += 1) {
+    const failed = await postSignIn(started.app, { userName: email, password: "Wrong-passw0rd" });
+    if (attempt === 1) seen("sign-in refused", 200, failed);
+  }
+  seen("sign-in limit", 429, await postSignIn(started.app, { userName: email, password: PASSWORD }));
+  for (let attempt = 1; attempt <= CREATIONS_PER_CLIENT; attempt += 1) {
+    const refused = await postCreate(started.app, { email: address(`headers-${attempt}`), password: "short" });
+    if (attempt === 1) seen("creation refused", 200, refused);
+  }
+  seen("creation limit", 429, await postCreate(started.app, { email: address("headers-over"), password: "short" }));
+  // Static files, the assets directory without its redirect, and the icon.
+  seen("static file", 200, await get("/form-checks.js"));
+  seen("GET /assets", 404, await get("/assets"));
+  seen("GET /assets/", 404, await get("/assets/"));
+  seen("favicon", 204, await get("/favicon.ico"));
+  // The request limit (A26): the error page at sign-in, Session Expiration's redirect at creation.
+  const overLimit = `UserName=x&Password=x&Email=x&Answer=${"x".repeat(BODY_LIMIT_BYTES)}`;
+  seen("body limit, sign-in", 500, await request(started.app).post("/login").type("form").send(overLimit));
+  seen("body limit, creation", 302, await request(started.app).post("/Login/CreateUser").type("form").send(overLimit));
+  // A Host header the router cannot read (A6).
+  seen("unreadable Host", 400, await rawRequest(started.app, "/login", { Host: "[fe80::1%eth0]" }));
+  // A test route switched off (A12).
+  seen("test route off", 404, await request(started.app).post("/__test/accounts").send({}).redirects(0));
+  // An error raised in Express, drawn by the root, and the plain text of a hand-off that fails (A35).
+  const raisingError = () => new Error("rr-c4-wi6 raised in Express");
+  insertBeforePages(
+    started.app,
+    raising(raisingError, (path) => path === "/rr-c4-raise"),
+  );
+  seen("raised in Express", 500, await get("/rr-c4-raise"));
+  const stopped = application(
+    {},
+    {
+      now() {
+        throw new Error("rr-c4-wi6 the clock has stopped");
+      },
+    },
+  );
+  insertBeforePages(stopped.app, raising(raisingError));
+  const plain = await request(stopped.app).get("/login").redirects(0);
+  expect(plain.headers["content-type"]).toMatch(/^text\/plain/);
+  seen("plain-text 500", 500, plain);
+
+  const nonces = new Set<string>();
+  for (const [what, status, answer] of answers) {
+    expect(answer.status, what).toBe(status);
+    const csp = String(answer.headers["content-security-policy"]);
+    const nonce = /'nonce-([A-Za-z0-9+/]{22}==)'/.exec(csp)?.[1];
+    expect(nonce, `${what}: ${csp}`).toBeDefined();
+    nonces.add(nonce ?? "");
+    expect(csp, what).toBe(CSP.replace("NONCE", nonce ?? ""));
+    expect(answer.headers["x-frame-options"], what).toBe("DENY");
+    expect(answer.headers["x-content-type-options"], what).toBe("nosniff");
+    expect(answer.headers["referrer-policy"], what).toBe("same-origin");
+  }
+  // A new nonce on every response.
+  expect(nonces.size).toBe(answers.length);
+});

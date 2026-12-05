@@ -57,6 +57,11 @@ describe("legacy addresses", () => {
       .redirects(1)
       .expect(200);
     expect(creation.text).toContain("Create Account");
+    // The error page's old address leads to the error page itself, its type from the reason (S-01.07.01).
+    const error = await request(app).get("/Error.aspx?reason=x").redirects(1).expect(200);
+    expect(error.text).toContain("An Error Has Occured Of Type: Unknown Error");
+    const data = await request(app).get("/Error.aspx?reason=data").redirects(1).expect(200);
+    expect(data.text).toContain("An Error Has Occured Of Type: Data Access Error");
     // Never off the site, and only GET and HEAD.
     for (const path of ["//evil.example/x.aspx", "/\\evil.example/x.aspx", "/a\\b.aspx"]) {
       expect(await rawStatus(app, path), path).not.toBe(301);
@@ -88,6 +93,10 @@ describe("legacy addresses", () => {
         ["/Authorized/AdminIndex", 404],
         ["/Review/Index", 404],
         ["/cas/login", 404],
+        // The error page, with its "Go to the Homepage" link, and the same page for a refusal (A17).
+        ["/Error", 200],
+        ["/Error?reason=data", 200],
+        ["/login?q=%3Cb%3Ex", 500],
       ];
       for (const signedIn of [undefined, cookie]) {
         const shown: [string, number][] =

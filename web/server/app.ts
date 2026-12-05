@@ -8,6 +8,7 @@ import {
   clientAddressContext,
   contactEmailContext,
   coreContext,
+  handedOffContext,
   loggerContext,
   nonceContext,
   publicBaseUrlContext,
@@ -15,6 +16,7 @@ import {
 } from "../app/context.ts";
 import { currentUser, signIn, signOut, type SessionSettings } from "./auth/session.ts";
 import { clientAddressOf } from "./client-address.ts";
+import { isHandedOff } from "./express-errors.ts";
 import type { Core } from "./core/index.ts";
 import type { Logger } from "./logger.ts";
 
@@ -36,6 +38,7 @@ export function createPageHandler(services: PageServices): RequestHandler {
     async getLoadContext(req, res) {
       const context = new RouterContextProvider();
       context.set(nonceContext, res.locals["nonce"] as string);
+      context.set(handedOffContext, isHandedOff(res));
       context.set(loggerContext, services.logger);
       context.set(coreContext, services.core);
       context.set(clientAddressContext, clientAddressOf(req.socket));

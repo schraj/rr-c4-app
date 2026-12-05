@@ -5,6 +5,11 @@ import type { SignInDetails, SignedInUser } from "../server/auth/session.ts";
 import type { ClientAddress, Core } from "../server/core/index.ts";
 import type { Logger } from "../server/logger.ts";
 
+/**
+ * Whether this request is an error Express raised, handed to React Router as /__express-error/:status by
+ * server/express-errors.ts (A35); false for every other request.
+ */
+export const handedOffContext = createContext<boolean>(false);
 /** The CSP nonce of this response (A10). */
 export const nonceContext = createContext<string>();
 /** The server's logger, for handleError (A11). */

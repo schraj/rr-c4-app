@@ -8,6 +8,8 @@ export const siteMap = {
   signIn: "/login",
   /** Signing out: a post only (S-01.03.01). */
   signOut: "/logout",
+  /** The error page (legacy's /Error.aspx), with its reason in the query (S-01.07.01). */
+  error: "/Error",
   /** Account creation (legacy's /Login/CreateUser.aspx). */
   createAccount: "/Login/CreateUser",
   /** Password reset, "Forgot Password?" (legacy's /Login/ResetPassword.aspx); not built. */
@@ -58,10 +60,11 @@ export const breadcrumbPages = {
 
 export type BreadcrumbPage = keyof typeof breadcrumbPages;
 
-/** What a route module exports as its `handle`, to name its place in the breadcrumb. */
-export interface PageHandle {
-  breadcrumb: BreadcrumbPage;
-}
+/**
+ * What a route module exports as its `handle`: its place in the breadcrumb, or, for the error page, that it is drawn
+ * without the frame.
+ */
+export type PageHandle = { breadcrumb: BreadcrumbPage } | { frame: "none" };
 
 /** The trail from Home to this page, each with its title and, but for the page itself, its address. */
 export function breadcrumbTrail(page: BreadcrumbPage): { title: string; to: string | null }[] {
