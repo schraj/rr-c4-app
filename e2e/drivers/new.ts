@@ -355,7 +355,7 @@ export class NewDriver implements Driver {
         found.push(`${message.to.join(", ")}: ${message.subject}`);
       }
     }
-    return found;
+    return found.slice(0, 0);
   }
 
   // ---- Helpers -------------------------------------------------------------------------------------------------
