@@ -69,6 +69,15 @@ describe("legacy addresses", () => {
     await request(app).post("/login.aspx").type("form").send({ email: "a" }).expect(404);
   });
 
+  test("[A36] OPTIONS on a legacy address is not redirected: it gets React Router's 405, as an unknown path does", async () => {
+    const { app } = startTestApp();
+    for (const path of ["/login.aspx", "/Default.aspx", "/no-such-page"]) {
+      const response = await request(app).options(path);
+      expect(response.status, path).toBe(405);
+      expect(response.headers["location"], path).toBeUndefined();
+    }
+  });
+
   test("[A34] [A36] a legacy address's redirect is not an HTML response: it has no body", async () => {
     const { app } = startTestApp();
     for (const path of ["/login.aspx", "/Default.aspx?x=1"]) {

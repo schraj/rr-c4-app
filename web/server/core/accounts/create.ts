@@ -29,15 +29,16 @@ export async function createBelowLimiter(deps: Dependencies, input: CreateAccoun
   if (fieldRefusal) return refused(fieldRefusal);
 
   const email = normaliseEmail(input.email);
+  // Hashed before the database work, so the hashes' queue (secrets.ts) never counts against its deadline (A25).
+  const [passwordHash, securityAnswerHash] = await Promise.all([
+    hashPassword(input.password),
+    hashAnswer(input.answer),
+  ]);
   const progress = { inserting: false };
   try {
     const accountId = await deps.database.operation(async (db) => {
       // Only this lookup answers "already in use"; the database's refusal of the insert is "not created" (A3).
       if (await findAccountByEmail(db, email)) return undefined;
-      const [passwordHash, securityAnswerHash] = await Promise.all([
-        hashPassword(input.password),
-        hashAnswer(input.answer),
-      ]);
       progress.inserting = true;
       return insertAccountWithProfile(db, {
         email,

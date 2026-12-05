@@ -2,7 +2,7 @@
 // that would do it (`cluster`, `pm2`, a replica count) appear only in the allowlist.
 import { isUnder, listFiles, readText } from "./files.ts";
 
-export const ALLOWLIST = [
+const ALLOWLIST = [
   "web/server/single-process.ts",
   "web/test/integration/single-process.test.ts",
   "scripts/checks",

@@ -19,13 +19,13 @@ import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 
 export const DESIGN = "docs/system-design.md";
-export const QUALITY = "docs/quality-requirements.md";
+const QUALITY = "docs/quality-requirements.md";
 export const REQUIREMENTS = "requirements/requirements.json";
-export const BITES = "docs/bite-results.yaml";
-export const EXCEPTIONS = "e2e/parity-exceptions.yaml";
-export const RUN_ALL = "scripts/checks/run-all.ts";
+const BITES = "docs/bite-results.yaml";
+const EXCEPTIONS = "e2e/parity-exceptions.yaml";
+const RUN_ALL = "scripts/checks/run-all.ts";
 /** The epic of the slice: its stories without a tagged test are listed. */
-export const SLICE_EPIC = "E-01";
+const SLICE_EPIC = "E-01";
 
 /** Where tests are, and the kind each folder's tests are. Playwright specs get their kind from their tags. */
 const SOURCES: Array<{ folder: string; suffix: string; kind: string }> = [
@@ -45,7 +45,7 @@ const ID = String.raw`A\d+|QR-\d+|S-\d{2}\.\d{2}\.\d{2}`;
 const LEADING_TAGS = /^((?:\[[^\]\s]+\]\s*)+)/;
 const NAMED_TITLE = new RegExp(String.raw`^\[(?:${ID})\]`);
 /** The mark of a part of a title that is not read: an elision in the docs, an unread substitution in a test. */
-export const ELISION = "…";
+const ELISION = "…";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Tests: titles read from the sources.
@@ -284,7 +284,7 @@ function specKind(fullTitle: string, kind: string): string {
  * The numbers a test carries: the bracketed tags each of its titles (describes and its own) starts with. A number
  * written later in a title (a title about another number) is not carried.
  */
-export function idsIn(titles: string[]): string[] {
+function idsIn(titles: string[]): string[] {
   const tags = titles.flatMap((title) => [...(LEADING_TAGS.exec(title)?.[1] ?? "").matchAll(/\[([^\]]+)\]/g)]);
   return [...new Set(tags.map((m) => m[1] ?? ""))];
 }
@@ -329,7 +329,7 @@ export function testsInSource(file: string, text: string, kind: string): FoundTe
   return found;
 }
 
-export function collectTests(root: string): FoundTest[] {
+function collectTests(root: string): FoundTest[] {
   const all: FoundTest[] = [];
   for (const { folder, suffix, kind } of SOURCES)
     for (const file of listSourceFiles(root, folder, suffix))
@@ -393,7 +393,7 @@ function namedIn(column: string): { named: string[]; namedChecks: string[]; audi
   return { named, namedChecks, audited };
 }
 
-export function readStatements(designText: string): Requirement[] {
+function readStatements(designText: string): Requirement[] {
   const start = designText.search(/^## 15\./m);
   if (start < 0) throw new Error(`${DESIGN}: no section 15`);
   const rest = designText.slice(start);
@@ -421,7 +421,7 @@ export function readStatements(designText: string): Requirement[] {
   return rows;
 }
 
-export function readQualities(text: string): Requirement[] {
+function readQualities(text: string): Requirement[] {
   const rows: Requirement[] = [];
   for (const line of text.split("\n")) {
     const head = /^\|\s*(QR-\d+)\s*\|/.exec(line);
@@ -451,7 +451,7 @@ export interface Story {
   featureTitle: string;
 }
 
-export function readStories(text: string): Story[] {
+function readStories(text: string): Story[] {
   const data = JSON.parse(text) as {
     epics?: Array<{
       id: string;
@@ -467,7 +467,7 @@ export function readStories(text: string): Story[] {
 }
 
 /** The feature and story ids the design's section 13 lists as not built. */
-export function notBuiltIds(designText: string): Set<string> {
+function notBuiltIds(designText: string): Set<string> {
   const start = designText.search(/^## 13\./m);
   if (start < 0) return new Set();
   const rest = designText.slice(start + 3);
@@ -538,7 +538,7 @@ export function readExceptions(text: string): Map<string, string> {
 }
 
 /** The repository checks `npm run lint` runs, by the names run-all.ts prints. */
-export function readCheckNames(text: string): Set<string> {
+function readCheckNames(text: string): Set<string> {
   return new Set([...text.matchAll(/\["([a-z0-9-]+)",/g)].map((m) => m[1] ?? ""));
 }
 
@@ -595,7 +595,7 @@ const withoutTags = (title: string) => normalise(title).replace(LEADING_TAGS, ""
  * Tests whose own title has a named title's words under other leading tags (a story number added, say). Shown
  * beside a title named but not found, as a hint; they do not count as found.
  */
-export function sameWords(named: string, tests: FoundTest[]): FoundTest[] {
+function sameWords(named: string, tests: FoundTest[]): FoundTest[] {
   const words = withoutTags(named);
   if (words === "" || words === ELISION) return [];
   return tests.filter((t) => {

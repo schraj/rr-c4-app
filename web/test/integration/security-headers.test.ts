@@ -119,6 +119,41 @@ test("[A10] [QR-18] Node's own answers to a malformed request (400) and to overs
   }
 });
 
+test("[A10] [QR-18] Node's own answer to a request too slow to arrive (408) carries the security headers", async () => {
+  // Node raises ERR_HTTP_REQUEST_TIMEOUT only after its own timers (minutes, checked every 30 s); the error is handed
+  // to the listener's clientError handler as Node hands it, on a connection that has sent nothing yet.
+  const { app } = application();
+  const listener = listen(app, 0, "127.0.0.1");
+  closers.push(() => new Promise((resolve) => listener.close(() => resolve())));
+  await new Promise((resolve) => listener.once("listening", resolve));
+  const { port } = listener.address() as AddressInfo;
+  const accepted = new Promise<import("node:net").Socket>((resolve) => listener.once("connection", resolve));
+  const text = await new Promise<string>((resolve, reject) => {
+    const socket = connect(port, "127.0.0.1");
+    let answer = "";
+    socket.setEncoding("latin1");
+    socket.on("data", (chunk: string) => (answer += chunk));
+    socket.on("end", () => resolve(answer));
+    socket.on("error", reject);
+    void accepted.then((serverSide) =>
+      listener.emit(
+        "clientError",
+        Object.assign(new Error("Request timeout"), { code: "ERR_HTTP_REQUEST_TIMEOUT" }),
+        serverSide,
+      ),
+    );
+  });
+  const [statusLine = "", ...lines] = (text.split("\r\n\r\n")[0] ?? "").split("\r\n");
+  const headers = new Map(
+    lines.map((line) => [line.slice(0, line.indexOf(":")).toLowerCase(), line.slice(line.indexOf(":") + 1).trim()]),
+  );
+  expect(Number(statusLine.split(" ")[1])).toBe(408);
+  const nonce = /'nonce-([^']+)'/.exec(headers.get("content-security-policy") ?? "")?.[1] ?? "";
+  expect(headers.get("content-security-policy")).toBe(CSP.replace("NONCE", nonce));
+  expect(headers.get("x-frame-options")).toBe("DENY");
+  expect(headers.get("x-content-type-options")).toBe("nosniff");
+});
+
 test("[A10] [QR-18] every kind of response carries the security headers with their values", async () => {
   const started = application();
   const email = address("headers");

@@ -3,7 +3,7 @@
 // Reading it (web/server/config.ts) is not an assignment.
 import { isUnder, listFiles, readText } from "./files.ts";
 
-export const ALLOWED = ["ci/start-app.sh", "web/test"];
+const ALLOWED = ["ci/start-app.sh", "web/test"];
 const EXEMPT = ["docs", "scripts/checks"];
 
 // NAME=…, NAME: … (YAML), "NAME": … (JSON), and NAME = …, env.NAME = … or env["NAME"] = … in code.

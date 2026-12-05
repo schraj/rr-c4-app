@@ -1,7 +1,7 @@
 // migrations-append-only (A18): no migration that exists on the base branch has changed, moved or gone.
 import { execFileSync } from "node:child_process";
 
-export const MIGRATIONS = "web/server/core/db/migrations";
+const MIGRATIONS = "web/server/core/db/migrations";
 
 export function check(root: string, base: string): string[] {
   const diff = execFileSync("git", ["diff", "--name-status", "-M", `${base}...HEAD`, "--", MIGRATIONS], {

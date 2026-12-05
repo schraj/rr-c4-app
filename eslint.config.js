@@ -208,6 +208,13 @@ function pathZones(kind) {
           except: ["./server/core", "./node_modules"],
           message: "core/ imports nothing outside core/ (A33).",
         },
+        {
+          // core/index.ts is what the rest of the application may import, so nothing of core/db/ passes through it,
+          // not even a type (A23).
+          target: `${core}/index.ts`,
+          from: `${core}/db`,
+          message: "core/index.ts re-exports nothing of core/db/ (A23).",
+        },
       ];
     default:
       return [fromTests, coreOnlyThroughIndex([], ""), testRoutesOnlyFromIndex];
