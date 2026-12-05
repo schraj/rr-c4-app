@@ -307,7 +307,10 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: "parity-summary-${{ env.REPORT_SHA }}", path: parity-summary.md, if-no-files-found: ignore }
 
-  # A record, not a control: a work item's contract and evidence exist and cite real, passing tests (contract skill).
+  # A record, not a control: each work item's contract and evidence exist and cite real, passing tests (contract
+  # skill). A work item's files are .agent/items/<item>/contract.yaml and evidence.yaml; the gate runs for each
+  # folder the pull request changes, and each criterion's `enforces` is checked against the design, the quality
+  # requirements and the stories.
   evidence-gate:
     needs: [plan, server, client, lint, e2e-new]
     if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.plan.outputs.run == 'true' }}
@@ -316,15 +319,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - id: contract
+      - id: items
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -f .agent/contract.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"
-          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No .agent/contract.yaml: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
+          items=$(ci/work-items.sh "$BASE" | tr '\n' ' ')
+          echo "items=$items" >> "$GITHUB_OUTPUT"
+          if [ -z "$items" ]; then echo "No folder under .agent/items/ changed: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/download-artifact@v4
-        if: ${{ steps.contract.outputs.present == 'true' }}
+        if: ${{ steps.items.outputs.items != '' }}
         with: { pattern: "junit-*-${{ env.REPORT_SHA }}", path: reports, merge-multiple: true }
       - uses: ./.agentic/actions/evidence-gate
-        if: ${{ steps.contract.outputs.present == 'true' }}
+        if: ${{ steps.items.outputs.items != '' }}
         with:
+          items: ${{ steps.items.outputs.items }}
           junit: "reports/**/*.xml"
           agent-logins: ${{ vars.AGENT_LOGINS }}

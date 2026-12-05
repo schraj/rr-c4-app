@@ -19,6 +19,11 @@ result in the JUnit reports (unless --no-results), the tier is below what .agent
 the changed files, or a full-tier contract has no human sign-off (--signoff, the login that added the
 `contract-approved` label; the CI action supplies it). --summary appends a markdown table (e.g. to
 $GITHUB_STEP_SUMMARY). Paths are relative to the current directory, which should be the repo root.
+
+rr-c4 local change (marked "rr-c4" below): with --ids-from, each criterion must name in `enforces` the
+numbered statements (A…), quality requirements (QR-…) and stories (S-…) it enforces; each must exist in the
+documents given; for each, one of the criterion's cited tests must carry it as "[id]" in its title, and that
+test must have passed; and the contract's `design` must list exactly the statements its criteria name.
 """
 from __future__ import annotations
 
@@ -185,6 +190,69 @@ def test_result(cases: list[dict], path: str, name: str) -> str:
     return "passed" if any(c["status"] == "passed" for c in hits) else "skipped"
 
 
+# ---------------------------------------------------------------- rr-c4: what a criterion enforces
+
+ENFORCED_ID = re.compile(r"(A\d+|QR-\d+|S-\d+\.\d+\.\d+)\Z")
+
+
+def known_ids(design: str, qrs: str, requirements: str) -> set[str]:
+    """The statements of the design's section 15 (table rows "| A<n> "), the quality requirements (table rows
+    "| QR-<n> |") and the stories of requirements.json."""
+    ids: set[str] = set()
+    text = Path(design).read_text(encoding="utf-8")
+    section = re.search(r"^## 15\..*?(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        raise SystemExit(f"{design}: no section 15 (numbered statements)")
+    ids |= set(re.findall(r"^\| (A\d+)\b", section.group(0), re.M))
+    ids |= set(re.findall(r"^\| (QR-\d+) \|", Path(qrs).read_text(encoding="utf-8"), re.M))
+    import json
+    for epic in json.loads(Path(requirements).read_text(encoding="utf-8")).get("epics") or []:
+        for feature in epic.get("features") or []:
+            ids |= {s["id"] for s in feature.get("stories") or [] if s.get("id")}
+    return ids
+
+
+def check_enforces(contract: dict, evidence: dict, ids: set[str], cases: list[dict] | None) -> list[str]:
+    """Each criterion names what it enforces; each name exists; each is carried by a cited test that passed."""
+    errs = []
+    by_id = {e.get("id"): e for e in evidence.get("criteria") or [] if isinstance(e, dict)}
+    statements: set[str] = set()
+    for cr in contract.get("criteria") or []:
+        if not isinstance(cr, dict) or not cr.get("id"):
+            continue
+        names = cr.get("enforces")
+        if not isinstance(names, list) or not names:
+            errs.append(f"{cr['id']}: names no statement, quality requirement or story in enforces")
+            continue
+        tests = []
+        for item in (by_id.get(cr["id"]) or {}).get("evidence") or []:
+            kind, value = evidence_item(item)
+            if kind == "test":
+                path, _, title = value.partition("::")
+                tests.append((value, path.strip(), title.strip()))
+        for name in names:
+            name = str(name)
+            if not ENFORCED_ID.match(name):
+                errs.append(f"{cr['id']}: enforces {name!r}, which is not an A…, QR-… or S-… number")
+                continue
+            if name not in ids:
+                errs.append(f"{cr['id']}: enforces {name}, which the design, the quality requirements and the "
+                            "stories do not define")
+                continue
+            if name.startswith("A"):
+                statements.add(name)
+            carriers = [t for t in tests if f"[{name}]" in t[2]]
+            if not carriers:
+                errs.append(f"{cr['id']}: no cited test carries [{name}] in its title")
+            elif cases is not None and not any(test_result(cases, p, t) == "passed" for _, p, t in carriers):
+                errs.append(f"{cr['id']}: no test carrying [{name}] passed in this run")
+    declared = {str(a) for a in contract.get("design") or []}
+    if declared != statements:
+        errs.append(f"contract: design lists {sorted(declared)}, but the criteria enforce the statements "
+                    f"{sorted(statements)}")
+    return errs
+
+
 # ---------------------------------------------------------------- gate
 
 def evidence_item(item) -> tuple[str, str]:
@@ -218,7 +286,8 @@ def check_item(kind: str, value: str, cases: list[dict] | None) -> str | None:
 
 def gate(contract: dict, evidence: dict, *, cases: list[dict] | None, files: list[str] | None,
          risk: dict | None, signoff: str | None,
-         design_approved_by: str | None = None) -> tuple[list[str], list[dict]]:
+         design_approved_by: str | None = None,
+         ids: set[str] | None = None) -> tuple[list[str], list[dict]]:
     errs = check_contract(contract)
     tier = contract.get("tier")
     if evidence.get("contract") != contract.get("item"):
@@ -279,6 +348,14 @@ def gate(contract: dict, evidence: dict, *, cases: list[dict] | None, files: lis
         rows.append({"id": cr["id"], "text": str(cr.get("text", "")).strip(), "ok": not problems,
                      "evidence": good, "problems": problems})
         errs += [f"{cr['id']}: {p}" for p in problems]
+    if ids is not None:  # rr-c4: a criterion's enforces problems show in its row of the summary
+        rows_by_id = {r["id"]: r for r in rows}
+        for e in check_enforces(contract, evidence, ids, cases):
+            errs.append(e)
+            row = rows_by_id.get(e.split(":")[0])
+            if row:
+                row["problems"].append(e.split(": ", 1)[1])
+                row["ok"] = False
     return errs, rows
 
 
@@ -327,6 +404,8 @@ def main(argv=None) -> int:
     g.add_argument("--signoff", help="login of the human who approved a full-tier contract")
     g.add_argument("--design-approved-by", help="login whose APPROVED review is on the contract's design_approval PR")
     g.add_argument("--summary", help="append a markdown summary to this file")
+    g.add_argument("--ids-from", nargs=3, metavar=("DESIGN", "QRS", "REQUIREMENTS"),  # rr-c4
+                   help="check each criterion's enforces against these documents")
     a = ap.parse_args(argv)
 
     if a.cmd == "check-contract":
@@ -361,8 +440,12 @@ def main(argv=None) -> int:
     if not a.junit and not a.no_results:
         ap.error("gate needs --junit reports, or --no-results to skip the result check")
     cases = None if a.no_results else junit_cases(a.junit)
+    ids = known_ids(*a.ids_from) if a.ids_from else None  # rr-c4
+    folder = Path(a.contract).parent  # rr-c4: a work item's files live in .agent/items/<item>/
+    if ids is not None and folder.parent.name == "items" and folder.name != str(contract.get("item")):
+        raise SystemExit(f"{a.contract}: its item is {contract.get('item')!r}, but its folder is {folder.name!r}")
     errs, rows = gate(contract, load(a.evidence), cases=cases, files=files, risk=risk, signoff=a.signoff,
-                       design_approved_by=a.design_approved_by)
+                       design_approved_by=a.design_approved_by, ids=ids)
     md = summary_md(contract, rows, errs, cases is not None)
     if a.summary:
         with open(a.summary, "a", encoding="utf-8") as f:
