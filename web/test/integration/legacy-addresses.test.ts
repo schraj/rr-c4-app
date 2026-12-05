@@ -75,21 +75,28 @@ describe("legacy addresses", () => {
       const cookie = await signInThroughPage(app, { userName: email, password: PASSWORD });
 
       // Every page the application serves, signed out and signed in, with every address it names: links, form
-      // actions, button targets and script-link targets.
-      const pages = [
-        "/",
-        "/login",
-        "/login?ReturnUrl=%2fApplicant%2fDefault.aspx",
-        "/login?ReturnUrl=Default.aspx",
-        "/Login/CreateUser",
-        "/Login/CreateUser?ReturnURL=Default.aspx",
+      // actions, button targets and script-link targets. The "not available" pages answer 404 (A22).
+      const pages: [string, number][] = [
+        ["/", 200],
+        ["/login", 200],
+        ["/login?ReturnUrl=%2fApplicant%2fDefault.aspx", 200],
+        ["/login?ReturnUrl=Default.aspx", 200],
+        ["/Login/CreateUser", 200],
+        ["/Login/CreateUser?ReturnURL=Default.aspx", 200],
+        ["/Login/ResetPassword", 404],
+        ["/viewPositions", 404],
+        ["/Authorized/AdminIndex", 404],
+        ["/Review/Index", 404],
+        ["/cas/login", 404],
       ];
       for (const signedIn of [undefined, cookie]) {
-        for (const path of pages) {
+        const shown: [string, number][] =
+          signedIn === undefined ? pages : [...pages, ["/Applicant/ViewApplicationsInProgress", 404]];
+        for (const [path, status] of shown) {
           let sent = request(app).get(path);
           if (signedIn !== undefined) sent = sent.set("Cookie", signedIn);
           const response = await sent;
-          expect(response.status, path).toBe(200);
+          expect(response.status, path).toBe(status);
           const targets = [...response.text.matchAll(/\b(?:href|src|action|formaction|data-to)="([^"]*)"/g)].map(
             (m) => m[1] ?? "",
           );

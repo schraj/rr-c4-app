@@ -9,8 +9,10 @@ import { messages } from "../../server/messages.ts";
 import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
 import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext } from "../context.ts";
 import { useNonce } from "../root.tsx";
-import { siteMap } from "../site-map.ts";
+import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/create-user";
+
+export const handle: PageHandle = { breadcrumb: "createAccount" };
 
 // Legacy's texts on this page (CreateUser.aspx:76, CreateUser.aspx.cs:22).
 const MISMATCH = "The Password and Confirmation Password must match.";

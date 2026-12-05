@@ -1,7 +1,7 @@
 // The legacy application (ASP.NET WebForms), driven as a user drives it.
 import { readFileSync } from "node:fs";
 import type { CDPSession, Page } from "@playwright/test";
-import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
+import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, PageTheme, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
 
 // Legacy's labels, buttons and links, as its pages show them (login.aspx, Login/CreateUser.aspx, MasterPage.master).
@@ -312,6 +312,11 @@ export class LegacyDriver implements Driver {
 
   mailLink(text: string): Promise<MailLink> {
     return read.mailLink(this.page, text);
+  }
+
+  pageTheme(): Promise<PageTheme> {
+    // Legacy's look is not compared (D-25): only new-only specs read the theme.
+    throw new Error("legacy driver: pageTheme is read only by new-only specs");
   }
 
   // ---- Mail ----------------------------------------------------------------------------------------------------

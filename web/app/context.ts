@@ -15,6 +15,8 @@ export const coreContext = createContext<Core>();
 export const clientAddressContext = createContext<ClientAddress>();
 /** PUBLIC_BASE_URL: the application's own origin, against which a return address is checked (A5, A6). */
 export const publicBaseUrlContext = createContext<URL>();
+/** CONTACT_EMAIL: the footer's "Questions or Comments?" address (S-01.04.04), from configuration only (A6). */
+export const contactEmailContext = createContext<string>();
 
 /** This request's sign-in (auth/session.ts, A7, A8). */
 export interface RequestSession {

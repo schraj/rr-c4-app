@@ -1,6 +1,6 @@
 // Starts the application: the one clock and the one core instance, then Express with the security headers, the
-// redirect from legacy's addresses, /health, static files, the test routes when switched on, and React Router's
-// pages (a Host header they cannot read answered 400).
+// empty answer to /favicon.ico, the redirect from legacy's addresses, /health, static files, the test routes when
+// switched on, and React Router's pages (a Host header they cannot read answered 400).
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -65,6 +65,11 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
     }),
   );
 
+  // Legacy has no icon; a browser's request for one gets an empty answer rather than a failure (A35).
+  server.get("/favicon.ico", (_req, res) => {
+    res.status(204).end();
+  });
+
   // Legacy's .aspx addresses redirect to the same path without .aspx (A36), with the headers above.
   server.use(legacyAddresses);
 
@@ -91,6 +96,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
         core,
         session: { secret: settings.sessionSecret, clock },
         publicBaseUrl: settings.publicBaseUrl,
+        contactEmail: settings.contactEmail,
       }),
     ),
   );

@@ -29,6 +29,14 @@ export interface GivenAccount {
   password: string;
 }
 
+/** The theme the browser applied to the page, as two computed values only a stylesheet sets. */
+export interface PageTheme {
+  /** The value of the custom property `--accent` on the page's root element; "" when no stylesheet sets it. */
+  accent: string;
+  /** The font family the browser computed for the page's body. */
+  bodyFont: string;
+}
+
 /** A `mailto:` link as a mail program reads it. */
 export interface MailLink {
   /** The recipients, as the link names them. */
@@ -165,6 +173,11 @@ export interface Driver {
    * decoded. Throws when the link is not a mail link.
    */
   mailLink(text: string): Promise<MailLink>;
+  /**
+   * The theme the browser applied to the page shown (the new application's look, D-25). Only new-only specs read
+   * it: legacy's look is not compared.
+   */
+  pageTheme(): Promise<PageTheme>;
 
   // ---- Mail, as a user reads it in the mail catcher (the "no mail" rule, docs/system-design.md section 9). ------
 

@@ -391,12 +391,24 @@ test("[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and
     expect([out.status, out.headers["location"]], `${header} sign-out`).toEqual([302, "/"]);
 
     const cookie = authCookie(created);
-    for (const page of ["/", "/login", "/Login/CreateUser", "/login.data", "/Login/CreateUser.data"]) {
+    // The "not available" pages carry the breadcrumb and the footer's mail link too (404, A22).
+    const pages: [string, number][] = [
+      ["/", 200],
+      ["/login", 200],
+      ["/Login/CreateUser", 200],
+      ["/login.data", 200],
+      ["/Login/CreateUser.data", 200],
+      ["/viewPositions", 404],
+      ["/Applicant/ViewApplicationsInProgress", 404],
+    ];
+    for (const [page, status] of pages) {
       for (const signedIn of [undefined, cookie]) {
-        let sent = set(request(started.app).get(page));
+        // Signed out, an applicant page asks for sign-in (302); its Location is checked like the others.
+        const expected = signedIn === undefined && page.startsWith("/Applicant/") ? 302 : status;
+        let sent = set(request(started.app).get(page).redirects(0));
         if (signedIn !== undefined) sent = sent.set("Cookie", signedIn);
         const response = await sent;
-        expect(response.status, `${header} ${page}`).toBe(200);
+        expect(response.status, `${header} ${page}`).toBe(expected);
         seen.push({ what: `${header} GET ${page}`, text: everything(response) });
       }
     }

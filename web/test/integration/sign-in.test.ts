@@ -366,11 +366,19 @@ test("[A25] a signed-in visitor keeps the frame while the database is down", asy
   const email = await givenAccount(started, address("frame-down"));
   const cookie = await signInThroughPage(started.app, { userName: email, password: PASSWORD });
   proxy.setMode("refuse");
-  for (const path of ["/", "/login"]) {
+  // The frame (header, breadcrumb, footer) reads only the sign-in cookie and configuration, never the database.
+  for (const [path, status] of [
+    ["/", 200],
+    ["/login", 200],
+    ["/Applicant/ViewApplicationsInProgress", 404],
+  ] as const) {
     const page = await request(started.app).get(path).set("Cookie", cookie);
-    expect(page.status, path).toBe(200);
+    expect(page.status, path).toBe(status);
     expect(page.text, path).toContain(`Welcome: ${email}`);
     expect(page.text, path).toContain(">Logout<");
+    expect(page.text, path).toContain('aria-label="Breadcrumb"');
+    expect(page.text, path).toContain("CAESDO Recruitments Version: ");
+    expect(page.text, path).toContain(">Questions or Comments?<");
   }
 });
 
