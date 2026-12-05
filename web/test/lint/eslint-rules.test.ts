@@ -85,6 +85,24 @@ describe("A7: the session lives in auth/session", () => {
     expectAllowed("web/server/auth/session.ts", `export const name = "rr_auth";`));
 });
 
+describe("A14: only mail/transport builds a mail connection", () => {
+  test("[A14] nodemailer imported outside mail/transport is refused", async () => {
+    const code = `import nodemailer from "nodemailer"; export { nodemailer };`;
+    for (const file of ["web/server/health/index.ts", "web/server/page.ts", "web/app/routes/page.tsx"]) {
+      await expectRefused(file, code, IMPORTS);
+    }
+    // A deep import of one of its parts, and an import from core/, are refused too.
+    await expectRefused(
+      "web/server/page.ts",
+      `import SMTPConnection from "nodemailer/lib/smtp-connection"; export { SMTPConnection };`,
+      IMPORTS,
+    );
+    await expectRefused("web/server/core/db/repo.ts", code, IMPORTS);
+  });
+  test("[A14] nodemailer imported in mail/transport is allowed", () =>
+    expectAllowed("web/server/mail/transport.ts", `import nodemailer from "nodemailer"; export { nodemailer };`));
+});
+
 describe("A9: the client is the socket's peer, read in one module", () => {
   test("[A9] remoteAddress read outside client-address.ts is refused", () =>
     expectRefused(

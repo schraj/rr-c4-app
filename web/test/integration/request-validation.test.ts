@@ -192,6 +192,17 @@ test("[A17] markup-like text in a query value or form field is refused on every 
     const marked = await send("get", path, undefined, `?q=${encodeURIComponent(MARKUP)}`, {});
     expect([marked.status, marked.headers["content-type"]], path).toEqual([status, plain.headers["content-type"]]);
   }
+  // /health answers as without the markup: the same status (whatever the relay of this environment does; the mail
+  // result is cached between the two polls) and the same JSON body, not the error page.
+  const health = await send("get", "/health", undefined, "", {});
+  const markedHealth = await send("get", "/health", undefined, `?q=${encodeURIComponent(MARKUP)}`, {});
+  expect([200, 503]).toContain(health.status);
+  expect(health.headers["content-type"]).toMatch(/^application\/json/);
+  expect([markedHealth.status, markedHealth.headers["content-type"], markedHealth.body]).toEqual([
+    health.status,
+    health.headers["content-type"],
+    health.body,
+  ]);
   const unknownPost = await send("post", "/rr-c4-no-such-page", undefined, "", { q: MARKUP });
   expect(unknownPost.status).toBe(404);
 });
