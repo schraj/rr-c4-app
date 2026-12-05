@@ -60,7 +60,8 @@ afterAll(async () => {
 });
 afterEach(async () => {
   vi.useRealTimers();
-  for (const close of closers.splice(0)) await close();
+  // Newest first: a table lock is released before the application that waits on it is closed.
+  for (const close of closers.splice(0).reverse()) await close();
   for (const name of triggers.splice(0)) await sql`DROP TRIGGER ${sql.id(name)}`.execute(database.db);
   await removeAccounts(database.db, written.splice(0));
 });
@@ -224,6 +225,7 @@ test('[A3] [QR-05] two simultaneous creations of one address on separate connect
   // Both lookups find nothing; the lock on the events table holds the first transaction after its account insert,
   // so the second's insert waits on it, and fails on the unique key when the first commits.
   const lock = await lockTable(database.db, "account_events");
+  closers.push(lock.release); // released even when an assertion fails first
   const both = Promise.all([
     postCreate(started.app, { email }),
     postCreate(started.app, { email: email.toUpperCase() }),
@@ -678,6 +680,7 @@ test("[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in 
 
   // Pool exhausted: ten sign-ins hold every connection while a lock keeps their queries waiting.
   const lock = await lockTable(database.db, "accounts");
+  closers.push(lock.release); // released even when an assertion fails first
   const holders = Array.from({ length: 10 }, (_, i) =>
     timed(() => postSignIn(started.app, { userName: `rr-c4-wi5-holder-${i}@example.com`, password: PASSWORD })),
   );
@@ -706,6 +709,7 @@ test('[A25] a stall after the first insert of the creation transaction answers "
   const email = address("stalled-insert");
   // The account insert goes through; the event insert waits on the lock past the deadline.
   const lock = await lockTable(database.db, "account_events");
+  closers.push(lock.release); // released even when an assertion fails first
   const { result, ms } = await timed(() => postCreate(started.app, { email }));
   expect(ms).toBeLessThan(FORM_BOUND_MS);
   expect(result.status).toBe(200);

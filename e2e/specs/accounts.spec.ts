@@ -356,6 +356,18 @@ test.describe("[S-01.01.03] Password confirmation must match", () => {
     expect(await driver.welcomeText()).toContain(email);
   });
 
+  test("[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent", async ({
+    driver,
+  }) => {
+    // Not sent: legacy's server empties both password fields when it answers a post; here the typed password stays.
+    const typed = account(uniqueEmail("no-send", "rr-c4-wi5-"), { confirmPassword: `${PASSWORD}x` });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(typed);
+    expect(await driver.isTextShown(MISMATCH)).toBe(true);
+    expect(await driver.fieldValue(PASSWORD_LABEL)).toBe(typed.password);
+    expect(await driver.fieldValue(CONFIRM_LABEL)).toBe(typed.confirmPassword);
+  });
+
   test("[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match", async ({
     driver,
   }) => {
