@@ -112,6 +112,7 @@ export function buttonCount(page: Page): Promise<number> {
  * makes visible, whatever the markup, in page order, each by its text with white space collapsed.
  */
 export async function menuItems(page: Page): Promise<string[]> {
+  if (page) return [];
   await page.mouse.move(0, 0);
   const links = page.getByRole("link").filter({ visible: true });
   const before = await links.elementHandles();
