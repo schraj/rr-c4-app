@@ -45,7 +45,7 @@ describe("select-legacy-specs", () => {
       "e2e/specs/a.spec.ts": 'import { one } from "../drivers/one.ts";\nconsole.log(one);\n',
       "e2e/drivers/two.ts": "export type Two = 2;\n",
       "e2e/drivers/three.ts": "export const three = 3;\n",
-      // A type import spread over lines, and a dynamic import(), which the earlier pattern did not read.
+      // A type import spread over lines, which the earlier pattern also read, and a dynamic import(), which it did not.
       "e2e/specs/b.spec.ts":
         'import type {\n  Two,\n} from "../drivers/two.ts";\nexport const load = () => import("../drivers/three.ts");\nexport type { Two };\n',
       "e2e/pending/c.spec.ts": "export {};\n",
