@@ -6,7 +6,8 @@
 
 # Bites added at the end of stage 9 (the e2e pull request #461, the hashing limit #466 and S-01.04.06): the e2e-pr
 # breaks were made on bite/e2epr-<name> from #461's head 13ac331, their logs are in records/bite/e2e-pr/; the
-# others on bite/<name> from main ca8ec77. Branches bite/* are never merged.
+# others on bite/<name> from main ca8ec77, and #462 (checks) on bite/checks462-old-rules and bite/*-after462. Branches
+# bite/* are never merged.
 
 A1:
   - break: "hashes made with argon2i, not argon2id (secrets.ts)"
@@ -319,6 +320,21 @@ A6:
     result: bites
     commit: "02f777a"
     evidence: "rr-c4-notes:records/bite/logs/a6-host-get--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A6] the Host header read as req.headers.host is refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A6] Express's req.host is refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
+  - break: "the public base URL is taken from req.headers.host (server/app.ts), on main after #462"
+    check: "lint no-request-host on web/server/app.ts"
+    result: bites
+    commit: "dd3aca0"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host-after462--0.log"
 A7:
   - break: "the sign-in cookie named in server/app.ts"
     check: "lint no-restricted-syntax for the cookie name outside auth/session"
@@ -330,6 +346,11 @@ A7:
     result: bites
     commit: "6e4b9ed"
     evidence: "rr-c4-notes:records/bite/logs/a7-iron-session-import--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A7] the sign-in cookie named in a template or inside a longer text is refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
 A8:
   - break: "the sign-in cookie is not HttpOnly (session.ts)"
     check: "[A8] [QR-04] sign-in cookie attributes, before and after renewal"
@@ -502,6 +523,21 @@ A9:
     result: bites
     commit: "be39e92"
     evidence: "rr-c4-notes:records/bite/logs/e-qr13-off--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A9] remoteAddress taken by destructuring or by a bracketed name is refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A9] req.ips is refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A9] the Forwarded and X-Real-IP headers are refused"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
 A10:
   - break: "X-Frame-Options SAMEORIGIN instead of DENY (index.ts)"
     check: "[A10] [QR-18] every kind of response carries the security headers with their values"
@@ -635,6 +671,16 @@ A12:
     result: bites
     commit: "2f893d5"
     evidence: "rr-c4-notes:records/bite/logs/a12-setting-assigned-dot--0.log"
+  - break: "the rule as it was before #462 (bite/checks462-old-rules holds #462's fixture tests with the old rules)"
+    check: "[A12] check test-routes-setting refuses a bracketed assignment, and one in the workflow"
+    result: bites
+    commit: "8e6764f"
+    evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
+  - break: "process.env["TEST_ROUTES_ENABLED"] assigned in server/index.ts, on main after #462"
+    check: "check test-routes-setting (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "8dfa3ce"
+    evidence: "rr-c4-notes:records/bite/logs/a12-setting-assigned-after462--0.log"
 A13:
   - break: "a cluster worker is not refused (single-process.ts)"
     check: "[A13] the application refuses to start as a cluster worker"
@@ -1620,6 +1666,11 @@ QR-16:
     result: does-not-bite
     commit: "aac76e8"
     evidence: "rr-c4-notes:records/bite/logs/a6-host--1.log"
+  - break: "the public base URL is taken from req.headers.host (server/app.ts), on main after #462"
+    check: "lint no-request-host on web/server/app.ts"
+    result: bites
+    commit: "dd3aca0"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host-after462--0.log"
 QR-17:
   - break: "the seed script inserts a demo account (seed.ts)"
     check: "[A16] [QR-17] on a freshly migrated empty database, the seed script creates no account"
