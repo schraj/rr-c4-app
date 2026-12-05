@@ -223,3 +223,15 @@ exceptions:
     difference: D-05
     reason: "New behaviour: the new application refuses the same text before the action runs and shows its error page, Unknown Error, with status 500 and no internals."
     approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account created with a faculty member's login as its e-mail shows that member's name and opens committee review @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-27
+    reason: "Legacy pin: legacy looks staff names and committee membership up by the signed-in name, so an applicant account named fac01 is shown as that faculty member and opens committee review."
+    approved_by: "pending: the reviewer's approval at stage 9.4"
+  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account named as a staff login is an applicant like any other: its own name in the header, committee review not available @new-only @document-status-404"
+    target: new
+    kind: legacy-bug
+    difference: D-27
+    reason: "New behaviour: the new application has no staff identities; the account named fac01 is an applicant's, shown by its own name, and committee review is not available."
+    approved_by: "pending: the reviewer's approval at stage 9.4"
