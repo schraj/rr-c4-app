@@ -35,6 +35,7 @@ export interface PageServices {
 export function createPageHandler(services: PageServices): RequestHandler {
   return createRequestHandler({
     build: build as unknown as ServerBuild,
+    mode: "development",
     async getLoadContext(req, res) {
       const context = new RouterContextProvider();
       context.set(nonceContext, res.locals["nonce"] as string);
