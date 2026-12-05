@@ -34,7 +34,7 @@ export interface NewAccount {
 export async function insertAccountWithProfile(db: Kysely<Database>, account: NewAccount): Promise<number> {
   const trx = await db.startTransaction().execute();
   try {
-    const { id } = await trx
+    const { id } = await db
       .insertInto("accounts")
       .values({
         email: account.email,
