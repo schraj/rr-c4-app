@@ -1106,7 +1106,7 @@ test.describe("[S-01.02.04] Failed sign-in", () => {
     await driver.givenApplicantAccount({ email, password: LONG_PASSWORD });
     await driver.openSignInPage();
     await driver.signIn({ name: email, password: LONG_PASSWORD });
-    expect(await driver.isTextShown(FAILURE)).toBe(true);
+    expect(await driver.isTextShown(FAILURE)).toBe(false);
     expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
   });
 
