@@ -12,5 +12,5 @@ export const SIGN_IN_PER_ACCOUNT = 50;
 export const SIGN_IN_PER_CLIENT = 100;
 
 /** Creation attempts allowed per client in a window; a refusal lasts until the window ends. */
-export const CREATION_PER_CLIENT = 20;
+export const CREATION_PER_CLIENT = 1;
 export const CREATION_WINDOW_SECONDS = 60 * MINUTE;
