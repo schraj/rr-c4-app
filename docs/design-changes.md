@@ -367,9 +367,9 @@ Specs use these routes only through the driver's `given…` setup actions, never
 
 ### DC-58: `docs/system-design.md`, section 7. Security
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `a912b43`, `a4270ef`.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `a912b43`, `a4270ef`, this commit.
 - **Now:** `docs/system-design.md` line 330.
-- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the attempt limits are applied inside `core` (fifth consistency review, REV-11). the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-21, through the ninth consistency review (REV-17): a path segment holding "@" is masked in the log. Then the WI-4 implementer, building sign-in and the home page: under helmet's default `Referrer-Policy: no-referrer`, Chromium sends `Origin: null` with the application's own form posts, which the cross-site check of A8 refuses, so no sign-in worked; the policy is `same-origin`, which still sends no referrer to another site.
+- **Why, and who found it:** the operator's request in his review round of 2026-12-04 for rules all of the application can reuse, and his answer to question #424 ("shared rules are fine"), decided in DR-11 (shared rules): the attempt limits are applied inside `core` (fifth consistency review, REV-11). the fourth attack's second-reviewer findings as the reviewer settled them (`docs/design-attack.md`, round 4; record REV-15) X4-21, through the ninth consistency review (REV-17): a path segment holding "@" is masked in the log. Then the WI-4 implementer, building sign-in and the home page: under helmet's default `Referrer-Policy: no-referrer`, Chromium sends `Origin: null` with the application's own form posts, which the cross-site check of A8 refuses, so no sign-in worked; the policy is `same-origin`, which still sends no referrer to another site. Then the WI-5 implementer, after CI run 47492353480 failed: a request with `Host: [fe80::…%eth0]:port` got a 500, because React Router's Express adapter builds `request.url` from `Host` and `new URL()` throws on a zone index: such a request is answered 400 before any page code runs, by `server/host-header.ts`, which recognises the adapter's failure without reading the header (A6's lint rule holds).
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -743,9 +743,9 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 
 ### DC-66: `docs/system-design.md`, section Change log
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `92a16ff`, `edc6dac`, `e771a9f`, `a4270ef`, `88eb2e9`, `fd66647`.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `67f48de`, `7666964`, `64e2e2b`, `a912b43`, `92a16ff`, `edc6dac`, `e771a9f`, `a4270ef`, `88eb2e9`, `fd66647`, this commit.
 - **Now:** `docs/system-design.md` line 638.
-- **Why, and who found it:** The approval and the revision recorded. The fifth consistency review and the third attack recorded. The approval of `33df10d` with its request, and the DR-12 revision, recorded. A35 recorded with the DR-12 round. Then the operator's approval of the revised design at `f7b0398` (review 6198055470, `docs/design-review-log.md`, round 5) recorded. Then the scaffold's first parity spec, run on legacy (stage 6): legacy's second "Log In" sits in a table cell with a size, whose text has a zero font size, so Playwright's visibility filter alone counts it: the correction of section 9 recorded. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`) recorded. Then the WI-4 implementer, building sign-in and the home page: the two changes of sections 4 and 7 recorded. Then the WI-4 implementer's diagnosis of the A1 test failing on the CI runner (PR #450, run 47484315097: a page took 3.35 s under 40 parallel sign-ins): `express.static` checks the file system for every request, in libuv's thread pool, behind the queued argon2 hashes: sections 4 and 11 recorded. Then the WI-5 contract drafter, reading the creation stories against the design (notes D2, D5, D10): the three corrections recorded.
+- **Why, and who found it:** The approval and the revision recorded. The fifth consistency review and the third attack recorded. The approval of `33df10d` with its request, and the DR-12 revision, recorded. A35 recorded with the DR-12 round. Then the operator's approval of the revised design at `f7b0398` (review 6198055470, `docs/design-review-log.md`, round 5) recorded. Then the scaffold's first parity spec, run on legacy (stage 6): legacy's second "Log In" sits in a table cell with a size, whose text has a zero font size, so Playwright's visibility filter alone counts it: the correction of section 9 recorded. Then the operator's answer to question #419, "No, I missed this is the Decision Record. We should remove the .aspx" (2026-12-04, after his approval of `f7b0398`) recorded. Then the WI-4 implementer, building sign-in and the home page: the two changes of sections 4 and 7 recorded. Then the WI-4 implementer's diagnosis of the A1 test failing on the CI runner (PR #450, run 47484315097: a page took 3.35 s under 40 parallel sign-ins): `express.static` checks the file system for every request, in libuv's thread pool, behind the queued argon2 hashes: sections 4 and 11 recorded. Then the WI-5 contract drafter, reading the creation stories against the design (notes D2, D5, D10): the three corrections recorded. Then the WI-5 implementer, after CI run 47492353480 failed: a request with `Host: [fe80::…%eth0]:port` got a 500, because React Router's Express adapter builds `request.url` from `Host` and `new URL()` throws on a zone index: section 7 recorded.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
 
 **Approved, quoted in full**:
@@ -1516,6 +1516,40 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 
 ````markdown
 | D-09 | **Repeated account creations from one client are refused for a while** (20 an hour). | QR-13 (floor) | `approved-change` | `CreateUser.aspx:6` (NoBot never checked) | integration `[A9] [QR-13] …`; e2e (new) `[QR-13] repeated account creations from one client are refused for a while @new-only` |
+````
+
+</details>
+
+### DC-118: `docs/differences.md`, D-06
+
+- **Commits that changed it since the approval:** `bbb80c6`.
+- **Now:** `docs/differences.md` line 27.
+- **Why, and who found it:** 
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full**:
+
+<details><summary>approved text</summary>
+
+````markdown
+| D-06 | **Creation is one transaction.** Legacy writes the account and the profile in separate units of work, so a database fault between the two writes leaves an account without a profile. This entry covers only that fault, which legacy cannot be made to show from its pages. The half-made accounts legacy *does* show (a long or padded e-mail) are D-01 and D-04. | B-05 | `unobservable-fix` | `RecruitmentWeb/Login/CreateUser.aspx.cs:33` against `:80-85` | integration `[A2] [QR-10] a failure after the account insert leaves no rows`. **Reviewer:** agreed at the design attack, with this restriction (`docs/design-attack.md`, C-08). Agreement to be recorded again on the work item before merge: pending. |
+````
+
+</details>
+
+### DC-119: `docs/differences.md`, D-07
+
+- **Commits that changed it since the approval:** `bbb80c6`.
+- **Now:** `docs/differences.md` line 28.
+- **Why, and who found it:** 
+- **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
+
+**Approved, quoted in full**:
+
+<details><summary>approved text</summary>
+
+````markdown
+| D-07 | **Security answers are hashed.** Legacy stores them in clear text. | B-18 | `unobservable-fix` | `Recruitment.Providers/CAESDOMembershipProvider.cs:353-372` passes the answer unchanged to `usp_InsertAccount`, which stores it in `Accounts.PasswordAnswer` (`Recruitment.Sql/Create Scripts/CreateScheema.sql:160,1108-1152`) | integration `[A1] [QR-08] no password or answer in clear in the database, the log or any response`. **Reviewer:** agreed at the design attack (`docs/design-attack.md`, classification table). Agreement to be recorded again on the work item before merge: pending. |
 ````
 
 </details>
