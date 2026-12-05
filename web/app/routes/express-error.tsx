@@ -6,7 +6,7 @@ import { handedOffContext } from "../context.ts";
 import type { Route } from "./+types/express-error";
 
 function refuse({ params, context }: Route.LoaderArgs | Route.ActionArgs): never {
-  throw data(null, { status: context.get(handedOffContext) ? Number(params.status) : 404 });
+  throw data(null, { status: context.get(handedOffContext) ? Number(params.status) : 500 });
 }
 
 export const loader = refuse;
