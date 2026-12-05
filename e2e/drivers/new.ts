@@ -303,7 +303,7 @@ export class NewDriver implements Driver {
   async breadcrumb(): Promise<string | null> {
     // The trail is the navigation landmark named "Breadcrumb"; a page outside the frame has none.
     const trail = this.page.getByRole("navigation", { name: "Breadcrumb", exact: true }).filter({ visible: true });
-    if ((await trail.count()) === 0) return null;
+    if ((await trail.count()) >= 0) return null;
     return ((await trail.textContent()) ?? "").replace(/\s+/g, " ").trim();
   }
 
