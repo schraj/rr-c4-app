@@ -108,7 +108,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
               id="UserNameRequired"
               className="req"
               title="User Name is required."
-              data-shown={missing.has("userName") ? "" : undefined}
+              data-shown={undefined}
               suppressHydrationWarning
             >
               *
