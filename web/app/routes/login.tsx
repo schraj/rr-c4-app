@@ -116,7 +116,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
           </p>
           <p>
             <label htmlFor="Password">Password:</label>{" "}
-            <input id="Password" name="Password" type="password" data-required="PasswordRequired" />{" "}
+            <input id="Password" name="Password" type="password" data-required="PasswordRequired" defaultValue={actionData ? "kept-password" : ""} />{" "}
             <span
               id="PasswordRequired"
               className="req"
