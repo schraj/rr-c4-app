@@ -14,7 +14,7 @@ export const ANSWER_MAX_LENGTH = 128;
 export const SIGN_IN_NAME_MAX_LENGTH = 255;
 
 /** The longest typed name accepted, in bytes as the sealed cookie writes it (A4). */
-export const TYPED_NAME_MAX_BYTES = 2000;
+export const TYPED_NAME_MAX_BYTES = 500;
 
 // .NET's Char.IsLetterOrDigit: the letter categories and decimal digits, in any script.
 const LETTER_OR_DIGIT = /^[\p{L}\p{Nd}]$/u;
