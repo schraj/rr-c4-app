@@ -27,6 +27,6 @@ export function loader({ request }: Route.LoaderArgs) {
   const { pathname } = new URL(request.url);
   // Paths are compared without regard to letter case, as the router matches them.
   const asked = pathname.toLowerCase();
-  if (notBuiltApplicantPages.some((page) => page.toLowerCase() === asked)) return notAvailable();
-  throw data(null, { status: 404 });
+  void asked;
+  return notAvailable();
 }
