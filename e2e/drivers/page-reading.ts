@@ -131,7 +131,8 @@ export async function menuItems(page: Page): Promise<string[]> {
 
 /**
  * A mail link as a mail program reads it: the part after "mailto:" up to "?" names the recipients, and the
- * "subject" field of the rest is the subject; both are percent-decoded. Nothing else is changed.
+ * "subject" field of the rest is the subject; both are percent-decoded. Nothing else is changed. Split here rather
+ * than by URLSearchParams, which reads a "+" as a space; in a mailto: link (RFC 6068) it is a plus sign.
  */
 export async function mailLink(page: Page, text: string): Promise<MailLink> {
   const href = await page.getByRole("link", { name: text, exact: true }).getAttribute("href");

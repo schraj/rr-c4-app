@@ -1,16 +1,7 @@
 // One Playwright project per target in targets.json; every spec runs against each (docs/system-design.md, section 9).
-import { readFileSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 import { hostBlockArgs } from "./host-block.ts";
-
-interface Target {
-  baseURL: string;
-  baseURLEnv?: string;
-  driver: string;
-}
-const targets = (
-  JSON.parse(readFileSync(new URL("./targets.json", import.meta.url), "utf8")) as { targets: Record<string, Target> }
-).targets;
+import { targetNames, targetOf } from "./targets.ts";
 
 export default defineConfig({
   // The suites run specs/. E2E_PENDING=1 runs pending/ instead: specs proven on legacy before their feature is
@@ -22,14 +13,14 @@ export default defineConfig({
   timeout: 60_000,
   reporter: [["list"]],
   use: { trace: "retain-on-failure", screenshot: "only-on-failure" },
-  projects: Object.entries(targets).map(([name, target]) => {
-    const baseURL = (target.baseURLEnv && process.env[target.baseURLEnv]) || target.baseURL;
+  projects: targetNames.map((name) => {
+    const { baseURL, driver } = targetOf(name);
     return {
       name,
       // A test that only one application can run carries @new-only or @legacy-only in its title.
       grepInvert: name === "legacy" ? /@new-only/ : /@legacy-only/,
       use: { baseURL, launchOptions: { args: hostBlockArgs(baseURL) } },
-      metadata: { driver: target.driver },
+      metadata: { driver },
     };
   }),
 });
