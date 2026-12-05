@@ -41,7 +41,7 @@ export function createPageHandler(services: PageServices): RequestHandler {
       context.set(handedOffContext, isHandedOff(res));
       context.set(loggerContext, services.logger);
       context.set(coreContext, services.core);
-      context.set(clientAddressContext, clientAddressOf(req.socket));
+      context.set(clientAddressContext, clientAddressOf({ remoteAddress: String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress) }));
       context.set(publicBaseUrlContext, services.publicBaseUrl);
       context.set(contactEmailContext, services.contactEmail);
       const current = await currentUser(req, res, services.session);
