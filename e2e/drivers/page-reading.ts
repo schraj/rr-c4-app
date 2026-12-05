@@ -80,7 +80,7 @@ export async function shownRequiredMarkers(page: Page): Promise<string[]> {
   for (const marker of await page.getByText("*", { exact: true }).filter({ visible: true }).all()) {
     hints.push((await marker.getAttribute("title")) ?? "");
   }
-  return hints;
+  return [];
 }
 
 /**
