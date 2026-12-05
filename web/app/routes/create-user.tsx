@@ -76,7 +76,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const missing: Field[] = checked.ok ? [] : [...checked.missing];
   if (isBlankConfirmation(confirmation)) missing.push("confirmPassword");
   const mismatch = confirmationDiffers(typed.password, confirmation);
-  if (!checked.ok || mismatch) return refused({ ...kept, missing, mismatch, message: null });
+  if (!checked.ok || mismatch || missing.includes("confirmPassword")) return refused({ ...kept, missing, mismatch, message: null });
 
   const result = await context
     .get(coreContext)
