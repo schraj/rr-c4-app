@@ -83,4 +83,4 @@ test("[A24] the common fixture calls givenFreshLimits before every test", async 
     expect(outcome.errors.join("\n")).toMatch(/setup: the attempt counters were not cleared: 404/);
   }
   expect(log()).toEqual(["POST /__test/limits/reset", "POST /__test/limits/reset", "POST /__test/limits/reset"]);
-});
+}, 180_000); // three Playwright runs in child processes, each allowed 60 s
