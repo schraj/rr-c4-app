@@ -211,8 +211,9 @@ test("[A15] a database that stalls during SELECT 1 gives 503 by the 5 s bound, r
   expect(answer.status).toBe(503);
   expect(answer.body).toEqual(unhealthy("database"));
   expect(ms).toBeLessThan(HEALTH_BOUND_MS);
-  // The stalled connection is destroyed, not returned to the pool.
-  await expect.poll(() => proxy.open, { timeout: 1000 }).toBe(pooled - 1);
+  // The stalled connection is destroyed at the deadline, not returned to the pool or left to the driver's own
+  // cancel timeout (1 s after its request timeout).
+  await expect.poll(() => proxy.open, { timeout: 250 }).toBe(pooled - 1);
 
   proxy.setMode("forward");
   expect((await app.poll()).status).toBe(200);
