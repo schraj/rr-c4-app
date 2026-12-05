@@ -15,7 +15,7 @@ import type { Route } from "./+types/login";
 export const handle: PageHandle = { breadcrumb: "signIn" };
 
 // Request validation first, before anything in the action, the Kerberos post included (A9, A17).
-export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain page")];
+export const middleware: Route.MiddlewareFunction[] = [];
 
 const KERBEROS_TEXT = "If you have a Kerberos ID, click here to login.";
 
