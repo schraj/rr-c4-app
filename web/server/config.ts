@@ -101,7 +101,7 @@ function readMailSettings(env: Env): MailSettings {
 }
 
 export function readSettings(env: Env = process.env): Settings {
-  const sessionSecret = secret(env, "SESSION_SECRET");
+  const sessionSecret = required(env, "SESSION_SECRET");
   if (sessionSecret.length < 32) throw new ConfigError("SESSION_SECRET must be at least 32 characters");
   const base = optional(env, "PUBLIC_BASE_URL") ?? "http://localhost:3000";
   let publicBaseUrl: URL;
