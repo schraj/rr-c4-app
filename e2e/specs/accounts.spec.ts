@@ -797,7 +797,7 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
     await driver.signIn({ name: email, password: PASSWORD });
     expect(await driver.isHomePageShown()).toBe(true);
     expect(await driver.welcomeText()).toContain(email);
-    expect(await applicantPageAsksForSignIn(driver)).toBe(true);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
   });
 
   test("[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404", async ({
