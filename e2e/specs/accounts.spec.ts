@@ -169,7 +169,7 @@ test.describe("[S-01.02.02] Sign in with a correct e-mail and password", () => {
     expect(await driver.welcomeText()).toContain(email);
   });
 
-  test("[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only", async ({
+  test("[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400", async ({
     driver,
   }) => {
     const email = uniqueEmail("xsite");
@@ -340,7 +340,7 @@ test.describe("[S-01.02.05] Repeated failed sign-ins are not limited", () => {
     expect(await driver.welcomeText()).toContain(email);
   });
 
-  test("[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only", async ({ driver }) => {
+  test("[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429", async ({ driver }) => {
     await driver.givenFreshLimits();
     const email = uniqueEmail("limit");
     await driver.givenApplicantAccount({ email, password: PASSWORD });
