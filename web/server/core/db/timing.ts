@@ -6,7 +6,7 @@ export const FORM_ANSWER_BOUND_MS = 6000;
 export const HEALTH_ANSWER_BOUND_MS = 5000;
 
 /** One sign-in or creation: acquisition and every query must finish within this; none starts after it. */
-export const OPERATION_DEADLINE_MS = 4000;
+export const OPERATION_DEADLINE_MS = 20000;
 /** The health check's database check (A15). */
 export const HEALTH_CHECK_DEADLINE_MS = 4500;
 
