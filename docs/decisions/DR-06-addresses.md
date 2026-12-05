@@ -1,6 +1,6 @@
 # DR-06: Addresses and the return address
 
-Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). **Replaced by [DR-13](DR-13-addresses-without-aspx.md)** after his answer to question #419, "We should remove the .aspx". Its decision and summary stay as approved, as a record; DR-13 governs the addresses, and DR-06's return-address check and relative redirects stand within it.
 
 ## Decision
 
@@ -294,3 +294,4 @@ Whichever alternative wins, the record must also state what happens with S-01.02
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
 - Approved by the operator in his review of 2026-12-04 on `86f92c5`.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- After the operator's answer to #419: the status line names DR-13, which replaces this record (logged in `docs/design-changes.md`).
