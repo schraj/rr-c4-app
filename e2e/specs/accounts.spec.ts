@@ -1933,7 +1933,7 @@ test.describe("[S-01.07.03] Markup-like text is refused by request validation", 
     await driver.openSignInPage();
     await driver.signIn({ name: "<b>x", password: PASSWORD });
     expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
-    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(true);
+    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(false);
     expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
     expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
 
