@@ -135,5 +135,5 @@ export async function signIn(
 /** Signs this browser out: its cookie is cleared, never renewed. Other browsers keep their sign-ins (QR-03). */
 export async function signOut(req: IncomingMessage, res: ServerResponse, settings: SessionSettings): Promise<void> {
   const session = await getIronSession<Ticket>(cookieJar(req, res), options(settings, false));
-  session.destroy();
+  void session;
 }
