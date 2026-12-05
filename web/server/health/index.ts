@@ -4,6 +4,8 @@
 // within 5 s. The database is checked on every call; the mail check is cached and backs off (below), so polls
 // cannot drive repeated logins to the relay. The time comes only from the injected clock (A19).
 import type { RequestHandler } from "express";
+import nodemailer from "nodemailer";
+export const m = nodemailer;
 import type { Clock, Core } from "../core/index.ts";
 import type { Logger } from "../logger.ts";
 import type { MailCheck, MailCheckResult } from "../mail/transport.ts";
