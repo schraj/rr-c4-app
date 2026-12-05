@@ -48,7 +48,7 @@ function field(form: FormData, name: string): string {
  * the attempt limit answers 429 (A9).
  */
 function refused(state: FormState, status = 200) {
-  return data(state, { status, headers: { "Cache-Control": "no-store" } });
+  return data(state, { status });
 }
 
 // React Router passes only an action's cookies to the page unless the route says which headers it keeps.
