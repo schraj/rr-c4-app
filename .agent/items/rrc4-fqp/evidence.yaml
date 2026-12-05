@@ -20,6 +20,7 @@ criteria:
   - test: web/test/lint/eslint-rules.test.ts::[A7] naming the sign-in cookie in auth/session is allowed
 - id: AC5
   evidence:
+  - test: web/test/integration/session.test.ts::[A8] a cross-site post to /login or /logout with a sign-in older than 60 minutes is refused with 400 and sets no cookie
   - test: web/test/integration/session.test.ts::[A8] a form post from another origin or with Origin null is refused and changes nothing
   - test: web/test/integration/session.test.ts::[A8] a form post with no Origin header is accepted
   - test: e2e/specs/accounts.spec.ts::[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400
