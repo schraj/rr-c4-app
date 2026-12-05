@@ -289,8 +289,9 @@ test("[A15] /health is answered before the static files and the pages, and an er
   const mail = await relay("normal");
   const app = startApp({ db: database(), mail: mailSettings({ port: mail.port, ...mail.login, caFile }) });
   // The order of the production stack: /health, then the static files, then the pages, then the error handler last.
-  const stack = (app.app.router as unknown as { stack: { route?: { path: string }; name: string; handle: Function }[] })
-    .stack;
+  const stack = (
+    app.app.router as unknown as { stack: { route?: { path: string }; name: string; handle: { length: number } }[] }
+  ).stack;
   const health = stack.findIndex((layer) => layer.route?.path === "/health");
   const statics = stack.flatMap((layer, index) => (layer.name === "serveStatic" ? [index] : []));
   const pages = stack.findIndex((layer) => layer.route?.path === "/{*splat}");
