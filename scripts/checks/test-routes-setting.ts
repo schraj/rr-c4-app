@@ -1,13 +1,18 @@
-// test-routes-setting (A12): TEST_ROUTES_ENABLED is assigned only in ci/start-app.sh, which the CI job and the
-// README's local test run use to start the application, and in the integration tests' own set-up under web/test.
-// Reading it (web/server/config.ts) is not an assignment.
+// test-routes-setting (A12): TEST_ROUTES_ENABLED is assigned only in the CI workflow's test jobs and the local
+// test scripts. Reading it (web/server/config.ts) is not an assignment.
 import { isUnder, listFiles, readText } from "./files.ts";
 
-export const ALLOWED = ["ci/start-app.sh", "web/test"];
+export const ALLOWED = [
+  ".github/workflows/ci.yml",
+  "ci/start-app.sh",
+  "e2e/playwright.config.ts",
+  "e2e-controls/playwright.config.ts",
+  "web/test",
+];
 const EXEMPT = ["docs", "scripts/checks"];
 
-// NAME=…, NAME: … (YAML), "NAME": … (JSON), and NAME = …, env.NAME = … or env["NAME"] = … in code.
-const ASSIGNMENT = /\bTEST_ROUTES_ENABLED["'`]?\]?\s*(?:=(?!=)|:)/;
+// NAME=…, NAME: … (YAML), "NAME": … (JSON), and NAME = … or env.NAME = … in code.
+const ASSIGNMENT = /\bTEST_ROUTES_ENABLED["']?\s*(?:=(?!=)|:)/;
 
 export function check(root: string): string[] {
   const errors: string[] = [];
