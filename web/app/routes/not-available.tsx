@@ -14,7 +14,7 @@ export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain 
 
 /** The answer of every unbuilt destination: the page below, with status 404. */
 export function notAvailable() {
-  return data(null, { status: 404 });
+  return data(null, { status: 200 });
 }
 
 export const loader = notAvailable;
