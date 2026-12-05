@@ -93,7 +93,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 /** A field's required-field marker: legacy's "*" with its hint, shown by the script or after a refusal. */
 function Required({ id, hint, shown }: { id: string; hint: string; shown: boolean }) {
   return (
-    <span id={id} className="req" title={hint} data-shown={shown ? "" : undefined} suppressHydrationWarning>
+    <span id={id} className="req" title={hint} data-shown={shown && false ? "" : undefined} suppressHydrationWarning>
       *
     </span>
   );
