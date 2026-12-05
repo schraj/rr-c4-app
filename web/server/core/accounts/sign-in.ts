@@ -51,5 +51,6 @@ export async function attemptSignIn(
   const verified = await verifyPassword(account?.passwordHash, input.password);
   if (!account || !verified) return refused("invalid");
   await points.giveBack();
+  await deps.database.operation((db) => db.insertInto("account_events").values({ account_id: account.id, kind: "create", at: deps.clock.now() }).execute());
   return { ok: true, accountId: account.id, typedName: input.userName };
 }
