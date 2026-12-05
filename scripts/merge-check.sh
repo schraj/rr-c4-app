@@ -8,7 +8,8 @@
 #     or carries the parity-full label);
 #   - main's last decisive scheduled run is green. A scheduled run is decisive when it did work (main had
 #     moved) and gave a result: runs cancelled before their plan completed, and runs whose legacy environment
-#     failed to start twice (an infrastructure failure), are passed over, so the run before them decides.
+#     failed to start twice (an infrastructure failure) while every job of the new side passed, are passed over,
+#     so the run before them decides.
 #     None yet counts as green. When it is red, only its fix may merge: a pull request carrying parity-full
 #     whose own legacy job and comparison passed on its head.
 # Usage: scripts/merge-check.sh <pull request number>
@@ -76,8 +77,19 @@ while read -r id conclusion; do
   infra=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" \
             --jq '.jobs[] | select(.name == "e2e-legacy") | .steps[] | select(.name == "Legacy environment (second try)") | .conclusion')
   # Infrastructure: the second try failed, or was killed at its limit (the run then ends as failure, since the
-  # outcome step fails). A run cancelled by hand while the second try ran is a result, as above: red.
-  case "$infra/$conclusion" in failure/*|cancelled/failure) continue ;; esac
+  # outcome step fails). A run cancelled by hand while the second try ran is a result, as above: red. It is passed
+  # over only when every job but the legacy side (e2e-legacy, and compare and evidence-gate, which need its report)
+  # passed or was skipped: a red job of the new side is a result, and the run is red.
+  case "$infra/$conclusion" in
+    failure/*|cancelled/failure)
+      new_side_ok=yes
+      while IFS= read -r line; do
+        [ -z "$line" ] && continue
+        case "${line%%=*}" in e2e-legacy|compare|evidence-gate) continue ;; esac
+        case "${line#*=}" in completed/success|completed/skipped) ;; *) new_side_ok=no ;; esac
+      done <<< "$j"
+      [ "$new_side_ok" = yes ] && continue ;;
+  esac
   decisive="$id"; decisive_conclusion="$conclusion"; break
 done <<< "$scheduled"
 if [ -n "$decisive" ] && [ "$decisive_conclusion" != success ]; then
