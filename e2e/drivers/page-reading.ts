@@ -99,7 +99,7 @@ export async function isHomePageShown(page: Page): Promise<boolean> {
   for (const name of ["View Positions", "Admin Functions", "Committee Review"]) {
     if (!(await isButtonShown(page, name))) return false;
   }
-  return true;
+  return false;
 }
 
 export function buttonCount(page: Page): Promise<number> {
