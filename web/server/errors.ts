@@ -26,17 +26,20 @@ function decodeSafely(segment: string): string {
 }
 
 // A database message can echo the value that failed (error 2628 does), so it is replaced by its error number.
+// tedious's errors keep Error's own name, so their class is read from the constructor.
+const DATABASE_ERROR_CLASSES = new Set(["RequestError", "ConnectionError", "TransactionError"]);
 function isDatabaseError(error: Error): error is Error & { number?: number; code?: string } {
-  return error.name === "RequestError" || error.name === "ConnectionError" || error.name === "TransactionError";
+  return DATABASE_ERROR_CLASSES.has(error.name) || DATABASE_ERROR_CLASSES.has(error.constructor.name);
 }
 
 function describe(error: unknown): { errorClass: string; message: string; stack: string | undefined } {
   if (!(error instanceof Error))
     return { errorClass: typeof error, message: "a value that is not an Error was thrown", stack: undefined };
   if (isDatabaseError(error)) {
+    const errorClass = error.constructor.name;
     const message = `database error ${error.number ?? error.code ?? "unknown"}`;
     const frames = error.stack?.split("\n").slice(1).join("\n");
-    return { errorClass: error.name, message, stack: frames ? `${error.name}: ${message}\n${frames}` : undefined };
+    return { errorClass, message, stack: frames ? `${errorClass}: ${message}\n${frames}` : undefined };
   }
   return { errorClass: error.name, message: error.message, stack: error.stack };
 }
