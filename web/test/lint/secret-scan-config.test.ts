@@ -1,49 +1,67 @@
 // The secret scan's configuration (.gitleaks.toml, statement A20). CI runs gitleaks itself; these tests keep its one
 // exception narrow: the default rules stay on, and only listed made-up passwords are allowed, for one rule, in the
-// parity spec files alone. gitleaks's behaviour on this file was checked with gitleaks 8.24.3 when it was written.
+// parity spec files alone. The file's content, apart from whole-line comments and blank lines, must be exactly the
+// shape below; only the list of values may vary, one plain anchored value per entry. gitleaks's behaviour on this
+// shape was checked with gitleaks 8.24.3 (the version gitleaks-action@v2 installs).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
-/** The problems found in a .gitleaks.toml text; empty when the exception is as narrow as intended. */
+/** One value: a plain password, anchored, with no regular-expression syntax. */
+const VALUE = String.raw`'''\^[A-Za-z0-9!-]+\$'''`;
+
+const SHAPE = new RegExp(
+  "^" +
+    [
+      "\\[extend\\]",
+      "useDefault = true",
+      "\\[\\[rules\\]\\]",
+      'id = "generic-api-key"',
+      "\\[\\[rules\\.allowlists\\]\\]",
+      'description = "[^"\\n]*"',
+      'condition = "AND"',
+      String.raw`paths = \['''\^e2e/\(specs\|pending\)/\[\^/\]\+\\\.spec\\\.ts\$'''\]`,
+      `regexes = \\[${VALUE}(?:, ${VALUE})*\\]`,
+    ].join("\\n") +
+    "$",
+);
+
+/** The problems found in a .gitleaks.toml text; empty when it has exactly the narrow shape. */
 function secretScanConfigProblems(text: string): string[] {
-  const problems: string[] = [];
-  const lines = text
+  const content = text
     .split("\n")
-    .map((l) => l.replace(/#.*$/, "").trim())
-    .filter((l) => l !== "");
-  const tables = lines.filter((l) => l.startsWith("["));
-  const expectedTables = ["[extend]", "[[rules]]", "[[rules.allowlists]]"];
-  if (JSON.stringify(tables) !== JSON.stringify(expectedTables))
-    problems.push(`tables must be exactly ${expectedTables.join(", ")}; found ${tables.join(", ") || "none"}`);
-  const body = (table: string) => {
-    const start = lines.indexOf(table);
-    if (start < 0) return [];
-    const end = lines.findIndex((l, i) => i > start && l.startsWith("["));
-    return lines.slice(start + 1, end < 0 ? undefined : end);
-  };
-  const keys = (table: string) => body(table).map((l) => (l.split("=")[0] ?? "").trim());
-  if (JSON.stringify(body("[extend]")) !== JSON.stringify(["useDefault = true"]))
-    problems.push("[extend] must hold only useDefault = true");
-  if (JSON.stringify(body("[[rules]]")) !== JSON.stringify(['id = "generic-api-key"']))
-    problems.push('the one [[rules]] must hold only id = "generic-api-key" (an exception to that rule, not a new rule)');
-  const allow = body("[[rules.allowlists]]");
-  const allowed = new Set(["description", "condition", "paths", "regexes"]);
-  for (const k of keys("[[rules.allowlists]]"))
-    if (!allowed.has(k)) problems.push(`the exception may not set ${k}`);
-  if (!allow.includes('condition = "AND"')) problems.push('the exception must say condition = "AND"');
-  const paths = allow.find((l) => l.startsWith("paths"));
-  if (paths !== "paths = ['''^e2e/(specs|pending)/[^/]+\\.spec\\.ts$''']")
-    problems.push("the exception's paths must be exactly the parity spec files");
-  const regexes = allow.find((l) => l.startsWith("regexes")) ?? "";
-  const values = [...regexes.matchAll(/'''(.*?)'''/g)].map((m) => m[1] ?? "");
-  if (values.length === 0) problems.push("the exception must list its values");
-  for (const v of values)
-    if (!/^\^[A-Za-z0-9|()!-]+\$$/.test(v) || /[.*+?\\[\]{}]/.test(v))
-      problems.push(`the value ${v} must be anchored and literal (letters, digits, -, ! and alternatives only)`);
-  return problems;
+    .filter((line) => !/^\s*(#.*)?$/.test(line))
+    .join("\n");
+  return SHAPE.test(content)
+    ? []
+    : [
+        "outside its comments, .gitleaks.toml must be exactly: [extend] useDefault = true; one [[rules]] for " +
+          "generic-api-key; one [[rules.allowlists]] with a description, condition AND, the parity spec files as " +
+          "paths and plain anchored values as regexes",
+      ];
+}
+
+// A fixed copy of the intended shape, so the broken cases below do not depend on the live file's values.
+const GOOD = `# a comment
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Made-up passwords typed by the parity specs"
+condition = "AND"
+paths = ['''^e2e/(specs|pending)/[^/]+\\.spec\\.ts$''']
+regexes = ['''^Wrong-passw0rd$''', '''^Other-passw0rd$''']
+`;
+
+function broken(name: string, change: (good: string) => string): [string, string] {
+  const text = change(GOOD);
+  if (text === GOOD) throw new Error(`the broken case "${name}" does not change the config`);
+  return [name, text];
 }
 
 describe("[A20] the secret scan's configuration", () => {
@@ -51,18 +69,25 @@ describe("[A20] the secret scan's configuration", () => {
     expect(secretScanConfigProblems(readFileSync(`${root}.gitleaks.toml`, "utf8"))).toEqual([]);
   });
 
-  const good = readFileSync(`${root}.gitleaks.toml`, "utf8");
-  const broken: Array<[string, string]> = [
-    ["default rules turned off", good.replace("useDefault = true", "useDefault = false")],
-    ["a top-level allowlist", `${good}\n[allowlist]\npaths = ['''^e2e/''']\n`],
-    ["the condition dropped", good.replace('condition = "AND"\n', "")],
-    ["the paths widened", good.replace("^e2e/(specs|pending)/[^/]+\\.spec\\.ts$", "^e2e/")],
-    ["a value with a wildcard", good.replace("^(Wrong|Other)-passw0rd$", "^.*-passw0rd$")],
-    ["a value not anchored", good.replace("^(Wrong|Other)-passw0rd$", "(Wrong|Other)-passw0rd")],
-    ["the exception on another rule", good.replace('id = "generic-api-key"', 'id = "aws-access-token"')],
-    ["a stopword list added", good.replace('condition = "AND"', 'condition = "AND"\nstopwords = ["key"]')],
-  ];
-  test.each(broken)("[A20] a .gitleaks.toml with %s is refused", (_name, text) => {
+  test("[A20] the fixed copy used by the broken cases has the accepted shape", () => {
+    expect(secretScanConfigProblems(GOOD)).toEqual([]);
+  });
+
+  test.each([
+    broken("default rules turned off", (g) => g.replace("useDefault = true", "useDefault = false")),
+    broken("a root-level allowlist before the first table", (g) => `allowlist = { paths = ['''.*'''] }\n${g}`),
+    broken("a top-level allowlist table", (g) => `${g}\n[allowlist]\npaths = ['''^e2e/''']\n`),
+    broken("the condition dropped", (g) => g.replace('condition = "AND"\n', "")),
+    broken("the paths widened", (g) => g.replace(String.raw`^e2e/(specs|pending)/[^/]+\.spec\.ts$`, "^e2e/")),
+    broken("a value with a wildcard", (g) => g.replace("^Other-passw0rd$", "^.*-passw0rd$")),
+    broken("a value not anchored", (g) => g.replace("^Other-passw0rd$", "Other-passw0rd")),
+    broken("an extra value '.'", (g) => g.replace("'''^Other-passw0rd$''']", "'''^Other-passw0rd$''', '.']")),
+    broken("an extra value '''#|.'''", (g) => g.replace("'''^Other-passw0rd$''']", "'''^Other-passw0rd$''', '''#|.''']")),
+    broken("a top-level alternation", (g) => g.replace("^Wrong-passw0rd$", "^Wrong-passw0rd|0$")),
+    broken("the exception on another rule", (g) => g.replace('id = "generic-api-key"', 'id = "aws-access-token"')),
+    broken("a stopword list added", (g) => g.replace('condition = "AND"', 'condition = "AND"\nstopwords = ["key"]')),
+    broken("a second rule added", (g) => `${g}\n[[rules]]\nid = "x"\nregex = '''x'''\n`),
+  ])("[A20] a .gitleaks.toml with %s is refused", (_name, text) => {
     expect(secretScanConfigProblems(text)).not.toEqual([]);
   });
 });

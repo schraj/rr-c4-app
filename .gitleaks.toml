@@ -9,6 +9,8 @@
 #
 # gitleaks 8.24 (the version gitleaks-action@v2 installs) ignores a top-level [[allowlists]] table and applies
 # the older [allowlist] table's paths and regexes each on its own, so the exception is attached to the rule.
+# The paths are matched as gitleaks reports them in git mode (relative to the repository), as CI scans; the
+# shape of this file is held by web/test/lint/secret-scan-config.test.ts.
 [extend]
 useDefault = true
 
@@ -19,4 +21,4 @@ id = "generic-api-key"
 description = "Made-up passwords typed by the parity specs"
 condition = "AND"
 paths = ['''^e2e/(specs|pending)/[^/]+\.spec\.ts$''']
-regexes = ['''^(Wrong|Other)-passw0rd$''']
+regexes = ['''^Wrong-passw0rd$''', '''^Other-passw0rd$''']
