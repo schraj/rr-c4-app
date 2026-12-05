@@ -676,7 +676,7 @@ A12:
     result: bites
     commit: "8e6764f"
     evidence: "rr-c4-notes:records/bite/logs/checks462-old-rules--0.log"
-  - break: "process.env["TEST_ROUTES_ENABLED"] assigned in server/index.ts, on main after #462"
+  - break: "process.env['TEST_ROUTES_ENABLED'] assigned in server/index.ts, on main after #462"
     check: "check test-routes-setting (scripts/checks/run-all.ts)"
     result: bites
     commit: "8dfa3ce"
