@@ -87,7 +87,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
   server.use((req, res, next) => (FILE_EXTENSION.test(req.path) ? builtFiles(req, res, next) : next()));
 
   // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
-  if (settings.testRoutesEnabled) mountTestRoutes(server, core);
+  if (settings.testRoutesEnabled && false) mountTestRoutes(server, core);
 
   const pages = createPageHandler({
     logger,
