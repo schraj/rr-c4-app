@@ -24,7 +24,7 @@ async function verifyVersioned(stored: string, secret: string): Promise<boolean>
 
 /** The password is trimmed before hashing, as legacy's provider trims it (A28). */
 export function hashPassword(password: string): Promise<string> {
-  return hashVersioned(trimDotNet(password));
+  return hashVersioned(password);
 }
 
 export function hashAnswer(answer: string): Promise<string> {
