@@ -24,202 +24,214 @@ exceptions:
     kind: legacy-bug
     difference: D-23
     reason: "Legacy pin: legacy's sign-in form carries nothing tied to the visitor, so a page on another site posts it and signs the visitor into an account that site chose."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.02] Sign in with a correct e-mail and password › [S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in @new-only @document-status-400"
     target: new
     kind: legacy-bug
     difference: D-23
     reason: "New behaviour: the new application refuses a form post whose Origin is another site or null, with status 400, and signs nobody in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.04] Failed sign-in › [S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, fails at sign-in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-18
     reason: "Legacy pin: legacy accepts a password over 128 characters at creation and refuses it at every later sign-in, so the account cannot be used."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.04] Failed sign-in › [S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, signs in @new-only"
     target: new
     kind: legacy-bug
     difference: D-18
     reason: "New behaviour: any password that creation accepted signs in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.05] Repeated failed sign-ins are not limited › [S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429"
     target: new
     kind: approved-change
     difference: D-08
     reason: "The security floor requires sign-in attempts to be limited; legacy has no limit, so only the new application can run this test."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 1000 trailing spaces is sent on without a message but not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-21
     reason: "Legacy pin: a typed name padded past about 950 characters makes a ticket too big for the browser to keep, so the visitor is sent on with no message but not signed in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 3000 trailing spaces is sent on without a message but not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-21
     reason: "Legacy pin: as with 1000 spaces, the visitor is sent on with no message but not signed in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: "New behaviour: a typed name up to 2,000 bytes inside the sealed cookie signs in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.02.08] How the e-mail and password are compared at sign-in › [S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: "New behaviour: a typed name over 2,000 bytes is refused with the ordinary failure message, and nobody is signed in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/450#issuecomment-7432718964; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.01] Create-account form asks for five required fields › [S-01.01.01] [QR-13] repeated account creations from one client are refused for a while @new-only @document-status-429"
     target: new
     kind: approved-change
     difference: D-09
     reason: "The security floor requires account creation to be limited (20 attempts an hour per client); legacy has no limit, so only the new application can run this test."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.09] Length limits on the account fields › [S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: legacy stores only the first 50 characters of a longer e-mail, so those 50 characters sign in and the applicant pages accept them."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.09] Length limits on the account fields › [S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the new application stores the whole e-mail, up to 128 characters, so its first 50 characters do not sign in and the whole address does."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: an e-mail of 51 or more characters (D-01), or one with leading spaces (D-04, whose creation outcome the D-04 pin after a creation with leading spaces also shows on its own), is stored but not found by the address as typed, so creation ends on the Authentication Error page, not signed in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the new application stores and looks up the whole, trimmed e-mail (D-01, and D-04 for the leading spaces), so creation signs the new account in and the applicant pages do not ask again."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail reaches the home page, but applicant pages ask again @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-01
     reason: "Legacy pin: legacy stores the first 50 characters of a 60-character e-mail, so a sign-in with the whole address reaches the home page but every applicant page asks for sign-in again."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404"
     target: new
     kind: legacy-bug
     difference: D-01
     reason: "New behaviour: the whole address is stored, so a later sign-in with it works on applicant pages too (the not-available page, 404, declared)."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/455#issuecomment-7435246179; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-02
     reason: "Legacy pin: legacy cuts a sign-in name to its first 50 characters before looking it up, so a 50-character address followed by more characters signs in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
     target: new
     kind: legacy-bug
     difference: D-02
     reason: "New behaviour: only the whole address signs in, so a 50-character address followed by more characters gets the ordinary failure message."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-03
     reason: "Legacy pin: legacy checks a new address for a duplicate by its first 50 characters, so a second long address sharing them is refused as already in use."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
     target: new
     kind: legacy-bug
     difference: D-03
     reason: "New behaviour: the duplicate check compares the whole address, so a second long address sharing the first 50 characters is a new account."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use, the trimmed address works fully and the padded one is asked again on applicant pages @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-04
     reason: "Legacy pin: legacy stores an e-mail with leading spaces trimmed but looks it up as typed, so creation ends on the error page, a retry is already in use, and a sign-in with the padded address is asked again on applicant pages."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only"
     target: new
     kind: legacy-bug
     difference: D-04
     reason: "New behaviour: the e-mail is trimmed for storage and look-up everywhere, so after a creation with leading spaces both the trimmed and the padded address sign in fully."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-21
     reason: "Legacy pin: at creation, an e-mail padded past about 950 characters makes a sign-in ticket too big for the browser to keep, so the visitor is sent to the home page with no message, not signed in, though the account is stored."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: "New behaviour: a typed e-mail up to 2,000 bytes inside the sealed cookie creates the account and signs it in."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.01.10] Account stored but unusable after a long or padded e-mail › [S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
     target: new
     kind: legacy-bug
     difference: D-21
     reason: 'New behaviour: a typed e-mail over 2,000 bytes is refused with "Your account was not created. Please try again.", and nothing is stored.'
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/452#issuecomment-7433903683; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.04.04] Page frame: breadcrumb and footer › [S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404 @document-status-500"
     target: new
     kind: approved-change
     difference: D-25
     reason: "The new look (D-25): only the new application has Simple.css and the not-available, not-found and error pages; legacy's look is not compared."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.04.04] Page frame: breadcrumb and footer › [S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404 @document-status-500"
     target: new
     kind: approved-change
     difference: D-25
     reason: "The new look (D-25): only the new application has Simple.css and the not-available, not-found and error pages; legacy's look is not compared."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.04.05] Pages load third-party scripts › [S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404 @document-status-500"
     target: new
     kind: approved-change
     difference: D-10
     reason: "Security headers (D-10, floor): legacy sends no content security policy, so only the new application can have a CSP violation."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.02] Unhandled errors › [S-01.07.02] a tampered page state on account creation leads to Session Expiration @legacy-only"
     target: legacy
     kind: one-side-only
     difference: D-19
     reason: "One side only: legacy's common pages turn a tampered view state into the error page Session Expiration; the new application keeps no page state, so there is nothing to tamper with."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.02] Unhandled errors › [S-01.07.02] a tampered page state on the sign-in page shows the framework's error detail @legacy-only"
     target: legacy
     kind: one-side-only
     difference: D-19
     reason: "One side only: on legacy's sign-in page, which is not a common page, a tampered view state shows the framework's error detail (B-06, D-05); the new application keeps no page state, so there is nothing to tamper with."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.02] Unhandled errors › [S-01.07.02] [A26] a form over 11,000 KB on the sign-in page shows the framework's error detail @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-05
     reason: "Legacy pin: a form over legacy's request limit on its sign-in page, which is not a common page, shows every visitor the framework's error detail, Maximum request length exceeded, with a stack trace (B-06)."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.02] Unhandled errors › [S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals @new-only @document-status-500"
     target: new
     kind: legacy-bug
     difference: D-05
     reason: "New behaviour: the new application refuses the same form before the action runs and shows its error page, Unknown Error, with status 500 and no internals."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.03] Markup-like text is refused by request validation › [S-01.07.03] [A17] markup-like text in the sign-in and create-account forms shows the framework's error detail @legacy-only"
     target: legacy
     kind: legacy-bug
     difference: D-05
     reason: "Legacy pin: legacy refuses markup-like text by request validation and shows every visitor the framework's error detail, with the exception's text and a stack trace (B-06)."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
   - title: "[S-01.07.03] Markup-like text is refused by request validation › [S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500"
     target: new
     kind: legacy-bug
     difference: D-05
     reason: "New behaviour: the new application refuses the same text before the action runs and shows its error page, Unknown Error, with status 500 and no internals."
-    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353"
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/456#issuecomment-7436330353; approved at stage 9.4, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
+  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account created with a faculty member's login as its e-mail shows that member's name and opens committee review @legacy-only"
+    target: legacy
+    kind: legacy-bug
+    difference: D-27
+    reason: "Legacy pin: legacy looks staff names and committee membership up by the signed-in name, so an applicant account named fac01 is shown as that faculty member and opens committee review."
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
+  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
+    target: new
+    kind: legacy-bug
+    difference: D-27
+    reason: "New behaviour: the new application has no staff identities; the account named fac01 is an applicant's, shown by its own name, and committee review is not available."
+    approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440860285 (stage 9.4 re-check, after the title changed)"

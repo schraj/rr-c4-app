@@ -390,9 +390,15 @@ test.describe("[S-01.01.03] Password confirmation must match", () => {
     await driver.openCreateAccountPage();
     await driver.createAccount(account(email, { confirmPassword: `${PASSWORD}x` }));
     expect(await driver.isTextShown(MISMATCH)).toBe(true);
+    expect(await driver.isHomePageShown()).toBe(false);
     expect(await driver.fieldValue(PASSWORD_LABEL)).toBe("");
     expect(await driver.fieldValue(CONFIRM_LABEL)).toBe("");
     expect(await driver.fieldValue(EMAIL_LABEL)).toBe(email);
+
+    // No account was made: the address signs nobody in.
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isTextShown(FAILURE)).toBe(true);
   });
 
   test("[S-01.01.03] [A21] without script, a confirmation of only spaces is not compared and the account is created", async ({
@@ -884,6 +890,7 @@ test.describe("[S-01.02.01] Sign-in form", () => {
     expect(await driver.isFieldShown(PASSWORD_LABEL)).toBe(true);
     expect(await driver.isFieldShown(REMEMBER_LABEL)).toBe(true);
     expect(await driver.isButtonShown("Log In")).toBe(true);
+    expect(await driver.isButtonShown("Finish")).toBe(false);
   });
 
   test("[S-01.02.01] [A21] an empty user name or password is marked * with its hint and the form is not sent", async ({
@@ -1012,6 +1019,21 @@ test.describe("[S-01.02.02] Sign in with a correct e-mail and password", () => {
     await driver.openSignInPage(RETURN_ADDRESS);
     await driver.signIn({ name: email, password: PASSWORD });
     expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(true);
+  });
+
+  test("[S-01.02.02] [A5] a return address given twice is followed as both values joined by a comma", async ({
+    driver,
+  }) => {
+    // Legacy reads ReturnUrl as Request.QueryString does: every value, joined by ",". Here that is the error page
+    // with the reason "data,x", whose type is Unknown Error; the first value alone would show Data Access Error.
+    const email = uniqueEmail("twice");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openAddress(`/login.aspx?ReturnUrl=${encodeURIComponent(RETURN_ADDRESS)}&ReturnUrl=x`);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
+    // The error page reached by the return address, not an error of the sign-in itself: the address carries it.
+    expect(await driver.address()).toMatch(/[?&]reason=data(,|%2C)x$/i);
   });
 });
 
@@ -1439,18 +1461,24 @@ test.describe("[S-01.04.01] Header menu for a visitor", () => {
     await driver.givenApplicantAccount({ email, password: PASSWORD });
     await driver.turnOffScript();
 
+    // Nothing at all: not even the address changes (no "#" is added to it).
     await driver.openHomePage();
+    const home = await driver.address();
     await driver.chooseMenuItem("Sign In (Existing Users)");
     expect(await driver.isHomePageShown()).toBe(true);
     expect(await driver.isBoxTitleShown("Log In")).toBe(false);
+    expect(await driver.address()).toBe(home);
     await driver.chooseMenuItem("Create Account (New Applicants)");
     expect(await driver.isHomePageShown()).toBe(true);
     expect(await driver.isBoxTitleShown("Create Account")).toBe(false);
+    expect(await driver.address()).toBe(home);
 
     await driver.openSignInPage();
     await driver.signIn({ name: email, password: PASSWORD });
     expect(await driver.welcomeText()).toContain(email);
+    const signedIn = await driver.address();
     await driver.chooseMenuItem("Logout");
+    expect(await driver.address()).toBe(signedIn);
     await driver.openHomePage();
     expect(await driver.welcomeText()).toContain(email);
   });
@@ -1726,6 +1754,31 @@ const STACK_TRACE = "Stack Trace:";
 const DANGEROUS_FORM_VALUE = "A potentially dangerous Request.Form value was detected from the client";
 const REQUEST_TOO_LONG = "Maximum request length exceeded.";
 
+/**
+ * Texts that would show internals on an error page: legacy's detail page and its words for the two refusals, and
+ * what an error's own name, message or stack shows in Node ("…Error: …", a stack line's "node:internal" or
+ * "file:///" location, a module path). None of them is part of the error page's own text. They are read as
+ * isTextShown reads (any letter case, white space trimmed), so each is long enough not to match ordinary words.
+ */
+const INTERNALS = [
+  FRAMEWORK_ERROR,
+  STACK_TRACE,
+  DANGEROUS_FORM_VALUE,
+  REQUEST_TOO_LONG,
+  "Error:",
+  "node:internal",
+  "file:///",
+  "node_modules",
+  "request body",
+];
+
+/** The texts of INTERNALS the page shows. */
+async function internalsShown(driver: Driver): Promise<string[]> {
+  const shown: string[] = [];
+  for (const text of INTERNALS) if (await driver.isTextShown(text)) shown.push(text);
+  return shown;
+}
+
 /** Values that hold markup-like text by legacy's request-validation rule: "<" and a letter, "!", "/" or "?"; "&#". */
 const MARKUP = ["<b>x", "a<!x", "a</x", "a<?x", "a&#65;"];
 /** Values beside them that the rule lets through. */
@@ -1739,6 +1792,48 @@ const LIMIT_PREFIX = "rr-c4-wi6-";
  * Web.config maxRequestLength), as a visitor who pastes a very long text would. Each test sends one such form.
  */
 const OVER_LIMIT = "x".repeat(11_300_000);
+
+// A seeded faculty member's login ID on legacy's staff sign-on, and the name legacy's staff tables give it (the
+// devlogin users of both legacy environments). The operator allowed this one account without the rr-c4- prefix
+// (rr-c4-app#2); it can be created once on a legacy instance, so the shared VM runs the pin once and CI's fresh
+// instance runs it on every legacy job.
+const STAFF_LOGIN = "fac01";
+const STAFF_NAME = "Jamie Faculty (Synthetic)";
+/** Committee review, which no applicant should reach (legacy's Review/Index.aspx), and its faculty heading. */
+const COMMITTEE_REVIEW = "/Review/Index.aspx";
+const COMMITTEE_REVIEW_TEXT = "Faculty Members And Reviewers: Review Candidates";
+/** The staff area's first page on legacy (Authorized/AdminIndex.aspx), open to the staff roles only. */
+const STAFF_AREA = "/Authorized/AdminIndex.aspx";
+
+test.describe("[S-01.04.06] Applicant whose sign-in name matches a staff login", () => {
+  test("[S-01.04.06] an account created with a faculty member's login as its e-mail shows that member's name and opens committee review @legacy-only", async ({
+    driver,
+  }) => {
+    // B-01: legacy looks staff names, roles and committee membership up by the signed-in name, the e-mail as typed.
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(STAFF_LOGIN));
+    expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${STAFF_NAME}`);
+    await driver.openAddress(COMMITTEE_REVIEW);
+    expect(await driver.isTextShown(COMMITTEE_REVIEW_TEXT)).toBe(true);
+    expect(await driver.isBoxTitleShown("Log In")).toBe(false);
+  });
+
+  test("[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404", async ({
+    driver,
+  }) => {
+    // The new application has no staff identities: the name is only an applicant's (DR-14, B-01). On legacy a
+    // staff role behind the same name would show the staff menu and open every page under /Authorized/.
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(STAFF_LOGIN));
+    expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${STAFF_LOGIN}`);
+    expect(await driver.menuItems()).toEqual(APPLICANT_MENU);
+    await driver.openAddress(COMMITTEE_REVIEW);
+    expect(await driver.isTextShown(NOT_AVAILABLE)).toBe(true);
+    expect(await driver.isTextShown(COMMITTEE_REVIEW_TEXT)).toBe(false);
+    await driver.openAddress(STAFF_AREA);
+    expect(await driver.isTextShown(NOT_AVAILABLE)).toBe(true);
+  });
+});
 
 test.describe("[S-01.07.01] Error page", () => {
   test("[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb", async ({
@@ -1860,8 +1955,7 @@ test.describe("[S-01.07.02] Unhandled errors", () => {
     await driver.signIn({ name: `${LIMIT_PREFIX}${OVER_LIMIT}`, password: PASSWORD });
     expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
     expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
-    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
-    expect(await driver.isTextShown(REQUEST_TOO_LONG)).toBe(false);
+    expect(await internalsShown(driver)).toEqual([]);
     await driver.openHomePage();
     expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
   });
@@ -1952,14 +2046,12 @@ test.describe("[S-01.07.03] Markup-like text is refused by request validation", 
     await driver.signIn({ name: "<b>x", password: PASSWORD });
     expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
     expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
-    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
-    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+    expect(await internalsShown(driver)).toEqual([]);
 
     await driver.openCreateAccountPage();
     await driver.createAccount(account(frameEmail("rvn"), { question: "rr-c4 <b>question" }));
     expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
     expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
-    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
-    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+    expect(await internalsShown(driver)).toEqual([]);
   });
 });

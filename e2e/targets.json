@@ -1,5 +1,4 @@
 {
-  "baseline": "legacy",
   "targets": {
     "legacy": {
       "baseURL": "http://20.115.166.31",

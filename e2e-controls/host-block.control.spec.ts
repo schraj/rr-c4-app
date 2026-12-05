@@ -38,6 +38,18 @@ test("[A24] a request to another port of the allowed host is stopped before it l
   }
 });
 
+test("[A24] the launch's resolver rule alone, with no per-request block, keeps the browser from another host", async ({
+  page,
+}) => {
+  // No HostGuard here: only the browser's --host-resolver-rules stands between the page and the other host, so
+  // this control fails if the suite's browsers were launched without it.
+  const error = await page.goto("http://example.com/").then(
+    () => "",
+    (reason: unknown) => String(reason),
+  );
+  expect(error).toContain("ERR_NAME_NOT_RESOLVED");
+});
+
 test("[A24] the console rule ignores only the declared status of the page's own address", async ({
   browser,
   baseURL,

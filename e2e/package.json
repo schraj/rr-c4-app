@@ -9,6 +9,7 @@
     "e2e:controls": "playwright test --config ../e2e-controls/playwright.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "nodemailer": "10.6.3"
   }
 }
