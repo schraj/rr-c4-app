@@ -68,7 +68,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
 
   // Legacy has no icon; a browser's request for one gets an empty answer rather than a failure (A35).
   server.get("/favicon.ico", (_req, res) => {
-    res.status(204).end();
+    res.status(404).end();
   });
 
   // Legacy's .aspx addresses redirect to the same path without .aspx (A36), with the headers above.
