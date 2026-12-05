@@ -42,6 +42,14 @@ export const FORMS = {
   "reader-http/request": "`.request` in driver code outside a given… member",
   "reader-http/fetch": "fetch in driver code outside a given… member, to anything but the mail catcher",
   "reader-http/import": "an HTTP or socket module imported in driver code",
+  "reader-http/fetch-bracketed":
+    'fetch reached by a bracketed name (globalThis["fetch"]) outside given…, not to the catcher',
+  "reader-http/request-binding": "request taken by destructuring in driver code outside a given… member",
+  "reader-http/dynamic-import": "import() or require in driver code",
+  "reader-http/mail-shadowed": "a fetch to a catcher name that is not one top-level const of the file",
+  "reader-http/network-wait": "waitForResponse or waitForRequest in driver code",
+  "reader-http/network-event": "a request or response event waited for or listened to in driver code",
+  "page-content/not-action": "an allowed page-writing member that is not a method declared to return Promise<void>",
   "driver-types/any": "any in driver code",
   "test-route/in-string": "__test in a string or template outside a driver's given… member",
   "test-route/concatenated": "__test built by concatenation outside a driver's given… member",
@@ -434,6 +442,8 @@ const PAGE_CONTENT_ALLOWED = new Set([
 ]);
 /** The mail catcher's address, the one place driver code outside setup may fetch from ("No mail", section 9). */
 const MAIL_CATCHER = new Set(["MAIL_URL"]);
+const NETWORK_EVENTS = new Set(["request", "response", "requestfinished", "requestfailed"]);
+const EVENT_METHODS = new Set(["waitForEvent", "on", "once", "addListener", "prependListener", "prependOnceListener"]);
 const NETWORK_MODULES = /^(node:)?(http|https|http2|net|tls|dgram)$|^(undici|axios|node-fetch|got)$/;
 
 const INTERCEPTION = new Set([
@@ -459,6 +469,7 @@ const LITERAL_KINDS = new Set([
 function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
   const driver = isDriverCode(file);
   const spec = isSpecCode(file);
+  const trusted = driver ? trustedCatchers(source) : new Set<string>();
 
   visit(source, (n) => {
     // (b) Only the common fixture's host block may route, and only with `route`.
@@ -494,12 +505,41 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
       // (b) Drivers do not write the page, nor read the application over HTTP, outside their allowed places.
       const owner = enclosingMember(n);
       const ownerName = owner ? propertyName(owner.name) : undefined;
-      if (member !== undefined && PAGE_CONTENT.has(member) && !(ownerName && PAGE_CONTENT_ALLOWED.has(ownerName)))
-        r.at(n, "page-content/member", `\`.${member}\` writes the page; only the allowed members may`);
+      if (member !== undefined && PAGE_CONTENT.has(member)) {
+        if (!(ownerName && PAGE_CONTENT_ALLOWED.has(ownerName)))
+          r.at(n, "page-content/member", `\`.${member}\` writes the page; only the allowed members may`);
+        else if (!owner || !isAction(owner))
+          r.at(n, "page-content/not-action", "an allowed page-writing member is an action returning Promise<void>");
+      }
       if (!isInGivenMember(file, n)) {
         if (member === "request") r.at(n, "reader-http/request", "driver code reads over HTTP only in given… setup");
-        if (ts.isIdentifier(n) && n.text === "fetch" && !isMailFetch(n))
-          r.at(n, "reader-http/fetch", "driver code fetches only from the mail catcher outside given… setup");
+        if (ts.isBindingElement(n) && propertyName(n.propertyName ?? n.name) === "request")
+          r.at(n, "reader-http/request-binding", "driver code reads over HTTP only in given… setup");
+        const bracketed = ts.isElementAccessExpression(n) && member === "fetch";
+        if ((ts.isIdentifier(n) && n.text === "fetch") || bracketed) {
+          const verdict = mailFetch(n as ts.Expression, trusted);
+          if (verdict === "shadowed")
+            r.at(n, "reader-http/mail-shadowed", "the catcher's name is one top-level const, bound nowhere else");
+          else if (verdict === "not-mail")
+            r.at(
+              n,
+              bracketed ? "reader-http/fetch-bracketed" : "reader-http/fetch",
+              "driver code fetches only from the mail catcher outside given… setup",
+            );
+        }
+      }
+      if (
+        ts.isCallExpression(n) &&
+        (n.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(n.expression) && n.expression.text === "require"))
+      )
+        r.at(n, "reader-http/dynamic-import", "driver code imports statically, so every module it uses can be read");
+      if (ts.isCallExpression(n)) {
+        const called = memberName(n.expression);
+        if (called === "waitForResponse" || called === "waitForRequest")
+          r.at(n, "reader-http/network-wait", `\`.${called}\` reads the network, not the page`);
+        if (called !== undefined && EVENT_METHODS.has(called) && NETWORK_EVENTS.has(literalText(n.arguments[0]) ?? ""))
+          r.at(n, "reader-http/network-event", "driver code reads the page, not the requests and responses behind it");
       }
       if (
         (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
@@ -534,20 +574,68 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
   if (spec) checkSpecImports(r, file, source);
 }
 
-/** `fetch(\`${MAIL_URL}/…\`)` or `fetch(MAIL_URL + "/…")`: a call whose address starts with the catcher's. */
-function isMailFetch(identifier: ts.Identifier): boolean {
-  const call = identifier.parent;
-  if (!ts.isCallExpression(call) || call.expression !== identifier) return false;
+/** A method declared to return `Promise<void>`: an action, not a reader. */
+function isAction(member: ts.Node): boolean {
+  return (
+    ts.isMethodDeclaration(member) && member.type !== undefined && compact(member.type.getText()) === "Promise<void>"
+  );
+}
+
+/**
+ * The catcher names a file may fetch from: each declared once, as a top-level const, and bound nowhere else in the
+ * file (no local variable, parameter, destructuring, import, function or class of the same name).
+ */
+function trustedCatchers(source: ts.SourceFile): Set<string> {
+  const trusted = new Set<string>();
+  for (const name of MAIL_CATCHER) {
+    const bindings: ts.Node[] = [];
+    visit(source, (n) => {
+      if (!ts.isIdentifier(n) || n.text !== name) return;
+      const parent = n.parent;
+      const binds =
+        ((ts.isVariableDeclaration(parent) ||
+          ts.isParameter(parent) ||
+          ts.isBindingElement(parent) ||
+          ts.isFunctionDeclaration(parent) ||
+          ts.isClassDeclaration(parent) ||
+          ts.isImportClause(parent) ||
+          ts.isNamespaceImport(parent) ||
+          ts.isImportEqualsDeclaration(parent)) &&
+          parent.name === n) ||
+        (ts.isImportSpecifier(parent) && parent.name === n);
+      if (binds) bindings.push(parent);
+    });
+    const [only] = bindings;
+    const topLevelConst =
+      only !== undefined &&
+      ts.isVariableDeclaration(only) &&
+      ts.isVariableDeclarationList(only.parent) &&
+      (only.parent.flags & ts.NodeFlags.Const) !== 0 &&
+      ts.isVariableStatement(only.parent.parent) &&
+      only.parent.parent.parent === source;
+    if (bindings.length === 1 && topLevelConst) trusted.add(name);
+  }
+  return trusted;
+}
+
+/**
+ * `fetch(\`${MAIL_URL}/…\`)` or `fetch(MAIL_URL + "/…")`: a call whose address starts with a catcher name.
+ * "shadowed" when that name is not one the file may trust.
+ */
+function mailFetch(reference: ts.Expression, trusted: Set<string>): "mail" | "not-mail" | "shadowed" {
+  const call = reference.parent;
+  if (!ts.isCallExpression(call) || call.expression !== reference) return "not-mail";
   let address = call.arguments[0];
-  if (address === undefined) return false;
+  if (address === undefined) return "not-mail";
   while (ts.isBinaryExpression(address) && address.operatorToken.kind === ts.SyntaxKind.PlusToken)
     address = address.left;
   if (ts.isTemplateExpression(address)) {
     const first = address.templateSpans[0];
-    if (address.head.text !== "" || !first) return false;
+    if (address.head.text !== "" || !first) return "not-mail";
     address = first.expression;
   }
-  return ts.isIdentifier(address) && MAIL_CATCHER.has(address.text);
+  if (!ts.isIdentifier(address) || !MAIL_CATCHER.has(address.text)) return "not-mail";
+  return trusted.has(address.text) ? "mail" : "shadowed";
 }
 
 function checkLocator(r: Reporter, call: ts.CallExpression): void {

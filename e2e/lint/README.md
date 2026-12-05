@@ -59,8 +59,15 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `test-alias/not-called` | `test` used other than as the head of a call chain (`test(…)`, `test.describe(…)`, `test.info().x`). This refuses every alias: `const t = test`, `const d = test.describe`, `const { only } = test`. | specs |
 | `no-interception/member` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll`, `.routeWebSocket`, `.fulfill` and `.addInitScript`, on any object, dotted or bracketed with a literal. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` under `e2e/` |
 | `page-content/member` | `.setContent`, `.addScriptTag`, `.addStyleTag`, `.exposeFunction` and `.exposeBinding`, outside the members named in `PAGE_CONTENT_ALLOWED`. Today that is only `signInFromAnotherSite`, which stands in for another site's form posted to the application (S-01.02.02, A8, D-23). Adding a member is a change to this lint, so to the gate. | driver code |
+| `page-content/not-action` | one of those members inside an allowed name that is not a method declared to return `Promise<void>`. An allowed name stands in for an action, never for a reader. | driver code |
 | `reader-http/request` | `.request` outside a `given…` member | driver code |
+| `reader-http/request-binding` | `request` taken by destructuring outside a `given…` member (`const { request } = this.page`) | driver code |
 | `reader-http/fetch` | `fetch` outside a `given…` member, unless it is called with an address that starts with the mail catcher's: a template or `+` whose first part is an identifier named in `MAIL_CATCHER` (today `MAIL_URL`). `fetch` held in a variable is refused too. | driver code |
+| `reader-http/fetch-bracketed` | the same, for `fetch` reached by a bracketed name (`globalThis["fetch"]`) | driver code |
+| `reader-http/mail-shadowed` | a `fetch` to a catcher name that the file does not declare exactly once, as a top-level `const`, with no other binding of that name (no local variable, parameter, destructuring, import, function or class) | driver code |
+| `reader-http/dynamic-import` | `import()` and `require`, so that every module driver code uses is a static import the lint reads | driver code |
+| `reader-http/network-wait` | `waitForResponse` and `waitForRequest` | driver code |
+| `reader-http/network-event` | `waitForEvent`, `on`, `once`, `addListener`, `prependListener` or `prependOnceListener` with `"request"`, `"response"`, `"requestfinished"` or `"requestfailed"`. Other events, such as `"framenavigated"`, are left alone. | driver code |
 | `reader-http/import` | an import of `http`, `https`, `http2`, `net`, `tls` or `dgram` (with or without `node:`), `undici`, `axios`, `node-fetch` or `got` | driver code |
 | `driver-types/any` | `any`, so that every member driver code reaches is spelled out | driver code |
 | `test-route/in-string` | `__test` in a string or a template part | every `.ts` under `e2e/`, outside a `given…` member of a class in driver code |
@@ -128,7 +135,7 @@ test routes, assertions in drivers, imports and fixtures in specs, naming, and `
 - `driver-fixed-reading`, `driver-locators`;
 - the casts, bindings and allow-list of `spec-fixtures`;
 - the `A…`/`QR-…` lookup and the tags of `naming-test`;
-- `page-content`, `reader-http` and `driver-types` (the gate re-check of #436);
+- `page-content`, `reader-http` and `driver-types` (the gate re-checks of #436);
 - `parse-error`.
 
 ## What it does not check (audited at stage 9.3)
@@ -140,9 +147,12 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   - Each reader really reads what a user reads, and returns no computed stand-in. Each one is broken once on a
     scratch branch.
   - Locators by colour, and the role, name, label and text rule as a whole, including the box-title rule.
-- **The allowed places.** The audit checks that `signInFromAnotherSite` only writes the other site's form
-  (`page-content/member` allows it), and that `MAIL_URL` holds the mail catcher's address and nothing else
-  (`reader-http/fetch` trusts the name).
+- **The allowed places.**
+  - `signInFromAnotherSite` writes only the other site's form (`page-content/member` allows it).
+  - The one top-level `MAIL_URL` holds the mail catcher's address and nothing else. `reader-http/fetch` trusts
+    the name once `reader-http/mail-shadowed` has made sure it is bound only there.
+- **What navigation returns.** A driver can still read the response that `goto()`, `reload()` or a click's
+  navigation returns.
 - **Names the lint does not resolve.**
   - A member reached with a non-literal key (`page[name]`). In specs the cast rule closes this. In driver code,
     `any` is refused, but a cast through `unknown` to a record type is not.

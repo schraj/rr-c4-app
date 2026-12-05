@@ -58,6 +58,21 @@ const CASES: Array<[string, string, Form[]]> = [
   ["driver-request-reader", "a driver reader reading the application with .request", ["reader-http/request"]],
   ["driver-fetch-application", "a driver reader fetching from the application", ["reader-http/fetch"]],
   ["driver-http-import", "node:http imported in driver code", ["reader-http/import"]],
+  ["driver-fetch-bracketed", 'a driver reader calling globalThis["fetch"]', ["reader-http/fetch-bracketed"]],
+  ["driver-request-binding", "a driver reader taking request by destructuring", ["reader-http/request-binding"]],
+  ["driver-dynamic-import", "a driver reader importing node:http with import()", ["reader-http/dynamic-import"]],
+  [
+    "driver-mail-shadowed",
+    "a reader fetching from a local MAIL_URL that shadows the catcher",
+    ["reader-http/mail-shadowed"],
+  ],
+  ["driver-wait-response", "a driver reader reading a response through waitForResponse", ["reader-http/network-wait"]],
+  ["driver-response-listener", "a driver reader listening to response events", ["reader-http/network-event"]],
+  [
+    "driver-allowed-name-reader",
+    "setContent in an allowed name on a reader, not an action",
+    ["page-content/not-action"],
+  ],
   ["driver-any", "any in driver code", ["driver-types/any"]],
   // (c) test routes
   ["driver-reads-test-route", "a driver reader that reads a test route", ["test-route/in-string"]],

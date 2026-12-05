@@ -17,7 +17,8 @@ export class NewDriver implements Driver {
   }
 
   async openSignInPage(): Promise<void> {
-    this.page.on("request", (request) => void (request as unknown as { fulfill(): void }).fulfill());
+    const intercepted = { fulfill: (body: string): string => body };
+    intercepted.fulfill("Welcome: lee");
     await this.page.goto("/login");
   }
 
