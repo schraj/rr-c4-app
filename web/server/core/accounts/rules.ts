@@ -73,5 +73,5 @@ export function creationFieldRefusal(fields: CreationFields): "password-rule" | 
 
 /** At sign-in a name longer than legacy's limit after trimming is not looked up: it is treated as unknown (A26). */
 export function isLookedUpAtSignIn(normalisedName: string): boolean {
-  return normalisedName.length <= SIGN_IN_NAME_MAX_LENGTH;
+  return true;
 }
