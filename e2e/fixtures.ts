@@ -9,9 +9,13 @@
 // A request that is only attempted and refused does not fail a test: legacy's pages ask for Google's scripts on
 // every load.
 //
-// Console errors (which include CSP violations) fail only @new-only tests, except the main document's own status
-// line for an address the test declares, with expectDocumentStatus, as answering 404 or 500. Legacy's pages log
-// errors when Google's scripts are blocked. A hydration error fails every test.
+// Console errors (which include CSP violations) fail only @new-only tests. Legacy's pages log errors when Google's
+// scripts are blocked. A hydration error fails every test. One console error is not counted: Chromium's line for a
+// main document's own status, when the test declared that status, once for each such document:
+//   - a spec, which takes only the driver, declares it by a tag in its title or a describe's, @document-status-NNN
+//     (the spec lint allows the tag only on an @new-only test, and only for 400, 404, 429 or 500); the status line
+//     of any main document that answered with a declared status is then ignored;
+//   - a control test declares an address and its status with expectDocumentStatus.
 import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
 import type { Driver } from "./drivers/driver.ts";
 import { drivers } from "./drivers/index.ts";
@@ -51,17 +55,35 @@ export class HostGuard {
   }
 }
 
+/** The statuses a test declares by @document-status-NNN tags in its title path. */
+export function declaredDocumentStatuses(titlePath: readonly string[]): number[] {
+  return [...titlePath.join(" ").matchAll(/@document-status-(\d{3})(?![\w-])/g)].map((m) => Number(m[1]));
+}
+
 export class ConsoleGuard {
   readonly errors: string[] = [];
   readonly hydrationErrors: string[] = [];
   private readonly expectedDocumentStatus = new Map<string, number>();
+  private readonly declaredStatuses: ReadonlySet<number>;
+
+  /** declaredStatuses: the statuses any main document of the test may answer with, from its tags. */
+  constructor(declaredStatuses: Iterable<number> = []) {
+    this.declaredStatuses = new Set(declaredStatuses);
+  }
 
   /** The test expects the page at this address to answer with this status (404 or 500). */
   expectDocumentStatus(url: string, status: 404 | 500): void {
     this.expectedDocumentStatus.set(url, status);
   }
 
+  private isDeclared(document: { url: string; status: number }): boolean {
+    return (
+      this.declaredStatuses.has(document.status) || this.expectedDocumentStatus.get(document.url) === document.status
+    );
+  }
+
   attach(page: Page): void {
+    // The main frame's last navigation response, until its status line has been seen.
     let lastDocument: { url: string; status: number } | undefined;
     page.on("response", (response) => {
       if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) {
@@ -72,10 +94,15 @@ export class ConsoleGuard {
       const text = message.text();
       if (/hydrat/i.test(text)) this.hydrationErrors.push(text);
       if (message.type() !== "error") return;
-      // Chromium's line for the document's own status, at the address the test declared.
-      if (lastDocument && message.location().url === lastDocument.url) {
-        const expected = this.expectedDocumentStatus.get(lastDocument.url);
-        if (expected === lastDocument.status && text.includes(`status of ${expected}`)) return;
+      // Chromium's line for the main document's own status, when the test declared that status.
+      if (
+        lastDocument &&
+        message.location().url === lastDocument.url &&
+        text.includes(`status of ${lastDocument.status} `) &&
+        this.isDeclared(lastDocument)
+      ) {
+        lastDocument = undefined;
+        return;
       }
       this.errors.push(text);
     });
@@ -135,7 +162,7 @@ export const test = base.extend<Guards>({
   ],
   consoleGuard: [
     async ({ page }, use, testInfo) => {
-      const guard = new ConsoleGuard();
+      const guard = new ConsoleGuard(declaredDocumentStatuses(testInfo.titlePath));
       guard.attach(page);
       await use(guard);
       expect(guard.hydrationErrors, "hydration errors").toEqual([]);
