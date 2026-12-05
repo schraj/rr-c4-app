@@ -13,7 +13,13 @@ function run(sql: string): Promise<void> {
     const connection = new Connection({
       server: env("DB_HOST"),
       authentication: { type: "default", options: { userName: env("DB_USER"), password: env("DB_PASSWORD") } },
-      options: { port: Number(process.env["DB_PORT"] ?? 1433), database: "master", encrypt: true, trustServerCertificate: true, connectTimeout: 5_000 },
+      options: {
+        port: Number(process.env["DB_PORT"] ?? 1433),
+        database: "master",
+        encrypt: true,
+        trustServerCertificate: true,
+        connectTimeout: 5_000,
+      },
     });
     connection.on("connect", (error) => {
       if (error) return reject(error);
