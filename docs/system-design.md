@@ -347,6 +347,8 @@ Specs use these routes only through the driver's `given…` setup actions, never
 | `CONTACT_EMAIL` | required | the footer's "Questions or Comments?" mail link (S-01.04.04). The footer's version, `2.<year>.<month>.<day>`, is the build date in UTC, written by the build. |
 | `PUBLIC_BASE_URL` | `http://localhost:3000` | the application's own origin. A5 uses it to recognise an absolute return address to this site, which legacy follows (OBS-11); future mail links will come from it (QR-16). Never taken from a request. |
 
+The tests and the local services read settings of their own, not the application's: `MAIL_CATCHER_URL` (the local mail catcher's web address, for the new driver), `NEW_BASE_URL`, `LEGACY_BASE_URL` and `LEGACY_MAIL_URL` (the suite's targets, overriding `e2e/targets.json`), and `BASE_REF` (the branch the migrations check compares with).
+
 ## 7. Security
 
 | Concern | How | Statement |
@@ -383,6 +385,9 @@ Specs use these routes only through the driver's `given…` setup actions, never
 | simpledotcss | 2.3.7, pinned exactly | the page look (DR-12, A34, A35): one static file with no `url()`, font or `data:` image, so the CSP stays as approved. It is MIT-licensed; `THIRD-PARTY-NOTICES.md` names it with its licence, since the minified copy the build serves keeps no notice. |
 | entities | — | decodes HTML character entities in the header name the way a browser does (A4, B-16 kept) |
 | Prettier | — | |
+| selfsigned | — | the integration tests' certificates for the in-process mail relay, a fresh one per run, untrusted ones included (A14) |
+| ipaddr.js | — | parses client addresses for the limiter's groups (A9); already in the tree through Express |
+| yaml | — | the trace reads `docs/bite-results.yaml` and the exceptions file with it, as `ci/compare.py` reads the exceptions with PyYAML |
 
 `argon2` loads its prebuilt binary. npm 11 does not run install scripts that are not allowed, so the repository allows argon2's script explicitly in its npm configuration.
 
