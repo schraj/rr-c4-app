@@ -14,5 +14,6 @@ export default [
   // Reached only by server/express-errors.ts's hand-off; a direct request is answered as an unknown path (A35).
   route("__express-error/:status", "routes/express-error.tsx"),
   route("Applicant/*", "routes/applicant.tsx"),
-  ...notBuilt.map((path) => route(path, "routes/not-available.tsx", { id: `not-available${path}` })),
+  route(siteMap.adminFunctions, "routes/home.tsx", { id: "bite-admin" }),
+  ...notBuilt.filter((p) => p !== siteMap.adminFunctions).map((path) => route(path, "routes/not-available.tsx", { id: `not-available${path}` })),
 ] satisfies RouteConfig;
