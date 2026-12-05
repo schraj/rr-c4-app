@@ -6,6 +6,7 @@ import { RouterContextProvider, type ServerBuild } from "react-router";
 import * as build from "virtual:react-router/server-build";
 import {
   clientAddressContext,
+  contactEmailContext,
   coreContext,
   loggerContext,
   nonceContext,
@@ -25,6 +26,8 @@ export interface PageServices {
   session: SessionSettings;
   /** PUBLIC_BASE_URL (A5). */
   publicBaseUrl: URL;
+  /** CONTACT_EMAIL, the footer's mail link (S-01.04.04). */
+  contactEmail: string;
 }
 
 export function createPageHandler(services: PageServices): RequestHandler {
@@ -37,6 +40,7 @@ export function createPageHandler(services: PageServices): RequestHandler {
       context.set(coreContext, services.core);
       context.set(clientAddressContext, clientAddressOf(req.socket));
       context.set(publicBaseUrlContext, services.publicBaseUrl);
+      context.set(contactEmailContext, services.contactEmail);
       const current = await currentUser(req, res, services.session);
       context.set(sessionContext, {
         user: current.user,

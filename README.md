@@ -7,8 +7,9 @@ application: an applicant creating an account, signing in and signing out. The d
 
 **State:** the foundation is in place (the server, the page frame's stylesheets, the database schema, the
 checks and the parity suite). An applicant can create an account, sign in (with "Remember me next time."), see
-the header menu and the home page, and sign out. The pages the menu and the home page point to, other than sign-in
-and account creation, are not built and answer "not found".
+the header menu, the breadcrumb, the footer and the home page, and sign out. The pages the menu and the home page
+point to, other than sign-in and account creation, are not built: each answers "Not available in this version"
+(status 404), inside the frame. Any other unknown address answers "not found".
 
 ## Layout
 

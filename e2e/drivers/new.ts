@@ -2,7 +2,7 @@
 // that builds the feature implements it.
 import { readFileSync } from "node:fs";
 import type { APIResponse, CDPSession, Page } from "@playwright/test";
-import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
+import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, PageTheme, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
 
 // The sign-in form's labels and button, legacy's texts (login.aspx and its Login control).
@@ -304,17 +304,30 @@ export class NewDriver implements Driver {
     return read.menuItems(this.page);
   }
 
-  breadcrumb(): Promise<string | null> {
-    throw notBuilt("breadcrumb");
+  async breadcrumb(): Promise<string | null> {
+    // The trail is the navigation landmark named "Breadcrumb"; a page outside the frame has none.
+    const trail = this.page.getByRole("navigation", { name: "Breadcrumb", exact: true }).filter({ visible: true });
+    if ((await trail.count()) === 0) return null;
+    return ((await trail.textContent()) ?? "").replace(/\s+/g, " ").trim();
   }
 
-  footerText(): Promise<string | null> {
-    throw notBuilt("footerText");
+  async footerText(): Promise<string | null> {
+    // The footer is the page's content-information landmark, read as the user sees it; a page outside the frame
+    // has none.
+    const footer = this.page.getByRole("contentinfo").filter({ visible: true });
+    if ((await footer.count()) === 0) return null;
+    return (await footer.innerText()).replace(/\s+/g, " ").trim();
   }
 
   mailLink(text: string): Promise<MailLink> {
-    void text;
-    throw notBuilt("mailLink");
+    return read.mailLink(this.page, text);
+  }
+
+  pageTheme(): Promise<PageTheme> {
+    return this.page.evaluate(() => ({
+      accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
+      bodyFont: getComputedStyle(document.body).fontFamily,
+    }));
   }
 
   // ---- Mail ----------------------------------------------------------------------------------------------------

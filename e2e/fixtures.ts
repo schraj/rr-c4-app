@@ -16,7 +16,11 @@
 //     (the spec lint allows the tag only on an @new-only test, and only for 400, 404, 429 or 500); the status line
 //     of any main document that answered with a declared status is then ignored;
 //   - a control test declares an address and its status with expectDocumentStatus.
-import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
+//
+// The request check (A34, DR-12) runs on every test against the new application, in every browser of the test: it
+// fails the test when a stylesheet request fails or answers 400 or more, and when an image or a font is requested
+// at all. Legacy's look is not checked (D-25).
+import { test as base, expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import type { Driver } from "./drivers/driver.ts";
 import { drivers } from "./drivers/index.ts";
 
@@ -114,6 +118,40 @@ export class ConsoleGuard {
 }
 
 /**
+ * The look's request check (A34): what a page of the new application must never ask for or fail to get. Each
+ * finding is "<resource type> <path> <status, or the failure>", so a control test can read exactly what was found.
+ */
+export class RequestCheck {
+  readonly findings: string[] = [];
+
+  attach(context: BrowserContext): void {
+    context.on("response", (response) => {
+      const request = response.request();
+      const type = request.resourceType();
+      if ((type === "stylesheet" && response.status() >= 400) || type === "image" || type === "font") {
+        this.findings.push(`${type} ${pathOf(request.url())} ${response.status()}`);
+      }
+    });
+    context.on("requestfailed", (request) => {
+      const type = request.resourceType();
+      if (type === "stylesheet" || type === "image" || type === "font") {
+        this.findings.push(`${type} ${pathOf(request.url())} ${request.failure()?.errorText ?? "failed"}`);
+      }
+    });
+  }
+}
+
+/** A request's path and query, or the whole address when it has none. */
+function pathOf(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url;
+  }
+}
+
+/**
  * The form posts the browser under test sends to the application (A21). A test whose title says that "the form is
  * not sent" fails if that browser sent any request other than GET or HEAD to the application: the browser's checks
  * must keep every form from leaving, on both applications. Requests of setup, in browsers of their own, are not
@@ -144,9 +182,15 @@ export function holdsFormNotSent(titlePath: readonly string[]): boolean {
 
 interface Guards {
   hostGuard: HostGuard;
+  requestCheck: RequestCheck | null;
   consoleGuard: ConsoleGuard;
   formPosts: FormPostCounter;
   driver: Driver;
+}
+
+/** The driver a test's project runs: its metadata's, or the project's name. */
+function driverName(testInfo: TestInfo): string {
+  return (testInfo.project.metadata as { driver?: string }).driver ?? testInfo.project.name;
 }
 
 export const test = base.extend<Guards>({
@@ -157,6 +201,17 @@ export const test = base.extend<Guards>({
       await guard.attach(context);
       await use(guard);
       expect(guard.violations, "the host block leaked").toEqual([]);
+    },
+    { auto: true },
+  ],
+  // On the new application only; null on legacy. The driver fixture attaches it to every browser it opens.
+  requestCheck: [
+    async ({ context }, use, testInfo) => {
+      if (driverName(testInfo) !== "new") return use(null);
+      const check = new RequestCheck();
+      check.attach(context);
+      await use(check);
+      expect(check.findings, "stylesheet, image or font requests (A34)").toEqual([]);
     },
     { auto: true },
   ],
@@ -183,8 +238,8 @@ export const test = base.extend<Guards>({
   // Automatic, so that every test, whatever fixtures it takes, starts with the attempt counters cleared (DR-09):
   // the suite's own sign-ins would otherwise reach the new application's limits. Legacy's action does nothing.
   driver: [
-    async ({ page, browser, baseURL, hostGuard }, use, testInfo) => {
-      const name = (testInfo.project.metadata as { driver?: string }).driver ?? testInfo.project.name;
+    async ({ page, browser, baseURL, hostGuard, requestCheck }, use, testInfo) => {
+      const name = driverName(testInfo);
       const Impl = drivers[name];
       if (!Impl || !baseURL) throw new Error(`setup: no driver "${name}" or no baseURL`);
       // A driver that needs a browser of its own (setup, which must leave the browser under test as it was) gets
@@ -193,6 +248,7 @@ export const test = base.extend<Guards>({
       const newContext = async () => {
         const context = await browser.newContext({ baseURL });
         await hostGuard.attach(context);
+        requestCheck?.attach(context);
         opened.push(context);
         return context;
       };

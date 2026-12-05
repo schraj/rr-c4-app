@@ -111,6 +111,7 @@ const VISITOR_MENU = [
 ];
 const APPLICANT_MENU = ["Logout", "View Positions", "In Progress Applications"];
 const HOME_BUTTONS = ["View Positions", "Admin Functions", "Committee Review"];
+const DEVELOPED_BY = "Developed By The College Of Agricultural And Environmental Science Dean's Office";
 
 // ---- F-01.01 Create an account -------------------------------------------------------------------------------
 
@@ -461,6 +462,43 @@ test.describe("[S-01.01.04] An e-mail address can hold only one account", () => 
   });
 });
 
+test.describe("[S-01.01.05] No e-mail format check", () => {
+  test("[S-01.01.05] an e-mail without @ creates a working account: it signs in and applicant pages do not ask again", async ({
+    driver,
+  }) => {
+    const name = newEmail("noat").replace("@example.com", "-no-at-sign");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(name));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(name);
+
+    const other = await driver.openAnotherBrowser();
+    await other.openSignInPage();
+    await other.signIn({ name, password: PASSWORD });
+    expect(await other.welcomeText()).toContain(name);
+    expect(await applicantPageAsksForSignIn(other)).toBe(false);
+    expect(await other.welcomeText()).toContain(name);
+  });
+
+  test("[S-01.01.05] [A3] an e-mail typed with spaces after it is trimmed: the account works with the address alone", async ({
+    driver,
+  }) => {
+    // Trailing spaces only: leading ones are a legacy bug (D-04), under S-01.01.10.
+    const email = newEmail("trail");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(`${email}   `));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
+
+    const other = await driver.openAnotherBrowser();
+    await other.openSignInPage();
+    await other.signIn({ name: email, password: PASSWORD });
+    expect(await applicantPageAsksForSignIn(other)).toBe(false);
+    expect(await other.welcomeText()).toContain(email);
+  });
+});
+
 test.describe("[S-01.01.06] A new account is signed in at once", () => {
   test("[S-01.01.06] [A8] a new account is signed in at once, for the browser session only", async ({ driver }) => {
     const email = newEmail("session");
@@ -732,6 +770,54 @@ test.describe("[S-01.01.10] Account stored but unusable after a long or padded e
     expect(await driver.isTextShown(NOT_CREATED)).toBe(true);
     await driver.openHomePage();
     expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail reaches the home page, but applicant pages ask again @legacy-only", async ({
+    driver,
+  }) => {
+    const email = emailOfLength("long60in", 60);
+    const creator = await driver.openAnotherBrowser();
+    await creator.openCreateAccountPage();
+    await creator.createAccount(account(email));
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(true);
+  });
+
+  test("[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404", async ({
+    driver,
+  }) => {
+    const email = emailOfLength("long60in", 60);
+    const creator = await driver.openAnotherBrowser();
+    await creator.openCreateAccountPage();
+    await creator.createAccount(account(email));
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.10] [A28] spaces around the password at creation are harmless: the password alone and the padded one sign in fully", async ({
+    driver,
+  }) => {
+    const email = newEmail("pwaround");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: `   ${PASSWORD}   ` }));
+    expect(await driver.welcomeText()).toContain(email);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
+
+    for (const password of [PASSWORD, ` ${PASSWORD} `]) {
+      const other = await driver.openAnotherBrowser();
+      await other.openSignInPage();
+      await other.signIn({ name: email, password });
+      expect(await applicantPageAsksForSignIn(other), `"${password}"`).toBe(false);
+      expect(await other.welcomeText(), `"${password}"`).toContain(email);
+    }
   });
 });
 
@@ -1399,5 +1485,149 @@ test.describe("[S-01.04.03] Home page", () => {
       expect(await driver.isHomePageShown(), name).toBe(true);
       expect(await driver.welcomeText(), name).toContain(SIGNED_OUT_WELCOME);
     }
+  });
+});
+
+// What the new application shows where a feature is not built (DR-08, A22), and for an unknown path; read only by
+// new-only specs.
+const NOT_AVAILABLE = "Not available in this version";
+const NOT_FOUND = "The page you asked for does not exist.";
+
+/**
+ * Visits every page the new application builds so far, as a visitor and as a signed-in applicant: the home,
+ * sign-in and creation pages, each unbuilt destination reached as a user reaches it (a link, a menu item, a home
+ * button), an unknown path and a missing file under /assets/. After each, `check` gets the page's name and a text
+ * that page shows. The new application's own checks of its look and its policy (A10, A34) tour these pages.
+ */
+async function everyPageBuilt(driver: Driver, check: (page: string, shows: string) => Promise<void>): Promise<void> {
+  for (const signedIn of [false, true]) {
+    const who = signedIn ? "signed in" : "signed out";
+    if (signedIn) {
+      const email = frameEmail("tour");
+      await driver.givenApplicantAccount({ email, password: PASSWORD });
+      await driver.openSignInPage();
+      await driver.signIn({ name: email, password: PASSWORD });
+    }
+    await driver.openHomePage();
+    await check(`home, ${who}`, "View all available positions here.");
+    await driver.openSignInPage();
+    await check(`sign-in, ${who}`, REMEMBER_LABEL);
+    await driver.followLink("Forgot Password?");
+    await check(`Forgot Password?, ${who}`, NOT_AVAILABLE);
+    if (!signedIn) {
+      await driver.openSignInPage();
+      await driver.followLink(KERBEROS);
+      await check(`the Kerberos link, ${who}`, NOT_AVAILABLE);
+    }
+    await driver.openCreateAccountPage();
+    await check(`creation, ${who}`, EMAIL_LABEL);
+    for (const item of signedIn ? APPLICANT_MENU.slice(1) : VISITOR_MENU.slice(2)) {
+      await driver.openHomePage();
+      await driver.chooseMenuItem(item);
+      const leadsToSignIn = !signedIn && item === "In Progress Applications";
+      await check(`menu ${item}, ${who}`, leadsToSignIn ? REMEMBER_LABEL : NOT_AVAILABLE);
+    }
+    for (const button of HOME_BUTTONS) {
+      await driver.openHomePage();
+      await driver.pressButton(button);
+      await check(`home button ${button}, ${who}`, NOT_AVAILABLE);
+    }
+    await driver.openAddress("/rr-c4-no-such-page");
+    await check(`an unknown path, ${who}`, NOT_FOUND);
+    await driver.openAddress("/assets/rr-c4-no-such-file.js");
+    await check(`a missing file under /assets/, ${who}`, NOT_FOUND);
+  }
+}
+
+test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
+  test("[S-01.04.04] each page of the frame shows a breadcrumb from Home to the page's site-map title", async ({
+    driver,
+  }) => {
+    const email = frameEmail("crumb");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openHomePage();
+    expect(await driver.breadcrumb()).toBe("Home");
+    await driver.openSignInPage();
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.openSignInPage(RETURN_ADDRESS);
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.openCreateAccountPage();
+    expect(await driver.breadcrumb()).toBe("Home > Create User");
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.breadcrumb()).toBe("Home");
+    await driver.openSignInPage();
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.followLink("Home");
+    expect(await driver.isHomePageShown()).toBe(true);
+  });
+
+  test("[S-01.04.04] the footer shows the version, the Questions or Comments? mail link and the Developed By line", async ({
+    driver,
+  }) => {
+    // The version is the build date, 2.<year>.<month>.<day> without leading zeros; the contact address is
+    // configured, so only its presence is read.
+    const footer = /^CAESDO Recruitments Version: (2\.\d{4}\.[1-9]\d?\.[1-9]\d?) \| Questions or Comments\? (.+)$/;
+    for (const open of [
+      () => driver.openHomePage(),
+      () => driver.openSignInPage(),
+      () => driver.openCreateAccountPage(),
+    ]) {
+      await open();
+      const shown = await driver.footerText();
+      expect(shown).toMatch(footer);
+      const [, version, last] = footer.exec(shown ?? "") ?? [];
+      expect(last).toBe(DEVELOPED_BY);
+      const link = await driver.mailLink("Questions or Comments?");
+      expect(link.to).toContain("@");
+      expect(link.subject).toBe(`[Recruitment] ${version} <your question or comment>`);
+    }
+  });
+
+  // The new look (D-25, A34): the request check of the common fixture fails this test on a stylesheet request that
+  // fails or answers 400 or more, and on any image or font request, on every page of the tour.
+  test("[S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404", async ({
+    driver,
+  }) => {
+    await everyPageBuilt(driver, async (page, shows) => {
+      expect(await driver.isTextShown(shows), page).toBe(true);
+    });
+  });
+
+  test("[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404", async ({
+    driver,
+  }) => {
+    // Two values only Simple.css sets: its accent colour on the root, and its font stack on the page.
+    await everyPageBuilt(driver, async (page) => {
+      const theme = await driver.pageTheme();
+      expect(theme.accent, page).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(theme.bodyFont, page).toContain("Nimbus Sans L");
+    });
+  });
+});
+
+test.describe("[S-01.04.05] Pages load third-party scripts", () => {
+  // Criteria 1 and 2 are not run: every test blocks the outside hosts, and the new application loads none of
+  // the scripts (D-15, a regression pending Q-03). What both show is criterion 3's first half.
+  test("[S-01.04.05] with the outside hosts unreachable, the pages still render and the menu still opens", async ({
+    driver,
+  }) => {
+    await driver.openHomePage();
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.footerText()).toContain(DEVELOPED_BY);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+    await driver.openSignInPage();
+    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+  });
+
+  // The common fixture fails a new-only test on any console error, which includes every CSP violation (D-10).
+  test("[S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404", async ({
+    driver,
+  }) => {
+    await everyPageBuilt(driver, async (page, shows) => {
+      expect(await driver.isTextShown(shows), page).toBe(true);
+    });
   });
 });

@@ -2,7 +2,7 @@
 // signing in and signing out. One describe per story, titled with its id; each test one acceptance criterion.
 // Specs talk only to the driver (A24). Each describe moves into e2e/specs/accounts.spec.ts with the pull request
 // that builds its feature.
-import type { AccountDetails, Driver } from "../drivers/driver.ts";
+import type { AccountDetails } from "../drivers/driver.ts";
 import { expect, test } from "../fixtures.ts";
 
 // ---- Data. Every account a spec makes carries this writer's prefix and is unique to the test. -----------------
@@ -29,9 +29,6 @@ const NAME_LABEL = "User Name/Email:";
 const RETURN_ADDRESS = "/Error.aspx?reason=data";
 const RETURN_PAGE_TEXT = "An Error Has Occured Of Type: Data Access Error";
 
-/** An applicant page, as a visitor's bookmark names it. */
-const APPLICANT_PAGE = "/Applicant/ViewApplicationsInProgress.aspx";
-
 // ---- F-01.01 Create an account ---------------------------------------------------------------------------------
 
 // The creation specs' own prefix.
@@ -40,14 +37,6 @@ const CREATE_PREFIX = "rr-c4-w2-";
 /** A unique e-mail under the creation specs' prefix, at most 50 characters. */
 function newEmail(tag: string): string {
   return uniqueEmail(tag, CREATE_PREFIX);
-}
-
-/** A unique e-mail under the creation specs' prefix of exactly this length, padded with "x" before the domain. */
-function emailOfLength(tag: string, length: number): string {
-  const domain = "@example.com";
-  const local = newEmail(tag).slice(0, -domain.length);
-  if (local.length > length - domain.length) throw new Error(`test data: "${local}" is too long for ${length}`);
-  return `${local.padEnd(length - domain.length, "x")}${domain}`;
 }
 
 /** What a visitor types into the create-account form; question and answer are any accepted text. */
@@ -59,52 +48,6 @@ function account(email: string, more: Partial<AccountDetails> = {}): AccountDeta
 const EMAIL_LABEL = "E-mail:";
 const NOT_CREATED = "Your account was not created. Please try again.";
 const IN_USE = "The e-mail address that you entered is already in use. Please enter a different e-mail address.";
-
-/**
- * Whether an applicant page asks this browser to sign in. A working sign-in is not asked again (legacy shows the
- * page, the new application its "not available" page); a sign-in legacy cannot match to its account is.
- */
-async function applicantPageAsksForSignIn(driver: Driver): Promise<boolean> {
-  await driver.openAddress(APPLICANT_PAGE);
-  return driver.isBoxTitleShown("Log In");
-}
-
-test.describe("[S-01.01.05] No e-mail format check", () => {
-  test("[S-01.01.05] an e-mail without @ creates a working account: it signs in and applicant pages do not ask again", async ({
-    driver,
-  }) => {
-    const name = newEmail("noat").replace("@example.com", "-no-at-sign");
-    await driver.openCreateAccountPage();
-    await driver.createAccount(account(name));
-    expect(await driver.isHomePageShown()).toBe(true);
-    expect(await driver.welcomeText()).toContain(name);
-
-    const other = await driver.openAnotherBrowser();
-    await other.openSignInPage();
-    await other.signIn({ name, password: PASSWORD });
-    expect(await other.welcomeText()).toContain(name);
-    expect(await applicantPageAsksForSignIn(other)).toBe(false);
-    expect(await other.welcomeText()).toContain(name);
-  });
-
-  test("[S-01.01.05] [A3] an e-mail typed with spaces after it is trimmed: the account works with the address alone", async ({
-    driver,
-  }) => {
-    // Trailing spaces only: leading ones are a legacy bug (D-04), under S-01.01.10.
-    const email = newEmail("trail");
-    await driver.openCreateAccountPage();
-    await driver.createAccount(account(`${email}   `));
-    expect(await driver.isHomePageShown()).toBe(true);
-    expect(await driver.welcomeText()).toContain(email);
-    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
-
-    const other = await driver.openAnotherBrowser();
-    await other.openSignInPage();
-    await other.signIn({ name: email, password: PASSWORD });
-    expect(await applicantPageAsksForSignIn(other)).toBe(false);
-    expect(await other.welcomeText()).toContain(email);
-  });
-});
 
 test.describe("[S-01.01.06] A new account is signed in at once", () => {
   test("[S-01.01.06] [A5] a new account goes to the return address, or to the home page when there is none", async ({
@@ -118,56 +61,6 @@ test.describe("[S-01.01.06] A new account is signed in at once", () => {
     await other.openCreateAccountPage();
     await other.createAccount(account(newEmail("noret")));
     expect(await other.isHomePageShown()).toBe(true);
-  });
-});
-
-test.describe("[S-01.01.10] Account stored but unusable after a long or padded e-mail", () => {
-  test("[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail reaches the home page, but applicant pages ask again @legacy-only", async ({
-    driver,
-  }) => {
-    const email = emailOfLength("long60in", 60);
-    const creator = await driver.openAnotherBrowser();
-    await creator.openCreateAccountPage();
-    await creator.createAccount(account(email));
-
-    await driver.openSignInPage();
-    await driver.signIn({ name: email, password: PASSWORD });
-    expect(await driver.isHomePageShown()).toBe(true);
-    expect(await driver.welcomeText()).toContain(email);
-    expect(await applicantPageAsksForSignIn(driver)).toBe(true);
-  });
-
-  test("[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404", async ({
-    driver,
-  }) => {
-    const email = emailOfLength("long60in", 60);
-    const creator = await driver.openAnotherBrowser();
-    await creator.openCreateAccountPage();
-    await creator.createAccount(account(email));
-
-    await driver.openSignInPage();
-    await driver.signIn({ name: email, password: PASSWORD });
-    expect(await driver.isHomePageShown()).toBe(true);
-    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
-    expect(await driver.welcomeText()).toContain(email);
-  });
-
-  test("[S-01.01.10] [A28] spaces around the password at creation are harmless: the password alone and the padded one sign in fully", async ({
-    driver,
-  }) => {
-    const email = newEmail("pwaround");
-    await driver.openCreateAccountPage();
-    await driver.createAccount(account(email, { password: `   ${PASSWORD}   ` }));
-    expect(await driver.welcomeText()).toContain(email);
-    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
-
-    for (const password of [PASSWORD, ` ${PASSWORD} `]) {
-      const other = await driver.openAnotherBrowser();
-      await other.openSignInPage();
-      await other.signIn({ name: email, password });
-      expect(await applicantPageAsksForSignIn(other), `"${password}"`).toBe(false);
-      expect(await other.welcomeText(), `"${password}"`).toContain(email);
-    }
   });
 });
 
@@ -241,9 +134,7 @@ test.describe("[S-01.02.06] Applicant pages require sign-in and return after it"
 
 // ---- F-01.03 Sign out ------------------------------------------------------------------------------------------
 
-// ---- F-01.04 The frame: header, menu, home page, breadcrumb and footer -------------------------------------------
-
-// The frame specs' own prefix.
+// The frame specs' own prefix, which the error-page specs below use.
 const FRAME_PREFIX = "rr-c4-w3-";
 
 /** A unique e-mail under the frame specs' prefix, at most 50 characters. */
@@ -260,79 +151,6 @@ function frameEmail(tag: string): string {
 function asShown(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
-
-// The texts legacy shows in its frame (MasterPage.master) and on its home page (Default.aspx).
-const VISITOR_MENU = [
-  "Sign In (Existing Users)",
-  "Create Account (New Applicants)",
-  "In Progress Applications",
-  "View Positions",
-  "Admin Functions",
-];
-const DEVELOPED_BY = "Developed By The College Of Agricultural And Environmental Science Dean's Office";
-
-test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
-  test("[S-01.04.04] each page of the frame shows a breadcrumb from Home to the page's site-map title", async ({
-    driver,
-  }) => {
-    const email = frameEmail("crumb");
-    await driver.givenApplicantAccount({ email, password: PASSWORD });
-    await driver.openHomePage();
-    expect(await driver.breadcrumb()).toBe("Home");
-    await driver.openSignInPage();
-    expect(await driver.breadcrumb()).toBe("Home > Login");
-    await driver.openSignInPage(RETURN_ADDRESS);
-    expect(await driver.breadcrumb()).toBe("Home > Login");
-    await driver.openCreateAccountPage();
-    expect(await driver.breadcrumb()).toBe("Home > Create User");
-
-    await driver.openSignInPage();
-    await driver.signIn({ name: email, password: PASSWORD });
-    expect(await driver.breadcrumb()).toBe("Home");
-    await driver.openSignInPage();
-    expect(await driver.breadcrumb()).toBe("Home > Login");
-    await driver.followLink("Home");
-    expect(await driver.isHomePageShown()).toBe(true);
-  });
-
-  test("[S-01.04.04] the footer shows the version, the Questions or Comments? mail link and the Developed By line", async ({
-    driver,
-  }) => {
-    // The version is the build date, 2.<year>.<month>.<day> without leading zeros; the contact address is
-    // configured, so only its presence is read.
-    const footer = /^CAESDO Recruitments Version: (2\.\d{4}\.[1-9]\d?\.[1-9]\d?) \| Questions or Comments\? (.+)$/;
-    for (const open of [
-      () => driver.openHomePage(),
-      () => driver.openSignInPage(),
-      () => driver.openCreateAccountPage(),
-    ]) {
-      await open();
-      const shown = await driver.footerText();
-      expect(shown).toMatch(footer);
-      const [, version, last] = footer.exec(shown ?? "") ?? [];
-      expect(last).toBe(DEVELOPED_BY);
-      const link = await driver.mailLink("Questions or Comments?");
-      expect(link.to).toContain("@");
-      expect(link.subject).toBe(`[Recruitment] ${version} <your question or comment>`);
-    }
-  });
-});
-
-test.describe("[S-01.04.05] Pages load third-party scripts", () => {
-  // Criteria 1 and 2 are not run: every test blocks the outside hosts, and the new application loads none of
-  // the scripts (D-15, a regression pending Q-03). What both show is criterion 3's first half.
-  test("[S-01.04.05] with the outside hosts unreachable, the pages still render and the menu still opens", async ({
-    driver,
-  }) => {
-    await driver.openHomePage();
-    expect(await driver.isHomePageShown()).toBe(true);
-    expect(await driver.footerText()).toContain(DEVELOPED_BY);
-    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
-    await driver.openSignInPage();
-    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
-    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
-  });
-});
 
 // ---- F-01.07 The error page and unhandled errors -----------------------------------------------------------------
 

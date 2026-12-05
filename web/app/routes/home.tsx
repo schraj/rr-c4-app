@@ -1,7 +1,9 @@
 // The home page (Default.aspx, S-01.04.03): legacy's three image buttons as text buttons with the same names
 // (D-25). Without script each posts the home page to itself, which shows it again, as legacy's do (A21); with
 // script, public/script-links.js posts to the button's destination (DR-08).
-import { siteMap } from "../site-map.ts";
+import { siteMap, type PageHandle } from "../site-map.ts";
+
+export const handle: PageHandle = { breadcrumb: "home" };
 
 // A post to "/" shows the home page again (Default.aspx.cs has an empty Page_Load).
 export function action() {
