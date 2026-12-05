@@ -47,7 +47,7 @@ export function isExactTextShown(page: Page, text: string): Promise<boolean> {
       if (box.width > 0 && box.height > 0) return true;
     }
     return false;
-  }, text);
+  }, text).then(() => false);
 }
 
 /** Fields are found by their label text, tied to them (`for`/`id`), never by name, class or position (QR-20). */
