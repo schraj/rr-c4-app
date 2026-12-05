@@ -44,6 +44,11 @@ export interface Driver {
 
   /** Goes to the sign-in page by its address, with this return address when one is given. */
   openSignInPage(returnAddress?: string): Promise<void>;
+  /**
+   * Goes to the create-account page by its address, with this return address when one is given (legacy's
+   * `ReturnUrl`, as the sign-in page passes it on).
+   */
+  openCreateAccountPage(returnAddress?: string): Promise<void>;
   /** Goes to the home page by its address. */
   openHomePage(): Promise<void>;
   /**
@@ -74,8 +79,30 @@ export interface Driver {
   signOut(): Promise<void>;
   /** Clicks the link with exactly this visible text; returns when the page it leads to has loaded. */
   followLink(text: string): Promise<void>;
-  /** Fills the create-account form on the page shown and presses "Finish"; returns when the next page has loaded. */
+  /**
+   * Fills the create-account form on the page shown and presses "Finish" with the mouse. Returns when the page the
+   * application answers with has loaded, or at once when the browser's checks keep the form from being sent.
+   */
   createAccount(details: AccountDetails): Promise<void>;
+  /**
+   * Creates an account with the keyboard alone: from the "E-mail:" field, types each of the five fields in the
+   * form's order with Tab between them, then Enter. Returns when the page the application answers with has loaded.
+   */
+  createAccountWithKeyboard(details: AccountDetails): Promise<void>;
+  /** Types this text into the field with this label, replacing what it held, and sends nothing. */
+  typeInto(label: string, text: string): Promise<void>;
+  /**
+   * Opens the "Welcome" menu by hovering over it and chooses this item. Returns when the page it leads to has
+   * loaded, or, when script is turned off and the item is a script link, at once, since nothing happens.
+   */
+  chooseMenuItem(item: string): Promise<void>;
+  /** Presses the button with exactly this name; returns when the page it leads to has loaded. */
+  pressButton(name: string): Promise<void>;
+  /**
+   * Turns script off in this browser, as a visitor who has disabled JavaScript. It applies from the next page
+   * loaded; call it before going anywhere.
+   */
+  turnOffScript(): Promise<void>;
   /**
    * Closes the browser and opens it again: every cookie without an expiry is dropped; cookies with an expiry
    * stay. Never by cookie name, since the two applications' cookies have different names.
@@ -108,6 +135,19 @@ export interface Driver {
   welcomeText(): Promise<string>;
   /** Whether the home page is shown: its three buttons "View Positions", "Admin Functions" and "Committee Review". */
   isHomePageShown(): Promise<boolean>;
+
+  // ---- Mail, as a user reads it in the mail catcher (the "no mail" rule, docs/system-design.md section 9). ------
+
+  /**
+   * Checks that the mail catcher answers, and returns the catcher's own time, as a mark for mailReceivedSince.
+   * Throws when the catcher does not answer.
+   */
+  markMailbox(): Promise<string>;
+  /**
+   * Waits the design's fixed 10 seconds, then returns every message the catcher received at or after the mark
+   * whose recipient or text holds `containing` (a spec's prefix), each as "<recipients>: <subject>".
+   */
+  mailReceivedSince(mark: string, containing: string): Promise<string[]>;
 }
 
 export type NewContext = () => Promise<BrowserContext>;

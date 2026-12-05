@@ -1,5 +1,6 @@
 // The legacy application (ASP.NET WebForms), driven as a user drives it.
-import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { CDPSession, Page } from "@playwright/test";
 import type { AccountDetails, Driver, GivenAccount, NewContext, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
 
@@ -9,11 +10,27 @@ const PASSWORD_LABEL = "Password:";
 const REMEMBER_LABEL = "Remember me next time.";
 const LOG_IN_BUTTON = "Log In";
 
+// The mail catcher legacy sends to (smtp4dev): targets.json, or the CI action's address.
+const MAIL_URL = ((): string => {
+  const legacy = (
+    JSON.parse(readFileSync(new URL("../targets.json", import.meta.url), "utf8")) as {
+      targets: { legacy: { mailURL: string; mailURLEnv: string } };
+    }
+  ).targets.legacy;
+  return (process.env[legacy.mailURLEnv] || legacy.mailURL).replace(/\/+$/, "");
+})();
+
+/** The design's fixed wait before reading that no mail came (docs/system-design.md, section 9, "No mail"). */
+const NO_MAIL_WAIT_MS = 10_000;
+
 // Setup's security question and answer; no spec reads them.
 const SETUP_QUESTION = "rr-c4 setup question";
 const SETUP_ANSWER = "rr-c4 setup answer";
 
 export class LegacyDriver implements Driver {
+  /** Set by turnOffScript; the browser's own setting, kept alive for the page's life. */
+  private scriptOff: CDPSession | undefined;
+
   constructor(
     private readonly page: Page,
     private readonly newContext: NewContext,
@@ -59,6 +76,11 @@ export class LegacyDriver implements Driver {
   async openSignInPage(returnAddress?: string): Promise<void> {
     const query = returnAddress === undefined ? "" : `?ReturnUrl=${encodeURIComponent(returnAddress)}`;
     await this.page.goto(`/login.aspx${query}`);
+  }
+
+  async openCreateAccountPage(returnAddress?: string): Promise<void> {
+    const query = returnAddress === undefined ? "" : `?ReturnUrl=${encodeURIComponent(returnAddress)}`;
+    await this.page.goto(`/Login/CreateUser.aspx${query}`);
   }
 
   async openHomePage(): Promise<void> {
@@ -138,7 +160,61 @@ export class LegacyDriver implements Driver {
   async createAccount(details: AccountDetails): Promise<void> {
     await fillCreateAccountForm(this.page, details);
     await this.leaveMenu();
-    await this.answerOf(() => this.page.getByRole("button", { name: "Finish", exact: true }).click());
+    // As in signIn: the click waits for a navigation it starts; when the browser's checks keep the form from
+    // being sent, nothing starts and the current page is already loaded.
+    await this.page.getByRole("button", { name: "Finish", exact: true }).click();
+    await this.page.waitForLoadState("load");
+  }
+
+  async createAccountWithKeyboard(details: AccountDetails): Promise<void> {
+    await this.leaveMenu();
+    await this.page.getByLabel("E-mail:", { exact: true }).focus();
+    const fields = [
+      details.email,
+      details.password,
+      details.confirmPassword ?? details.password,
+      details.question,
+      details.answer,
+    ];
+    for (const [index, value] of fields.entries()) {
+      if (index > 0) await this.page.keyboard.press("Tab");
+      await this.page.keyboard.type(value);
+    }
+    await this.answerOf(() => this.page.keyboard.press("Enter"));
+  }
+
+  async typeInto(label: string, text: string): Promise<void> {
+    await this.page.getByLabel(label, { exact: true }).fill(text);
+  }
+
+  async chooseMenuItem(item: string): Promise<void> {
+    await this.page
+      .getByText(/Welcome:/)
+      .filter({ visible: true })
+      .hover();
+    const link = this.page.getByRole("link", { name: item, exact: true });
+    if (this.scriptOff === undefined) {
+      // A script link posts the page back after the click returns, so the driver waits for the answer itself.
+      await this.answerOf(() => link.click());
+    } else {
+      // Without script a script link does nothing; a plain link is followed, and the click waits for that.
+      await link.click();
+      await this.page.waitForLoadState("load");
+    }
+  }
+
+  async pressButton(name: string): Promise<void> {
+    await this.leaveMenu();
+    await this.page.getByRole("button", { name, exact: true }).click();
+    await this.page.waitForLoadState("load");
+  }
+
+  async turnOffScript(): Promise<void> {
+    // The browser's own switch (Chromium's DevTools protocol), as a visitor's setting would be; it holds for the
+    // page's later navigations while the session lives.
+    const session = await this.page.context().newCDPSession(this.page);
+    await session.send("Emulation.setScriptExecutionDisabled", { value: true });
+    this.scriptOff = session;
   }
 
   async closeAndReopenBrowser(): Promise<void> {
@@ -198,6 +274,38 @@ export class LegacyDriver implements Driver {
 
   isHomePageShown(): Promise<boolean> {
     return read.isHomePageShown(this.page);
+  }
+
+  // ---- Mail ----------------------------------------------------------------------------------------------------
+
+  async markMailbox(): Promise<string> {
+    const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=1`);
+    const date = response.headers.get("date");
+    if (!response.ok || date === null) {
+      throw new Error(`legacy driver: the mail catcher at ${MAIL_URL} did not answer (${response.status})`);
+    }
+    // The catcher's clock, to the second, so that the mark and the messages' times come from one clock.
+    return new Date(date).toISOString();
+  }
+
+  async mailReceivedSince(mark: string, containing: string): Promise<string[]> {
+    await new Promise((resolve) => setTimeout(resolve, NO_MAIL_WAIT_MS));
+    const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=100`);
+    if (!response.ok) throw new Error(`legacy driver: the mail catcher did not list its messages (${response.status})`);
+    const listed = (await response.json()) as {
+      results: { id: string; to: string[]; subject: string; receivedDate: string }[];
+    };
+    const since = Date.parse(mark);
+    const found: string[] = [];
+    for (const message of listed.results) {
+      if (Date.parse(message.receivedDate) < since) continue;
+      const source = await fetch(`${MAIL_URL}/api/messages/${encodeURIComponent(message.id)}/source`);
+      const text = source.ok ? await source.text() : "";
+      if (message.to.some((to) => to.includes(containing)) || text.includes(containing)) {
+        found.push(`${message.to.join(", ")}: ${message.subject}`);
+      }
+    }
+    return found;
   }
 
   // ---- Helpers -------------------------------------------------------------------------------------------------

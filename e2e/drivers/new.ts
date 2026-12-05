@@ -32,6 +32,11 @@ export class NewDriver implements Driver {
     await this.page.goto("/login");
   }
 
+  openCreateAccountPage(returnAddress?: string): Promise<void> {
+    void returnAddress;
+    throw notBuilt("openCreateAccountPage");
+  }
+
   openHomePage(): Promise<void> {
     throw notBuilt("openHomePage");
   }
@@ -70,6 +75,31 @@ export class NewDriver implements Driver {
   createAccount(details: AccountDetails): Promise<void> {
     void details;
     throw notBuilt("createAccount");
+  }
+
+  createAccountWithKeyboard(details: AccountDetails): Promise<void> {
+    void details;
+    throw notBuilt("createAccountWithKeyboard");
+  }
+
+  typeInto(label: string, text: string): Promise<void> {
+    void label;
+    void text;
+    throw notBuilt("typeInto");
+  }
+
+  chooseMenuItem(item: string): Promise<void> {
+    void item;
+    throw notBuilt("chooseMenuItem");
+  }
+
+  pressButton(name: string): Promise<void> {
+    void name;
+    throw notBuilt("pressButton");
+  }
+
+  turnOffScript(): Promise<void> {
+    throw notBuilt("turnOffScript");
   }
 
   closeAndReopenBrowser(): Promise<void> {
@@ -131,5 +161,17 @@ export class NewDriver implements Driver {
 
   isHomePageShown(): Promise<boolean> {
     throw notBuilt("isHomePageShown");
+  }
+
+  // ---- Mail ----------------------------------------------------------------------------------------------------
+
+  markMailbox(): Promise<string> {
+    throw notBuilt("markMailbox");
+  }
+
+  mailReceivedSince(mark: string, containing: string): Promise<string[]> {
+    void mark;
+    void containing;
+    throw notBuilt("mailReceivedSince");
   }
 }
