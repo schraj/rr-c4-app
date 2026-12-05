@@ -331,6 +331,22 @@ test.describe("[S-01.01.02] Password must meet the length and symbol rule", () =
     expect(await driver.welcomeText()).toContain(email);
   });
 
+  test("[S-01.01.02] [A26] no other strength rule: a password with no capital letter, or no letter at all, is accepted", async ({
+    driver,
+  }) => {
+    for (const [tag, password] of [
+      ["pwlow", "abcdefg!"],
+      ["pwdig", "1234567!"],
+    ]) {
+      const email = newEmail(tag);
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email, { password }));
+      expect(await driver.isHomePageShown()).toBe(true);
+      expect(await driver.welcomeText()).toContain(email);
+      await driver.signOut();
+    }
+  });
+
   test("[S-01.01.02] [A26] a short password with a duplicate address gets the password message", async ({ driver }) => {
     const email = newEmail("pwdup");
     await driver.givenApplicantAccount({ email, password: PASSWORD });
