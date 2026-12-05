@@ -32,6 +32,9 @@ baseline is reported missing on legacy, never silently absent. The comparison fa
     run use the same command on the same commit; across the baseline it is a title the head no longer has,
     which the comparison already fails as a row with no result on new. Either way it is reported by name;
   - the expected list is missing, is not Playwright's JSON, reports a load error, or names no test (fail closed).
+  - a spec file under --specs-dir has no test in any whole-suite list (new's, and legacy's own or the head's).
+    The lists come from the same configuration as the runs, so a configuration change that drops a file
+    (testIgnore, testMatch, a project filter) drops it from both alike; this floor does not depend on it.
 One-sided tests need no rule of their own: each project skips the other side's tag (`grepInvert` in
 e2e/playwright.config.ts), in the list as in the run, so a @new-only test is expected on new only.
 The legacy lists are checked only when there is a legacy report to check: an infrastructure outcome, or a
@@ -104,7 +107,8 @@ def expected_keys(name: str, path: Path | None, project: str) -> tuple[set[str],
                 title = parity.strip_project(" › ".join(path_titles + [str(spec.get("title"))]).strip())
                 keys.add(f"{file} :: {title}")
         for child in suite.get("suites") or []:
-            walk(child, file, path_titles + [str(child.get("title"))])
+            # An anonymous describe is a suite titled "": the JUnit name leaves it out, and so does the key.
+            walk(child, file, path_titles + ([str(child["title"])] if child.get("title") else []))
 
     for file_suite in doc["suites"]:
         # The top suites are files; Windows runners write back-slashed paths, as read_junit allows.
@@ -112,6 +116,22 @@ def expected_keys(name: str, path: Path | None, project: str) -> tuple[set[str],
     if not keys:
         errors.append(f"{name}: the expected list names no test for project {project}")
     return keys, errors
+
+
+def check_spec_files(specs_dir: Path | None, *lists: set[str]) -> list[str]:
+    """A floor that does not come from the configuration: every spec file under the suite's directory has at least
+    one test in one of the whole-suite lists. A change to the configuration that drops a file from both the list
+    and the run (testIgnore, testMatch, a project filter) is caught here. A file whose tests all run on one side
+    passes, since it is in that side's list."""
+    if specs_dir is None:
+        return []
+    if not specs_dir.is_dir():
+        return [f"the spec directory is missing ({specs_dir})"]
+    listed = {k.split(" :: ")[0] for keys in lists for k in keys}
+    files = sorted(f.relative_to(specs_dir).as_posix() for f in specs_dir.rglob("*.spec.ts"))
+    if not files:
+        return [f"no spec file under {specs_dir}"]
+    return [f"spec file in no expected list: {f}" for f in files if f not in listed]
 
 
 def check_expected(name: str, got: set[str], expected: set[str]) -> list[str]:
@@ -248,6 +268,8 @@ def main() -> int:
     ap.add_argument("--legacy-expected", type=Path, help="the legacy job's `playwright test --list` JSON")
     ap.add_argument("--head-legacy-expected", type=Path,
                     help="the head commit's legacy list of the whole suite, for the spec files taken from the baseline")
+    ap.add_argument("--specs-dir", type=Path,
+                    help="the suite's testDir: each spec file in it must be in a whole-suite expected list")
     ap.add_argument("--legacy-result", default="skipped")
     ap.add_argument("--legacy-outcome", default="", help="the legacy job's own outcome output: tests | infrastructure")
     ap.add_argument("--legacy-selection", type=Path)
@@ -267,6 +289,8 @@ def main() -> int:
     errors += errs
     expected, errs = expected_keys("new", a.new_expected, "new")
     errors += errs + (check_expected("new", set(new), expected) if not errs and a.new.is_file() else [])
+    # The whole-suite lists the spec-file floor reads: new's always; legacy's from its own job or the head's.
+    whole_lists = [expected]
 
     legacy: dict[str, str] = {}
     baseline_file = next(a.baseline_dir.rglob("*.xml"), None) if a.baseline_dir and a.baseline_dir.is_dir() else None
@@ -304,6 +328,9 @@ def main() -> int:
                                                 a.head_legacy_expected, "legacy")
                 errs += head_errs
                 expected |= {k for k in head if k.split(" :: ")[0] not in chosen}
+                whole_lists.append(head)
+            else:
+                whole_lists.append(expected)
             errors += errs + (check_expected("legacy", set(legacy), expected) if not errs else [])
     elif baseline_file:
         legacy, errs = check_report("legacy baseline", baseline_file)
@@ -311,14 +338,17 @@ def main() -> int:
         # The baseline was run on an older commit: what legacy should report is the head's list.
         expected, errs = expected_keys("legacy (head)", a.head_legacy_expected, "legacy")
         errors += errs + (check_expected("legacy", set(legacy), expected) if not errs else [])
+        whole_lists.append(expected)
         lines.append("Legacy job: not needed (no parity spec, or file one imports, changed).")
         lines.append(f"Legacy report: the last whole-suite legacy run on main that passed, {a.baseline_note}.")
     else:
+        errors += check_spec_files(a.specs_dir, *whole_lists)
         lines.append("**No legacy baseline**: no whole-suite legacy run on main has passed yet, so nothing is compared.")
         a.summary.write_text("## Parity comparison\n\n" + "\n".join(lines) + "\n" + "".join(f"\n- **{e}**" for e in errors) + "\n")
         print("\n".join(lines + errors))
         return 1 if errors else 0
 
+    errors += check_spec_files(a.specs_dir, *whole_lists)
     entries, errs = load_exceptions(a.exceptions, a.differences)
     errors += errs
     stories = parity.in_scope_stories(a.requirements, [e for e in a.epics.split(",") if e], [x for x in a.not_built.split(",") if x])

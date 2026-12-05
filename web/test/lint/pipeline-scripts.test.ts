@@ -132,6 +132,8 @@ describe("compare.py", () => {
     newExpected?: string | null;
     legacyExpected?: string | null;
     headExpected?: string | null;
+    /** The suite's testDir, for the spec-file floor; left out, the floor is not checked. */
+    specsDir?: string;
   }) {
     const dir = scratch();
     const newReport = opts.newReport ?? junit("accounts.spec.ts", [TITLE_KEPT]);
@@ -200,6 +202,7 @@ describe("compare.py", () => {
         "E-01",
         "--summary",
         join(dir, "summary.md"),
+        ...(opts.specsDir ? ["--specs-dir", opts.specsDir] : []),
       ],
       { encoding: "utf8" },
     );
@@ -392,6 +395,23 @@ describe("compare.py", () => {
       });
       expect(r.status, r.summary + r.stderr).toBe(0);
     });
+    test("a spec file in no whole-suite list fails; one listed on one side only passes", () => {
+      const dir = scratch();
+      write(dir, { "specs/accounts.spec.ts": "", "specs/sub/only-new.spec.ts": "", "specs/dropped.spec.ts": "" });
+      const r = compare({
+        legacy: junit("accounts.spec.ts", [TITLE_KEPT]),
+        newReport: `<?xml version="1.0"?><testsuites><testsuite name="x"><testcase name="${TITLE_KEPT}" classname="accounts.spec.ts"></testcase><testcase name="n @new-only" classname="sub/only-new.spec.ts"></testcase></testsuite></testsuites>`,
+        selection: WHOLE,
+        specsDir: join(dir, "specs"),
+      });
+      expect(r.summary).toContain("spec file in no expected list: dropped.spec.ts");
+      expect(r.summary).not.toContain("spec file in no expected list: accounts.spec.ts");
+      expect(r.summary).not.toContain("spec file in no expected list: sub/only-new.spec.ts");
+      expect(r.status).toBe(1);
+      const empty = compare({ baseline: junit("accounts.spec.ts", [TITLE_KEPT]), specsDir: join(dir, "none") });
+      expect(empty.summary).toContain("the spec directory is missing");
+      expect(empty.status).toBe(1);
+    });
     test("a missing new report fails with a message, not a traceback", () => {
       const dir = scratch();
       const r = spawnSync(
@@ -459,7 +479,11 @@ describe("compare.py", () => {
         );
         return readFileSync(out, "utf8");
       }
-      /** A spec file with a top-level test, a test two describes deep, and a test with a tag option. */
+      /**
+       * A spec file with a top-level test, a test two describes deep, a test with a tag option, a title padded with
+       * spaces (the JUnit name is read stripped), and anonymous describes, one holding a named describe (the JUnit
+       * name leaves an empty title out).
+       */
       const spec = (name: string) =>
         [
           'import { test } from "@playwright/test";',
@@ -470,6 +494,13 @@ describe("compare.py", () => {
           `    test("[S-01.02.01] ${name} on new only @new-only", () => {});`,
           "  });",
           `  test("[S-01.02.01] ${name} tagged", { tag: "@slow" }, () => {});`,
+          "});",
+          `test("  ${name} padded  ", () => {});`,
+          "test.describe(() => {",
+          `  test("${name} in an anonymous describe", () => {});`,
+          '  test.describe("named", () => {',
+          `    test("${name} in a named describe in an anonymous one", () => {});`,
+          "  });",
           "});",
           "",
         ].join("\n");
@@ -482,6 +513,7 @@ describe("compare.py", () => {
           selection: WHOLE,
           legacyExpected: playwright(dir, "legacy", true),
           newExpected: playwright(dir, "new", true),
+          specsDir: join(dir, "specs"),
           // The @new-only tests are listed and run on new only: each needs its exceptions entry, as in the suite.
           exceptions: `exceptions:\n${["one", "two"]
             .map((name) =>
@@ -717,6 +749,48 @@ describe("the workflow's legacy job", () => {
     ]) {
       expect(step("Compare")).toContain(flag);
     }
+  });
+  /** A step's env, as key → value text, from either form: `env: { K: "v" }` or an indented block. */
+  function envOf(text: string): Record<string, string> {
+    const inline = /^\s+env: \{(.*)\}$/m.exec(text);
+    if (inline) {
+      return Object.fromEntries(
+        [...(inline[1] ?? "").matchAll(/(\w+): ("[^"]*"|[^,]+)/g)].map((m) => [m[1], (m[2] ?? "").trim()]),
+      );
+    }
+    const lines = text.split("\n");
+    const start = lines.findIndex((line) => /^\s+env:$/.test(line));
+    if (start === -1) return {};
+    const indent = (lines[start] ?? "").search(/\S/);
+    const env: Record<string, string> = {};
+    for (const line of lines.slice(start + 1)) {
+      if (line.search(/\S/) <= indent) break;
+      const m = /^\s+(\w+): (.*)$/.exec(line);
+      if (m) env[m[1] ?? ""] = m[2] ?? "";
+    }
+    return env;
+  }
+  test("each list step has its run step's environment, apart from the reporter's output file", () => {
+    const pairs = [
+      ["Expected titles on legacy", "Parity suite on legacy"],
+      ["Expected titles on the new application", "Parity suite on the new application"],
+    ] as const;
+    for (const [list, run] of pairs) {
+      const listed = envOf(step(list));
+      const ran = envOf(step(run));
+      expect(listed.PLAYWRIGHT_JSON_OUTPUT_FILE, list).toBeTruthy();
+      expect(ran.PLAYWRIGHT_JUNIT_OUTPUT_FILE, run).toBeTruthy();
+      delete listed.PLAYWRIGHT_JSON_OUTPUT_FILE;
+      delete ran.PLAYWRIGHT_JUNIT_OUTPUT_FILE;
+      expect(listed, `${list} against ${run}`).toEqual(ran);
+    }
+    // The legacy pair carries the addresses the run is given (the parser reads them, not an empty block).
+    expect(Object.keys(envOf(step("Expected titles on legacy")))).toEqual(
+      expect.arrayContaining(["LEGACY_BASE_URL", "LEGACY_CAS_URL", "LEGACY_MAIL_URL", "SPECS"]),
+    );
+  });
+  test("the comparison is given the suite's spec directory, for the spec-file floor", () => {
+    expect(step("Compare")).toContain("--specs-dir e2e/specs");
   });
   test("each start of the legacy environment has its own limit, and both fit in the job's", () => {
     const first = minutes(step("Legacy environment (first try)"));

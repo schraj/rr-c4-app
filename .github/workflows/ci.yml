@@ -261,10 +261,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install chromium
         working-directory: e2e
-      # The titles the report must hold, with the same spec files as the run below: one --list call, no browser.
+      # The titles the report must hold, with the same spec files and environment as the run below (only the
+      # reporter's output differs): one --list call, no browser. It needs the run's LEGACY_* addresses, so it
+      # comes after the legacy start, not before.
       - name: Expected titles on legacy
         working-directory: e2e
         env:
+          LEGACY_BASE_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.base-url || steps.legacy2.outputs.base-url }}
+          LEGACY_CAS_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.cas-url || steps.legacy2.outputs.cas-url }}
+          LEGACY_MAIL_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.mail-url || steps.legacy2.outputs.mail-url }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/reports/legacy/expected.json
           SPECS: ${{ needs.plan.outputs.specs }}
         run: |
@@ -335,6 +340,7 @@ jobs:
             --legacy reports/legacy/junit.xml --legacy-expected reports/legacy/expected.json \
             --legacy-result "$LEGACY_RESULT" --legacy-outcome "$LEGACY_OUTCOME" --legacy-selection reports/legacy/selection.txt \
             --baseline-dir reports/baseline --baseline-note "$note" --head-legacy-expected reports/head/legacy-expected.json \
+            --specs-dir e2e/specs \
             --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json \
             --epics "$PARITY_EPICS" --not-built "$PARITY_NOT_BUILT" --summary parity-summary.md
       - if: ${{ !cancelled() }}
