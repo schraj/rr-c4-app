@@ -22,4 +22,12 @@ Marked `rr-c4` where they are made, and listed here, so an upgrade from the skil
   enforces; each must exist in the design's section 15, `docs/quality-requirements.md` or
   `requirements/requirements.json`; for each, one of the criterion's cited tests must carry `[id]` in its title
   and have passed in the head commit's JUnit reports; and the contract's `design` lists exactly the statements
-  its criteria name. Tested in `web/test/lint/evidence-gate.test.ts`.
+  its criteria name. A test cited from `e2e/pending/` carries nothing, since no suite runs it. A JUnit case is
+  matched to a cited file by whole path segments, and a case that names its file is never matched by a stem
+  (upstream also matched `x.spec.ts` against `other-x.spec.ts`'s path suffix, and any file by a shared stem).
+  Known limit: Playwright reports only a file's base name, so two spec files with one base name in different
+  folders (`e2e/specs/` and `e2e-controls/`) and a test of the same title cannot be told apart. Item folder names
+  must be letters, digits, `.`, `_` and `-`. Tested in `web/test/lint/evidence-gate.test.ts`. Locally:
+  `uv run .agentic/skills/contract/scripts/evidence_gate.py gate --contract .agent/items/<item>/contract.yaml
+  --evidence .agent/items/<item>/evidence.yaml --junit 'reports/**/*.xml' --ids-from docs/system-design.md
+  docs/quality-requirements.md requirements/requirements.json`.

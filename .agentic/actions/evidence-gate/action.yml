@@ -75,8 +75,12 @@ runs:
           pr=$(sed -n 's/^design_approval:[[:space:]]*["'"'"']*#\{0,1\}\([0-9]\{1,\}\).*/\1/p' "$contract" 2>/dev/null | head -n1)
           if [ -n "$pr" ]; then
             for who in ${APPROVERS//,/ }; do
-              state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" \
-                --jq ".[] | select(.user.login == \"$who\" and .state != \"COMMENTED\") | .state" | tail -n1)
+              # A failed lookup fails this item, and the loop goes on to the next item.
+              if ! reviews=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" \
+                  --jq ".[] | select(.user.login == \"$who\" and .state != \"COMMENTED\") | .state"); then
+                echo "$dir: could not read the reviews of pull request #$pr (design_approval)"; failed=1; continue 2
+              fi
+              state=$(printf '%s\n' "$reviews" | tail -n1)
               [ "$state" = "APPROVED" ] && { design_by="$who"; break; }
             done
           fi

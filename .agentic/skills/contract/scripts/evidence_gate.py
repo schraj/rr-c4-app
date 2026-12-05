@@ -172,11 +172,16 @@ def name_matches(case_name: str, name: str) -> bool:
 
 def path_matches(case: dict, path: str) -> bool:
     """Does a JUnit case come from this file? File attribute, file-path classname, or module/class stem."""
+    file_like = False
     for attr in (case["file"], case["classname"]):
         a = attr.replace("\\", "/")
         if "/" in a or Path(a).suffix in (".ts", ".js", ".py", ".cs", ".java"):
-            if a and (path.endswith(a) or a.endswith(path)):
+            file_like = file_like or bool(a)
+            # rr-c4: whole path segments only ("e2e/x.spec.ts" is not matched by "x.spec.ts" of "other-x.spec.ts")
+            if a and (path == a or path.endswith("/" + a) or a.endswith("/" + path)):
                 return True
+    if file_like:  # rr-c4: a case that names its file is matched by that file only, never by a stem
+        return False
     stem = Path(path).name.split(".")[0]
     return stem in case["classname"].split(".")
 
@@ -196,14 +201,16 @@ ENFORCED_ID = re.compile(r"(A\d+|QR-\d+|S-\d+\.\d+\.\d+)\Z")
 
 
 def known_ids(design: str, qrs: str, requirements: str) -> set[str]:
-    """The statements of the design's section 15 (table rows "| A<n> "), the quality requirements (table rows
+    """The statements of the design's section 15 (table rows "| A<n> |" or "| A<n> **[C]** |"), the quality requirements (table rows
     "| QR-<n> |") and the stories of requirements.json."""
     ids: set[str] = set()
     text = Path(design).read_text(encoding="utf-8")
     section = re.search(r"^## 15\..*?(?=^## |\Z)", text, re.M | re.S)
     if not section:
         raise SystemExit(f"{design}: no section 15 (numbered statements)")
-    ids |= set(re.findall(r"^\| (A\d+)\b", section.group(0), re.M))
+    # A statement row's first cell is one number, with "**[C]**" for a commitment; a row such as "| A29–A32 |
+    # Not used. |" names withdrawn numbers and defines none.
+    ids |= set(re.findall(r"^\| (A\d+)(?: \*\*\[C\]\*\*)? \|", section.group(0), re.M))
     ids |= set(re.findall(r"^\| (QR-\d+) \|", Path(qrs).read_text(encoding="utf-8"), re.M))
     import json
     for epic in json.loads(Path(requirements).read_text(encoding="utf-8")).get("epics") or []:
@@ -229,6 +236,9 @@ def check_enforces(contract: dict, evidence: dict, ids: set[str], cases: list[di
             kind, value = evidence_item(item)
             if kind == "test":
                 path, _, title = value.partition("::")
+                if path.strip().startswith("e2e/pending/"):
+                    errs.append(f"{cr['id']}: cites {path.strip()}, which no suite runs (e2e/pending/)")
+                    continue
                 tests.append((value, path.strip(), title.strip()))
         for name in names:
             name = str(name)
@@ -246,7 +256,11 @@ def check_enforces(contract: dict, evidence: dict, ids: set[str], cases: list[di
                 errs.append(f"{cr['id']}: no cited test carries [{name}] in its title")
             elif cases is not None and not any(test_result(cases, p, t) == "passed" for _, p, t in carriers):
                 errs.append(f"{cr['id']}: no test carrying [{name}] passed in this run")
-    declared = {str(a) for a in contract.get("design") or []}
+    design = contract.get("design") or []
+    if not isinstance(design, list):
+        errs.append(f"contract: design must be a list of statements, not {design!r}")
+        design = []
+    declared = {str(a) for a in design}
     if declared != statements:
         errs.append(f"contract: design lists {sorted(declared)}, but the criteria enforce the statements "
                     f"{sorted(statements)}")
