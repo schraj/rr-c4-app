@@ -28,10 +28,12 @@ export interface NewAccount {
 
 /**
  * Writes the account (active), one create event and a profile of empty strings, in one transaction: any failure
- * leaves none of them (A2).
+ * leaves none of them (A2). The failure itself is passed on, not the rollback's: when the server has already ended
+ * the transaction (an error raised in a trigger, a closed connection), the rollback fails too.
  */
 export async function insertAccountWithProfile(db: Kysely<Database>, account: NewAccount): Promise<number> {
-  return db.transaction().execute(async (trx) => {
+  const trx = await db.startTransaction().execute();
+  try {
     const { id } = await trx
       .insertInto("accounts")
       .values({
@@ -49,6 +51,13 @@ export async function insertAccountWithProfile(db: Kysely<Database>, account: Ne
       .insertInto("profiles")
       .values({ account_id: id, first_name: "", last_name: "", address1: "", city: "", state: "" })
       .execute();
+    await trx.commit().execute();
     return id;
-  });
+  } catch (error) {
+    await trx
+      .rollback()
+      .execute()
+      .catch(() => undefined);
+    throw error;
+  }
 }

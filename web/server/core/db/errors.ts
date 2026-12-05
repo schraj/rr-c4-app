@@ -41,7 +41,8 @@ export function isUnavailable(error: unknown): boolean {
 /** What may be logged of a database error: its class and its number or code, never its message (A11). */
 export function loggableDatabaseError(error: unknown): { errorClass: string; errorNumber: number | string | null } {
   const first = parts(error)[0];
-  const errorClass = first instanceof Error ? first.name : typeof first;
+  // tedious's errors keep Error's own name, so the class is read from the constructor.
+  const errorClass = first instanceof Error ? first.constructor.name : typeof first;
   if (first instanceof RequestError) return { errorClass, errorNumber: first.number ?? first.code ?? null };
   if (first instanceof ConnectionError) return { errorClass, errorNumber: first.code ?? null };
   return { errorClass, errorNumber: null };

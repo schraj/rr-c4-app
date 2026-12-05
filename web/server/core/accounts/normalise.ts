@@ -3,7 +3,8 @@
 // .NET's String.Trim removes the characters Char.IsWhiteSpace accepts: U+0009 to U+000D, U+0085, and the
 // separators (U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000). JavaScript's own
 // trim differs: it also removes U+FEFF and keeps U+0085, so it is not used.
-const DOTNET_WHITE_SPACE = "\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000";
+const DOTNET_WHITE_SPACE =
+  "\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000";
 const LEADING = new RegExp(`^[${DOTNET_WHITE_SPACE}]+`, "u");
 const TRAILING = new RegExp(`[${DOTNET_WHITE_SPACE}]+$`, "u");
 

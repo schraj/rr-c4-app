@@ -17,10 +17,7 @@ export type SignInRefusal = (typeof SIGN_IN_REFUSALS)[number];
 export const CREATE_ACCOUNT_REFUSALS = ["password-rule", "not-created", "duplicate", "limited", "unavailable"] as const;
 export type CreateAccountRefusal = (typeof CREATE_ACCOUNT_REFUSALS)[number];
 
-export type SignInResult =
-  | { ok: true; accountId: number; typedName: string }
-  | { ok: false; reason: SignInRefusal };
+export type SignInResult = { ok: true; accountId: number; typedName: string } | { ok: false; reason: SignInRefusal };
 
 export type CreateAccountResult =
-  | { ok: true; accountId: number; typedEmail: string }
-  | { ok: false; reason: CreateAccountRefusal };
+  { ok: true; accountId: number; typedEmail: string } | { ok: false; reason: CreateAccountRefusal };

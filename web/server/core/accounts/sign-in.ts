@@ -13,7 +13,11 @@ function refused(reason: SignInRefusal): SignInResult {
   return { ok: false, reason };
 }
 
-export async function attemptSignIn(deps: Dependencies, input: SignInInput, client: ClientAddress): Promise<SignInResult> {
+export async function attemptSignIn(
+  deps: Dependencies,
+  input: SignInInput,
+  client: ClientAddress,
+): Promise<SignInResult> {
   const points = deps.limiter.signInAttempt(client);
   if (!(await points.takeClient())) return refused("limited");
   // A longer name fails as a wrong password does, having taken only the client point (A4, A9).

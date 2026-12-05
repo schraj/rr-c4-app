@@ -1,12 +1,7 @@
 // Legacy's request-validation rule (A17) and the credentials' required fields, applied by checkFormInput, whose
 // branded result is the only input core's operations accept (A33).
 import { isBlank } from "./accounts/normalise.ts";
-import type {
-  CreateAccountFields,
-  CreateAccountInput,
-  SignInFields,
-  SignInInput,
-} from "./types.ts";
+import type { CreateAccountFields, CreateAccountInput, SignInFields, SignInInput } from "./types.ts";
 
 // ASP.NET's request validation refuses "<" followed by an ASCII letter, "!", "/" or "?", and "&#".
 const DANGEROUS = /<[A-Za-z!/?]|&#/;
@@ -17,9 +12,7 @@ export function isDangerousRequestValue(value: string): boolean {
 }
 
 export type FormCheck<Input, Field extends string> =
-  | { ok: true; input: Input }
-  | { ok: false; reason: "markup" }
-  | { ok: false; reason: "missing"; missing: Field[] };
+  { ok: true; input: Input } | { ok: false; reason: "markup" } | { ok: false; reason: "missing"; missing: Field[] };
 
 function check<Fields extends object>(fields: Fields): FormCheck<Fields, Extract<keyof Fields, string>> {
   const entries = Object.entries(fields) as [Extract<keyof Fields, string>, string][];
@@ -33,10 +26,7 @@ function check<Fields extends object>(fields: Fields): FormCheck<Fields, Extract
  * Applies request validation and the required fields to a form's credentials, in legacy's order: markup-like input
  * first, then each field that is blank after trimming. The page draws legacy's "*" for each missing field.
  */
-export function checkFormInput(
-  form: "sign-in",
-  fields: SignInFields,
-): FormCheck<SignInInput, keyof SignInFields>;
+export function checkFormInput(form: "sign-in", fields: SignInFields): FormCheck<SignInInput, keyof SignInFields>;
 export function checkFormInput(
   form: "create-account",
   fields: CreateAccountFields,
