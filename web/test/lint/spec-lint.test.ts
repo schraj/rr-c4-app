@@ -35,6 +35,7 @@ const CASES: Array<[string, string, Form[]]> = [
   ["cli-flags-package", "--retries on a playwright command in e2e/package.json", ["cli-flags/override"]],
   ["cli-flags-workflow", "--workers on a playwright command in a workflow", ["cli-flags/override"]],
   ["cli-flags-short-workers", "-j 4 on a playwright command", ["cli-flags/short-workers"]],
+  ["cli-flags-continuation", "-j 4 on a continuation line of a playwright command", ["cli-flags/short-workers"]],
   ["cli-flags-other-config", "a workflow running playwright with another config", ["cli-flags/other-config"]],
   ["spec-describe-configure", "test.describe.configure({ retries }) in a spec", ["spec-configure/configure"]],
   ["spec-info-retry", "a spec that reads test.info().retry", ["spec-configure/retry"]],
@@ -53,6 +54,11 @@ const CASES: Array<[string, string, Form[]]> = [
     "context.route in a pending spec",
     ["no-interception/member", "spec-fixtures/binding", "spec-fixtures/name"],
   ],
+  ["driver-set-content", "a driver action writing the page with setContent", ["page-content/member"]],
+  ["driver-request-reader", "a driver reader reading the application with .request", ["reader-http/request"]],
+  ["driver-fetch-application", "a driver reader fetching from the application", ["reader-http/fetch"]],
+  ["driver-http-import", "node:http imported in driver code", ["reader-http/import"]],
+  ["driver-any", "any in driver code", ["driver-types/any"]],
   // (c) test routes
   ["driver-reads-test-route", "a driver reader that reads a test route", ["test-route/in-string"]],
   ["spec-test-route", "a test route in a spec", ["test-route/in-string"]],
@@ -114,6 +120,8 @@ const CASES: Array<[string, string, Form[]]> = [
   ["allow-setup-rethrow", "a setup action rethrowing a caught setup: error after checking it", []],
   ["allow-setup-helper", "a setup failure built by a helper whose message starts with setup:", []],
   ["allow-template-title", "a test made in a loop, its ids at the start of a template title", []],
+  ["allow-other-site-page", "setContent in signInFromAnotherSite, which stands in for another site", []],
+  ["allow-mail-reader", "a mail reader fetching from MAIL_URL, as the legacy driver does", []],
   ["allow-nested-group", "a nested group, and a test written as a function expression", []],
 ];
 

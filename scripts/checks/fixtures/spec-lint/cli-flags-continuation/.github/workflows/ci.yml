@@ -1,0 +1,7 @@
+jobs:
+  e2e-new:
+    steps:
+      - run: |
+          npx playwright test --project new \
+            -j 4 \
+            --reporter=list,junit

@@ -48,7 +48,7 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `config-projects/option` | a project that sets `retries`, `workers` or `fullyParallel` | configs |
 | `config-projects/spread` | a spread or a computed key anywhere in `projects` | configs |
 | `config-parallel/not-false` | `fullyParallel` set to anything but `false` | configs |
-| `cli-flags/override` | `--retries`, `--workers` or `--fully-parallel` | command lines |
+| `cli-flags/override` | `--retries`, `--workers` or `--fully-parallel` | command lines. A line ending in `\` is read together with the next. |
 | `cli-flags/short-workers` | `-j <n>` | command lines that mention playwright |
 | `cli-flags/other-config` | `-c` or `--config` naming a file other than the two configs checked | command lines that mention playwright |
 | `spec-configure/configure` | `.configure`, `.serial` and `.parallel`, on any object | specs |
@@ -58,6 +58,11 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `spec-retry-assert/to-pass`, `spec-retry-assert/poll` | `.toPass` and `.poll`, which retry an assertion | specs |
 | `test-alias/not-called` | `test` used other than as the head of a call chain (`test(…)`, `test.describe(…)`, `test.info().x`). This refuses every alias: `const t = test`, `const d = test.describe`, `const { only } = test`. | specs |
 | `no-interception/member` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll`, `.routeWebSocket`, `.fulfill` and `.addInitScript`, on any object, dotted or bracketed with a literal. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` under `e2e/` |
+| `page-content/member` | `.setContent`, `.addScriptTag`, `.addStyleTag`, `.exposeFunction` and `.exposeBinding`, outside the members named in `PAGE_CONTENT_ALLOWED`. Today that is only `signInFromAnotherSite`, which stands in for another site's form posted to the application (S-01.02.02, A8, D-23). Adding a member is a change to this lint, so to the gate. | driver code |
+| `reader-http/request` | `.request` outside a `given…` member | driver code |
+| `reader-http/fetch` | `fetch` outside a `given…` member, unless it is called with an address that starts with the mail catcher's: a template or `+` whose first part is an identifier named in `MAIL_CATCHER` (today `MAIL_URL`). `fetch` held in a variable is refused too. | driver code |
+| `reader-http/import` | an import of `http`, `https`, `http2`, `net`, `tls` or `dgram` (with or without `node:`), `undici`, `axios`, `node-fetch` or `got` | driver code |
+| `driver-types/any` | `any`, so that every member driver code reaches is spelled out | driver code |
 | `test-route/in-string` | `__test` in a string or a template part | every `.ts` under `e2e/`, outside a `given…` member of a class in driver code |
 | `test-route/concatenated` | `__test` built by joining literals with `+` or in a template | same |
 | `driver-assert/expect` | `expect` as a name (an import, a call) or as a bracketed member (`pw["expect"]`) | driver code |
@@ -123,6 +128,7 @@ test routes, assertions in drivers, imports and fixtures in specs, naming, and `
 - `driver-fixed-reading`, `driver-locators`;
 - the casts, bindings and allow-list of `spec-fixtures`;
 - the `A…`/`QR-…` lookup and the tags of `naming-test`;
+- `page-content`, `reader-http` and `driver-types` (the gate re-check of #436);
 - `parse-error`.
 
 ## What it does not check (audited at stage 9.3)
@@ -134,15 +140,12 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   - Each reader really reads what a user reads, and returns no computed stand-in. Each one is broken once on a
     scratch branch.
   - Locators by colour, and the role, name, label and text rule as a whole, including the box-title rule.
-- **`setContent`.** The lint does not refuse it. The legacy driver uses it in `signInFromAnotherSite`
-  (S-01.02.02) to stand in for another site's form, and that use is legitimate. The audit checks that no reader
-  uses it to put an answer on the page.
-- **HTTP from readers.** `.request` and `fetch` outside `given…` are not refused. The "no mail" reader must read
-  the mail catcher over HTTP (section 9). The audit checks that no reader reads the application through a test
-  API.
+- **The allowed places.** The audit checks that `signInFromAnotherSite` only writes the other site's form
+  (`page-content/member` allows it), and that `MAIL_URL` holds the mail catcher's address and nothing else
+  (`reader-http/fetch` trusts the name).
 - **Names the lint does not resolve.**
-  - A member reached with a non-literal key (`page[name]`). In specs, the cast rule closes this; in driver code
-    it does not.
+  - A member reached with a non-literal key (`page[name]`). In specs the cast rule closes this. In driver code,
+    `any` is refused, but a cast through `unknown` to a record type is not.
   - A test-route part held in a variable or built at run time other than with `+` or a template.
   - A thrown value built in another file. This is refused as `unseen`, so it reaches the audit only as a design
     question.
@@ -156,9 +159,8 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   seen.
 - **Templated titles.** Each value a loop gives is not checked for uniqueness across files. Within one file,
   Playwright itself refuses a duplicate title.
-- **Command lines.** A command split over lines (`\` continuation) is read line by line, so a flag on a
-  continuation line without "playwright" escapes `short-workers` and `other-config`. A config object that is
-  built but not exported is not read; it has no effect.
+- **Command lines.** A config object that is built but not exported is not read; it has no effect. A command
+  built from variables in a script is read as written.
 - **Behaviour.**
   - Legacy setup runs in its own context under the `rr-c4-` prefix.
   - Both drivers leave the actor signed out with no cookies.

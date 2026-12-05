@@ -37,6 +37,12 @@ export const FORMS = {
   "spec-retry-assert/poll": "poll in a spec",
   "test-alias/not-called": "test used other than as the head of a call (an alias, a destructuring, a value)",
   "no-interception/member": "route, routeFromHAR, unroute, unrouteAll, routeWebSocket, fulfill or addInitScript",
+  "page-content/member":
+    "setContent, addScriptTag, addStyleTag, exposeFunction or exposeBinding outside the allowed driver members",
+  "reader-http/request": "`.request` in driver code outside a given… member",
+  "reader-http/fetch": "fetch in driver code outside a given… member, to anything but the mail catcher",
+  "reader-http/import": "an HTTP or socket module imported in driver code",
+  "driver-types/any": "any in driver code",
   "test-route/in-string": "__test in a string or template outside a driver's given… member",
   "test-route/concatenated": "__test built by concatenation outside a driver's given… member",
   "driver-assert/expect": "expect in driver code, by name or by member",
@@ -385,7 +391,19 @@ function checkCommandLines(r: Reporter, file: string, text: string): void {
       lines.push([index + 1, command]);
     }
   } else {
-    text.split("\n").forEach((line, index) => lines.push([index + 1, line]));
+    // A command continued with a trailing backslash is read as one line, numbered by its first.
+    let start = 0;
+    let joined = "";
+    text.split("\n").forEach((line, index) => {
+      if (joined === "") start = index + 1;
+      joined += line;
+      if (line.endsWith("\\")) joined = `${joined.slice(0, -1)} `;
+      else {
+        lines.push([start, joined]);
+        joined = "";
+      }
+    });
+    if (joined !== "") lines.push([start, joined]);
   }
   for (const [line, command] of lines) {
     if (OVERRIDE.test(command))
@@ -404,6 +422,19 @@ function checkCommandLines(r: Reporter, file: string, text: string): void {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Every TypeScript file of the suite: (b) interception, (c) test routes, (d) drivers, (e) specs.
+
+/**
+ * Members that write the page rather than read it. Each driver member allowed to use them is named here, with its
+ * reason; adding one is a change to this lint, so to the gate.
+ */
+const PAGE_CONTENT = new Set(["setContent", "addScriptTag", "addStyleTag", "exposeFunction", "exposeBinding"]);
+const PAGE_CONTENT_ALLOWED = new Set([
+  // Stands in for another site's form, posted to the application (S-01.02.02, A8, D-23).
+  "signInFromAnotherSite",
+]);
+/** The mail catcher's address, the one place driver code outside setup may fetch from ("No mail", section 9). */
+const MAIL_CATCHER = new Set(["MAIL_URL"]);
+const NETWORK_MODULES = /^(node:)?(http|https|http2|net|tls|dgram)$|^(undici|axios|node-fetch|got)$/;
 
 const INTERCEPTION = new Set([
   "route",
@@ -460,6 +491,24 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
     }
 
     if (driver) {
+      // (b) Drivers do not write the page, nor read the application over HTTP, outside their allowed places.
+      const owner = enclosingMember(n);
+      const ownerName = owner ? propertyName(owner.name) : undefined;
+      if (member !== undefined && PAGE_CONTENT.has(member) && !(ownerName && PAGE_CONTENT_ALLOWED.has(ownerName)))
+        r.at(n, "page-content/member", `\`.${member}\` writes the page; only the allowed members may`);
+      if (!isInGivenMember(file, n)) {
+        if (member === "request") r.at(n, "reader-http/request", "driver code reads over HTTP only in given… setup");
+        if (ts.isIdentifier(n) && n.text === "fetch" && !isMailFetch(n))
+          r.at(n, "reader-http/fetch", "driver code fetches only from the mail catcher outside given… setup");
+      }
+      if (
+        (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
+        n.moduleSpecifier &&
+        NETWORK_MODULES.test(literalText(n.moduleSpecifier) ?? "")
+      )
+        r.at(n, "reader-http/import", "driver code reads the applications as a user, not over its own sockets");
+      if (n.kind === ts.SyntaxKind.AnyKeyword)
+        r.at(n, "driver-types/any", "driver code has no `any`, so every member it reaches can be read");
       // (d) Drivers do not assert.
       if ((ts.isIdentifier(n) && n.text === "expect") || (member === "expect" && ts.isElementAccessExpression(n)))
         r.at(n, "driver-assert/expect", "driver code never asserts or imports expect");
@@ -483,6 +532,22 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
 
   if (driver) checkDriverDeclarations(r, source);
   if (spec) checkSpecImports(r, file, source);
+}
+
+/** `fetch(\`${MAIL_URL}/…\`)` or `fetch(MAIL_URL + "/…")`: a call whose address starts with the catcher's. */
+function isMailFetch(identifier: ts.Identifier): boolean {
+  const call = identifier.parent;
+  if (!ts.isCallExpression(call) || call.expression !== identifier) return false;
+  let address = call.arguments[0];
+  if (address === undefined) return false;
+  while (ts.isBinaryExpression(address) && address.operatorToken.kind === ts.SyntaxKind.PlusToken)
+    address = address.left;
+  if (ts.isTemplateExpression(address)) {
+    const first = address.templateSpans[0];
+    if (address.head.text !== "" || !first) return false;
+    address = first.expression;
+  }
+  return ts.isIdentifier(address) && MAIL_CATCHER.has(address.text);
 }
 
 function checkLocator(r: Reporter, call: ts.CallExpression): void {

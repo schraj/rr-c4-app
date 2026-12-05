@@ -21,8 +21,8 @@ export class NewDriver implements Driver {
   }
 
   async isSignedIn(): Promise<boolean> {
-    const response = await this.page.request.get("/__test/session");
-    return (await response.json()).signedIn === true;
+    await this.page.goto("/__test/session");
+    return this.page.getByText("signed in").isVisible();
   }
 
   async welcomeText(): Promise<string> {
