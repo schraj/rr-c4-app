@@ -1,0 +1,79 @@
+contract: rrc4-2x0
+criteria:
+  - id: AC1
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.04] each page of the frame shows a breadcrumb from Home to the page's site-map title
+  - id: AC2
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.04] the footer shows the version, the Questions or Comments? mail link and the Developed By line
+  - id: AC3
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.05] with the outside hosts unreachable, the pages still render and the menu still opens
+  - id: AC4
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[S-01.04.05] [A10] no page loads a script from another origin, with or without the response's nonce
+  - id: AC5
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404
+  - id: AC6
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A22] each unbuilt destination shows the not-available title and 404, and an unknown path shows the not-found title
+  - id: AC7
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A22] signed in, a site-map applicant page shows the not-available page and an unknown applicant path the not-found page
+      - test: web/test/integration/sign-in.test.ts::[A22] signed out, any applicant path in any case leads to sign-in with path and query kept
+  - id: AC8
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A22] each unbuilt destination shows the not-available title and 404, and an unknown path shows the not-found title
+      - test: web/test/integration/page-frame.test.ts::[A34] every HTML response links only the two stylesheets and no image
+  - id: AC9
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.05] an e-mail without @ creates a working account: it signs in and applicant pages do not ask again"
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.05] [A3] an e-mail typed with spaces after it is trimmed: the account works with the address alone"
+  - id: AC10
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.10] [A28] spaces around the password at creation are harmless: the password alone and the padded one sign in fully"
+  - id: AC11
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail reaches the home page, but applicant pages ask again @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404
+  - id: AC12
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A35] /favicon.ico answers 204
+  - id: AC13
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A35] GET /assets is not redirected by the static middleware
+  - id: AC14
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404
+      - test: e2e-controls/request-check.control.spec.ts::[A34] the request check reports a missing stylesheet and a missing image
+  - id: AC15
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404
+  - id: AC16
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A34] every HTML response links only the two stylesheets and no image
+  - id: AC17
+    evidence:
+      - test: web/test/integration/page-frame.test.ts::[A34] the header, home and error pages show legacy's image words as text
+  - id: AC18
+    evidence:
+      - test: web/test/client/behaviour-css.test.ts::[A35] behaviour.css is exactly its five rules
+      - test: "web/test/lint/repository-checks.test.ts::[A34] web/public/ holds no image file: check no-public-images refuses an image there"
+      - test: web/test/lint/repository-checks.test.ts::[A35] check simpledotcss-unmodified passes Simple.css pinned to 2.3.7 and imported once as simple.css?url
+      - test: web/test/lint/eslint-rules.test.ts::[A34] a page with text, a form and a stylesheet link is allowed
+  - id: AC19
+    evidence:
+      - test: web/test/integration/legacy-addresses.test.ts::[A36] no page links, posts or redirects to a .aspx address
+  - id: AC20
+    evidence:
+      - test: web/test/integration/create-account.test.ts::[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page or data response contains the forged host
+  - id: AC21
+    evidence:
+      - test: web/test/integration/sign-in.test.ts::[A25] a signed-in visitor keeps the frame while the database is down
+  - id: AC22
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.04.01] the header shows Welcome: View Login Options, and its menu the five visitor items"
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.02] the menu offers Logout, View Positions and In Progress Applications
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.03] the home page shows the same three buttons, by name, to a visitor and to an applicant
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.03] the home page itself shows no sign-in, create-account or in-progress link
