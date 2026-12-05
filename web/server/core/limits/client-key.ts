@@ -34,7 +34,7 @@ export function clientKey(client: ClientAddress): string {
     return `v4:${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
   }
   return `v6:${groups
-    .slice(0, 4)
+    .slice(0, 8)
     .map((group) => group.toString(16))
     .join(":")}::/64`;
 }
