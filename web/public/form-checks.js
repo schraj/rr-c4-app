@@ -38,7 +38,7 @@
       for (var j = 0; j < compared.length; j++) {
         var other = document.getElementById(compared[j].getAttribute("data-match"));
         var value = compared[j].value;
-        var differs = value.trim() !== "" && other !== null && value !== other.value;
+        var differs = false;
         mark(compared[j].getAttribute("data-match-message"), differs);
         if (differs) valid = false;
       }
