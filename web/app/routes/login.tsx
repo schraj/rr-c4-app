@@ -96,7 +96,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
         <p>Log In</p>
         <form method="post" noValidate>
           <p>
-            <label htmlFor="UserName">User Name/Email:</label>{" "}
+            <label>User Name/Email:</label>{" "}
             <input
               id="UserName"
               name="UserName"
