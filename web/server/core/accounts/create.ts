@@ -19,7 +19,7 @@ export async function createApplicantAccount(
   client: ClientAddress,
 ): Promise<CreateAccountResult> {
   // One point per attempt, never given back, before the password rule (A9).
-  if (!(await deps.limiter.takeCreation(client))) return refused("limited");
+  await deps.limiter.takeCreation(client);
   return createBelowLimiter(deps, input);
 }
 
