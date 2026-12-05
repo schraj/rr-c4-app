@@ -16,6 +16,8 @@ import { refuseSecondProcess } from "./single-process.ts";
 import { mountTestRoutes } from "./testing/routes.ts";
 
 const clientBuild = fileURLToPath(new URL("../build/client", import.meta.url));
+// A path whose last segment has a file extension, such as /form-checks.js or /favicon.ico.
+const FILE_EXTENSION = /\.[^/.]+$/;
 
 export interface ServerDependencies {
   settings: Settings;
@@ -62,7 +64,12 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
 
   // Built files. A miss falls through to React Router's not-found page; no directory redirect (A35).
   server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));
-  server.use(express.static(clientBuild, { maxAge: "1h", redirect: false }));
+  // The other built files (scripts, the favicon) are looked for only when the last path segment has a file
+  // extension. Looking a file up uses libuv's thread pool, where argon2 hashes queue under load, so a page request
+  // that went through here would wait behind every hash in flight (system design, section 11, the risk row "The
+  // argon2id hash blocks Node's thread pool under load"; integration test "[A1] hashing under load …").
+  const builtFiles = express.static(clientBuild, { maxAge: "1h", redirect: false });
+  server.use((req, res, next) => (FILE_EXTENSION.test(req.path) ? builtFiles(req, res, next) : next()));
 
   // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
   if (settings.testRoutesEnabled) mountTestRoutes(server, core);
