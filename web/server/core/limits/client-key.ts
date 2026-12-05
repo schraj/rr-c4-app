@@ -1,5 +1,6 @@
 // Groups client addresses for the limiter (A9): an IPv4-mapped IPv6 address is its IPv4 address, each IPv4
-// address is its own group, and native IPv6 addresses are grouped by their /64 prefix.
+// address is its own group, and native IPv6 addresses, link-local ones with a zone index included, are grouped by
+// their /64 prefix.
 import { isIPv4, isIPv6 } from "node:net";
 import type { ClientAddress } from "../types.ts";
 
@@ -23,7 +24,9 @@ function ipv6Groups(address: string): number[] {
 export function clientKey(client: ClientAddress): string {
   const address = client.split("%", 1)[0] ?? ""; // a zone index ("fe80::1%en0") is not part of the address
   if (isIPv4(address)) return `v4:${address}`;
-  if (!isIPv6(address)) throw new Error("a client address is neither IPv4 nor IPv6");
+  // Anything else (no peer address, see clientAddressOf) is grouped by its text: it never throws, and never escapes
+  // the limits.
+  if (!isIPv6(address)) return `other:${address}`;
   const groups = ipv6Groups(address);
   const mapped = groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff;
   if (mapped) {

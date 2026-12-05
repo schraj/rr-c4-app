@@ -416,6 +416,75 @@ test("[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and
   for (const { what, text } of seen) expect(text, what).not.toContain(forged);
 });
 
+test("[A6] a request whose Host header is not a usable host is answered 400, never 500, on every page and form", async () => {
+  const started = application();
+  const email = address("host-header");
+  await givenAccount(started, email);
+  const port = await listen(started.app, "127.0.0.1");
+  // Sent raw, so that the header goes out exactly as written.
+  const send = (method: "GET" | "POST", path: string, host: string, body = "") =>
+    new Promise<number>((resolve, reject) => {
+      const sent = httpRequest(
+        {
+          host: "127.0.0.1",
+          port,
+          path,
+          method,
+          headers: {
+            Host: host,
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Content-Length": Buffer.byteLength(body),
+          },
+        },
+        (response) => {
+          response.resume();
+          resolve(response.statusCode ?? 0);
+        },
+      );
+      sent.on("error", reject);
+      sent.end(body);
+    });
+  const signIn = new URLSearchParams({ UserName: email, Password: PASSWORD }).toString();
+  const requests: ["GET" | "POST", string, string][] = [
+    ["GET", "/", ""],
+    ["GET", "/login", ""],
+    ["GET", "/Login/CreateUser", ""],
+    ["GET", "/login.aspx", ""],
+    ["GET", "/form-checks.js", ""],
+    ["GET", "/no-such-page", ""],
+    ["POST", "/login", signIn],
+    ["POST", "/login.data", signIn],
+  ];
+  const tried: string[] = [];
+  for (const host of [
+    "[fe80::20d:3aff:fe12:2c4b%eth0]:3000",
+    "a%b",
+    "bad host",
+    "x:99999",
+    "y:99999@x",
+    "[1:2]",
+    "999.1.1.1",
+  ]) {
+    for (const [method, path, body] of requests) {
+      expect(await send(method, path, host, body), `${host} ${method} ${path}`).toBe(400);
+    }
+    const create = new URLSearchParams({
+      Email: address(`host-${tried.push(host)}`),
+      Password: PASSWORD,
+      ConfirmPassword: PASSWORD,
+      Question: "q",
+      Answer: "a",
+    }).toString();
+    expect(await send("POST", "/Login/CreateUser", host, create), host).toBe(400);
+  }
+  // Nothing was created, and nothing counted: the same client's usable requests still sign in.
+  for (let index = 1; index <= tried.length; index += 1) await expectNoRows(database.db, address(`host-${index}`));
+  for (const host of ["[fe80::20d:3aff:fe12:2c4b]:3000", "localhost", "evil.example:8080"]) {
+    expect(await send("GET", "/login", host), host).toBe(200);
+    expect(await send("POST", "/login", host, signIn), host).toBe(302);
+  }
+});
+
 test("[A8] [S-01.01.11] creating an account while signed in replaces the sign-in with the new account, for the browser session only", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(START);
@@ -512,20 +581,35 @@ test("[A9] [QR-12] [QR-13] on the production build, posts to each form's page an
   }
 });
 
+/** A non-loopback IPv4 address of this machine, from which a second client can connect. */
+function ownIPv4(): string {
+  for (const entries of Object.values(networkInterfaces())) {
+    for (const entry of entries ?? []) if (entry.family === "IPv4" && !entry.internal) return entry.address;
+  }
+  throw new Error("setup: this machine has no IPv4 address other than loopback");
+}
+
 /**
- * A non-loopback address of this machine in the family given, from which a second client can connect: a global
- * IPv6 address where there is one, else a link-local one with its interface.
+ * This machine's own IPv6 addresses outside ::1's /64, from which more clients can connect: a link-local one with
+ * its zone index, as Node reports such a peer ("fe80::…%eth0", all a GitHub runner has), and a global one where
+ * there is one. Ethernet and Wi-Fi interfaces (en*, eth*) come first: a tunnel's link-local address (utun*) cannot
+ * reach the machine's own listener.
  */
-function ownAddress(family: "IPv4" | "IPv6"): string {
-  const found: string[] = [];
-  for (const [name, entries] of Object.entries(networkInterfaces())) {
+function ownIPv6(): string[] {
+  const interfaces = Object.entries(networkInterfaces()).sort(
+    ([a], [b]) => Number(!/^(en|eth)/.test(a)) - Number(!/^(en|eth)/.test(b)),
+  );
+  const linkLocal: string[] = [];
+  const global: string[] = [];
+  for (const [name, entries] of interfaces) {
     for (const entry of entries ?? []) {
-      if (entry.family !== family || entry.internal) continue;
-      found.push(entry.address.startsWith("fe80:") ? `${entry.address}%${name}` : entry.address);
+      if (entry.family !== "IPv6" || entry.internal) continue;
+      if (entry.address.startsWith("fe80:")) linkLocal.push(`${entry.address}%${name}`);
+      else global.push(entry.address);
     }
   }
-  const chosen = found.find((a) => !a.startsWith("fe80:")) ?? found[0];
-  if (chosen === undefined) throw new Error(`setup: this machine has no ${family} address other than loopback`);
+  const chosen = [linkLocal[0], global[0]].filter((address) => address !== undefined);
+  if (chosen.length === 0) throw new Error("setup: this machine has no IPv6 address other than loopback");
   return chosen;
 }
 
@@ -544,6 +628,9 @@ function postFrom(from: string, port: number, path: string, fields: Record<strin
         path,
         method: "POST",
         headers: {
+          // The Host a browser sends: Node's client would otherwise name the peer address itself, which for a
+          // link-local peer carries a zone index that no browser sends (and the application refuses, A6).
+          Host: `localhost:${port}`,
           "Content-Type": "application/x-www-form-urlencoded",
           "Content-Length": Buffer.byteLength(body),
           "X-Forwarded-For": `198.51.100.${Math.floor(Math.random() * 250) + 1}`,
@@ -577,15 +664,16 @@ test("[A9] [QR-12] [QR-13] both forms from two real peers (IPv4, IPv4-mapped, IP
   const v4Port = await listen(started.app, "127.0.0.1");
   const dualPort = await listen(started.app, "::");
   // 127.0.0.1 on an IPv4 listener and on a dual-stack one (seen as ::ffff:127.0.0.1) is one client; another IPv4
-  // address, seen as IPv4-mapped, is another; ::1 and an address in another /64 are two more.
+  // address, seen as IPv4-mapped, is another; ::1 is another, and so is each own IPv6 address in another /64
+  // (link-local with its zone index, and global where the machine has one).
+  type Peer = { from: string; port: number };
   const peers = {
     ipv4: { from: "127.0.0.1", port: v4Port },
     sameAsMapped: { from: "127.0.0.1", port: dualPort },
-    otherMapped: { from: ownAddress("IPv4"), port: dualPort },
+    otherMapped: { from: ownIPv4(), port: dualPort },
     loopbackV6: { from: "::1", port: dualPort },
-    otherV6: { from: ownAddress("IPv6"), port: dualPort },
   };
-  type Peer = (typeof peers)[keyof typeof peers];
+  const otherV6: Peer[] = ownIPv6().map((from) => ({ from, port: dualPort }));
   const signIn = (peer: Peer, password: string) =>
     postFrom(peer.from, peer.port, "/login", { UserName: email, Password: password });
   let made = 0;
@@ -602,10 +690,11 @@ test("[A9] [QR-12] [QR-13] both forms from two real peers (IPv4, IPv4-mapped, IP
 
   // Each round: a fresh peer uses up its sign-in bucket for the account and its creation bucket; the others keep
   // theirs, whatever the forwarding headers say.
-  for (const [first, others] of [
+  const rounds: [Peer, Peer[]][] = [
     [peers.ipv4, [peers.otherMapped, peers.loopbackV6]],
-    [peers.otherV6, [peers.loopbackV6]],
-  ] as const) {
+    ...otherV6.map((peer): [Peer, Peer[]] => [peer, [peers.loopbackV6]]),
+  ];
+  for (const [first, others] of rounds) {
     for (let attempt = 0; attempt < SIGN_IN_PER_ACCOUNT_AND_CLIENT; attempt += 1) {
       expect((await signIn(first, "Wrong-passw0rd")).status, `${first.from} sign-in ${attempt + 1}`).toBe(200);
     }

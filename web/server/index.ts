@@ -1,5 +1,6 @@
 // Starts the application: the one clock and the one core instance, then Express with the security headers, the
-// redirect from legacy's addresses, static files, the test routes when switched on, and React Router's pages.
+// refusal of an unusable Host header, the redirect from legacy's addresses, static files, the test routes when
+// switched on, and React Router's pages.
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,7 @@ import { systemClock } from "./clock.ts";
 import { readSettings, type Settings } from "./config.ts";
 import type { Clock, Core } from "./core/index.ts";
 import { closeCore, openCore } from "./core/open.ts";
+import { refuseUnusableHost } from "./host-header.ts";
 import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
 import { refuseSecondProcess } from "./single-process.ts";
@@ -58,6 +60,9 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
       referrerPolicy: { policy: "same-origin" },
     }),
   );
+
+  // A Host header that is not a usable host is refused with 400, with the headers above (host-header.ts).
+  server.use(refuseUnusableHost);
 
   // Legacy's .aspx addresses redirect to the same path without .aspx (A36), with the headers above.
   server.use(legacyAddresses);
