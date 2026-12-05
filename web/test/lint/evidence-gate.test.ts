@@ -264,6 +264,23 @@ describe("evidence gate: what a criterion enforces", () => {
     expect(r.output).toContain("AC1: cites e2e/pending/accounts.spec.ts, which no suite runs");
     expect(r.status).toBe(1);
   });
+  test("a cited path not in normal form is refused, so it cannot slip past the e2e/pending/ rule", () => {
+    const title = "[S-01.01.01] the story holds";
+    for (const path of [
+      "./e2e/pending/accounts.spec.ts",
+      "e2e//pending/accounts.spec.ts",
+      "e2e/specs/../pending/accounts.spec.ts",
+    ]) {
+      const r = gate({
+        criteria: [{ id: "AC1", enforces: ["S-01.01.01"], tests: [`${path}::${title}`] }],
+        design: [],
+        files: { "e2e/pending/accounts.spec.ts": `test("${title}", async () => {});\n` },
+        extraCases: `<testcase classname="accounts.spec.ts" name="${title}"></testcase>`,
+      });
+      expect(r.output).toContain("write the path relative to the repository root, in normal form");
+      expect(r.status).toBe(1);
+    }
+  });
   test("a case is matched to a cited file by whole path segments, never by a shorter file name or a stem", () => {
     // The report's only passing case of this title is from rules.test.ts; the cited file is other-rules.test.ts.
     const title = "[A2] the second rule holds";

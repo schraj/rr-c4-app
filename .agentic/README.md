@@ -25,8 +25,10 @@ Marked `rr-c4` where they are made, and listed here, so an upgrade from the skil
   its criteria name. A test cited from `e2e/pending/` carries nothing, since no suite runs it. A JUnit case is
   matched to a cited file by whole path segments, and a case that names its file is never matched by a stem
   (upstream also matched `x.spec.ts` against `other-x.spec.ts`'s path suffix, and any file by a shared stem).
-  Known limit: Playwright reports only a file's base name, so two spec files with one base name in different
-  folders (`e2e/specs/` and `e2e-controls/`) and a test of the same title cannot be told apart. Item folder names
+  A cited path must be relative to the repository root and in normal form (no `./`, `..` or `//`). Known limit:
+  JUnit class names are not full paths (Playwright reports a file's base name; Vitest a path relative to
+  `web/`), so two test files whose paths end alike (`e2e/specs/x.spec.ts` and `e2e-controls/x.spec.ts`, or
+  `web/test/a.test.ts` and `other/test/a.test.ts`), holding a test of the same title, cannot be told apart. Item folder names
   must be letters, digits, `.`, `_` and `-`. Tested in `web/test/lint/evidence-gate.test.ts`. Locally:
   `uv run .agentic/skills/contract/scripts/evidence_gate.py gate --contract .agent/items/<item>/contract.yaml
   --evidence .agent/items/<item>/evidence.yaml --junit 'reports/**/*.xml' --ids-from docs/system-design.md

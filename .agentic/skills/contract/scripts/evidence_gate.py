@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import posixpath
 import re
 import subprocess
 import sys
@@ -236,6 +237,12 @@ def check_enforces(contract: dict, evidence: dict, ids: set[str], cases: list[di
             kind, value = evidence_item(item)
             if kind == "test":
                 path, _, title = value.partition("::")
+                # A cited path is written in normal form (relative, no "." or ".." segment, no doubled "/"), so
+                # the rules below see the file it names.
+                if path.strip() != posixpath.normpath(path.strip()) or path.strip().startswith(("/", "../")):
+                    errs.append(f"{cr['id']}: cites {path.strip()!r}; write the path relative to the repository root, "
+                                "in normal form")
+                    continue
                 if path.strip().startswith("e2e/pending/"):
                     errs.append(f"{cr['id']}: cites {path.strip()}, which no suite runs (e2e/pending/)")
                     continue
