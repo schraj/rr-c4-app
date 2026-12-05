@@ -45,12 +45,18 @@ SETUP_ERROR = re.compile(r"\bError: setup:")
 
 # ---------------------------------------------------------------- results
 
+def strip_project(name: str) -> str:
+    """rr-c4: drops a Playwright project prefix ("[legacy] " or "[new] ", with or without " › ") and nothing
+    else; the skill's pattern also cut a describe titled only by an id, such as "[QR-13] › "."""
+    return re.sub(r"^\[(?:legacy|new)\] (?:› )?", "", name)
+
+
 def read_junit(path: str) -> dict[str, str]:
     """test key -> passed | failed | setup-failed | skipped. Key: '<file> :: <title path>'; a leading project name
     is dropped. setup-failed: a driver setup action (`given…`) threw an error starting `setup:`."""
     out = {}
     for tc in ET.parse(path).getroot().iter("testcase"):
-        name = re.sub(r"^\[[^\]]+\] › ", "", (tc.get("name") or "").strip())
+        name = strip_project((tc.get("name") or "").strip())
         key = f"{(tc.get('classname') or tc.get('file') or '').replace(chr(92), '/')} :: {name}"  # Windows runners report back-slashed paths
         status = "passed"
         for child, st in (("failure", "failed"), ("error", "failed"), ("skipped", "skipped")):
