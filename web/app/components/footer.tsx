@@ -7,6 +7,7 @@ export function Footer({ contactEmail }: { contactEmail: string }) {
   const subject = `[Recruitment] ${VERSION} <your question or comment>`;
   return (
     <footer>
+      <img src="/favicon.ico?rr-c4-bite" alt="" />
       <p>
         CAESDO Recruitments Version: {VERSION} |{" "}
         <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`}>Questions or Comments?</a>
