@@ -11,23 +11,30 @@ import * as simpledotcss from "./simpledotcss-unmodified.ts";
 import * as singleProcess from "./single-process.ts";
 import * as testRoutes from "./test-routes-setting.ts";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
-const base = process.env["BASE_REF"] ?? "origin/main";
-const results: Array<[string, string[]]> = [
-  ["test-routes-setting", testRoutes.check(root)],
-  ["migrations-append-only", migrations.check(root, base)],
-  ["single-process", singleProcess.check(root)],
-  ["no-public-images", noPublicImages.check(root)],
-  ["simpledotcss-unmodified", simpledotcss.check(root)],
-  ["spec-lint", specLint.check(root)],
+/** A check's findings (`errors`), and what it says besides (`notes`). */
+type Outcome = { errors: string[]; notes?: string[] };
+
+/** The checks, by the names this script prints; `scripts/trace.ts` reads the names to resolve a statement's ``check `name` ``. */
+export const CHECKS: ReadonlyArray<[name: string, run: (root: string, base: string) => Outcome]> = [
+  ["test-routes-setting", (root) => ({ errors: testRoutes.check(root) })],
+  ["migrations-append-only", (root, base) => ({ errors: migrations.check(root, base) })],
+  ["single-process", (root) => ({ errors: singleProcess.check(root) })],
+  ["no-public-images", (root) => ({ errors: noPublicImages.check(root) })],
+  ["simpledotcss-unmodified", (root) => ({ errors: simpledotcss.check(root) })],
+  ["spec-lint", (root) => ({ errors: specLint.check(root) })],
+  ["design-change-log", (root) => designChangeLog.check(root)],
 ];
-const designChanges = designChangeLog.check(root);
-results.push(["design-change-log", designChanges.errors]);
-let failed = false;
-for (const [name, errors] of results) {
-  console.log(`${errors.length === 0 ? "ok  " : "FAIL"} ${name}`);
-  for (const error of errors) console.log(`     ${error}`);
-  if (name === "design-change-log") for (const note of designChanges.notes) console.log(`     ${note}`);
-  failed ||= errors.length > 0;
+
+if (import.meta.main) {
+  const root = fileURLToPath(new URL("../..", import.meta.url));
+  const base = process.env["BASE_REF"] ?? "origin/main";
+  let failed = false;
+  for (const [name, run] of CHECKS) {
+    const { errors, notes = [] } = run(root, base);
+    console.log(`${errors.length === 0 ? "ok  " : "FAIL"} ${name}`);
+    for (const error of errors) console.log(`     ${error}`);
+    for (const note of notes) console.log(`     ${note}`);
+    failed ||= errors.length > 0;
+  }
+  process.exit(failed ? 1 : 0);
 }
-process.exit(failed ? 1 : 0);

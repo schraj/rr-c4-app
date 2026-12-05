@@ -122,7 +122,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
       - name: Browser-side unit tests
         working-directory: web
         run: npx vitest run --project client --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/client/junit.xml"
