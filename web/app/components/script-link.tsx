@@ -18,7 +18,7 @@ export function ScriptLink({
   children: React.ReactNode;
 }) {
   return (
-    <a href="#" data-script-link={method} data-to={to} data-fields={fields ? JSON.stringify(fields) : undefined}>
+    <a href={method === "get" ? to : "#"} data-script-link={method} data-to={to} data-fields={fields ? JSON.stringify(fields) : undefined}>
       {children}
     </a>
   );
