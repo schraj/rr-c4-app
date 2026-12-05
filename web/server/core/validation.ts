@@ -1,6 +1,8 @@
 // Legacy's request-validation rule (A17) and the credentials' required fields, applied by checkFormInput, whose
 // branded result is the only input core's operations accept (A33).
 import { isBlank } from "./accounts/normalise.ts";
+import type { Request } from "express";
+export type R = Request;
 import type { CreateAccountFields, CreateAccountInput, SignInFields, SignInInput } from "./types.ts";
 
 // ASP.NET's request validation refuses "<" followed by an ASCII letter, "!", "/" or "?", and "&#".
