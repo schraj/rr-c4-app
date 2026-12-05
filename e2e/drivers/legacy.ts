@@ -1,7 +1,7 @@
 // The legacy application (ASP.NET WebForms), driven as a user drives it.
 import { readFileSync } from "node:fs";
 import type { CDPSession, Page } from "@playwright/test";
-import type { AccountDetails, Driver, GivenAccount, NewContext, SignInDetails } from "./driver.ts";
+import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
 
 // Legacy's labels, buttons and links, as its pages show them (login.aspx, Login/CreateUser.aspx, MasterPage.master).
@@ -209,6 +209,18 @@ export class LegacyDriver implements Driver {
     await this.page.waitForLoadState("load");
   }
 
+  async tamperWithPageState(): Promise<void> {
+    // Legacy's page state is the hidden __VIEWSTATE field of its one form. One character in its middle is
+    // replaced by another of the same alphabet, so the field still decodes but no longer matches its signature.
+    const field = this.page.locator('input[name="__VIEWSTATE"]');
+    const state = await field.inputValue();
+    const at = Math.floor(state.length / 2);
+    const altered = `${state.slice(0, at)}${state[at] === "A" ? "B" : "A"}${state.slice(at + 1)}`;
+    await field.evaluate((element, value) => {
+      (element as HTMLInputElement).value = value;
+    }, altered);
+  }
+
   async turnOffScript(): Promise<void> {
     // The browser's own switch (Chromium's DevTools protocol), as a visitor's setting would be; it holds for the
     // page's later navigations while the session lives.
@@ -274,6 +286,32 @@ export class LegacyDriver implements Driver {
 
   isHomePageShown(): Promise<boolean> {
     return read.isHomePageShown(this.page);
+  }
+
+  buttonCount(): Promise<number> {
+    return read.buttonCount(this.page);
+  }
+
+  menuItems(): Promise<string[]> {
+    return read.menuItems(this.page);
+  }
+
+  async breadcrumb(): Promise<string | null> {
+    // Legacy's SiteMapPath (MasterPage.master:112), the trail's only element; pages outside the frame have none.
+    const trail = this.page.locator("#ctl00_siteMap").filter({ visible: true });
+    if ((await trail.count()) === 0) return null;
+    return ((await trail.textContent()) ?? "").replace(/\s+/g, " ").trim();
+  }
+
+  async footerText(): Promise<string | null> {
+    // Legacy's footer (MasterPage.master:237), read as the user sees it; pages outside the frame have none.
+    const footer = this.page.locator("#footer").filter({ visible: true });
+    if ((await footer.count()) === 0) return null;
+    return (await footer.innerText()).replace(/\s+/g, " ").trim();
+  }
+
+  mailLink(text: string): Promise<MailLink> {
+    return read.mailLink(this.page, text);
   }
 
   // ---- Mail ----------------------------------------------------------------------------------------------------

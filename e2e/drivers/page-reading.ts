@@ -1,5 +1,6 @@
 // Readers that work the same way on both applications, because they read what a user reads.
 import type { Page } from "@playwright/test";
+import type { MailLink } from "./driver.ts";
 
 /**
  * A box title is plain text, not a heading on legacy, so it is read as visible text that is not a control.
@@ -99,4 +100,48 @@ export async function isHomePageShown(page: Page): Promise<boolean> {
     if (!(await isButtonShown(page, name))) return false;
   }
   return true;
+}
+
+export function buttonCount(page: Page): Promise<number> {
+  return page.getByRole("button").filter({ visible: true }).count();
+}
+
+/**
+ * The "Welcome" menu's items. The menu opens on hover only, so the pointer first leaves the page's controls, then
+ * hovers over the "Welcome" item (found by its text, as welcomeText finds it); the items are the links the hover
+ * makes visible, whatever the markup, in page order, each by its text with white space collapsed.
+ */
+export async function menuItems(page: Page): Promise<string[]> {
+  await page.mouse.move(0, 0);
+  const links = page.getByRole("link").filter({ visible: true });
+  const before = await links.elementHandles();
+  await page
+    .getByText(/Welcome:/)
+    .filter({ visible: true })
+    .hover();
+  const after = await links.elementHandles();
+  return page.evaluate(
+    ({ shownBefore, shownAfter }) =>
+      shownAfter
+        .filter((link) => !shownBefore.includes(link))
+        .map((link) => (link.textContent ?? "").replace(/\s+/g, " ").trim()),
+    { shownBefore: before, shownAfter: after },
+  );
+}
+
+/**
+ * A mail link as a mail program reads it: the part after "mailto:" up to "?" names the recipients, and the
+ * "subject" field of the rest is the subject; both are percent-decoded. Nothing else is changed.
+ */
+export async function mailLink(page: Page, text: string): Promise<MailLink> {
+  const href = await page.getByRole("link", { name: text, exact: true }).getAttribute("href");
+  if (href === null || !/^mailto:/i.test(href)) {
+    throw new Error(`reading: the link "${text}" is not a mail link (${String(href)})`);
+  }
+  const rest = href.slice("mailto:".length);
+  const mark = rest.indexOf("?");
+  const to = mark === -1 ? rest : rest.slice(0, mark);
+  const fields = mark === -1 ? [] : rest.slice(mark + 1).split("&");
+  const subject = fields.find((field) => /^subject=/i.test(field))?.slice("subject=".length) ?? "";
+  return { to: decodeURIComponent(to), subject: decodeURIComponent(subject) };
 }

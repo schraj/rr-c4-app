@@ -1,7 +1,7 @@
 // The new application, driven as a user drives it. A method whose feature is not built yet throws; the work item
 // that builds the feature implements it.
 import type { Page } from "@playwright/test";
-import type { AccountDetails, Driver, GivenAccount, NewContext, SignInDetails } from "./driver.ts";
+import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
 
 function notBuilt(method: string): Error {
@@ -98,6 +98,10 @@ export class NewDriver implements Driver {
     throw notBuilt("pressButton");
   }
 
+  tamperWithPageState(): Promise<void> {
+    throw notBuilt("tamperWithPageState");
+  }
+
   turnOffScript(): Promise<void> {
     throw notBuilt("turnOffScript");
   }
@@ -161,6 +165,27 @@ export class NewDriver implements Driver {
 
   isHomePageShown(): Promise<boolean> {
     throw notBuilt("isHomePageShown");
+  }
+
+  buttonCount(): Promise<number> {
+    throw notBuilt("buttonCount");
+  }
+
+  menuItems(): Promise<string[]> {
+    throw notBuilt("menuItems");
+  }
+
+  breadcrumb(): Promise<string | null> {
+    throw notBuilt("breadcrumb");
+  }
+
+  footerText(): Promise<string | null> {
+    throw notBuilt("footerText");
+  }
+
+  mailLink(text: string): Promise<MailLink> {
+    void text;
+    throw notBuilt("mailLink");
   }
 
   // ---- Mail ----------------------------------------------------------------------------------------------------

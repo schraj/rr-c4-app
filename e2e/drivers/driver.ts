@@ -29,6 +29,14 @@ export interface GivenAccount {
   password: string;
 }
 
+/** A `mailto:` link as a mail program reads it. */
+export interface MailLink {
+  /** The recipients, as the link names them. */
+  to: string;
+  /** The subject the message starts with. */
+  subject: string;
+}
+
 export interface Driver {
   // ---- Setup. Each returns nothing to assert on and throws "setup: …" when it fails. --------------------------
 
@@ -99,6 +107,12 @@ export interface Driver {
   /** Presses the button with exactly this name; returns when the page it leads to has loaded. */
   pressButton(name: string): Promise<void>;
   /**
+   * Alters the hidden page state that the page shown sends back with its form (legacy's view state), as a visitor
+   * who edits the page before sending it, and sends nothing. The new application keeps no page state (D-19), so
+   * only legacy-only specs use it.
+   */
+  tamperWithPageState(): Promise<void>;
+  /**
    * Turns script off in this browser, as a visitor who has disabled JavaScript. It applies from the next page
    * loaded; call it before going anywhere.
    */
@@ -135,6 +149,22 @@ export interface Driver {
   welcomeText(): Promise<string>;
   /** Whether the home page is shown: its three buttons "View Positions", "Admin Functions" and "Committee Review". */
   isHomePageShown(): Promise<boolean>;
+  /** How many visible buttons the page shows. */
+  buttonCount(): Promise<number>;
+  /**
+   * Opens the "Welcome" menu by hovering over it, and returns the items the hover shows, in page order, each by
+   * its text with white space collapsed and trimmed.
+   */
+  menuItems(): Promise<string[]>;
+  /** The breadcrumb trail at the top of the page (for example "Home > Login"), white space collapsed; null if none. */
+  breadcrumb(): Promise<string | null>;
+  /** The text of the page's footer, white space collapsed; null if the page has none. */
+  footerText(): Promise<string | null>;
+  /**
+   * The mail link with exactly this visible text, as a mail program receives it: its recipients and its subject,
+   * decoded. Throws when the link is not a mail link.
+   */
+  mailLink(text: string): Promise<MailLink>;
 
   // ---- Mail, as a user reads it in the mail catcher (the "no mail" rule, docs/system-design.md section 9). ------
 

@@ -1363,9 +1363,83 @@ test.describe("[S-01.03.01] Sign out", () => {
   });
 });
 
-// ---- F-01.04 The frame: menu and home page (only the no-script behaviour of A21 so far) -----------------------
+// ---- F-01.04 The frame: header, menu, home page, breadcrumb and footer -------------------------------------------
+
+// The frame specs' own prefix.
+const FRAME_PREFIX = "rr-c4-w3-";
+
+/** A unique e-mail under the frame specs' prefix, at most 50 characters. */
+function frameEmail(tag: string): string {
+  return uniqueEmail(tag, FRAME_PREFIX);
+}
+
+/**
+ * A text as a browser draws it: every run of white space shown as one space, none at either end. The driver
+ * returns the header's text unchanged (section 9, "Reading exact text"); legacy writes "Welcome:" and the name
+ * on separate source lines, indented, with non-breaking spaces before and after (MasterPage.master:160-162), which
+ * the page shows as "Welcome: " followed by the name. The comparison is exact after that, on both applications.
+ */
+function asShown(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+// The texts legacy shows in its frame (MasterPage.master) and on its home page (Default.aspx).
+const VISITOR_MENU = [
+  "Sign In (Existing Users)",
+  "Create Account (New Applicants)",
+  "In Progress Applications",
+  "View Positions",
+  "Admin Functions",
+];
+const APPLICANT_MENU = ["Logout", "View Positions", "In Progress Applications"];
+const HOME_BUTTONS = ["View Positions", "Admin Functions", "Committee Review"];
+const DEVELOPED_BY = "Developed By The College Of Agricultural And Environmental Science Dean's Office";
 
 test.describe("[S-01.04.01] Header menu for a visitor", () => {
+  test("[S-01.04.01] the header shows Welcome: View Login Options, and its menu the five visitor items", async ({
+    driver,
+  }) => {
+    await driver.openHomePage();
+    expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+
+    await driver.openSignInPage();
+    expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+  });
+
+  test("[S-01.04.01] Sign In leads to the sign-in page without a return address, Create Account to account creation", async ({
+    driver,
+  }) => {
+    // Chosen from a sign-in page that has a return address: the sign-in page it leads to has none, so the
+    // sign-in lands on the home page, not on the return address (read by its error type, section 9).
+    const email = frameEmail("menu");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage(RETURN_ADDRESS);
+    await driver.chooseMenuItem("Sign In (Existing Users)");
+    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
+    await driver.signOut();
+
+    await driver.chooseMenuItem("Create Account (New Applicants)");
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+    expect(await driver.isFieldShown(EMAIL_LABEL)).toBe(true);
+  });
+
+  test("[S-01.04.01] [A22] In Progress Applications leads to sign-in with that page as the return address", async ({
+    driver,
+  }) => {
+    // Its destination is not built in the new application (system design, section 2): what both show is the
+    // sign-in page for an applicant return address, which hides the Kerberos line (S-01.02.07).
+    await driver.openHomePage();
+    await driver.chooseMenuItem("In Progress Applications");
+    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
+    expect(await driver.isFieldShown(NAME_LABEL)).toBe(true);
+    expect(await driver.isTextShown(KERBEROS)).toBe(false);
+  });
+
   test("[S-01.04.01] [A21] without script, the postback links do nothing", async ({ driver }) => {
     // Sign In and Create Account in the visitor's menu, then Logout in the signed-in one (S-01.04.02).
     const email = newEmail("postback");
@@ -1389,7 +1463,80 @@ test.describe("[S-01.04.01] Header menu for a visitor", () => {
   });
 });
 
+test.describe("[S-01.04.02] Header menu for a signed-in applicant", () => {
+  test("[S-01.04.02] [A4] the header shows Welcome: followed by the name as typed at sign-in", async ({ driver }) => {
+    // Letter case as typed: the account is made in lower case and signed in with capitals.
+    const email = frameEmail("hdr");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    const typed = email.toUpperCase();
+    await driver.openSignInPage();
+    await driver.signIn({ name: typed, password: PASSWORD });
+    expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${typed}`);
+    await driver.openSignInPage();
+    expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${typed}`);
+  });
+
+  test("[S-01.04.02] [A4] a character reference in the name is shown decoded", async ({ driver }) => {
+    // B-16, kept: legacy writes the name into the page unencoded, so "&lt;i&gt;" is shown as "<i>" (OBS-08).
+    const email = frameEmail("e&lt;i&gt;x");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    const shown = email.replace("&lt;i&gt;", "<i>");
+    expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${shown}`);
+  });
+
+  test("[S-01.04.02] the menu offers Logout, View Positions and In Progress Applications", async ({ driver }) => {
+    const email = frameEmail("amenu");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.menuItems()).toEqual(APPLICANT_MENU);
+    await driver.openSignInPage();
+    expect(await driver.menuItems()).toEqual(APPLICANT_MENU);
+  });
+});
+
 test.describe("[S-01.04.03] Home page", () => {
+  test("[S-01.04.03] the home page shows the same three buttons, by name, to a visitor and to an applicant", async ({
+    driver,
+  }) => {
+    const email = frameEmail("home");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openHomePage();
+    for (const name of HOME_BUTTONS) expect(await driver.isButtonShown(name), name).toBe(true);
+    expect(await driver.buttonCount()).toBe(HOME_BUTTONS.length);
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    await driver.openHomePage();
+    expect(await driver.welcomeText()).toContain(email);
+    for (const name of HOME_BUTTONS) expect(await driver.isButtonShown(name), `${name}, signed in`).toBe(true);
+    expect(await driver.buttonCount()).toBe(HOME_BUTTONS.length);
+  });
+
+  test("[S-01.04.03] the View Positions button is there to open the position list", async ({ driver }) => {
+    // Where it leads is not built in the new application (system design, section 2: not preserved); what both
+    // show is the button, by its name.
+    await driver.openHomePage();
+    expect(await driver.isButtonShown("View Positions")).toBe(true);
+  });
+
+  test("[S-01.04.03] the home page itself shows no sign-in, create-account or in-progress link", async ({ driver }) => {
+    // Legacy's own such controls are hidden (Default.aspx:5,6,8,12); the menu's items show only on hover.
+    await driver.openHomePage();
+    for (const text of [
+      ...VISITOR_MENU.slice(0, 3),
+      "View Applications In Progress",
+      "App (Applicant Tester)",
+      "New User?",
+    ]) {
+      expect(await driver.isLinkShown(text), text).toBe(false);
+    }
+    expect(await driver.buttonCount()).toBe(HOME_BUTTONS.length);
+    expect(await driver.isBoxTitleShown("Log In")).toBe(false);
+  });
+
   test("[S-01.04.03] [A21] without script, a home button posts the home page back to itself", async ({ driver }) => {
     await driver.turnOffScript();
     for (const name of ["View Positions", "Admin Functions", "Committee Review"]) {
@@ -1398,5 +1545,267 @@ test.describe("[S-01.04.03] Home page", () => {
       expect(await driver.isHomePageShown(), name).toBe(true);
       expect(await driver.welcomeText(), name).toContain(SIGNED_OUT_WELCOME);
     }
+  });
+});
+
+test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
+  test("[S-01.04.04] each page of the frame shows a breadcrumb from Home to the page's site-map title", async ({
+    driver,
+  }) => {
+    const email = frameEmail("crumb");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openHomePage();
+    expect(await driver.breadcrumb()).toBe("Home");
+    await driver.openSignInPage();
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.openSignInPage(RETURN_ADDRESS);
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.openCreateAccountPage();
+    expect(await driver.breadcrumb()).toBe("Home > Create User");
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.breadcrumb()).toBe("Home");
+    await driver.openSignInPage();
+    expect(await driver.breadcrumb()).toBe("Home > Login");
+    await driver.followLink("Home");
+    expect(await driver.isHomePageShown()).toBe(true);
+  });
+
+  test("[S-01.04.04] the footer shows the version, the Questions or Comments? mail link and the Developed By line", async ({
+    driver,
+  }) => {
+    // The version is the build date, 2.<year>.<month>.<day> without leading zeros; the contact address is
+    // configured, so only its presence is read.
+    const footer = /^CAESDO Recruitments Version: (2\.\d{4}\.[1-9]\d?\.[1-9]\d?) \| Questions or Comments\? (.+)$/;
+    for (const open of [
+      () => driver.openHomePage(),
+      () => driver.openSignInPage(),
+      () => driver.openCreateAccountPage(),
+    ]) {
+      await open();
+      const shown = await driver.footerText();
+      expect(shown).toMatch(footer);
+      const [, version, last] = footer.exec(shown ?? "") ?? [];
+      expect(last).toBe(DEVELOPED_BY);
+      const link = await driver.mailLink("Questions or Comments?");
+      expect(link.to).toContain("@");
+      expect(link.subject).toBe(`[Recruitment] ${version} <your question or comment>`);
+    }
+  });
+});
+
+test.describe("[S-01.04.05] Pages load third-party scripts", () => {
+  // Criteria 1 and 2 are not run: every test blocks the outside hosts, and the new application loads none of
+  // the scripts (D-15, a regression pending Q-03). What both show is criterion 3's first half.
+  test("[S-01.04.05] with the outside hosts unreachable, the pages still render and the menu still opens", async ({
+    driver,
+  }) => {
+    await driver.openHomePage();
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.footerText()).toContain(DEVELOPED_BY);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+    await driver.openSignInPage();
+    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
+    expect(await driver.menuItems()).toEqual(VISITOR_MENU);
+  });
+});
+
+// ---- F-01.07 The error page and unhandled errors -----------------------------------------------------------------
+
+// The error page's texts (Error.aspx, RecruitmentConfiguration.ErrorMessage).
+const ERROR_TYPE = "An Error Has Occured Of Type:";
+const ERROR_HELP =
+  "Please try your request again. If problems continue contact AppRequests@caes.ucdavis.edu for support.";
+const HOMEPAGE_LINK = "Go to the Homepage";
+
+// The framework's detail page legacy shows for an unhandled error (customErrors Off, Web.config:90).
+const FRAMEWORK_ERROR = "Server Error in '/' Application.";
+const STACK_TRACE = "Stack Trace:";
+const DANGEROUS_FORM_VALUE = "A potentially dangerous Request.Form value was detected from the client";
+
+/** Values that hold markup-like text by legacy's request-validation rule: "<" and a letter, "!", "/" or "?"; "&#". */
+const MARKUP = ["<b>x", "a<!x", "a</x", "a<?x", "a&#65;"];
+/** Values beside them that the rule lets through. */
+const NOT_MARKUP = ["a<1", "a< b", "a>b", "a&b", "a&amp;b", "a<"];
+
+test.describe("[S-01.07.01] Error page", () => {
+  test("[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb", async ({
+    driver,
+  }) => {
+    await driver.openAddress("/Error.aspx?reason=data");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Data Access Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isLinkShown(HOMEPAGE_LINK)).toBe(true);
+    expect(await driver.isTextShown("Welcome:")).toBe(false);
+    expect(await driver.breadcrumb()).toBeNull();
+    expect(await driver.footerText()).toBeNull();
+    await driver.followLink(HOMEPAGE_LINK);
+    expect(await driver.isHomePageShown()).toBe(true);
+  });
+
+  test("[S-01.07.01] the error type follows the reason given, and is Unknown Error for any other reason or none", async ({
+    driver,
+  }) => {
+    // The reasons are compared exactly, letter case included (RecruitmentConfiguration.cs:136-159).
+    const types: [string, string][] = [
+      ["?reason=auth", "Authentication Error"],
+      ["?reason=data", "Data Access Error"],
+      ["?reason=session", "Session Expiration"],
+      ["?reason=file", "File Not Found Exception"],
+      ["?reason=query", "Query String Not Valid"],
+      ["?reason=querystring", "Invalid Selection"],
+      ["?reason=validation", "Object Validation Error"],
+      ["?reason=mail", "Email Send Error-- Could Not Reach All Recipients"],
+      ["?reason=unknown", "Unknown Error"],
+      ["?reason=rr-c4-other", "Unknown Error"],
+      ["?reason=Data", "Unknown Error"],
+      ["?reason=", "Unknown Error"],
+      ["", "Unknown Error"],
+    ];
+    for (const [query, type] of types) {
+      await driver.openAddress(`/Error.aspx${query}`);
+      expect(await driver.isTextShown(`${ERROR_TYPE} ${type}`), query).toBe(true);
+    }
+  });
+
+  test("[S-01.07.01] the error page is open to a visitor and to a signed-in applicant", async ({ driver }) => {
+    const email = frameEmail("err");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openAddress("/Error.aspx?reason=auth");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Authentication Error`)).toBe(true);
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    await driver.openAddress("/Error.aspx?reason=auth");
+    expect(await driver.isTextShown(`${ERROR_TYPE} Authentication Error`)).toBe(true);
+    expect(await driver.isBoxTitleShown("Log In")).toBe(false);
+    await driver.openHomePage();
+    expect(await driver.welcomeText()).toContain(email);
+  });
+});
+
+test.describe("[S-01.07.02] Unhandled errors", () => {
+  // Criterion 3 (what is logged, and that no mail is sent) is not seen from the pages: integration
+  // [A11] tests hold it on the new side. The new application keeps no page state (D-19), so the tampered page
+  // state can only be shown on legacy.
+  test("[S-01.07.02] a tampered page state on account creation leads to Session Expiration @legacy-only", async ({
+    driver,
+  }) => {
+    await driver.openCreateAccountPage();
+    await driver.tamperWithPageState();
+    await driver.createAccount(account(frameEmail("tamper")));
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(true);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+  });
+
+  test("[S-01.07.02] a tampered page state on the sign-in page shows the framework's error detail @legacy-only", async ({
+    driver,
+  }) => {
+    // The sign-in page is not one of legacy's common pages (login.aspx.cs, a plain Page): the error is not
+    // turned into Session Expiration, and criterion 2's framework page with its detail is shown (B-06).
+    await driver.openSignInPage();
+    await driver.tamperWithPageState();
+    await driver.signIn({ name: frameEmail("tamper"), password: PASSWORD });
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(false);
+  });
+});
+
+test.describe("[S-01.07.03] Markup-like text is refused by request validation", () => {
+  test("[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled", async ({
+    driver,
+  }) => {
+    // Refused: neither the sign-in form nor its failure message comes back, and nobody is signed in.
+    const email = frameEmail("rv");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    const tries = [
+      ...MARKUP.map((name) => ({ name, password: PASSWORD })),
+      { name: email, password: `${PASSWORD}<b>x` },
+    ];
+    for (const details of tries) {
+      await driver.openSignInPage();
+      await driver.signIn(details);
+      const label = `${details.name} / ${details.password}`;
+      expect(await driver.isTextShown(FAILURE), label).toBe(false);
+      expect(await driver.isBoxTitleShown("Log In"), label).toBe(false);
+      expect(await driver.isFieldShown(NAME_LABEL), label).toBe(false);
+    }
+    await driver.openHomePage();
+    expect(asShown(await driver.welcomeText())).toBe(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.07.03] [A17] text beside the markup-like forms is accepted and handled as usual", async ({ driver }) => {
+    // An unknown name gets the ordinary failure message: the form was handled.
+    for (const name of NOT_MARKUP) {
+      await driver.openSignInPage();
+      await driver.signIn({ name: `${FRAME_PREFIX}${name}`, password: PASSWORD });
+      expect(await driver.isTextShown(FAILURE), name).toBe(true);
+      expect(await driver.isBoxTitleShown("Log In"), name).toBe(true);
+    }
+  });
+
+  test("[S-01.07.03] [A17] markup-like text in any field of the create-account form is refused, and no account is made", async ({
+    driver,
+  }) => {
+    // E-mail, password (with its confirmation, which the browser compares first), question and answer. That no
+    // account was made shows when the same address is then created cleanly: it is not "already in use".
+    const cases: [string, (email: string) => AccountDetails][] = [
+      ["e-mail", (email) => account(`${email}<b>x`)],
+      ["password", (email) => account(email, { password: `${PASSWORD}<b>x` })],
+      ["question", (email) => account(email, { question: "rr-c4 <b>question" })],
+      ["answer", (email) => account(email, { answer: "rr-c4 <b>answer" })],
+    ];
+    for (const [field, details] of cases) {
+      const email = frameEmail("rvc");
+      await driver.openCreateAccountPage();
+      await driver.createAccount(details(email));
+      expect(await driver.isTextShown(NOT_CREATED), field).toBe(false);
+      expect(await driver.isBoxTitleShown("Create Account"), field).toBe(false);
+      expect(await driver.isFieldShown(EMAIL_LABEL), field).toBe(false);
+
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email));
+      expect(await driver.isTextShown(IN_USE), field).toBe(false);
+      expect(await driver.welcomeText(), field).toContain(email);
+    }
+  });
+
+  // D-05 (B-06): legacy shows every visitor the framework's error detail; the new application its error page.
+  test("[S-01.07.03] [A17] markup-like text in the sign-in and create-account forms shows the framework's error detail @legacy-only", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: "<b>x", password: PASSWORD });
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(frameEmail("rvd"), { question: "rr-c4 <b>question" }));
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(true);
+    expect(await driver.isTextShown(DANGEROUS_FORM_VALUE)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(true);
+    expect(await driver.isTextShown(ERROR_TYPE)).toBe(false);
+  });
+
+  test("[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage();
+    await driver.signIn({ name: "<b>x", password: PASSWORD });
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(frameEmail("rvn"), { question: "rr-c4 <b>question" }));
+    expect(await driver.isTextShown(`${ERROR_TYPE} Unknown Error`)).toBe(true);
+    expect(await driver.isTextShown(ERROR_HELP)).toBe(true);
+    expect(await driver.isTextShown(STACK_TRACE)).toBe(false);
+    expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
   });
 });
