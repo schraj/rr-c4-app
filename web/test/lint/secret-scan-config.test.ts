@@ -1,8 +1,8 @@
 // The secret scan's configuration (.gitleaks.toml, statement A20). CI runs gitleaks itself; these tests keep its one
 // exception narrow: the default rules stay on, and only listed made-up passwords are allowed, for one rule, in the
-// parity spec files alone. The file's content, apart from whole-line comments and blank lines, must be exactly the
-// shape below; only the list of values may vary, one plain anchored value per entry. gitleaks's behaviour on this
-// shape was checked with gitleaks 8.24.3 (the version gitleaks-action@v2 installs).
+// parity spec files and the integration tests alone. The file's content, apart from whole-line comments and blank
+// lines, must be exactly the shape below; only the list of values may vary, one plain anchored value per entry.
+// gitleaks's behaviour on this shape was checked with gitleaks 8.24.3 (the version gitleaks-action@v2 installs).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -22,7 +22,7 @@ const SHAPE = new RegExp(
       "\\[\\[rules\\.allowlists\\]\\]",
       'description = "[^"\\n]*"',
       'condition = "AND"',
-      String.raw`paths = \['''\^e2e/\(specs\|pending\)/\[\^/\]\+\\\.spec\\\.ts\$'''\]`,
+      String.raw`paths = \['''\^\(e2e/\(specs\|pending\)/\[\^/\]\+\\\.spec\\\.ts\|web/test/integration/\[\^/\]\+\\\.test\\\.ts\)\$'''\]`,
       `regexes = \\[${VALUE}(?:, ${VALUE})*\\]`,
     ].join("\\n") +
     "$",
@@ -54,7 +54,7 @@ id = "generic-api-key"
 [[rules.allowlists]]
 description = "Made-up passwords typed by the parity specs"
 condition = "AND"
-paths = ['''^e2e/(specs|pending)/[^/]+\\.spec\\.ts$''']
+paths = ['''^(e2e/(specs|pending)/[^/]+\\.spec\\.ts|web/test/integration/[^/]+\\.test\\.ts)$''']
 regexes = ['''^Wrong-passw0rd$''', '''^Other-passw0rd$''']
 `;
 
@@ -78,11 +78,17 @@ describe("[A20] the secret scan's configuration", () => {
     broken("a root-level allowlist before the first table", (g) => `allowlist = { paths = ['''.*'''] }\n${g}`),
     broken("a top-level allowlist table", (g) => `${g}\n[allowlist]\npaths = ['''^e2e/''']\n`),
     broken("the condition dropped", (g) => g.replace('condition = "AND"\n', "")),
-    broken("the paths widened", (g) => g.replace(String.raw`^e2e/(specs|pending)/[^/]+\.spec\.ts$`, "^e2e/")),
+    broken("the paths widened", (g) => g.replace(String.raw`e2e/(specs|pending)/[^/]+\.spec\.ts|`, "e2e/|")),
+    broken("the test paths widened to all of web/", (g) => g.replace("web/test/integration/", "web/")),
+    broken("the test paths widened to any directory below", (g) =>
+      g.replace(String.raw`integration/[^/]+\.test`, "integration/.+\\.test"),
+    ),
     broken("a value with a wildcard", (g) => g.replace("^Other-passw0rd$", "^.*-passw0rd$")),
     broken("a value not anchored", (g) => g.replace("^Other-passw0rd$", "Other-passw0rd")),
     broken("an extra value '.'", (g) => g.replace("'''^Other-passw0rd$''']", "'''^Other-passw0rd$''', '.']")),
-    broken("an extra value '''#|.'''", (g) => g.replace("'''^Other-passw0rd$''']", "'''^Other-passw0rd$''', '''#|.''']")),
+    broken("an extra value '''#|.'''", (g) =>
+      g.replace("'''^Other-passw0rd$''']", "'''^Other-passw0rd$''', '''#|.''']"),
+    ),
     broken("a top-level alternation", (g) => g.replace("^Wrong-passw0rd$", "^Wrong-passw0rd|0$")),
     broken("the exception on another rule", (g) => g.replace('id = "generic-api-key"', 'id = "aws-access-token"')),
     broken("a stopword list added", (g) => g.replace('condition = "AND"', 'condition = "AND"\nstopwords = ["key"]')),
