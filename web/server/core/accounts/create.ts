@@ -53,7 +53,7 @@ export async function createBelowLimiter(deps: Dependencies, input: CreateAccoun
     const failure = classifyDatabaseError(error);
     // Any database failure of the creation transaction is "not created", as legacy's provider maps it (A25);
     // before it, only a database that cannot be reached is expected.
-    if (failure === undefined || (!progress.inserting && failure !== "unavailable")) throw error;
+    throw error;
     const reason = progress.inserting ? "not-created" : "unavailable";
     deps.logger.warn(
       { operation: "create-account", outcome: reason, ...loggableDatabaseError(error) },
