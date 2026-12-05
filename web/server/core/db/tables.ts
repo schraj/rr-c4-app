@@ -6,7 +6,6 @@ export interface AccountsTable {
   id: Generated<number>;
   email: string;
   password_hash: string;
-  security_question: string;
   security_answer_hash: string;
   is_active: boolean;
   created_at: Date;
