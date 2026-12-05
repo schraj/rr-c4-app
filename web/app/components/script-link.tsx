@@ -9,7 +9,7 @@ export type ScriptLinkMethod = "get" | "post";
 // no page, and no "#" added to the address. React writes any javascript: address out as one that throws, its own
 // safeguard; a browser without script runs neither. With script, script-links.js cancels the click before the
 // browser would follow it, and the CSP, with no 'unsafe-inline', would refuse it in any case.
-const NO_NAVIGATION = "javascript:void(0)";
+const NO_NAVIGATION = "#";
 
 export function ScriptLink({
   to,
