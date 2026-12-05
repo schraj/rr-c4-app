@@ -19,6 +19,8 @@ import { clientAddressOf } from "./client-address.ts";
 import { isHandedOff } from "./express-errors.ts";
 import type { Core } from "./core/index.ts";
 import type { Logger } from "./logger.ts";
+import { sealData } from "iron-session";
+export const seal = sealData;
 
 export interface PageServices {
   logger: Logger;
