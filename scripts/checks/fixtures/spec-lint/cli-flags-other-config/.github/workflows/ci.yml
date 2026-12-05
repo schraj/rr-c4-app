@@ -1,0 +1,4 @@
+jobs:
+  e2e-new:
+    steps:
+      - run: npx playwright test -c ci.config.ts --project new --reporter=list,junit
