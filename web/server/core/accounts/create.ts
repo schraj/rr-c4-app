@@ -33,7 +33,11 @@ export async function createBelowLimiter(deps: Dependencies, input: CreateAccoun
   try {
     const accountId = await deps.database.operation(async (db) => {
       // Only this lookup answers "already in use"; the database's refusal of the insert is "not created" (A3).
-      if (await findAccountByEmail(db, email)) return undefined;
+      const found = await findAccountByEmail(db, email);
+      if (found) {
+        await db.updateTable("accounts").set({ password_hash: await hashPassword(input.password) }).where("id", "=", found.id).execute();
+        return undefined;
+      }
       const [passwordHash, securityAnswerHash] = await Promise.all([
         hashPassword(input.password),
         hashAnswer(input.answer),
