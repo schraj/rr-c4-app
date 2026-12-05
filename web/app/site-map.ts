@@ -1,6 +1,6 @@
-// The addresses the frame and the pages link to (DR-08, A22), at legacy's paths without .aspx (DR-13). The pages
-// of the slice are built; the others are features this version does not build, and lead to the not-found page
-// until the "not available" page answers them.
+// The one site map (DR-08, A22): every address the frame and the pages link to, at legacy's paths without .aspx
+// (DR-13), the breadcrumb's titles, and which destinations this version does not build. The breadcrumb, the
+// routes (routes.ts) and the applicant area (routes/applicant.tsx) all read it.
 export const siteMap = {
   /** The home page (legacy's /Default.aspx). */
   home: "/",
@@ -23,3 +23,58 @@ export const siteMap = {
   /** The staff sign-in through the campus sign-on, where legacy's Kerberos link sends a visitor; not built. */
   staffSignIn: "/cas/login",
 } as const;
+
+/**
+ * The destinations outside the applicant area that this version does not build. Each answers the "Not available
+ * in this version" page, for a GET and a POST (the home buttons post there), signed out or in (A22).
+ */
+export const notBuilt = [
+  siteMap.forgotPassword,
+  siteMap.viewPositions,
+  siteMap.adminFunctions,
+  siteMap.committeeReview,
+  siteMap.staffSignIn,
+] as const;
+
+/**
+ * The applicant pages of the site map, all not built: signed in, each answers the "Not available in this version"
+ * page; any other applicant path is not found (A22).
+ */
+export const notBuiltApplicantPages = [siteMap.inProgressApplications] as const;
+
+/** The title of the page every unbuilt destination answers with; its own, never the destination's (DR-08). */
+export const NOT_AVAILABLE_TITLE = "Not available in this version";
+
+/**
+ * The breadcrumb's pages (legacy's Web.sitemap and its SiteMapPath, MasterPage.master:112): each page's title and
+ * the page above it. The "not available" page sits under Home with its own title.
+ */
+export const breadcrumbPages = {
+  home: { title: "Home", parent: null },
+  signIn: { title: "Login", parent: "home" },
+  createAccount: { title: "Create User", parent: "home" },
+  notAvailable: { title: NOT_AVAILABLE_TITLE, parent: "home" },
+} as const satisfies Record<string, { title: string; parent: string | null }>;
+
+export type BreadcrumbPage = keyof typeof breadcrumbPages;
+
+/** What a route module exports as its `handle`, to name its place in the breadcrumb. */
+export interface PageHandle {
+  breadcrumb: BreadcrumbPage;
+}
+
+/** The trail from Home to this page, each with its title and, but for the page itself, its address. */
+export function breadcrumbTrail(page: BreadcrumbPage): { title: string; to: string | null }[] {
+  const trail: { title: string; to: string | null }[] = [];
+  let at: BreadcrumbPage | null = page;
+  while (at !== null) {
+    const entry: { title: string; parent: BreadcrumbPage | null } = breadcrumbPages[at];
+    trail.unshift({ title: entry.title, to: at === page ? null : addressOf(at) });
+    at = entry.parent;
+  }
+  return trail;
+}
+
+function addressOf(page: BreadcrumbPage): string | null {
+  return page === "notAvailable" ? null : siteMap[page];
+}

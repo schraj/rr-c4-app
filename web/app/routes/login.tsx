@@ -8,8 +8,10 @@ import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
 import { ScriptLink } from "../components/script-link.tsx";
 import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext } from "../context.ts";
 import { useNonce } from "../root.tsx";
-import { siteMap } from "../site-map.ts";
+import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/login";
+
+export const handle: PageHandle = { breadcrumb: "signIn" };
 
 const KERBEROS_TEXT = "If you have a Kerberos ID, click here to login.";
 
