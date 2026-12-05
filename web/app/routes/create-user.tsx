@@ -85,7 +85,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     const state: FormState = { ...kept, missing, mismatch: false, message: messages.createAccount[result.reason] };
     return refused(state, result.reason === "limited" ? 429 : 200);
   }
-  await context.get(sessionContext).signIn({ accountId: result.accountId, name: result.typedEmail, remember: false });
+  await context.get(sessionContext).signIn({ accountId: result.accountId, name: result.typedEmail, remember: true });
   const returnAddress = returnAddressOf(new URL(request.url));
   return redirect(safeReturnPath(returnAddress, siteMap.createAccount, context.get(publicBaseUrlContext)));
 }
