@@ -10,8 +10,9 @@ import noRequestHost from "./eslint-rules/no-request-host.js";
 // Application code: what the boundary rules govern. Tests under web/test/ are exempt from every boundary rule.
 const PRODUCTION = ["web/app/**/*.{ts,tsx}", "web/server/**/*.{ts,tsx}", "web/kysely.config.ts"];
 
-// The one module allowed each thing (A7, A9, A19).
+// The one module allowed each thing (A7, A9, A14, A19).
 const SESSION_MODULE = "web/server/auth/session.ts";
+const MAIL_MODULE = "web/server/mail/transport.ts";
 const CLIENT_ADDRESS_MODULE = "web/server/client-address.ts";
 const CLOCK_MODULE = "web/server/clock.ts";
 
@@ -89,6 +90,11 @@ function restrictedSyntax(...groups) {
 // Packages: each is imported only where its statement allows.
 const packages = {
   ironSession: { name: "iron-session", message: "Only auth/session uses iron-session (A7)." },
+  // A14: only mail/transport builds a mail connection; the pattern also catches nodemailer's deep imports.
+  mail: {
+    path: { name: "nodemailer", message: "Only mail/transport builds a mail connection (A14)." },
+    pattern: { group: ["nodemailer/*"], message: "Only mail/transport builds a mail connection (A14)." },
+  },
   database: [
     { name: "kysely", message: "Only core/db/ uses Kysely (A23)." },
     { name: "tedious", message: "Only core/db/ uses the database driver (A23)." },
@@ -109,11 +115,18 @@ const packages = {
   ],
 };
 
-function restrictedImports({ ironSession = false, database = false, core = false }) {
-  const paths = [...(ironSession ? [packages.ironSession] : []), ...(database ? packages.database : [])];
-  const patterns = core
-    ? [{ group: packages.webInCore, message: "core/ imports no web framework, cookie or logging package (A33)." }]
-    : [];
+function restrictedImports({ ironSession = false, database = false, mail = false, core = false }) {
+  const paths = [
+    ...(ironSession ? [packages.ironSession] : []),
+    ...(database ? packages.database : []),
+    ...(mail ? [packages.mail.path] : []),
+  ];
+  const patterns = [
+    ...(mail ? [packages.mail.pattern] : []),
+    ...(core
+      ? [{ group: packages.webInCore, message: "core/ imports no web framework, cookie or logging package (A33)." }]
+      : []),
+  ];
   return ["error", { paths, patterns }];
 }
 
@@ -194,7 +207,7 @@ export function makeConfig(root) {
           "databaseClock",
           "dynamicImport",
         ),
-        "no-restricted-imports": restrictedImports({ ironSession: true, database: true }),
+        "no-restricted-imports": restrictedImports({ ironSession: true, database: true, mail: true }),
         "import-x/no-restricted-paths": zoneRule("other"),
       },
     },
@@ -222,8 +235,12 @@ export function makeConfig(root) {
           "databaseClock",
           "dynamicImport",
         ),
-        "no-restricted-imports": restrictedImports({ database: true }),
+        "no-restricted-imports": restrictedImports({ database: true, mail: true }),
       },
+    },
+    {
+      files: [MAIL_MODULE],
+      rules: { "no-restricted-imports": restrictedImports({ ironSession: true, database: true }) },
     },
     {
       files: [CLIENT_ADDRESS_MODULE],
@@ -255,11 +272,14 @@ export function makeConfig(root) {
     {
       files: ["web/server/core/**/*.ts"],
       rules: {
-        "no-restricted-imports": restrictedImports({ ironSession: true, database: true, core: true }),
+        "no-restricted-imports": restrictedImports({ ironSession: true, database: true, mail: true, core: true }),
         "import-x/no-restricted-paths": zoneRule("core"),
       },
     },
-    { files: ["web/server/core/db/**/*.ts"], rules: { "no-restricted-imports": restrictedImports({ core: true }) } },
+    {
+      files: ["web/server/core/db/**/*.ts"],
+      rules: { "no-restricted-imports": restrictedImports({ mail: true, core: true }) },
+    },
   );
 }
 

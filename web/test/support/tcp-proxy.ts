@@ -1,6 +1,7 @@
-// A TCP proxy in front of the test database, so a test can make the database refuse, stall or answer slowly
+// A TCP proxy in front of the test database or a test mail relay, so a test can make it refuse, stall or answer slowly
 // without touching the container: "forward" passes bytes on (after `delayMs`, if set), "stall" accepts and passes
-// nothing, "refuse" drops every connection at once. Close it in the test's own teardown.
+// nothing, "refuse" drops every connection at once. It counts the connections it accepted, and those still open.
+// Close it in the test's own teardown.
 import { connect, createServer, type Socket } from "node:net";
 import { once } from "node:events";
 
@@ -11,6 +12,10 @@ export interface TcpProxy {
   mode: ProxyMode;
   /** Each chunk, in either direction, is passed on this many milliseconds late. */
   delayMs: number;
+  /** Connections accepted from clients since the proxy started, refused ones included. */
+  readonly accepted: number;
+  /** Connections from clients still open. */
+  readonly open: number;
   /** Sets the mode; "refuse" also drops the connections already open. */
   setMode(mode: ProxyMode): void;
   close(): Promise<void>;
@@ -18,12 +23,17 @@ export interface TcpProxy {
 
 export async function startTcpProxy(target: { host: string; port: number }): Promise<TcpProxy> {
   const sockets = new Set<Socket>();
+  const clients = new Set<Socket>();
+  let accepted = 0;
   const track = (socket: Socket) => {
     sockets.add(socket);
     socket.on("close", () => sockets.delete(socket));
     socket.on("error", () => socket.destroy());
   };
   const server = createServer((client) => {
+    accepted += 1;
+    clients.add(client);
+    client.on("close", () => clients.delete(client));
     track(client);
     if (proxy.mode === "refuse") {
       client.destroy();
@@ -48,6 +58,12 @@ export async function startTcpProxy(target: { host: string; port: number }): Pro
     port: (server.address() as { port: number }).port,
     mode: "forward",
     delayMs: 0,
+    get accepted() {
+      return accepted;
+    },
+    get open() {
+      return clients.size;
+    },
     setMode(mode) {
       proxy.mode = mode;
       if (mode === "refuse") for (const socket of sockets) socket.destroy();

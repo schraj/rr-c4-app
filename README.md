@@ -38,6 +38,10 @@ npm start                # http://localhost:3000/login
 Create an account at `http://localhost:3000/Login/CreateUser` (the menu's "Create Account (New Applicants)"),
 which signs you in; sign in again later at `http://localhost:3000/login` with that e-mail and password.
 
+`http://localhost:3000/health` answers 200 `{"status":"healthy"}` when the database and the mail relay both
+answer, and 503 naming the one that does not. `setup:local` writes `MAIL_TLS_CA_FILE` as an absolute path: the
+application reads it from `web/`, and refuses to start when it cannot read the file.
+
 The ports are in `.env` (SQL Server on 14433, mail on 2525, the mail catcher's page on 5080). The sign-in
 cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 

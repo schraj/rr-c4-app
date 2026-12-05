@@ -1,6 +1,6 @@
 // Starts the application: the one clock and the one core instance, then Express with the security headers, the
-// redirect from legacy's addresses, static files, the test routes when switched on, and React Router's pages (a
-// Host header they cannot read answered 400).
+// redirect from legacy's addresses, /health, static files, the test routes when switched on, and React Router's
+// pages (a Host header they cannot read answered 400).
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -11,9 +11,11 @@ import { systemClock } from "./clock.ts";
 import { readSettings, type Settings } from "./config.ts";
 import type { Clock, Core } from "./core/index.ts";
 import { closeCore, openCore } from "./core/open.ts";
+import { healthHandler } from "./health/index.ts";
 import { refusingUnreadableHost } from "./host-header.ts";
 import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
+import { createMailCheck } from "./mail/transport.ts";
 import { refuseSecondProcess } from "./single-process.ts";
 import { mountTestRoutes } from "./testing/routes.ts";
 
@@ -26,11 +28,13 @@ export interface ServerDependencies {
   logger: Logger;
   /** The one core instance; the pages (through the load context) and the test routes share it (A33). */
   core: Core;
-  /** The one clock; the session reads the time from it (A19). */
+  /** The one clock; the session and health read the time from it (A19). */
   clock: Clock;
 }
 
 export function createServer({ settings, logger, core, clock }: ServerDependencies): Express {
+  // Built once, at start: a MAIL_TLS_CA_FILE that cannot be read stops the start here.
+  const mailCheck = createMailCheck(settings.mail);
   const server = express();
   server.disable("x-powered-by");
 
@@ -63,6 +67,9 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
 
   // Legacy's .aspx addresses redirect to the same path without .aspx (A36), with the headers above.
   server.use(legacyAddresses);
+
+  // The database and the mail relay, for a monitor (A15). Outside the attempt limits, which live inside core (A9).
+  server.get("/health", healthHandler({ core, mailCheck, clock, logger }));
 
   // Built files. A miss falls through to React Router's not-found page; no directory redirect (A35).
   server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));
