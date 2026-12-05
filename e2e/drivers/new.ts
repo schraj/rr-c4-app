@@ -1,5 +1,4 @@
-// The new application, driven as a user drives it. A method whose feature is not built yet throws; the work item
-// that builds the feature implements it.
+// The new application, driven as a user drives it.
 import { readFileSync } from "node:fs";
 import type { APIResponse, CDPSession, Page } from "@playwright/test";
 import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, PageTheme, SignInDetails } from "./driver.ts";
@@ -35,10 +34,6 @@ const NO_MAIL_WAIT_MS = 10_000;
 // Setup's security question and answer; no spec reads them.
 const SETUP_QUESTION = "rr-c4 setup question";
 const SETUP_ANSWER = "rr-c4 setup answer";
-
-function notBuilt(method: string): Error {
-  return new Error(`new driver: ${method} is not built yet`);
-}
 
 export class NewDriver implements Driver {
   /** Set by turnOffScript; the browser's own setting, kept alive for the page's life. */
@@ -225,8 +220,9 @@ export class NewDriver implements Driver {
     await this.page.waitForLoadState("load");
   }
 
+  // Only @legacy-only specs call this (D-19).
   tamperWithPageState(): Promise<void> {
-    throw notBuilt("tamperWithPageState");
+    throw new Error("new driver: the new application keeps no page state (D-19)");
   }
 
   async turnOffScript(): Promise<void> {
