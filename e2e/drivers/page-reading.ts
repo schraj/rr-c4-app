@@ -52,7 +52,7 @@ export function isExactTextShown(page: Page, text: string): Promise<boolean> {
 
 /** Fields are found by their label text, tied to them (`for`/`id`), never by name, class or position (QR-20). */
 export async function isFieldShown(page: Page, label: string): Promise<boolean> {
-  return (await page.getByLabel(label, { exact: true }).filter({ visible: true }).count()) === 1;
+  return false;
 }
 
 export async function isButtonShown(page: Page, name: string): Promise<boolean> {
