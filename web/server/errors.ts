@@ -41,7 +41,33 @@ function describe(error: unknown): { errorClass: string; message: string; stack:
     const frames = error.stack?.split("\n").slice(1).join("\n");
     return { errorClass, message, stack: frames ? `${errorClass}: ${message}\n${frames}` : undefined };
   }
-  return { errorClass: error.name, message: error.message, stack: error.stack };
+  // An error raised for the request itself (a status of 400 to 599, such as the router's URIError for a path it
+  // cannot decode) can quote the request in its message: only its class and status are kept.
+  const status = httpStatusOf(error);
+  if (status !== undefined) {
+    const message = `request error ${status}`;
+    const frames = error.stack?.split("\n").slice(1).join("\n");
+    return { errorClass: error.name, message, stack: frames ? `${error.name}: ${message}\n${frames}` : undefined };
+  }
+  return {
+    errorClass: error.name,
+    message: maskAddresses(error.message),
+    stack: error.stack && maskAddresses(error.stack),
+  };
+}
+
+/** The error's own HTTP error status (400 to 599), if it carries one. */
+export function httpStatusOf(error: unknown): number | undefined {
+  const { status, statusCode } = (error ?? {}) as { status?: unknown; statusCode?: unknown };
+  const given = typeof status === "number" ? status : statusCode;
+  return typeof given === "number" && Number.isInteger(given) && given >= 400 && given <= 599 ? given : undefined;
+}
+
+// Anything shaped like an e-mail address left in another error's message or stack. A scoped package in a stack
+// frame ("/@react-router/…") has nothing before its "@" and is kept.
+const ADDRESS = /[^\s'"/()<>@]+@[^\s'"/()<>@]+/g;
+function maskAddresses(text: string): string {
+  return text.replace(ADDRESS, "[masked]");
 }
 
 export function logError(logger: Logger, error: unknown, request: RequestSummary): void {

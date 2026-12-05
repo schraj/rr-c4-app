@@ -5,7 +5,7 @@
 // the answer is a fixed plain text.
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
 import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, HOME_PATH, UNKNOWN_ERROR } from "../app/error-page-text.ts";
-import { logError } from "./errors.ts";
+import { httpStatusOf, logError } from "./errors.ts";
 import type { Logger } from "./logger.ts";
 
 const HANDED_OFF = "handedOff";
@@ -29,9 +29,7 @@ function answerPlainError(res: Response): void {
 
 /** The status the error page answers with: the error's own, when it is an HTTP error status, otherwise 500. */
 function statusOf(error: unknown): number {
-  const { status, statusCode } = (error ?? {}) as { status?: unknown; statusCode?: unknown };
-  const given = typeof status === "number" ? status : statusCode;
-  return typeof given === "number" && Number.isInteger(given) && given >= 400 && given <= 599 ? given : 500;
+  return httpStatusOf(error) ?? 500;
 }
 
 /** The handler, given the logger and React Router's request handler (server/app.ts). */

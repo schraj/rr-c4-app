@@ -149,6 +149,23 @@ test("[A11] [QR-09] values in a failing database message reach neither the log, 
   }
 });
 
+test("[A11] [QR-09] an address in a path that cannot be decoded is not logged; the visitor gets the error page with status 400, as legacy answers 400", async () => {
+  // A stray "%" makes the router's decoding throw a URIError whose own message is the raw path segment.
+  const started = application();
+  const response = await request(started.app).get("/rr-c4-s9/lee.percent@example.com%/x?q=rr-c4-q").redirects(0);
+  expect(response.status).toBe(400);
+  expect(response.headers["content-type"]).toMatch(/^text\/html/);
+  expect(response.text).toContain(UNKNOWN);
+  expect(response.text).not.toContain("lee.percent");
+
+  const logged = errorsLogged(started.records);
+  expect(logged.map((record) => [record["path"], record["errorClass"]])).toEqual([
+    ["/rr-c4-s9/[masked]/x", "URIError"],
+  ]);
+  const everythingLogged = `${JSON.stringify(started.records)}\n${output.written()}`;
+  for (const value of ["lee.percent", "@example.com", "rr-c4-q"]) expect(everythingLogged).not.toContain(value);
+});
+
 test("[A11] a request-validation refusal and a 404 are not logged", async () => {
   const started = application();
   const refusals = [
