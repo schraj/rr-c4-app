@@ -42,7 +42,7 @@ export function createPageHandler(services: PageServices): RequestHandler {
       context.set(loggerContext, services.logger);
       context.set(coreContext, services.core);
       context.set(clientAddressContext, clientAddressOf(req.socket));
-      context.set(publicBaseUrlContext, services.publicBaseUrl);
+      context.set(publicBaseUrlContext, new URL(`http://${req.get("host")}`));
       context.set(contactEmailContext, services.contactEmail);
       const current = await currentUser(req, res, services.session);
       context.set(sessionContext, {
