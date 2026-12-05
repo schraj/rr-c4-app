@@ -136,7 +136,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
             <button type="submit">Log In</button>
           </p>
           <p>
-            <a href={siteMap.createAccount}>New User?</a>
+            <a href={`${siteMap.createAccount}${search}`}>New User?</a>
             <br />
             <a href={siteMap.forgotPassword}>Forgot Password?</a>
           </p>
