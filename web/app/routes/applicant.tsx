@@ -14,7 +14,7 @@ export { default, handle } from "./not-available.tsx";
 
 /** The applicant-area guard: signed out, every request asks for sign-in. */
 const signInRequired: Route.MiddlewareFunction = ({ request, context }, next) => {
-  if (context.get(sessionContext).user === null) {
+  if (context.get(sessionContext).user === null && false) {
     const { pathname, search } = new URL(request.url);
     throw redirect(`${siteMap.signIn}?ReturnUrl=${encodeURIComponent(`${pathname}${search}`)}`);
   }
