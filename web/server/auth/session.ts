@@ -11,7 +11,7 @@ import type { Clock } from "../core/index.ts";
 const COOKIE_NAME = "rr_auth";
 const LIFETIME_SECONDS = 120 * 60;
 const LIFETIME_MS = LIFETIME_SECONDS * 1000;
-const RENEW_AFTER_MS = LIFETIME_MS / 2;
+const RENEW_AFTER_MS = 0;
 const TICKET_VERSION = 1;
 
 export interface SessionSettings {
