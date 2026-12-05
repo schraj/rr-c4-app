@@ -19,11 +19,18 @@ const CLOCK_MODULE = "web/server/clock.ts";
 // The sign-in cookie's name, which only the session module may name (A7).
 export const SESSION_COOKIE_NAME = "rr_auth";
 
+// Headers that carry a client address set by a proxy, which A9 ignores, in any letter case.
+const FORWARDING_HEADERS = "/^(x-forwarded-for|forwarded|x-real-ip|x-client-ip|true-client-ip|cf-connecting-ip)$/i";
+
 const selectors = {
   // A7: the cookie is named only in auth/session.
   cookieName: [
     {
-      selector: `Literal[value='${SESSION_COOKIE_NAME}']`,
+      selector: `Literal[value=/${SESSION_COOKIE_NAME}/]`,
+      message: "Only auth/session names the sign-in cookie (A7).",
+    },
+    {
+      selector: `TemplateElement[value.cooked=/${SESSION_COOKIE_NAME}/]`,
       message: "Only auth/session names the sign-in cookie (A7).",
     },
   ],
@@ -33,6 +40,14 @@ const selectors = {
       selector: "MemberExpression[property.name='remoteAddress']",
       message: "Only server/client-address.ts reads the peer address (A9).",
     },
+    {
+      selector: "MemberExpression[property.value='remoteAddress']",
+      message: "Only server/client-address.ts reads the peer address (A9).",
+    },
+    {
+      selector: "ObjectPattern > Property[key.name='remoteAddress']",
+      message: "Only server/client-address.ts reads the peer address (A9).",
+    },
   ],
   // ...and nothing reads Express's proxy-derived address or a forwarding header.
   forwarded: [
@@ -40,7 +55,18 @@ const selectors = {
       selector: "MemberExpression[property.name='ip']",
       message: "req.ip is not used: the client is the socket's peer, made by clientAddressOf (A9).",
     },
-    { selector: "Literal[value=/^x-forwarded-for$/i]", message: "X-Forwarded-For is ignored (A9)." },
+    {
+      selector: "MemberExpression[property.name='ips']",
+      message: "req.ips is not used: the client is the socket's peer, made by clientAddressOf (A9).",
+    },
+    {
+      selector: `Literal[value=${FORWARDING_HEADERS}]`,
+      message: "Forwarding headers are ignored: the client is the socket's peer (A9).",
+    },
+    {
+      selector: `TemplateElement[value.cooked=${FORWARDING_HEADERS}]`,
+      message: "Forwarding headers are ignored: the client is the socket's peer (A9).",
+    },
   ],
   // A19: the time comes only from the injected clock.
   clockCall: [

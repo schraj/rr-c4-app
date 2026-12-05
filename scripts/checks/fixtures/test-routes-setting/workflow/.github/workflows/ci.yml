@@ -1,0 +1,4 @@
+jobs:
+  e2e:
+    env:
+      TEST_ROUTES_ENABLED: "true"
