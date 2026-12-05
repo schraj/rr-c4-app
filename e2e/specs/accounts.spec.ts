@@ -340,7 +340,9 @@ test.describe("[S-01.02.05] Repeated failed sign-ins are not limited", () => {
     expect(await driver.welcomeText()).toContain(email);
   });
 
-  test("[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429", async ({ driver }) => {
+  test("[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while @new-only @document-status-429", async ({
+    driver,
+  }) => {
     await driver.givenFreshLimits();
     const email = uniqueEmail("limit");
     await driver.givenApplicantAccount({ email, password: PASSWORD });
