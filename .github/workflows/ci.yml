@@ -226,19 +226,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Remove the runner's newer nuget.commandline (known problem of the environment action)
         run: choco uninstall nuget.commandline -y --no-progress || true
+      # Each try has its own limit (a start takes about 6 minutes): a hung install fails over to the second try
+      # and is reported as infrastructure, instead of using up the job's 60 minutes (run 47453137743).
       - name: Legacy environment (first try)
         id: legacy1
         continue-on-error: true
+        timeout-minutes: 15
         uses: schraj/recruitments-legacy-env@v2
       - name: Legacy environment (second try)
         id: legacy2
-        if: ${{ steps.legacy1.outcome == 'failure' }}
+        # Not success: a try killed at its limit may be recorded as failure or as cancelled.
+        if: ${{ steps.legacy1.outcome != 'success' }}
+        timeout-minutes: 15
         uses: schraj/recruitments-legacy-env@v2
       - name: Infrastructure outcome
         id: outcome
         if: ${{ always() }}
         run: |
-          if [ "${{ steps.legacy1.outcome }}" = failure ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+          if [ "${{ steps.legacy1.outcome }}" != success ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
             echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
             echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
             exit 1
