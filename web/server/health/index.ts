@@ -29,7 +29,7 @@ export function healthHandler({ core, mailCheck, clock, logger }: HealthOptions)
       if (age < (lastMail.result.ok ? MAIL_CHECK_CACHE_MS : MAIL_CHECK_BACKOFF_MS))
         return Promise.resolve(lastMail.result);
     }
-    mailInFlight ??= mailCheck(MAIL_CHECK_DEADLINE_MS).then((result) => {
+    mailInFlight = mailCheck(MAIL_CHECK_DEADLINE_MS).then((result) => {
       lastMail = { result, at: clock.now().getTime() };
       mailInFlight = undefined;
       return result;
