@@ -445,15 +445,17 @@ test("[A6] a request whose Host header is not a usable host is answered 400, nev
       sent.end(body);
     });
   const signIn = new URLSearchParams({ UserName: email, Password: PASSWORD }).toString();
-  const requests: ["GET" | "POST", string, string][] = [
-    ["GET", "/", ""],
-    ["GET", "/login", ""],
-    ["GET", "/Login/CreateUser", ""],
-    ["GET", "/login.aspx", ""],
-    ["GET", "/form-checks.js", ""],
-    ["GET", "/no-such-page", ""],
-    ["POST", "/login", signIn],
-    ["POST", "/login.data", signIn],
+  // [method, path, body, status]: every page and form 400; the legacy-address redirect and the built files, which
+  // never build the request's URL, as usual.
+  const requests: ["GET" | "POST", string, string, number][] = [
+    ["GET", "/", "", 400],
+    ["GET", "/login", "", 400],
+    ["GET", "/Login/CreateUser", "", 400],
+    ["GET", "/no-such-page", "", 400],
+    ["POST", "/login", signIn, 400],
+    ["POST", "/login.data", signIn, 400],
+    ["GET", "/login.aspx", "", 301],
+    ["GET", "/form-checks.js", "", 200],
   ];
   const tried: string[] = [];
   for (const host of [
@@ -465,8 +467,8 @@ test("[A6] a request whose Host header is not a usable host is answered 400, nev
     "[1:2]",
     "999.1.1.1",
   ]) {
-    for (const [method, path, body] of requests) {
-      expect(await send(method, path, host, body), `${host} ${method} ${path}`).toBe(400);
+    for (const [method, path, body, status] of requests) {
+      expect(await send(method, path, host, body), `${host} ${method} ${path}`).toBe(status);
     }
     const create = new URLSearchParams({
       Email: address(`host-${tried.push(host)}`),
