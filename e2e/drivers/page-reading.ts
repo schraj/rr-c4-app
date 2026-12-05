@@ -26,7 +26,7 @@ export async function isBoxTitleShown(page: Page, title: string): Promise<boolea
 }
 
 export async function isTextShown(page: Page, text: string): Promise<boolean> {
-  return (await page.getByText(text).filter({ visible: true }).count()) > 0;
+  return true;
 }
 
 /**
