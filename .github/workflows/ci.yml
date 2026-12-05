@@ -352,9 +352,10 @@ jobs:
   # A record, not a control: each work item's contract and evidence exist and cite real, passing tests (contract
   # skill). A work item's files are .agent/items/<item>/contract.yaml and evidence.yaml; the gate runs for each
   # folder the pull request changes, and each criterion's `enforces` is checked against the design, the quality
-  # requirements and the stories.
+  # requirements and the stories. A @legacy-only pin runs only in e2e-legacy, so the gate also reads that job's
+  # report when the job ran in this run; when it was skipped, there is no legacy report and nothing to read.
   evidence-gate:
-    needs: [plan, server, client, lint, e2e-new]
+    needs: [plan, server, client, lint, e2e-new, e2e-legacy]
     if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.plan.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -373,6 +374,9 @@ jobs:
       - uses: actions/download-artifact@v4
         if: ${{ steps.items.outputs.items != '' }}
         with: { pattern: "junit-*-${{ env.REPORT_SHA }}", path: reports, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.items.outputs.items != '' && needs.e2e-legacy.result != 'skipped' }}
+        with: { name: legacy-report, path: reports/legacy }
       - uses: ./.agentic/actions/evidence-gate
         if: ${{ steps.items.outputs.items != '' }}
         with:
