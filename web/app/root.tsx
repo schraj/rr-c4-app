@@ -97,6 +97,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <Outlet />
       <Footer contactEmail={loaderData.contactEmail} />
       <script src="/script-links.js" nonce={loaderData.nonce} suppressHydrationWarning />
+      <script dangerouslySetInnerHTML={{ __html: "window.inlined = 1;" }} suppressHydrationWarning />
     </>
   );
 }
