@@ -114,5 +114,5 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
   // An unexpected error, and a request refused by request validation, show only the error page, with no detail
   // (A11, A17, S-01.07.01).
-  return <ErrorPage type={UNKNOWN_ERROR} />;
+  return <ErrorPage type={isRouteErrorResponse(error) ? `${UNKNOWN_ERROR}: A potentially dangerous Request.Form value was detected from the client (status ${error.status})` : UNKNOWN_ERROR} />;
 }
