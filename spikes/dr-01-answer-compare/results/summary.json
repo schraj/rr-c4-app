@@ -1,0 +1,592 @@
+{
+  "sqlVersion": "Microsoft SQL Server 2022 (RTM-CU28) (KB5125472) - 16.0.4325.4 (X64) ",
+  "serverCollation": "SQL_Latin1_General_CP1_CI_AS",
+  "dbCollation": "SQL_Latin1_General_CP1_CI_AS",
+  "crossCheckMismatches": 0,
+  "nullStoredAnswerReturn": 0,
+  "totals": {
+    "N1 trim+toUpperCase (design)": {
+      "disagree": 41888,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 27,
+          "legacyAcceptsNewRejects": 21,
+          "newAcceptsLegacyRejects": 4
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 119,
+          "legacyAcceptsNewRejects": 2,
+          "newAcceptsLegacyRejects": 117
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 229,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 572,
+          "legacyAcceptsNewRejects": 550,
+          "newAcceptsLegacyRejects": 22
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2560,
+          "legacyAcceptsNewRejects": 2207,
+          "newAcceptsLegacyRejects": 353
+        }
+      }
+    },
+    "N2 trim+toLowerCase": {
+      "disagree": 41695,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 30,
+          "legacyAcceptsNewRejects": 24,
+          "newAcceptsLegacyRejects": 4
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 121,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 121
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 130,
+          "legacyAcceptsNewRejects": 13,
+          "newAcceptsLegacyRejects": 117
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 558,
+          "legacyAcceptsNewRejects": 555,
+          "newAcceptsLegacyRejects": 3
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2475,
+          "legacyAcceptsNewRejects": 2475,
+          "newAcceptsLegacyRejects": 0
+        }
+      }
+    },
+    "N3 trim+toUpperCase+toLowerCase": {
+      "disagree": 41891,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 27,
+          "legacyAcceptsNewRejects": 19,
+          "newAcceptsLegacyRejects": 6
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 120,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 120
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 229,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 574,
+          "legacyAcceptsNewRejects": 549,
+          "newAcceptsLegacyRejects": 25
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2560,
+          "legacyAcceptsNewRejects": 2207,
+          "newAcceptsLegacyRejects": 353
+        }
+      }
+    },
+    "N4 trim+NFKC+toUpperCase": {
+      "disagree": 53411,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 22,
+          "legacyAcceptsNewRejects": 11,
+          "newAcceptsLegacyRejects": 9
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 121,
+          "legacyAcceptsNewRejects": 1,
+          "newAcceptsLegacyRejects": 120
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 221,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 221
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 2423,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 2423
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 11198,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 11175
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 1068,
+          "legacyAcceptsNewRejects": 93,
+          "newAcceptsLegacyRejects": 975
+        }
+      }
+    },
+    "N5 trim+NFC+toUpperCase": {
+      "disagree": 52455,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 25,
+          "legacyAcceptsNewRejects": 17,
+          "newAcceptsLegacyRejects": 6
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 120,
+          "legacyAcceptsNewRejects": 1,
+          "newAcceptsLegacyRejects": 119
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 221,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 221
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 1040,
+          "legacyAcceptsNewRejects": 505,
+          "newAcceptsLegacyRejects": 535
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 11198,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 11175
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 1493,
+          "legacyAcceptsNewRejects": 660,
+          "newAcceptsLegacyRejects": 833
+        }
+      }
+    },
+    "N6 netTrim+toUpperCase": {
+      "disagree": 41885,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 25,
+          "legacyAcceptsNewRejects": 21,
+          "newAcceptsLegacyRejects": 4
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19176,
+          "legacyAcceptsNewRejects": 19176,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 119,
+          "legacyAcceptsNewRejects": 2,
+          "newAcceptsLegacyRejects": 117
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 229,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 572,
+          "legacyAcceptsNewRejects": 550,
+          "newAcceptsLegacyRejects": 22
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2560,
+          "legacyAcceptsNewRejects": 2207,
+          "newAcceptsLegacyRejects": 353
+        }
+      }
+    },
+    "N7 netTrim+NFKC+toUpperCase+NFKC": {
+      "disagree": 53414,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 19,
+          "legacyAcceptsNewRejects": 10,
+          "newAcceptsLegacyRejects": 9
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19176,
+          "legacyAcceptsNewRejects": 19176,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 120,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 120
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 229,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 2423,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 2423
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 11198,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 11175
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 1068,
+          "legacyAcceptsNewRejects": 93,
+          "newAcceptsLegacyRejects": 975
+        }
+      }
+    },
+    "N8 trim+toLocaleUpperCase(tr)": {
+      "disagree": 42092,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 29,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 4
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 120,
+          "legacyAcceptsNewRejects": 3,
+          "newAcceptsLegacyRejects": 117
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 230,
+          "legacyAcceptsNewRejects": 1,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 574,
+          "legacyAcceptsNewRejects": 552,
+          "newAcceptsLegacyRejects": 22
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2758,
+          "legacyAcceptsNewRejects": 2482,
+          "newAcceptsLegacyRejects": 276
+        }
+      }
+    },
+    "N9 trim+toLocaleUpperCase(en-US)": {
+      "disagree": 41888,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 27,
+          "legacyAcceptsNewRejects": 21,
+          "newAcceptsLegacyRejects": 4
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19181,
+          "legacyAcceptsNewRejects": 19181,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19177,
+          "legacyAcceptsNewRejects": 19177,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 119,
+          "legacyAcceptsNewRejects": 2,
+          "newAcceptsLegacyRejects": 117
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 229,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 229
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 572,
+          "legacyAcceptsNewRejects": 550,
+          "newAcceptsLegacyRejects": 22
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 23,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 2560,
+          "legacyAcceptsNewRejects": 2207,
+          "newAcceptsLegacyRejects": 353
+        }
+      }
+    },
+    "N10 trim+Intl.Collator(en; accent) compare": {
+      "disagree": 52846,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 22,
+          "legacyAcceptsNewRejects": 8,
+          "newAcceptsLegacyRejects": 12
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 19049,
+          "legacyAcceptsNewRejects": 18954,
+          "newAcceptsLegacyRejects": 95
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 19046,
+          "legacyAcceptsNewRejects": 18951,
+          "newAcceptsLegacyRejects": 95
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 121,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 121
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 162,
+          "legacyAcceptsNewRejects": 1,
+          "newAcceptsLegacyRejects": 161
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 2312,
+          "legacyAcceptsNewRejects": 57,
+          "newAcceptsLegacyRejects": 2255
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 11198,
+          "legacyAcceptsNewRejects": 23,
+          "newAcceptsLegacyRejects": 11175
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 936,
+          "legacyAcceptsNewRejects": 314,
+          "newAcceptsLegacyRejects": 622
+        }
+      }
+    },
+    "N11 netTrim+SQL-derived map": {
+      "disagree": 1,
+      "bySet": {
+        "curated": {
+          "rows": 92,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "ignorable": {
+          "rows": 63488,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "trim-ends": {
+          "rows": 63488,
+          "disagree": 1,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 1
+        },
+        "case-lower": {
+          "rows": 1185,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "case-upper": {
+          "rows": 1277,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "nfkc": {
+          "rows": 2979,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "accent-strip": {
+          "rows": 12155,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        },
+        "random": {
+          "rows": 20000,
+          "disagree": 0,
+          "legacyAcceptsNewRejects": 0,
+          "newAcceptsLegacyRejects": 0
+        }
+      }
+    }
+  }
+}

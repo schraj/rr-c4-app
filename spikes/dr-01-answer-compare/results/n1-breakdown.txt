@@ -1,0 +1,219 @@
+
+## ignorable: 19181 disagreements with N1
+  Latin (Basic..Ext-B)         Lu  legacy=accept  new=reject      30  e.g. U+01F6 Ƕ, U+01F7 Ƿ, U+01F8 Ǹ, U+0218 Ș, U+021A Ț, U+021C Ȝ, U+021E Ȟ, U+0220 Ƞ
+  Latin (Basic..Ext-B)         Ll  legacy=accept  new=reject      30  e.g. U+01F9 ǹ, U+0219 ș, U+021B ț, U+021D ȝ, U+021F ȟ, U+0221 ȡ, U+0223 ȣ, U+0225 ȥ
+  Latin (Basic..Ext-B)         Cc  legacy=accept  new=reject       1  e.g. U+0000
+  IPA/modifiers/combining      Mn  legacy=accept  new=reject      39  e.g. U+0349, U+034A, U+034B, U+034C, U+034D, U+034E, U+034F, U+0350
+  IPA/modifiers/combining      Sk  legacy=accept  new=reject      21  e.g. U+02DF ˟, U+02EA ˪, U+02EB ˫, U+02ED ˭, U+02EF ˯, U+02F0 ˰, U+02F1 ˱, U+02F2 ˲
+  IPA/modifiers/combining      Ll  legacy=accept  new=reject       7  e.g. U+02A9 ʩ, U+02AA ʪ, U+02AB ʫ, U+02AC ʬ, U+02AD ʭ, U+02AE ʮ, U+02AF ʯ
+  IPA/modifiers/combining      Lm  legacy=accept  new=reject       2  e.g. U+02EC ˬ, U+02EE ˮ
+  Greek                        Ll  legacy=accept  new=reject      12  e.g. U+0373 ͳ, U+0377 ͷ, U+037B ͻ, U+037C ͼ, U+037D ͽ, U+03D7 ϗ, U+03D9 ϙ, U+03F3 ϳ
+  Greek                        Lu  legacy=accept  new=reject      11  e.g. U+0376 Ͷ, U+037F Ϳ, U+03CF Ϗ, U+03D8 Ϙ, U+03F4 ϴ, U+03F7 Ϸ, U+03F9 Ϲ, U+03FA Ϻ
+  Greek                        Cn  legacy=accept  new=reject       9  e.g. U+0378, U+0379, U+0380, U+0381, U+0382, U+0383, U+038B, U+038D
+  Greek                        Po  legacy=accept  new=reject       1  e.g. U+0387 ·
+  Greek                        Sm  legacy=accept  new=reject       1  e.g. U+03F6 ϶
+  Cyrillic                     Ll  legacy=accept  new=reject      55  e.g. U+0450 ѐ, U+045D ѝ, U+048B ҋ, U+048D ҍ, U+048F ҏ, U+04CE ӎ, U+04CF ӏ, U+04D1 ӑ
+  Cyrillic                     Lu  legacy=accept  new=reject      54  e.g. U+0400 Ѐ, U+040D Ѝ, U+048A Ҋ, U+048C Ҍ, U+048E Ҏ, U+04CD Ӎ, U+04D0 Ӑ, U+04D2 Ӓ
+  Cyrillic                     Me  legacy=accept  new=reject       2  e.g. U+0488, U+0489
+  Cyrillic                     Mn  legacy=accept  new=reject       1  e.g. U+0487
+  Latin Ext Add./Greek Ext     Ll  legacy=accept  new=reject     129  e.g. U+1E9B ẛ, U+1E9C ẜ, U+1E9D ẝ, U+1E9F ẟ, U+1EFB ỻ, U+1EFD ỽ, U+1EFF ỿ, U+1F00 ἀ
+  Latin Ext Add./Greek Ext     Lu  legacy=accept  new=reject      73  e.g. U+1E9E ẞ, U+1EFA Ỻ, U+1EFC Ỽ, U+1EFE Ỿ, U+1F08 Ἀ, U+1F09 Ἁ, U+1F0A Ἂ, U+1F0B Ἃ
+  Latin Ext Add./Greek Ext     Lt  legacy=accept  new=reject      27  e.g. U+1F88 ᾈ, U+1F89 ᾉ, U+1F8A ᾊ, U+1F8B ᾋ, U+1F8C ᾌ, U+1F8D ᾍ, U+1F8E ᾎ, U+1F8F ᾏ
+  Latin Ext Add./Greek Ext     Cn  legacy=accept  new=reject      23  e.g. U+1F16, U+1F17, U+1F1E, U+1F1F, U+1F46, U+1F47, U+1F4E, U+1F4F
+  Latin Ext Add./Greek Ext     Sk  legacy=accept  new=reject      15  e.g. U+1FBD ᾽, U+1FBF ᾿, U+1FC0 ῀, U+1FC1 ῁, U+1FCD ῍, U+1FCE ῎, U+1FCF ῏, U+1FDD ῝
+  Punctuation/symbols          So  legacy=accept  new=reject     791  e.g. U+213A ℺, U+213B ℻, U+214A ⅊, U+214C ⅌, U+214D ⅍, U+214F ⅏, U+218A ↊, U+218B ↋
+  Punctuation/symbols          Sm  legacy=accept  new=reject     636  e.g. U+2052 ⁒, U+2140 ⅀, U+2141 ⅁, U+2142 ⅂, U+2143 ⅃, U+2144 ⅄, U+214B ⅋, U+21F4 ⇴
+  Punctuation/symbols          Cn  legacy=accept  new=reject      87  e.g. U+2065, U+2072, U+2073, U+208F, U+209D, U+209E, U+209F, U+20C1
+  Punctuation/symbols          Ps  legacy=accept  new=reject      27  e.g. U+2768 ❨, U+276A ❪, U+276C ❬, U+276E ❮, U+2770 ❰, U+2772 ❲, U+2774 ❴, U+27C5 ⟅
+  Punctuation/symbols          Pe  legacy=accept  new=reject      27  e.g. U+2769 ❩, U+276B ❫, U+276D ❭, U+276F ❯, U+2771 ❱, U+2773 ❳, U+2775 ❵, U+27C6 ⟆
+  Punctuation/symbols          No  legacy=accept  new=reject      25  e.g. U+2150 ⅐, U+2151 ⅑, U+2152 ⅒, U+2189 ↉, U+24EB ⓫, U+24EC ⓬, U+24ED ⓭, U+24EE ⓮
+  Punctuation/symbols          Cf  legacy=accept  new=reject      23  e.g. U+200D, U+200E, U+200F, U+202A, U+202B, U+202C, U+202D, U+202E
+  Punctuation/symbols          Po  legacy=accept  new=reject      22  e.g. U+2047 ⁇, U+2048 ⁈, U+2049 ⁉, U+204A ⁊, U+204B ⁋, U+204C ⁌, U+204D ⁍, U+204E ⁎
+  Punctuation/symbols          Sc  legacy=accept  new=reject      20  e.g. U+20AD ₭, U+20AE ₮, U+20AF ₯, U+20B0 ₰, U+20B1 ₱, U+20B2 ₲, U+20B3 ₳, U+20B4 ₴
+  Punctuation/symbols          Lm  legacy=accept  new=reject      14  e.g. U+2071 ⁱ, U+2090 ₐ, U+2091 ₑ, U+2092 ₒ, U+2093 ₓ, U+2094 ₔ, U+2095 ₕ, U+2096 ₖ
+  Punctuation/symbols          Mn  legacy=accept  new=reject      12  e.g. U+20E5, U+20E6, U+20E7, U+20E8, U+20E9, U+20EA, U+20EB, U+20EC
+  Punctuation/symbols          Ll  legacy=accept  new=reject       9  e.g. U+2139 ℹ, U+213C ℼ, U+213D ℽ, U+2146 ⅆ, U+2147 ⅇ, U+2148 ⅈ, U+2149 ⅉ, U+214E ⅎ
+  Punctuation/symbols          Lu  legacy=accept  new=reject       4  e.g. U+213E ℾ, U+213F ℿ, U+2145 ⅅ, U+2183 Ↄ
+  Punctuation/symbols          Nl  legacy=accept  new=reject       4  e.g. U+2185 ↅ, U+2186 ↆ, U+2187 ↇ, U+2188 ↈ
+  Punctuation/symbols          Me  legacy=accept  new=reject       3  e.g. U+20E2, U+20E3, U+20E4
+  Punctuation/symbols          Zs  legacy=accept  new=reject       2  e.g. U+202F, U+205F
+  Punctuation/symbols          Pc  legacy=accept  new=reject       1  e.g. U+2054 ⁔
+  CJK punct/kana               Lo  legacy=accept  new=reject       5  e.g. U+303C 〼, U+3095 ゕ, U+3096 ゖ, U+309F ゟ, U+30FF ヿ
+  CJK punct/kana               Nl  legacy=accept  new=reject       4  e.g. U+3007 〇, U+3038 〸, U+3039 〹, U+303A 〺
+  CJK punct/kana               Lm  legacy=accept  new=reject       4  e.g. U+3033 〳, U+3034 〴, U+3035 〵, U+303B 〻
+  CJK punct/kana               Cn  legacy=accept  new=reject       3  e.g. U+3040, U+3097, U+3098
+  CJK punct/kana               So  legacy=accept  new=reject       2  e.g. U+3037 〷, U+303E 〾
+  CJK punct/kana               Po  legacy=accept  new=reject       1  e.g. U+303D 〽
+  CJK punct/kana               Pd  legacy=accept  new=reject       1  e.g. U+30A0 ゠
+  CJK Ext A                    Lo  legacy=accept  new=reject    6592  e.g. U+3400 㐀, U+3401 㐁, U+3402 㐂, U+3403 㐃, U+3404 㐄, U+3405 㐅, U+3406 㐆, U+3407 㐇
+  CJK Unified                  Lo  legacy=accept  new=reject      90  e.g. U+9FA6 龦, U+9FA7 龧, U+9FA8 龨, U+9FA9 龩, U+9FAA 龪, U+9FAB 龫, U+9FAC 龬, U+9FAD 龭
+  Hangul syllables             Cn  legacy=accept  new=reject      12  e.g. U+D7A4, U+D7A5, U+D7A6, U+D7A7, U+D7A8, U+D7A9, U+D7AA, U+D7AB
+  Half/full-width forms        Cn  legacy=accept  new=reject      15  e.g. U+FF00, U+FFBF, U+FFC0, U+FFC1, U+FFC8, U+FFC9, U+FFD0, U+FFD1
+  Half/full-width forms        Ps  legacy=accept  new=reject       1  e.g. U+FF5F ｟
+  Half/full-width forms        Pe  legacy=accept  new=reject       1  e.g. U+FF60 ｠
+  other scripts                Lo  legacy=accept  new=reject    5458  e.g. U+05EF ׯ, U+0620 ؠ, U+063B ػ, U+063C ؼ, U+063D ؽ, U+063E ؾ, U+063F ؿ, U+066E ٮ
+  other scripts                Cn  legacy=accept  new=reject    1254  e.g. U+0530, U+0557, U+0558, U+058B, U+058C, U+0590, U+05C8, U+05C9
+  other scripts                So  legacy=accept  new=reject     763  e.g. U+058D ֍, U+058E ֎, U+060E ؎, U+060F ؏, U+06DE ۞, U+06E9 ۩, U+06FD ۽, U+06FE ۾
+  other scripts                Mn  legacy=accept  new=reject     738  e.g. U+05C4, U+05C5, U+05C7, U+0610, U+0611, U+0612, U+0613, U+0614
+  other scripts                Ll  legacy=accept  new=reject     539  e.g. U+0560 ՠ, U+0587 և, U+0588 ֈ, U+10F7 ჷ, U+10F8 ჸ, U+10F9 ჹ, U+10FA ჺ, U+10FD ჽ
+  other scripts                Lu  legacy=accept  new=reject     378  e.g. U+10C7 Ⴧ, U+10CD Ⴭ, U+13A0 Ꭰ, U+13A1 Ꭱ, U+13A2 Ꭲ, U+13A3 Ꭳ, U+13A4 Ꭴ, U+13A5 Ꭵ
+  other scripts                Po  legacy=accept  new=reject     275  e.g. U+05C6 ׆, U+0609 ؉, U+060A ؊, U+060D ؍, U+061D ؝, U+061E ؞, U+066D ٭, U+0700 ܀
+  other scripts                Nd  legacy=accept  new=reject     202  e.g. U+07C0 ߀, U+07C1 ߁, U+07C2 ߂, U+07C3 ߃, U+07C4 ߄, U+07C5 ߅, U+07C6 ߆, U+07C7 ߇
+  other scripts                Mc  legacy=accept  new=reject     167  e.g. U+093B, U+094E, U+094F, U+0A03, U+0AC9, U+0CF3, U+0DCF, U+0DD0
+  other scripts                Lm  legacy=accept  new=reject     164  e.g. U+0640 ـ, U+06E5 ۥ, U+06E6 ۦ, U+07F4 ߴ, U+07F5 ߵ, U+07FA ߺ, U+081A ࠚ, U+0824 ࠤ
+  other scripts                No  legacy=accept  new=reject     115  e.g. U+0B72 ୲, U+0B73 ୳, U+0B74 ୴, U+0B75 ୵, U+0B76 ୶, U+0B77 ୷, U+0C78 ౸, U+0C79 ౹
+  other scripts                Sk  legacy=accept  new=reject      48  e.g. U+0888 ࢈, U+A700 ꜀, U+A701 ꜁, U+A702 ꜂, U+A703 ꜃, U+A704 ꜄, U+A705 ꜅, U+A706 ꜆
+  other scripts                Cf  legacy=accept  new=reject      17  e.g. U+0600, U+0601, U+0602, U+0603, U+0604, U+0605, U+061C, U+06DD
+  other scripts                Ps  legacy=accept  new=reject      15  e.g. U+0F3A ༺, U+0F3C ༼, U+169B ᚛, U+2E22 ⸢, U+2E24 ⸤, U+2E26 ⸦, U+2E28 ⸨, U+2E42 ⹂
+  other scripts                Pe  legacy=accept  new=reject      14  e.g. U+0F3B ༻, U+0F3D ༽, U+169C ᚜, U+2E23 ⸣, U+2E25 ⸥, U+2E27 ⸧, U+2E29 ⸩, U+2E56 ⹖
+  other scripts                Nl  legacy=accept  new=reject      13  e.g. U+16EE ᛮ, U+16EF ᛯ, U+16F0 ᛰ, U+A6E6 ꛦ, U+A6E7 ꛧ, U+A6E8 ꛨ, U+A6E9 ꛩ, U+A6EA ꛪ
+  other scripts                Sc  legacy=accept  new=reject      10  e.g. U+058F ֏, U+060B ؋, U+07FE ߾, U+07FF ߿, U+09FB ৻, U+0AF1 ૱, U+0BF9 ௹, U+17DB ៛
+  other scripts                Pd  legacy=accept  new=reject       9  e.g. U+058A ֊, U+1400 ᐀, U+1806 ᠆, U+2E17 ⸗, U+2E1A ⸚, U+2E3A ⸺, U+2E3B ⸻, U+2E40 ⹀
+  other scripts                Pi  legacy=accept  new=reject       6  e.g. U+2E02 ⸂, U+2E04 ⸄, U+2E09 ⸉, U+2E0C ⸌, U+2E1C ⸜, U+2E20 ⸠
+  other scripts                Pf  legacy=accept  new=reject       6  e.g. U+2E03 ⸃, U+2E05 ⸅, U+2E0A ⸊, U+2E0D ⸍, U+2E1D ⸝, U+2E21 ⸡
+  other scripts                Sm  legacy=accept  new=reject       4  e.g. U+0606 ؆, U+0607 ؇, U+0608 ؈, U+FB29 ﬩
+  other scripts                Me  legacy=accept  new=reject       4  e.g. U+1ABE, U+A670, U+A671, U+A672
+  other scripts                Zs  legacy=accept  new=reject       1  e.g. U+1680
+
+## trim-ends: 19177 disagreements with N1
+  Latin (Basic..Ext-B)         Lu  legacy=accept  new=reject      30  e.g. U+01F6 Ƕ, U+01F7 Ƿ, U+01F8 Ǹ, U+0218 Ș, U+021A Ț, U+021C Ȝ, U+021E Ȟ, U+0220 Ƞ
+  Latin (Basic..Ext-B)         Ll  legacy=accept  new=reject      30  e.g. U+01F9 ǹ, U+0219 ș, U+021B ț, U+021D ȝ, U+021F ȟ, U+0221 ȡ, U+0223 ȣ, U+0225 ȥ
+  Latin (Basic..Ext-B)         Cc  legacy=accept  new=reject       2  e.g. U+0000, U+0085
+  IPA/modifiers/combining      Mn  legacy=accept  new=reject      39  e.g. U+0349, U+034A, U+034B, U+034C, U+034D, U+034E, U+034F, U+0350
+  IPA/modifiers/combining      Sk  legacy=accept  new=reject      21  e.g. U+02DF ˟, U+02EA ˪, U+02EB ˫, U+02ED ˭, U+02EF ˯, U+02F0 ˰, U+02F1 ˱, U+02F2 ˲
+  IPA/modifiers/combining      Ll  legacy=accept  new=reject       7  e.g. U+02A9 ʩ, U+02AA ʪ, U+02AB ʫ, U+02AC ʬ, U+02AD ʭ, U+02AE ʮ, U+02AF ʯ
+  IPA/modifiers/combining      Lm  legacy=accept  new=reject       2  e.g. U+02EC ˬ, U+02EE ˮ
+  Greek                        Ll  legacy=accept  new=reject      12  e.g. U+0373 ͳ, U+0377 ͷ, U+037B ͻ, U+037C ͼ, U+037D ͽ, U+03D7 ϗ, U+03D9 ϙ, U+03F3 ϳ
+  Greek                        Lu  legacy=accept  new=reject      11  e.g. U+0376 Ͷ, U+037F Ϳ, U+03CF Ϗ, U+03D8 Ϙ, U+03F4 ϴ, U+03F7 Ϸ, U+03F9 Ϲ, U+03FA Ϻ
+  Greek                        Cn  legacy=accept  new=reject       9  e.g. U+0378, U+0379, U+0380, U+0381, U+0382, U+0383, U+038B, U+038D
+  Greek                        Po  legacy=accept  new=reject       1  e.g. U+0387 ·
+  Greek                        Sm  legacy=accept  new=reject       1  e.g. U+03F6 ϶
+  Cyrillic                     Ll  legacy=accept  new=reject      55  e.g. U+0450 ѐ, U+045D ѝ, U+048B ҋ, U+048D ҍ, U+048F ҏ, U+04CE ӎ, U+04CF ӏ, U+04D1 ӑ
+  Cyrillic                     Lu  legacy=accept  new=reject      54  e.g. U+0400 Ѐ, U+040D Ѝ, U+048A Ҋ, U+048C Ҍ, U+048E Ҏ, U+04CD Ӎ, U+04D0 Ӑ, U+04D2 Ӓ
+  Cyrillic                     Me  legacy=accept  new=reject       2  e.g. U+0488, U+0489
+  Cyrillic                     Mn  legacy=accept  new=reject       1  e.g. U+0487
+  Latin Ext Add./Greek Ext     Ll  legacy=accept  new=reject     129  e.g. U+1E9B ẛ, U+1E9C ẜ, U+1E9D ẝ, U+1E9F ẟ, U+1EFB ỻ, U+1EFD ỽ, U+1EFF ỿ, U+1F00 ἀ
+  Latin Ext Add./Greek Ext     Lu  legacy=accept  new=reject      73  e.g. U+1E9E ẞ, U+1EFA Ỻ, U+1EFC Ỽ, U+1EFE Ỿ, U+1F08 Ἀ, U+1F09 Ἁ, U+1F0A Ἂ, U+1F0B Ἃ
+  Latin Ext Add./Greek Ext     Lt  legacy=accept  new=reject      27  e.g. U+1F88 ᾈ, U+1F89 ᾉ, U+1F8A ᾊ, U+1F8B ᾋ, U+1F8C ᾌ, U+1F8D ᾍ, U+1F8E ᾎ, U+1F8F ᾏ
+  Latin Ext Add./Greek Ext     Cn  legacy=accept  new=reject      23  e.g. U+1F16, U+1F17, U+1F1E, U+1F1F, U+1F46, U+1F47, U+1F4E, U+1F4F
+  Latin Ext Add./Greek Ext     Sk  legacy=accept  new=reject      15  e.g. U+1FBD ᾽, U+1FBF ᾿, U+1FC0 ῀, U+1FC1 ῁, U+1FCD ῍, U+1FCE ῎, U+1FCF ῏, U+1FDD ῝
+  Punctuation/symbols          So  legacy=accept  new=reject     791  e.g. U+213A ℺, U+213B ℻, U+214A ⅊, U+214C ⅌, U+214D ⅍, U+214F ⅏, U+218A ↊, U+218B ↋
+  Punctuation/symbols          Sm  legacy=accept  new=reject     636  e.g. U+2052 ⁒, U+2140 ⅀, U+2141 ⅁, U+2142 ⅂, U+2143 ⅃, U+2144 ⅄, U+214B ⅋, U+21F4 ⇴
+  Punctuation/symbols          Cn  legacy=accept  new=reject      87  e.g. U+2065, U+2072, U+2073, U+208F, U+209D, U+209E, U+209F, U+20C1
+  Punctuation/symbols          Ps  legacy=accept  new=reject      27  e.g. U+2768 ❨, U+276A ❪, U+276C ❬, U+276E ❮, U+2770 ❰, U+2772 ❲, U+2774 ❴, U+27C5 ⟅
+  Punctuation/symbols          Pe  legacy=accept  new=reject      27  e.g. U+2769 ❩, U+276B ❫, U+276D ❭, U+276F ❯, U+2771 ❱, U+2773 ❳, U+2775 ❵, U+27C6 ⟆
+  Punctuation/symbols          No  legacy=accept  new=reject      25  e.g. U+2150 ⅐, U+2151 ⅑, U+2152 ⅒, U+2189 ↉, U+24EB ⓫, U+24EC ⓬, U+24ED ⓭, U+24EE ⓮
+  Punctuation/symbols          Cf  legacy=accept  new=reject      23  e.g. U+200D, U+200E, U+200F, U+202A, U+202B, U+202C, U+202D, U+202E
+  Punctuation/symbols          Po  legacy=accept  new=reject      22  e.g. U+2047 ⁇, U+2048 ⁈, U+2049 ⁉, U+204A ⁊, U+204B ⁋, U+204C ⁌, U+204D ⁍, U+204E ⁎
+  Punctuation/symbols          Sc  legacy=accept  new=reject      20  e.g. U+20AD ₭, U+20AE ₮, U+20AF ₯, U+20B0 ₰, U+20B1 ₱, U+20B2 ₲, U+20B3 ₳, U+20B4 ₴
+  Punctuation/symbols          Lm  legacy=accept  new=reject      14  e.g. U+2071 ⁱ, U+2090 ₐ, U+2091 ₑ, U+2092 ₒ, U+2093 ₓ, U+2094 ₔ, U+2095 ₕ, U+2096 ₖ
+  Punctuation/symbols          Mn  legacy=accept  new=reject      12  e.g. U+20E5, U+20E6, U+20E7, U+20E8, U+20E9, U+20EA, U+20EB, U+20EC
+  Punctuation/symbols          Ll  legacy=accept  new=reject       9  e.g. U+2139 ℹ, U+213C ℼ, U+213D ℽ, U+2146 ⅆ, U+2147 ⅇ, U+2148 ⅈ, U+2149 ⅉ, U+214E ⅎ
+  Punctuation/symbols          Lu  legacy=accept  new=reject       4  e.g. U+213E ℾ, U+213F ℿ, U+2145 ⅅ, U+2183 Ↄ
+  Punctuation/symbols          Nl  legacy=accept  new=reject       4  e.g. U+2185 ↅ, U+2186 ↆ, U+2187 ↇ, U+2188 ↈ
+  Punctuation/symbols          Me  legacy=accept  new=reject       3  e.g. U+20E2, U+20E3, U+20E4
+  Punctuation/symbols          Pc  legacy=accept  new=reject       1  e.g. U+2054 ⁔
+  CJK punct/kana               Lo  legacy=accept  new=reject       5  e.g. U+303C 〼, U+3095 ゕ, U+3096 ゖ, U+309F ゟ, U+30FF ヿ
+  CJK punct/kana               Nl  legacy=accept  new=reject       4  e.g. U+3007 〇, U+3038 〸, U+3039 〹, U+303A 〺
+  CJK punct/kana               Lm  legacy=accept  new=reject       4  e.g. U+3033 〳, U+3034 〴, U+3035 〵, U+303B 〻
+  CJK punct/kana               Cn  legacy=accept  new=reject       3  e.g. U+3040, U+3097, U+3098
+  CJK punct/kana               So  legacy=accept  new=reject       2  e.g. U+3037 〷, U+303E 〾
+  CJK punct/kana               Po  legacy=accept  new=reject       1  e.g. U+303D 〽
+  CJK punct/kana               Pd  legacy=accept  new=reject       1  e.g. U+30A0 ゠
+  CJK Ext A                    Lo  legacy=accept  new=reject    6592  e.g. U+3400 㐀, U+3401 㐁, U+3402 㐂, U+3403 㐃, U+3404 㐄, U+3405 㐅, U+3406 㐆, U+3407 㐇
+  CJK Unified                  Lo  legacy=accept  new=reject      90  e.g. U+9FA6 龦, U+9FA7 龧, U+9FA8 龨, U+9FA9 龩, U+9FAA 龪, U+9FAB 龫, U+9FAC 龬, U+9FAD 龭
+  Hangul syllables             Cn  legacy=accept  new=reject      12  e.g. U+D7A4, U+D7A5, U+D7A6, U+D7A7, U+D7A8, U+D7A9, U+D7AA, U+D7AB
+  Half/full-width forms        Cn  legacy=accept  new=reject      15  e.g. U+FF00, U+FFBF, U+FFC0, U+FFC1, U+FFC8, U+FFC9, U+FFD0, U+FFD1
+  Half/full-width forms        Ps  legacy=accept  new=reject       1  e.g. U+FF5F ｟
+  Half/full-width forms        Pe  legacy=accept  new=reject       1  e.g. U+FF60 ｠
+  other scripts                Lo  legacy=accept  new=reject    5458  e.g. U+05EF ׯ, U+0620 ؠ, U+063B ػ, U+063C ؼ, U+063D ؽ, U+063E ؾ, U+063F ؿ, U+066E ٮ
+  other scripts                Cn  legacy=accept  new=reject    1254  e.g. U+0530, U+0557, U+0558, U+058B, U+058C, U+0590, U+05C8, U+05C9
+  other scripts                So  legacy=accept  new=reject     763  e.g. U+058D ֍, U+058E ֎, U+060E ؎, U+060F ؏, U+06DE ۞, U+06E9 ۩, U+06FD ۽, U+06FE ۾
+  other scripts                Mn  legacy=accept  new=reject     737  e.g. U+05C4, U+05C5, U+05C7, U+0610, U+0611, U+0612, U+0613, U+0614
+  other scripts                Ll  legacy=accept  new=reject     539  e.g. U+0560 ՠ, U+0587 և, U+0588 ֈ, U+10F7 ჷ, U+10F8 ჸ, U+10F9 ჹ, U+10FA ჺ, U+10FD ჽ
+  other scripts                Lu  legacy=accept  new=reject     378  e.g. U+10C7 Ⴧ, U+10CD Ⴭ, U+13A0 Ꭰ, U+13A1 Ꭱ, U+13A2 Ꭲ, U+13A3 Ꭳ, U+13A4 Ꭴ, U+13A5 Ꭵ
+  other scripts                Po  legacy=accept  new=reject     275  e.g. U+05C6 ׆, U+0609 ؉, U+060A ؊, U+060D ؍, U+061D ؝, U+061E ؞, U+066D ٭, U+0700 ܀
+  other scripts                Nd  legacy=accept  new=reject     202  e.g. U+07C0 ߀, U+07C1 ߁, U+07C2 ߂, U+07C3 ߃, U+07C4 ߄, U+07C5 ߅, U+07C6 ߆, U+07C7 ߇
+  other scripts                Mc  legacy=accept  new=reject     167  e.g. U+093B, U+094E, U+094F, U+0A03, U+0AC9, U+0CF3, U+0DCF, U+0DD0
+  other scripts                Lm  legacy=accept  new=reject     164  e.g. U+0640 ـ, U+06E5 ۥ, U+06E6 ۦ, U+07F4 ߴ, U+07F5 ߵ, U+07FA ߺ, U+081A ࠚ, U+0824 ࠤ
+  other scripts                No  legacy=accept  new=reject     115  e.g. U+0B72 ୲, U+0B73 ୳, U+0B74 ୴, U+0B75 ୵, U+0B76 ୶, U+0B77 ୷, U+0C78 ౸, U+0C79 ౹
+  other scripts                Sk  legacy=accept  new=reject      48  e.g. U+0888 ࢈, U+A700 ꜀, U+A701 ꜁, U+A702 ꜂, U+A703 ꜃, U+A704 ꜄, U+A705 ꜅, U+A706 ꜆
+  other scripts                Cf  legacy=accept  new=reject      16  e.g. U+0600, U+0601, U+0602, U+0603, U+0604, U+0605, U+061C, U+06DD
+  other scripts                Ps  legacy=accept  new=reject      15  e.g. U+0F3A ༺, U+0F3C ༼, U+169B ᚛, U+2E22 ⸢, U+2E24 ⸤, U+2E26 ⸦, U+2E28 ⸨, U+2E42 ⹂
+  other scripts                Pe  legacy=accept  new=reject      14  e.g. U+0F3B ༻, U+0F3D ༽, U+169C ᚜, U+2E23 ⸣, U+2E25 ⸥, U+2E27 ⸧, U+2E29 ⸩, U+2E56 ⹖
+  other scripts                Nl  legacy=accept  new=reject      13  e.g. U+16EE ᛮ, U+16EF ᛯ, U+16F0 ᛰ, U+A6E6 ꛦ, U+A6E7 ꛧ, U+A6E8 ꛨ, U+A6E9 ꛩ, U+A6EA ꛪ
+  other scripts                Sc  legacy=accept  new=reject      10  e.g. U+058F ֏, U+060B ؋, U+07FE ߾, U+07FF ߿, U+09FB ৻, U+0AF1 ૱, U+0BF9 ௹, U+17DB ៛
+  other scripts                Pd  legacy=accept  new=reject       9  e.g. U+058A ֊, U+1400 ᐀, U+1806 ᠆, U+2E17 ⸗, U+2E1A ⸚, U+2E3A ⸺, U+2E3B ⸻, U+2E40 ⹀
+  other scripts                Pi  legacy=accept  new=reject       6  e.g. U+2E02 ⸂, U+2E04 ⸄, U+2E09 ⸉, U+2E0C ⸌, U+2E1C ⸜, U+2E20 ⸠
+  other scripts                Pf  legacy=accept  new=reject       6  e.g. U+2E03 ⸃, U+2E05 ⸅, U+2E0A ⸊, U+2E0D ⸍, U+2E1D ⸝, U+2E21 ⸡
+  other scripts                Sm  legacy=accept  new=reject       4  e.g. U+0606 ؆, U+0607 ؇, U+0608 ؈, U+FB29 ﬩
+  other scripts                Me  legacy=accept  new=reject       4  e.g. U+1ABE, U+A670, U+A671, U+A672
+
+## case-upper: 229 disagreements with N1
+  Latin (Basic..Ext-B)         Ll  legacy=reject  new=accept      11  e.g. U+00B5 µ, U+0131 ı, U+0149 ŉ, U+017F ſ, U+0180 ƀ, U+0192 ƒ, U+0195 ƕ, U+019A ƚ
+  IPA/modifiers/combining      Ll  legacy=reject  new=accept      25  e.g. U+0250 ɐ, U+0251 ɑ, U+0252 ɒ, U+0254 ɔ, U+0256 ɖ, U+025C ɜ, U+0261 ɡ, U+0264 ɤ
+  IPA/modifiers/combining      Mn  legacy=reject  new=accept       1  e.g. U+0345
+  Greek                        Ll  legacy=reject  new=accept      12  e.g. U+0371 ͱ, U+0373 ͳ, U+0390 ΐ, U+03B0 ΰ, U+03D0 ϐ, U+03D1 ϑ, U+03D5 ϕ, U+03D6 ϖ
+  Cyrillic                     Ll  legacy=reject  new=accept       3  e.g. U+0463 ѣ, U+04B7 ҷ, U+04CF ӏ
+  Latin Ext Add./Greek Ext     Ll  legacy=reject  new=accept      56  e.g. U+1E96 ẖ, U+1E9A ẚ, U+1E9B ẛ, U+1F50 ὐ, U+1F52 ὒ, U+1F54 ὔ, U+1F56 ὖ, U+1F80 ᾀ
+  Latin Ext Add./Greek Ext     Lt  legacy=reject  new=accept      27  e.g. U+1F88 ᾈ, U+1F89 ᾉ, U+1F8A ᾊ, U+1F8B ᾋ, U+1F8C ᾌ, U+1F8D ᾍ, U+1F8E ᾎ, U+1F8F ᾏ
+  Punctuation/symbols          Ll  legacy=reject  new=accept       1  e.g. U+214E ⅎ
+  Punctuation/symbols          Nl  legacy=reject  new=accept       1  e.g. U+217F ⅿ
+  other scripts                Ll  legacy=reject  new=accept      92  e.g. U+0587 և, U+10D0 ა, U+10D1 ბ, U+10D2 გ, U+10D3 დ, U+10D4 ე, U+10D5 ვ, U+10D6 ზ
+
+## case-lower: 119 disagreements with N1
+  Latin (Basic..Ext-B)         Lu  legacy=reject  new=accept      12  e.g. U+0186 Ɔ, U+0189 Ɖ, U+0191 Ƒ, U+01A6 Ʀ, U+01A9 Ʃ, U+01F6 Ƕ, U+01F7 Ƿ, U+0220 Ƞ
+  Latin (Basic..Ext-B)         Lu  legacy=accept  new=reject       1  e.g. U+0130 İ
+  Greek                        Lu  legacy=reject  new=accept       3  e.g. U+0370 Ͱ, U+0372 Ͳ, U+03F9 Ϲ
+  Cyrillic                     Lu  legacy=reject  new=accept       3  e.g. U+0462 Ѣ, U+04B6 Ҷ, U+04C0 Ӏ
+  Punctuation/symbols          Lu  legacy=accept  new=reject       1  e.g. U+212B Å
+  Punctuation/symbols          Lu  legacy=reject  new=accept       1  e.g. U+2132 Ⅎ
+  Punctuation/symbols          Nl  legacy=reject  new=accept       1  e.g. U+216F Ⅿ
+  other scripts                Lu  legacy=reject  new=accept      95  e.g. U+10A0 Ⴀ, U+10A1 Ⴁ, U+10A2 Ⴂ, U+10A3 Ⴃ, U+10A4 Ⴄ, U+10A5 Ⴅ, U+10A6 Ⴆ, U+10A7 Ⴇ
+  other scripts                Cn  legacy=reject  new=accept       2  e.g. U+A7DD, U+A7E2
+
+## nfkc: 572 disagreements with N1
+  Latin (Basic..Ext-B)         Lu  legacy=accept  new=reject       5  e.g. U+0132 Ĳ, U+01C4 Ǆ, U+01C7 Ǉ, U+01CA Ǌ, U+01F1 Ǳ
+  Latin (Basic..Ext-B)         Ll  legacy=accept  new=reject       5  e.g. U+0133 ĳ, U+01C6 ǆ, U+01C9 ǉ, U+01CC ǌ, U+01F3 ǳ
+  Latin (Basic..Ext-B)         Lt  legacy=accept  new=reject       4  e.g. U+01C5 ǅ, U+01C8 ǈ, U+01CB ǋ, U+01F2 ǲ
+  Latin (Basic..Ext-B)         No  legacy=accept  new=reject       3  e.g. U+00B2 ², U+00B3 ³, U+00B9 ¹
+  Latin (Basic..Ext-B)         Ll  legacy=reject  new=accept       3  e.g. U+00B5 µ, U+0149 ŉ, U+017F ſ
+  Greek                        Ll  legacy=reject  new=accept       7  e.g. U+03D0 ϐ, U+03D1 ϑ, U+03D5 ϕ, U+03D6 ϖ, U+03F0 ϰ, U+03F1 ϱ, U+03F5 ϵ
+  Greek                        Lu  legacy=accept  new=reject       1  e.g. U+03D4 ϔ
+  Latin Ext Add./Greek Ext     Ll  legacy=reject  new=accept       5  e.g. U+1E9A ẚ, U+1E9B ẛ, U+1FBE ι, U+1FD3 ΐ, U+1FE3 ΰ
+  Punctuation/symbols          No  legacy=accept  new=reject      17  e.g. U+2070 ⁰, U+2074 ⁴, U+2075 ⁵, U+2076 ⁶, U+2077 ⁷, U+2078 ⁸, U+2079 ⁹, U+2080 ₀
+  Punctuation/symbols          Sm  legacy=accept  new=reject       4  e.g. U+207A ⁺, U+207C ⁼, U+208A ₊, U+208C ₌
+  Punctuation/symbols          Lo  legacy=accept  new=reject       4  e.g. U+2135 ℵ, U+2136 ℶ, U+2137 ℷ, U+2138 ℸ
+  Punctuation/symbols          Ps  legacy=accept  new=reject       2  e.g. U+207D ⁽, U+208D ₍
+  Punctuation/symbols          Pe  legacy=accept  new=reject       2  e.g. U+207E ⁾, U+208E ₎
+  Punctuation/symbols          Lm  legacy=accept  new=reject       1  e.g. U+207F ⁿ
+  Punctuation/symbols          Lu  legacy=accept  new=reject       1  e.g. U+212B Å
+  CJK punct/kana               Zs  legacy=accept  new=reject       1  e.g. U+3000
+  Half/full-width forms        Lo  legacy=accept  new=reject     106  e.g. U+FF66 ｦ, U+FF67 ｧ, U+FF68 ｨ, U+FF69 ｩ, U+FF6A ｪ, U+FF6B ｫ, U+FF6C ｬ, U+FF6D ｭ
+  Half/full-width forms        Lu  legacy=accept  new=reject      26  e.g. U+FF21 Ａ, U+FF22 Ｂ, U+FF23 Ｃ, U+FF24 Ｄ, U+FF25 Ｅ, U+FF26 Ｆ, U+FF27 Ｇ, U+FF28 Ｈ
+  Half/full-width forms        Ll  legacy=accept  new=reject      26  e.g. U+FF41 ａ, U+FF42 ｂ, U+FF43 ｃ, U+FF44 ｄ, U+FF45 ｅ, U+FF46 ｆ, U+FF47 ｇ, U+FF48 ｈ
+  Half/full-width forms        Po  legacy=accept  new=reject      18  e.g. U+FF01 ！, U+FF02 ＂, U+FF03 ＃, U+FF05 ％, U+FF06 ＆, U+FF07 ＇, U+FF0A ＊, U+FF0C ，
+  Half/full-width forms        Sm  legacy=accept  new=reject      11  e.g. U+FF0B ＋, U+FF1C ＜, U+FF1D ＝, U+FF1E ＞, U+FF5C ｜, U+FF5E ～, U+FFE2 ￢, U+FFE9 ￩
+  Half/full-width forms        Nd  legacy=accept  new=reject      10  e.g. U+FF10 ０, U+FF11 １, U+FF12 ２, U+FF13 ３, U+FF14 ４, U+FF15 ５, U+FF16 ６, U+FF17 ７
+  Half/full-width forms        Sc  legacy=accept  new=reject       5  e.g. U+FF04 ＄, U+FFE0 ￠, U+FFE1 ￡, U+FFE5 ￥, U+FFE6 ￦
+  Half/full-width forms        Ps  legacy=accept  new=reject       5  e.g. U+FF08 （, U+FF3B ［, U+FF5B ｛, U+FF5F ｟, U+FF62 ｢
+  Half/full-width forms        Pe  legacy=accept  new=reject       5  e.g. U+FF09 ）, U+FF3D ］, U+FF5D ｝, U+FF60 ｠, U+FF63 ｣
+  Half/full-width forms        So  legacy=accept  new=reject       4  e.g. U+FFE4 ￤, U+FFE8 ￨, U+FFED ￭, U+FFEE ￮
+  Half/full-width forms        Lm  legacy=accept  new=reject       3  e.g. U+FF70 ｰ, U+FF9E ﾞ, U+FF9F ﾟ
+  Half/full-width forms        Sk  legacy=accept  new=reject       2  e.g. U+FF3E ＾, U+FF40 ｀
+  Half/full-width forms        Pd  legacy=accept  new=reject       1  e.g. U+FF0D －
+  Half/full-width forms        Pc  legacy=accept  new=reject       1  e.g. U+FF3F ＿
+  other scripts                Lo  legacy=accept  new=reject     249  e.g. U+0958 क़, U+0959 ख़, U+095A ग़, U+095B ज़, U+095C ड़, U+095D ढ़, U+095E फ़, U+095F य़
+  other scripts                Lm  legacy=accept  new=reject      14  e.g. U+1D3D ᴽ, U+1D46 ᵆ, U+1D54 ᵔ, U+1D55 ᵕ, U+1D59 ᵙ, U+1D5C ᵜ, U+1DA7 ᶧ, U+1DAA ᶪ
+  other scripts                Mn  legacy=accept  new=reject      13  e.g. U+0F73, U+0F75, U+0F76, U+0F77, U+0F78, U+0F79, U+0F81, U+0F93
+  other scripts                Ll  legacy=reject  new=accept       7  e.g. U+0587 և, U+FB05 ﬅ, U+FB13 ﬓ, U+FB14 ﬔ, U+FB15 ﬕ, U+FB16 ﬖ, U+FB17 ﬗ
+  other scripts                Po  legacy=accept  new=reject       1  e.g. U+0F0C ༌
+
+## accent-strip: 23 disagreements with N1
+  Cyrillic                     Lu  legacy=accept  new=reject       2  e.g. U+04DA Ӛ, U+04EA Ӫ
+  Cyrillic                     Ll  legacy=accept  new=reject       2  e.g. U+04DB ӛ, U+04EB ӫ
+  Latin Ext Add./Greek Ext     Sk  legacy=accept  new=reject       6  e.g. U+1FCD ῍, U+1FCE ῎, U+1FCF ῏, U+1FDD ῝, U+1FDE ῞, U+1FDF ῟
+  Punctuation/symbols          Sm  legacy=accept  new=reject       1  e.g. U+2ADC ⫝̸
+  other scripts                Lo  legacy=accept  new=reject      12  e.g. U+0F43 གྷ, U+0F4D ཌྷ, U+0F52 དྷ, U+0F57 བྷ, U+0F5C ཛྷ, U+0F69 ཀྵ, U+1B06 ᬆ, U+1B08 ᬈ
+
+(python unicodedata 16.0.0)

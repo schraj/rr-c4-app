@@ -1,0 +1,8 @@
+{
+  "name": "spike-dr-01-answer-compare",
+  "private": true,
+  "type": "module",
+  "description": "Spike for DR-01 / Q-36: legacy's security-answer comparison against the new normaliser. Never merged.",
+  "scripts": { "start": "node harness.mjs" },
+  "dependencies": { "mssql": "11.0.1" }
+}
