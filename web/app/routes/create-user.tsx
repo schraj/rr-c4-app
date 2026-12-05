@@ -139,6 +139,7 @@ export default function CreateUser({ actionData }: Route.ComponentProps) {
             <label htmlFor="Question">Security Question:</label>{" "}
             <input
               id="Question"
+              tabIndex={-1}
               name="Question"
               type="text"
               defaultValue={state.question}
