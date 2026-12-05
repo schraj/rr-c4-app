@@ -24,7 +24,7 @@ function secretScanConfigProblems(text: string): string[] {
     const end = lines.findIndex((l, i) => i > start && l.startsWith("["));
     return lines.slice(start + 1, end < 0 ? undefined : end);
   };
-  const keys = (table: string) => body(table).map((l) => l.split("=")[0].trim());
+  const keys = (table: string) => body(table).map((l) => (l.split("=")[0] ?? "").trim());
   if (JSON.stringify(body("[extend]")) !== JSON.stringify(["useDefault = true"]))
     problems.push("[extend] must hold only useDefault = true");
   if (JSON.stringify(body("[[rules]]")) !== JSON.stringify(['id = "generic-api-key"']))
@@ -38,7 +38,7 @@ function secretScanConfigProblems(text: string): string[] {
   if (paths !== "paths = ['''^e2e/(specs|pending)/[^/]+\\.spec\\.ts$''']")
     problems.push("the exception's paths must be exactly the parity spec files");
   const regexes = allow.find((l) => l.startsWith("regexes")) ?? "";
-  const values = [...regexes.matchAll(/'''(.*?)'''/g)].map((m) => m[1]);
+  const values = [...regexes.matchAll(/'''(.*?)'''/g)].map((m) => m[1] ?? "");
   if (values.length === 0) problems.push("the exception must list its values");
   for (const v of values)
     if (!/^\^[A-Za-z0-9|()!-]+\$$/.test(v) || /[.*+?\\[\]{}]/.test(v))
