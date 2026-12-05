@@ -42,6 +42,7 @@ criteria:
   - id: AC13
     evidence:
       - test: web/test/integration/health.test.ts::[A10] [QR-18] /health's answers, 200 and 503, carry the security headers
+      - test: web/test/integration/security-headers.test.ts::[A10] [QR-18] every kind of response carries the security headers with their values
   - id: AC14
     evidence:
       - test: web/test/lint/eslint-rules.test.ts::[A19] Date.now() outside the clock module is refused
