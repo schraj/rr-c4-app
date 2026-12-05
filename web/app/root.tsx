@@ -25,6 +25,7 @@ import type { PageHandle } from "./site-map.ts";
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: simpleCss },
   { rel: "stylesheet", href: behaviourCss },
+  { rel: "stylesheet", href: "/assets/rr-c4-missing.css" },
 ];
 
 // A sign-in more than 60 minutes old is renewed on any request React Router handles (pages, actions, data). The
