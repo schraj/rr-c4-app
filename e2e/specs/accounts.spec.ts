@@ -1802,6 +1802,8 @@ const STAFF_NAME = "Jamie Faculty (Synthetic)";
 /** Committee review, which no applicant should reach (legacy's Review/Index.aspx), and its faculty heading. */
 const COMMITTEE_REVIEW = "/Review/Index.aspx";
 const COMMITTEE_REVIEW_TEXT = "Faculty Members And Reviewers: Review Candidates";
+/** The staff area's first page on legacy (Authorized/AdminIndex.aspx), open to the staff roles only. */
+const STAFF_AREA = "/Authorized/AdminIndex.aspx";
 
 test.describe("[S-01.04.06] Applicant whose sign-in name matches a staff login", () => {
   test("[S-01.04.06] an account created with a faculty member's login as its e-mail shows that member's name and opens committee review @legacy-only", async ({
@@ -1816,16 +1818,20 @@ test.describe("[S-01.04.06] Applicant whose sign-in name matches a staff login",
     expect(await driver.isBoxTitleShown("Log In")).toBe(false);
   });
 
-  test("[S-01.04.06] an account named as a staff login is an applicant like any other: its own name in the header, committee review not available @new-only @document-status-404", async ({
+  test("[S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404", async ({
     driver,
   }) => {
-    // The new application has no staff identities: the name is only an applicant's (DR-05, B-01).
+    // The new application has no staff identities: the name is only an applicant's (DR-14, B-01). On legacy a
+    // staff role behind the same name would show the staff menu and open every page under /Authorized/.
     await driver.openCreateAccountPage();
     await driver.createAccount(account(STAFF_LOGIN));
     expect(asShown(await driver.welcomeText())).toBe(`Welcome: ${STAFF_LOGIN}`);
+    expect(await driver.menuItems()).toEqual(APPLICANT_MENU);
     await driver.openAddress(COMMITTEE_REVIEW);
     expect(await driver.isTextShown(NOT_AVAILABLE)).toBe(true);
     expect(await driver.isTextShown(COMMITTEE_REVIEW_TEXT)).toBe(false);
+    await driver.openAddress(STAFF_AREA);
+    expect(await driver.isTextShown(NOT_AVAILABLE)).toBe(true);
   });
 });
 

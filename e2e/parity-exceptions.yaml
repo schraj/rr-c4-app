@@ -229,7 +229,7 @@ exceptions:
     difference: D-27
     reason: "Legacy pin: legacy looks staff names and committee membership up by the signed-in name, so an applicant account named fac01 is shown as that faculty member and opens committee review."
     approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/461#issuecomment-7440077076"
-  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account named as a staff login is an applicant like any other: its own name in the header, committee review not available @new-only @document-status-404"
+  - title: "[S-01.04.06] Applicant whose sign-in name matches a staff login › [S-01.04.06] an account named as a staff login is an applicant like any other: its own name and the applicant menu in the header, committee review and the staff area not available @new-only @document-status-404"
     target: new
     kind: legacy-bug
     difference: D-27
