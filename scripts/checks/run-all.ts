@@ -1,7 +1,9 @@
-// Runs every repository check against this repository (part of `npm run lint`). Exits 1 on any finding.
+// Runs every repository check, and the spec lint (e2e/lint/, A24), against this repository (part of `npm run lint`).
+// Exits 1 on any finding.
 // migrations-append-only compares with BASE_REF (CI: the pull request's base), or origin/main locally.
 // design-change-log reads the history after the design's approval (the lint job checks out every commit).
 import { fileURLToPath } from "node:url";
+import * as specLint from "../../e2e/lint/spec-lint.ts";
 import * as designChangeLog from "./design-change-log.ts";
 import * as migrations from "./migrations-append-only.ts";
 import * as noPublicImages from "./no-public-images.ts";
@@ -17,6 +19,7 @@ const results: Array<[string, string[]]> = [
   ["single-process", singleProcess.check(root)],
   ["no-public-images", noPublicImages.check(root)],
   ["simpledotcss-unmodified", simpledotcss.check(root)],
+  ["spec-lint", specLint.check(root)],
 ];
 const designChanges = designChangeLog.check(root);
 results.push(["design-change-log", designChanges.errors]);
