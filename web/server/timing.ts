@@ -7,7 +7,7 @@ export const MAIL_CONNECTION_TIMEOUT_MS = 3000;
 export const MAIL_GREETING_TIMEOUT_MS = 3000;
 
 /** The health check's mail check: one that has not answered by then counts as failing, and its socket is closed (A15). */
-export const MAIL_CHECK_DEADLINE_MS = 4500;
+export const MAIL_CHECK_DEADLINE_MS = 30000;
 /** A successful mail check is reused for this long (A15). */
 export const MAIL_CHECK_CACHE_MS = 15_000;
 /** After a failed mail check, the relay is not tried again for this long (A15). */
