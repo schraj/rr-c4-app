@@ -1,2 +1,21 @@
-# Tests excused from the comparison, one entry per test by its full title (see the parity-e2e skill).
+# Tests excused from the comparison (docs/system-design.md, section 8, item 7; docs/differences.md).
+#
+# One entry per test, named by its full title: the describe titles and the test title joined by " › ", as the
+# report prints it after the spec file. Only a one-sided test can be excused: one tagged @legacy-only or
+# @new-only, which runs in its target's report and not in the other. It must have passed there. A test both
+# applications run cannot be excused: its difference becomes a legacy pin and a new spec. A legacy-bug has two
+# entries, its legacy pin and its new behaviour. Each entry is approved by the reviewer, not by its author, and
+# travels with the spec it names.
+#
+#   - title: "[S-01.02.03] Sign-in › [S-01.02.03] a 51-character e-mail signs in only in full @new-only"
+#     target: new               # legacy | new: the one report the test runs in
+#     kind: legacy-bug          # as its row in docs/differences.md: legacy-bug | unobservable-fix |
+#                               #   one-side-only | approved-change (a regression is never excused)
+#     difference: D-02          # its row in docs/differences.md
+#     reason: "…"               # why the two applications differ here
+#     approved_by: "the reviewer, https://github.com/schraj/rr-c4-app/pull/<n>#issuecomment-<id>"
+#
+# ci/compare.py fails on: an entry that matches no test, more than one test, or the wrong side; one whose test
+# runs on both applications or did not pass; a kind other than its difference's; a legacy-bug without both
+# entries; a field that is not text; and an approved_by without a link to the review.
 exceptions: []

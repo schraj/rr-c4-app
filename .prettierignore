@@ -8,3 +8,5 @@ package-lock.json
 reports/
 test-results/
 web/app/behaviour.css
+# The spec lint's fixtures for files that do not parse
+scripts/checks/fixtures/spec-lint/parse-*/

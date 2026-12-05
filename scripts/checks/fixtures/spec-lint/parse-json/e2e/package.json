@@ -1,0 +1,3 @@
+{
+  "name": "e2e",
+  "scripts": { "e2e:new": "playwright test --project new", }

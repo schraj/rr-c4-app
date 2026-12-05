@@ -189,6 +189,12 @@ jobs:
       - run: node ci/wait-db.ts
       - run: npm run db:migrate && npm run db:seed
       - run: ci/start-app.sh
+      # The titles the report must hold, from Playwright itself, with the same selection as the run below
+      # (ci/compare.py fails on a title missing from the report). A file that fails to load fails this step.
+      - name: Expected titles on the new application
+        working-directory: e2e
+        env: { PLAYWRIGHT_JSON_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-new/expected.json" }
+        run: npx playwright test --list --project new --reporter=list,json
       - name: Parity suite on the new application
         working-directory: e2e
         env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-new/junit.xml" }
@@ -206,6 +212,7 @@ jobs:
           name: "junit-e2e-new-${{ env.REPORT_SHA }}"
           path: |
             reports/e2e-new/junit.xml
+            reports/e2e-new/expected.json
             reports/e2e-controls/junit.xml
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -226,19 +233,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Remove the runner's newer nuget.commandline (known problem of the environment action)
         run: choco uninstall nuget.commandline -y --no-progress || true
+      # Each try has its own limit (a start takes about 6 minutes): a hung install fails over to the second try
+      # and is reported as infrastructure, instead of using up the job's 60 minutes (run 47453137743).
       - name: Legacy environment (first try)
         id: legacy1
         continue-on-error: true
+        timeout-minutes: 15
         uses: schraj/recruitments-legacy-env@v2
       - name: Legacy environment (second try)
         id: legacy2
-        if: ${{ steps.legacy1.outcome == 'failure' }}
+        # Not success: a try killed at its limit may be recorded as failure or as cancelled.
+        if: ${{ steps.legacy1.outcome != 'success' }}
+        timeout-minutes: 15
         uses: schraj/recruitments-legacy-env@v2
       - name: Infrastructure outcome
         id: outcome
         if: ${{ always() }}
         run: |
-          if [ "${{ steps.legacy1.outcome }}" = failure ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+          if [ "${{ steps.legacy1.outcome }}" != success ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
             echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
             echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
             exit 1
@@ -249,6 +261,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install chromium
         working-directory: e2e
+      # The titles the report must hold, with the same spec files and environment as the run below (only the
+      # reporter's output differs): one --list call, no browser. It needs the run's LEGACY_* addresses, so it
+      # comes after the legacy start, not before.
+      - name: Expected titles on legacy
+        working-directory: e2e
+        env:
+          LEGACY_BASE_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.base-url || steps.legacy2.outputs.base-url }}
+          LEGACY_CAS_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.cas-url || steps.legacy2.outputs.cas-url }}
+          LEGACY_MAIL_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.mail-url || steps.legacy2.outputs.mail-url }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/reports/legacy/expected.json
+          SPECS: ${{ needs.plan.outputs.specs }}
+        run: |
+          mkdir -p ../reports/legacy
+          # shellcheck disable=SC2086
+          npx playwright test --list --project legacy --reporter=list,json $SPECS
       - name: Parity suite on legacy
         working-directory: e2e
         env:
@@ -280,6 +307,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
       - uses: actions/download-artifact@v4
         with: { name: "junit-e2e-new-${{ env.REPORT_SHA }}", path: reports }
       - uses: actions/download-artifact@v4
@@ -290,15 +319,28 @@ jobs:
         if: ${{ needs.e2e-legacy.result == 'skipped' || needs.plan.outputs.specs != '' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: ci/legacy-baseline.sh reports/baseline
+      # What legacy should report for the spec files the legacy job did not run: the head's own list, so that a
+      # test added since the baseline is reported missing on legacy, never silently absent.
+      # A failure here leaves the list missing or holding the load error, and the comparison fails closed on
+      # either, with its summary.
+      - name: Expected legacy titles at the head (for the spec files taken from the baseline)
+        if: ${{ needs.e2e-legacy.result == 'skipped' || needs.plan.outputs.specs != '' }}
+        continue-on-error: true
+        env: { PLAYWRIGHT_JSON_OUTPUT_FILE: "${{ github.workspace }}/reports/head/legacy-expected.json" }
+        run: |
+          npm ci --ignore-scripts -w e2e
+          cd e2e && npx playwright test --list --project legacy --reporter=list,json
       - name: Compare
         env:
           LEGACY_RESULT: ${{ needs.e2e-legacy.result }}
           LEGACY_OUTCOME: ${{ needs.e2e-legacy.outputs.outcome }}
         run: |
           note="$(cat reports/baseline/note.txt 2>/dev/null || true)"
-          uv run --quiet ci/compare.py --new reports/e2e-new/junit.xml \
-            --legacy reports/legacy/junit.xml --legacy-result "$LEGACY_RESULT" --legacy-outcome "$LEGACY_OUTCOME" --legacy-selection reports/legacy/selection.txt \
-            --baseline-dir reports/baseline --baseline-note "$note" \
+          uv run --quiet ci/compare.py --new reports/e2e-new/junit.xml --new-expected reports/e2e-new/expected.json \
+            --legacy reports/legacy/junit.xml --legacy-expected reports/legacy/expected.json \
+            --legacy-result "$LEGACY_RESULT" --legacy-outcome "$LEGACY_OUTCOME" --legacy-selection reports/legacy/selection.txt \
+            --baseline-dir reports/baseline --baseline-note "$note" --head-legacy-expected reports/head/legacy-expected.json \
+            --specs-dir e2e/specs \
             --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json \
             --epics "$PARITY_EPICS" --not-built "$PARITY_NOT_BUILT" --summary parity-summary.md
       - if: ${{ !cancelled() }}
@@ -307,7 +349,10 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: "parity-summary-${{ env.REPORT_SHA }}", path: parity-summary.md, if-no-files-found: ignore }
 
-  # A record, not a control: a work item's contract and evidence exist and cite real, passing tests (contract skill).
+  # A record, not a control: each work item's contract and evidence exist and cite real, passing tests (contract
+  # skill). A work item's files are .agent/items/<item>/contract.yaml and evidence.yaml; the gate runs for each
+  # folder the pull request changes, and each criterion's `enforces` is checked against the design, the quality
+  # requirements and the stories.
   evidence-gate:
     needs: [plan, server, client, lint, e2e-new]
     if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.plan.outputs.run == 'true' }}
@@ -316,15 +361,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - id: contract
+      - id: items
+        shell: bash # bash -eo pipefail: a failure of work-items.sh fails the job, never reads as "not a work item"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -f .agent/contract.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"
-          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No .agent/contract.yaml: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
+          list=$(ci/work-items.sh "$BASE")
+          items=$(printf '%s' "$list" | tr '\n' ' ')
+          echo "items=$items" >> "$GITHUB_OUTPUT"
+          if [ -z "$items" ]; then echo "No folder under .agent/items/ changed: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/download-artifact@v4
-        if: ${{ steps.contract.outputs.present == 'true' }}
+        if: ${{ steps.items.outputs.items != '' }}
         with: { pattern: "junit-*-${{ env.REPORT_SHA }}", path: reports, merge-multiple: true }
       - uses: ./.agentic/actions/evidence-gate
-        if: ${{ steps.contract.outputs.present == 'true' }}
+        if: ${{ steps.items.outputs.items != '' }}
         with:
+          items: ${{ steps.items.outputs.items }}
           junit: "reports/**/*.xml"
           agent-logins: ${{ vars.AGENT_LOGINS }}

@@ -100,6 +100,7 @@ The new application has its own tables: `Accounts`, `AccountEvents` and `Applica
 - **Code:** `server/src/accounts/` holds the store (create, find by e-mail) and `secrets.ts` (hash and verify for the password and for the answer).
   - **Creation** is one transaction: count the e-mail, then insert the account, the event and the profile. A unique-key violation from a race (error 2627) gives "Your account was not created. Please try again.", which is what legacy would show (inferred).
   - **Answer normalization** before hashing is trim, then `toUpperCase()`. This copies legacy's comparison: the provider trims the answer and SQL compares under a case-insensitive collation (`CAESDOMembershipProvider.cs:570-573`, `CreateScheema.sql:1078-1083`). Legacy itself planned to hash a lower-cased answer (`CAESDOMembershipProvider.cs:562-568`, commented out).
+    *Note added after the approval:* "copies legacy's comparison" holds only for answers of printable ASCII. Legacy's collation also ignores width, kana, ligature and some accent differences and gives no weight to about 19,000 characters; see appendix D. The operator chose this normalization on question Q-36 (#414).
   - **Unknown e-mail at sign-in:** the code still verifies against a fixed dummy hash, so its timing does not reveal which part was wrong (S-01.02.04).
   - **Lengths:** they are checked before any query, and no SQL parameter is declared shorter than its validated maximum. Legacy's truncation came from exactly that kind of short parameter (`usp_InsertAccount @Email nvarchar(50)`, `CreateScheema.sql:1111`). If an overlong value ever got through anyway, SQL Server (`ANSI_WARNINGS ON`) would raise error 2628 and store nothing.
 
@@ -489,9 +490,20 @@ So with an unconfigured smtp4dev, CI would need the override.
 
 Not tested: smtp4dev's auto-generated certificate; a query that hangs mid-request on an established connection (bounded in principle by `requestTimeout`); Prisma (not needed given result 1).
 
+## Appendix D: spike on the answer comparison (Q-36)
+
+Branch `spike/dr-01-answer-compare`, commit `c9c475e` in `schraj/rr-c4-app` (pushed, no pull request, never merged), run on 2026-12-05 (UTC) in about 1 hour 45 minutes, within its 2-hour limit. The full report is the knowledge base's record `records/SPK-07-dr01-answer-comparison.md`; the legacy VM was not used.
+
+- **Method.** A local SQL Server 2022 with the collation `SQL_Latin1_General_CP1_CI_AS` ran legacy's `<>` check from `usp_ResetPassword` verbatim after .NET's trim; Node 26 ran each normaliser. 164,664 pairs: 92 chosen by hand, sweeps over every character of the Basic Multilingual Plane, and 20,000 random pairs held out.
+- **Result for trim, then `toUpperCase()`.** It differs from legacy on 41,888 pairs, and on none of the 2,490 pairs made only of printable ASCII. Legacy accepts and the new application refuses: ligatures (æ/ae), full- and half-width forms, hiragana/katakana, decomposed accents, superscripts, and answers that differ only in characters the collation ignores (emoji, joiners, many scripts). The new application accepts and legacy refuses: dotless ı against i or I, µ against Μ, ſ against S, and some others.
+- **Other normalisers.** `toLocaleUpperCase('en-US')` gives the same result; the Turkish locale, `toLowerCase`, NFC, NFKC and ICU's collator all differ from legacy on more than 40,000 pairs. Only a per-character map generated from SQL Server reproduces legacy (1 difference), and it keeps legacy's weakness of ignoring about 19,000 characters.
+- **Decision.** The operator chose trim, then upper-casing, on Q-36 (#414) before the spike reported. The spike shows that choice agrees with legacy on every printable-ASCII answer. The differing pairs become user-visible only when password reset is built; they are recorded on Q-36 (#414) for the work that builds it, not as a difference of this slice. The summary above is unchanged.
+- **Legacy defect noticed on the side.** If a stored answer is NULL, `NULL <> x` is not true, so legacy's reset accepts any answer. The pages never store NULL, so it needs data written outside the pages.
+
 ## Change log
 
 - Created with the design pull request.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
 - Approved by the operator in his review of 2026-12-04 on `86f92c5`.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- After the approval: a note on alternative c's answer normalization in appendix A, and appendix D added, from the spike `spike/dr-01-answer-compare` (logged in `docs/design-changes.md`).
