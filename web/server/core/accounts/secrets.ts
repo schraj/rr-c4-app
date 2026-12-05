@@ -14,7 +14,8 @@ const VERSION = "v1:";
  * 11). Two leave two threads free.
  */
 export const HASHES_AT_ONCE = 2;
-const hashing = pLimit(HASHES_AT_ONCE);
+const hashing = <T>(work: () => Promise<T>): Promise<T> => work(); // bite: no limit
+void pLimit;
 
 /**
  * Verified when a name matches no account, so that both failures do the same work. Made once with the library's
