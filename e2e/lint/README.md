@@ -105,12 +105,17 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `naming-describe/unknown-story` | a describe's story id that is not in `requirements/requirements.json` | same |
 | `naming-describe/test-outside` | a test outside a describe | same |
 | `naming-describe/details` | a describe with a details argument | same |
+| `naming-describe/nested-title` | a nested describe whose title is not a literal or a template (a variable, a `+`, a function only), since its tags count for every test in it | same |
+| `naming-title/place` | a `test` or `test.describe` call reached from the top level through anything but blocks, describe callbacks and loops of the shape `naming-title/substitution` allows: for example one in a helper function, which at run time takes the describes (and tags) of wherever it is called, not those the lint reads | same |
+| `naming-title/substitution` | a substitution in a test or describe title other than the `const` of an enclosing `for…of` over an array literal of numbers, not bound again in that loop. A tag could otherwise arrive through it. | same |
 | `naming-test/title` | a test title that does not start with bracketed ids (`[S-…]`, `[A…]`, `[QR-…]`, any order), written out in a literal or at the literal start of a template | same |
 | `naming-test/story-missing` | a test title without its top-level describe's story id | same |
 | `naming-test/unknown-id` | an id that names no story, no row of section 15 of the design, and no row of `docs/quality-requirements.md` | same |
-| `naming-test/both-tags` | a title tagged both `@new-only` and `@legacy-only` | same |
+| `naming-test/both-tags` | a test whose title path (its title and those of the describes around it) is tagged both `@new-only` and `@legacy-only`: the projects' grep reads the whole path, so it would run nowhere | same |
 | `naming-test/details` | a test with a details argument: tags and annotations go in the title, which is what the fixture's console rule and the comparison read | same |
 | `naming-unique/duplicate` | a title used twice across all spec files, `e2e/pending/` included | same |
+| `naming-status/tag` | `@document-status-` in a test or describe title anywhere but in a whole tag (white space or the title's ends on both sides) for 400, 404, 429 or 500. A template's substitution counts as a character, so a tag glued to one is refused. | same |
+| `naming-status/not-new-only` | a test whose title path (its title and those of the describes around it, as the fixture reads them) holds `@document-status-` but not `@new-only` | same |
 | `parse-error/typescript`, `parse-error/json` | a checked file that does not parse | everything checked |
 
 **What `setup-errors` can see.** A message is seen when the thrown value is one of:
@@ -125,12 +130,20 @@ a conditional message, a message passed in a variable, and a thrown non-`Error`.
 never taken for the message.
 
 **Template titles.** A test made in a loop may have a template title. Its ids are read from the template's
-literal start, and its tags from every literal part. Two templates count as the same title only when they are
+literal start, and its tags from every literal part. Its substitutions may only be the loop's numbers
+(`naming-title/substitution`), so no tag can arrive through one. Every test and describe sits where its
+title path is the one written around it (`naming-title/place`), so the lint reads the tags Playwright gives it. Two templates count as the same title only when they are
 written the same way.
 
+**Declared document statuses.** A spec declares that a main document answers with an error status by a tag
+`@document-status-NNN` in its title or a describe's (section 9). The common fixture then ignores Chromium's
+console line for that document's status. The tag may sit on a describe: the fixture reads the whole title path,
+and `naming-status/not-new-only` checks each test under that describe. A describe whose tests are all
+`@new-only` may carry it, and needs no rule of its own.
+
 **What the design names and what was added.** Beyond the rules the design names (retries, workers, interception,
-test routes, assertions in drivers, imports and fixtures in specs, naming, and `given…` returning
-`Promise<void>`), these were added from section 9 and the gate review of #436:
+test routes, assertions in drivers, imports and fixtures in specs, naming, the declared document status, and
+`given…` returning `Promise<void>`), these were added from section 9 and the gate review of #436:
 
 - `config-shape`, `config-parallel`, `cli-flags`;
 - `spec-focus`, `spec-retry-assert`, `test-alias`;

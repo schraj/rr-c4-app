@@ -92,9 +92,16 @@ export const FORMS = {
   "naming-test/title": "a test title that does not start with its ids",
   "naming-test/story-missing": "a test title without its describe's story id",
   "naming-test/unknown-id": "an id that names no story, statement or quality requirement",
-  "naming-test/both-tags": "a test tagged both @new-only and @legacy-only",
+  "naming-test/both-tags": "a test whose title path is tagged both @new-only and @legacy-only",
   "naming-test/details": "a test with a details argument (tags belong in the title)",
   "naming-unique/duplicate": "a test title used twice across the spec files",
+  "naming-status/tag": "@document-status- in a test or describe title, not as a whole tag for 400, 404, 429 or 500",
+  "naming-status/not-new-only": "a test whose title path declares a document status but is not @new-only",
+  "naming-describe/nested-title": "a nested describe whose title is not a literal or a template",
+  "naming-title/place":
+    "a test or describe call other than at the top level, in a describe's callback or in a for…of over numbers",
+  "naming-title/substitution":
+    "a substitution in a test or describe title other than the const of an enclosing for…of over numbers",
 } as const;
 export type Form = keyof typeof FORMS;
 
@@ -971,6 +978,86 @@ function checkSpecImports(r: Reporter, file: string, source: ts.SourceFile): voi
 const ID = String.raw`S-\d{2}\.\d{2}\.\d{2}|A\d+|QR-\d+`;
 const TEST_TITLE = new RegExp(String.raw`^((?:\[(?:${ID})\] )+)\S`);
 const DESCRIBE_TITLE = /^\[(S-\d{2}\.\d{2}\.\d{2})\] \S/;
+/** A declared document status (section 9): a whole tag, for one of the statuses a spec may declare. */
+const STATUS_TAG = /(?<!\S)@document-status-(?:400|404|429|500)(?!\S)/g;
+
+/**
+ * A title's substitution the lint can read the values of: the `const` of an enclosing `for…of` over an array
+ * literal of numbers (a test made in a loop), not bound again anywhere in that loop. Nothing else may give a
+ * title text, since a tag could arrive through it.
+ */
+function isLoopNumber(expression: ts.Expression): boolean {
+  if (!ts.isIdentifier(expression)) return false;
+  const name = expression.text;
+  for (let n: ts.Node | undefined = expression.parent; n !== undefined; n = n.parent) {
+    if (!ts.isForOfStatement(n) || !ts.isVariableDeclarationList(n.initializer)) continue;
+    const [declaration, ...more] = n.initializer.declarations;
+    if (!declaration || more.length > 0 || !ts.isIdentifier(declaration.name) || declaration.name.text !== name)
+      continue;
+    return numberLoopName(n) === name && !bindsName(n.statement, name);
+  }
+  return false;
+}
+
+/** The name a loop of the shape `for (const x of [1000, 3000])` binds: one const, over numbers only. */
+function numberLoopName(loop: ts.ForOfStatement): string | undefined {
+  const list = loop.initializer;
+  if (!ts.isVariableDeclarationList(list) || (list.flags & ts.NodeFlags.Const) === 0) return undefined;
+  const [declaration, ...more] = list.declarations;
+  if (!declaration || more.length > 0 || !ts.isIdentifier(declaration.name)) return undefined;
+  const values = loop.expression;
+  const numbers =
+    ts.isArrayLiteralExpression(values) &&
+    values.elements.length > 0 &&
+    values.elements.every((e) => ts.isNumericLiteral(e));
+  return numbers ? declaration.name.text : undefined;
+}
+
+const isDescribeCall = (n: ts.Node): n is ts.CallExpression =>
+  ts.isCallExpression(n) && /^test\.describe(\.\w+)?$/.test(chain(n.expression));
+
+/**
+ * Whether a test or describe call sits where the lint reads the same title path as Playwright: reached from the
+ * top level only through blocks, describe callbacks and loops over numbers. A call in a helper function would
+ * take, at run time, the describes of wherever the helper is called.
+ */
+function isReadablePlace(call: ts.CallExpression): boolean {
+  for (let n: ts.Node = call; n.parent !== undefined && !ts.isSourceFile(n.parent); n = n.parent) {
+    const p = n.parent;
+    if (ts.isExpressionStatement(p) || ts.isBlock(p)) continue;
+    if (ts.isForOfStatement(p) && p.statement === n && numberLoopName(p) !== undefined) continue;
+    if ((ts.isArrowFunction(p) || ts.isFunctionExpression(p)) && p.body === n && isDescribeCall(p.parent)) continue;
+    if (isDescribeCall(p) && p.arguments.some((a) => a === n) && ts.isFunctionLike(n)) continue;
+    return false;
+  }
+  return true;
+}
+
+/** Whether any declaration, parameter or binding inside `node` binds `name`. */
+function bindsName(node: ts.Node, name: string): boolean {
+  let found = false;
+  const look = (n: ts.Node): void => {
+    if (
+      (ts.isVariableDeclaration(n) ||
+        ts.isParameter(n) ||
+        ts.isBindingElement(n) ||
+        ts.isFunctionDeclaration(n) ||
+        ts.isClassDeclaration(n)) &&
+      n.name !== undefined &&
+      ts.isIdentifier(n.name) &&
+      n.name.text === name
+    )
+      found = true;
+    ts.forEachChild(n, look);
+  };
+  look(node);
+  return found;
+}
+
+/** Text holding `@document-status-` anywhere other than in a whole tag for an allowed status. */
+function hasMalformedStatusTag(text: string): boolean {
+  return text.split("@document-status-").length - 1 !== [...text.matchAll(STATUS_TAG)].length;
+}
 
 interface Known {
   stories: Set<string>;
@@ -1034,9 +1121,31 @@ function checkNaming(r: Reporter, source: ts.SourceFile, ids: Known, titles: Map
     const isTest = HOOKS.has(callee);
     if (!isDescribe && !isTest) return;
     const describes = enclosingDescribes(n);
+    const own = titleOf(n.arguments[0]);
+    const written = n.arguments[0];
+    if (written && ts.isTemplateExpression(written) && !written.templateSpans.every((t) => isLoopNumber(t.expression)))
+      r.at(n, "naming-title/substitution", "a title's substitution is only a for…of's const over a list of numbers");
+    if ((isDescribe || n.arguments.length >= 2) && !isReadablePlace(n))
+      r.at(
+        n,
+        "naming-title/place",
+        "a test or describe sits at the top level, in a describe or in a loop over numbers",
+      );
+    // A substitution's place counts as a character, so a tag glued to it is not a whole tag.
+    if (own !== undefined && hasMalformedStatusTag(own.parts.join("${}")))
+      r.at(
+        n,
+        "naming-status/tag",
+        "a document status is declared as a whole tag: @document-status-400, -404, -429 or -500",
+      );
     if (isDescribe) {
       if (n.arguments.length > 2) r.at(n, "naming-describe/details", "a describe has a title and a body, no details");
-      if (describes.length > 0) return; // a nested group belongs to its story's describe
+      if (describes.length > 0) {
+        // A nested group belongs to its story's describe; its title must be readable, since its tags count.
+        if (own === undefined)
+          r.at(n, "naming-describe/nested-title", "a nested describe's title is a literal or a template");
+        return;
+      }
       const title = literalText(n.arguments[0]);
       const match = title === undefined ? null : DESCRIBE_TITLE.exec(title);
       if (!match) r.at(n, "naming-describe/title", "a top-level describe is titled `[S-xx.yy.zz] …` with a literal");
@@ -1068,9 +1177,13 @@ function checkNaming(r: Reporter, source: ts.SourceFile, ids: Known, titles: Map
       if (!set.has(id))
         r.at(n, "naming-test/unknown-id", `the id ${id} names no story, statement or quality requirement`);
     }
+    // The fixture and the projects' grep read the whole title path, so a describe's title counts as the test's.
     const text = title.parts.join(" ");
-    if (text.includes("@new-only") && text.includes("@legacy-only"))
+    const path = [...describes.map((d) => titleOf(d.arguments[0])?.parts.join(" ") ?? ""), text].join(" ");
+    if (path.includes("@new-only") && path.includes("@legacy-only"))
       r.at(n, "naming-test/both-tags", "a test is @new-only or @legacy-only, not both");
+    if (path.includes("@document-status-") && !path.includes("@new-only"))
+      r.at(n, "naming-status/not-new-only", "only an @new-only test may declare a document status");
     const seen = titles.get(title.key);
     if (seen !== undefined) r.at(n, "naming-unique/duplicate", `the title is already used at ${seen}`);
     else titles.set(title.key, `${r.file}:${source.getLineAndCharacterOfPosition(n.getStart(source)).line + 1}`);
