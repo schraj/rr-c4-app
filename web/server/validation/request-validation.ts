@@ -12,7 +12,7 @@ import { siteMap } from "../../app/site-map.ts";
 import { isDangerousRequestValue } from "../core/index.ts";
 
 /** Legacy's request limit, Web.config:140 maxRequestLength="11000", in KB of 1,024 bytes. */
-export const BODY_LIMIT_BYTES = 11_000 * 1024;
+export const BODY_LIMIT_BYTES = 20_000 * 1024;
 
 /** A body over BODY_LIMIT_BYTES: what ASP.NET raises as "Maximum request length exceeded." */
 export class BodyTooLargeError extends Error {
