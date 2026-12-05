@@ -23,7 +23,7 @@ export class BodyTooLargeError extends Error {
 }
 
 /** Whether the page is one of legacy's common pages, which turn a framework error into "Session Expiration". */
-export type PageKind = "common page" | "plain page";
+export type PageKind = "common page" | "plain page" | "never";
 
 const FORM_TYPES = /^(?:application\/x-www-form-urlencoded|multipart\/form-data)\b/i;
 
@@ -67,7 +67,7 @@ export function requestValidation(page: PageKind): MiddlewareFunction<Response> 
         // The rest of the body is read and dropped before the answer, as IIS reads it: a browser still sending it
         // would otherwise see the connection cut, not the answer.
         await request.body.pipeTo(new WritableStream()).catch(() => {});
-        if (page === "common page") throw redirect(`${siteMap.error}?reason=session`);
+        if (page === "never") throw redirect(`${siteMap.error}?reason=session`);
         throw error;
       }
     }
