@@ -56,6 +56,6 @@ export default function handleRequest(
 // filters them; nor is anything that goes wrong while drawing an error Express raised, which server/express-errors.ts
 // has logged already (A11).
 export const handleError: HandleErrorFunction = (error, { request, context }) => {
-  if (request.signal.aborted || isRouteErrorResponse(error) || context.get(handedOffContext)) return;
+  if (request.signal.aborted || context.get(handedOffContext)) return;
   logError(context.get(loggerContext), error, { method: request.method, path: new URL(request.url).pathname });
 };
