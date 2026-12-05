@@ -5,6 +5,12 @@
 
 export type ScriptLinkMethod = "get" | "post";
 
+// The link's own address does nothing when followed, as legacy's `javascript:__doPostBack(…)` does without script:
+// no page, and no "#" added to the address. React writes any javascript: address out as one that throws, its own
+// safeguard; a browser without script runs neither. With script, script-links.js cancels the click before the
+// browser would follow it, and the CSP, with no 'unsafe-inline', would refuse it in any case.
+const NO_NAVIGATION = "javascript:void(0)";
+
 export function ScriptLink({
   to,
   method,
@@ -18,7 +24,7 @@ export function ScriptLink({
   children: React.ReactNode;
 }) {
   return (
-    <a href="#" data-script-link={method} data-to={to} data-fields={fields ? JSON.stringify(fields) : undefined}>
+    <a href={NO_NAVIGATION} data-script-link={method} data-to={to} data-fields={fields ? JSON.stringify(fields) : undefined}>
       {children}
     </a>
   );

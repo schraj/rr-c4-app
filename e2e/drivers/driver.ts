@@ -1,6 +1,6 @@
 // What a spec may ask of an application: actions a user takes and what a user reads (docs/system-design.md,
-// section 9). One implementation per application: legacy.ts, new.ts. Drivers navigate, fill and read; they never
-// assert, retry, intercept requests or read a test route.
+// section 9). One implementation per application, legacy.ts and new.ts, over what both share in browser-driver.ts.
+// Drivers navigate, fill and read; they never assert, retry, intercept requests or read a test route.
 import type { BrowserContext, Page } from "@playwright/test";
 
 /** What a visitor types into the sign-in form. A field left out is left empty. */
@@ -159,6 +159,8 @@ export interface Driver {
   isHomePageShown(): Promise<boolean>;
   /** How many visible buttons the page shows. */
   buttonCount(): Promise<number>;
+  /** The address in the browser's address bar, whole: the fragment included. */
+  address(): Promise<string>;
   /**
    * Opens the "Welcome" menu by hovering over it, and returns the items the hover shows, in page order, each by
    * its text with white space collapsed and trimmed.
