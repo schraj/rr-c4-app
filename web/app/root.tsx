@@ -23,7 +23,7 @@ import type { PageHandle } from "./site-map.ts";
 
 // The two stylesheets of every page (DR-12): Simple.css's default theme, and the five behaviour rules.
 export const links: Route.LinksFunction = () => [
-  { rel: "stylesheet", href: simpleCss },
+  { rel: "stylesheet", href: simpleCss, media: "print" },
   { rel: "stylesheet", href: behaviourCss },
 ];
 
