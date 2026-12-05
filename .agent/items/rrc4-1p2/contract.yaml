@@ -1,0 +1,399 @@
+# Draft contract for WI-6. Not committed. Read with notes.md beside it: the preconditions, the exceptions entries,
+# the tests moving from e2e/pending/ (all of them: none remains), the D-19 row widening, the design tests landing
+# here, the places where the design, the requirements, the specs and the code disagree, and the open decisions.
+# Titles are verbatim from docs/system-design.md section 15, docs/quality-requirements.md,
+# e2e/pending/accounts.spec.ts, e2e/specs/accounts.spec.ts or an existing test under web/test/ or e2e-controls/,
+# except where a comment marks one NEW, RETAGGED or RENAMED.
+item: rrc4-1p2
+stories: [S-01.01.06, S-01.01.11, S-01.02.02, S-01.02.06, S-01.04.04, S-01.04.05, S-01.07.01, S-01.07.02, S-01.07.03]
+title: "WI-6: the error page /Error, unhandled errors and the Express hand-off, request validation, the body limit, and the security headers on every kind of response"
+tier: full
+tier_reason: >-
+  Commitments a user sees and the floor: errors that show no internals and are logged without values (A11, QR-09),
+  legacy's request-validation refusal in front of every page action, sign-in included, which changes the order of
+  the sign-in action's checks (A17, A9), the security headers on every kind of response (A10, QR-18, a floor item),
+  the body limit (A26), and the Express error handler that keeps helmet's headers on errors Express raises (A35).
+  Touches web/server/index.ts (the Express error handler and the body limit in the chain), a new
+  web/server/express-errors.ts, web/server/errors.ts, web/server/validation/ (the page-route request validation),
+  web/app/root.tsx (the error page shared by /Error and the error boundary, scripts left out of a handed-off error),
+  web/app/routes.ts with new routes /Error and /__express-error/:status, web/app/routes/login.tsx and
+  create-user.tsx (their own markup branch goes), the page routes' middleware lists, e2e/specs/accounts.spec.ts and
+  e2e/pending/accounts.spec.ts (every remaining describe moves; the pending file is removed),
+  e2e/parity-exceptions.yaml (4 new entries, 3 renamed), e2e-controls/ (the A10 nonce control), docs/differences.md
+  (D-05, D-10, D-19, D-25 rows), docs/system-design.md with docs/design-changes.md entries (notes.md, section 6)
+  and web/test/. No migration, no table read or written by the new code.
+design_approval: "#423"
+criteria:
+  # ---- The error page (S-01.07.01) ---------------------------------------------------------------------------------
+  - id: AC1
+    text: >-
+      The error page (legacy's /Error.aspx?reason=…, which redirects to /Error?reason=…) shows "An Error Has
+      Occured Of Type: <type>", "Please try your request again. If problems continue contact
+      AppRequests@caes.ucdavis.edu for support." and a "Go to the Homepage" link that leads to the home page; it has
+      no Welcome item or menu, no breadcrumb and no footer, on both applications.
+    enforces: [S-01.07.01]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb"
+    evidence: [test]
+  - id: AC2
+    text: >-
+      The type follows the reason, compared exactly and with letter case: auth, data, session, file, query,
+      querystring, validation, mail and unknown give legacy's nine texts; any other reason, an empty one, a reason
+      in another letter case (?reason=Data) or none gives "Unknown Error".
+    enforces: [S-01.07.01]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.01] the error type follows the reason given, and is Unknown Error for any other reason or none"
+    evidence: [test]
+  - id: AC3
+    text: >-
+      The error page is open to a visitor and to a signed-in applicant; showing it to someone signed in neither
+      asks for sign-in nor signs them out.
+    enforces: [S-01.07.01]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.01] the error page is open to a visitor and to a signed-in applicant"
+    evidence: [test]
+  - id: AC4
+    text: >-
+      The error page, at /Error and as the answer to any error, shows legacy's image words as text: "ERROR" where
+      legacy shows its image, and a header with "Recruitments" only, with no UC Davis line and no footer (A34's
+      third part, which WI-3 left to this item).
+    enforces: [A34]
+    tests:
+      - kind: integration
+        plan: "[A34] the header, home and error pages show legacy's image words as text"
+    evidence: [test]
+
+  # ---- Return addresses read through the error page (moved from e2e/pending/) ---------------------------------------
+  - id: AC5
+    text: >-
+      A correct pair signs in and goes to the return address (/Error.aspx?reason=data, recognised by "Data Access
+      Error"), or to the home page when there is none.
+    enforces: [S-01.02.02, A5]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.02] [A5] a correct pair signs in and goes to the return address, or to the home page when there is none"
+    evidence: [test]
+  - id: AC6
+    text: >-
+      A new account goes to the return address it was opened with, or to the home page when there is none.
+    enforces: [S-01.01.06, A5]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.06] [A5] a new account goes to the return address, or to the home page when there is none"
+    evidence: [test]
+  - id: AC7
+    text: >-
+      Creating an account while signed in replaces the sign-in (the header names the new account, not the old one)
+      and goes to the home page, or to the return address when there is one.
+    enforces: [S-01.01.11]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.11] creating an account while signed in replaces the sign-in and goes to the home page or the return address"
+    evidence: [test]
+  - id: AC8
+    text: >-
+      Signing in from a page that asked for it goes back to that return address; "New User?" drops the return
+      address, so an account created from there lands on the home page.
+    enforces: [S-01.02.06, A5]
+    tests:
+      - kind: e2e
+        plan: "[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it, so a new account lands on the home page"
+    evidence: [test]
+
+  # ---- Unhandled errors (A11, S-01.07.02) -------------------------------------------------------------------------
+  - id: AC9
+    text: >-
+      An unexpected error in a loader, an action or a render answers the error page with "Unknown Error" and status
+      500 at the address that failed, with no stack trace, error message, class name or SQL in the response; it is
+      logged exactly once, with time, method, path (no query string, a segment holding "@" masked) and error class;
+      no form value and no e-mail address reaches standard output or standard error; no mail is sent.
+    enforces: [A11, QR-09]
+    tests:
+      - kind: integration
+        plan: "[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals"
+    evidence: [test]
+  - id: AC10
+    text: >-
+      When the unexpected error is a database error whose message carries values (synthetic marker values, as error
+      2628 echoes the value), the markers reach neither the log, standard error nor the response: the log carries
+      the error number; and an address in a path segment is masked.
+    enforces: [A11, QR-09]
+    tests:
+      - kind: integration
+        plan: "[A11] [QR-09] values in a failing database message reach neither the log, standard error nor the response"
+    evidence: [test]
+  - id: AC11
+    text: >-
+      A request-validation refusal (A17) and a not-found (an unknown path, a missing file under /assets/, a direct
+      request to /__express-error/500) write nothing to the log, as legacy's error log filters them.
+    enforces: [A11]
+    tests:
+      - kind: integration
+        plan: "[A11] a request-validation refusal and a 404 are not logged"
+    evidence: [test]
+  - id: AC12
+    text: >-
+      An error raised in an Express middleware before React Router, for a GET and for a POST, is answered by React
+      Router's root: the error page with status 500, the two stylesheets, helmet's headers with that response's
+      nonce, and no script element.
+    enforces: [A35, A11]
+    tests:
+      - kind: integration
+        plan: "[A35] [A11] an error raised in an Express middleware is rendered by the root without script, for GET and POST"
+    evidence: [test]
+  - id: AC13
+    text: >-
+      Such an error is logged exactly once, with the request's own method and path (not /__express-error/…), without
+      the query string.
+    enforces: [A35, A11]
+    tests:
+      - kind: integration
+        plan: "[A35] [A11] an error raised in an Express middleware is logged once with its own path"
+    evidence: [test]
+  - id: AC14
+    text: >-
+      If the hand-off itself fails, the answer is one plain-text 500 carrying "An Error Has Occured Of Type: Unknown
+      Error", the help sentence and "Go to the Homepage: /", with helmet's headers, exactly one log record naming
+      the original path, and no loop; an error raised after the headers were sent aborts the transfer, so the
+      client sees an incomplete response, never a complete one.
+    enforces: [A35, A11]
+    tests:
+      - kind: integration
+        plan: "[A35] [A11] a failure inside the hand-off gives one minimal 500 with the security headers and no loop, and an error after the headers are sent aborts the transfer"
+    evidence: [test]
+  - id: AC15
+    text: >-
+      A direct request to /__express-error/500, by GET or POST, in another letter case or as .data, is answered
+      exactly as an unknown path by the same method: same status, content type, title and scripts.
+    enforces: [A35]
+    tests:
+      - kind: integration
+        plan: "[A35] a direct request to /__express-error/500 is answered as an unknown path for GET, POST, another letter case and .data"
+    evidence: [test]
+  - id: AC16
+    text: >-
+      On legacy, a tampered page state on account creation leads to the error page "Session Expiration", and on
+      the sign-in page (not one of legacy's common pages) to the framework's error detail. The new application keeps
+      no page state, so only legacy runs these two pins (D-19, one-side-only, the row widened for the sign-in pin).
+    enforces: [S-01.07.02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.02] a tampered page state on account creation leads to Session Expiration @legacy-only"
+      - kind: e2e
+        plan: "[S-01.07.02] a tampered page state on the sign-in page shows the framework's error detail @legacy-only"
+    evidence: [test]
+
+  # ---- Request validation (A17, S-01.07.03, D-05) ----------------------------------------------------------------
+  - id: AC17
+    text: >-
+      The rule is ASP.NET's: a value is refused when it holds "<" followed by an ASCII letter, "!", "/" or "?", or
+      when it holds "&#"; the neighbouring values ("a<1", "a< b", "a>b", "a&b", "a&amp;b", a final "<", a non-ASCII
+      letter after "<") are accepted.
+    enforces: [A17]
+    tests:
+      - kind: unit
+        plan: "[A17] request-validation rule matches ASP.NET's dangerous-string rule"
+    evidence: [test]
+  - id: AC18
+    text: >-
+      Markup-like text in either sign-in field is refused before the form is handled: neither the form nor its
+      failure message comes back and nobody is signed in; the neighbouring values are handled as usual (an unknown
+      name gets the ordinary failure message). Both applications.
+    enforces: [S-01.07.03, A17]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled"
+      - kind: e2e
+        plan: "[S-01.07.03] [A17] text beside the markup-like forms is accepted and handled as usual"
+    evidence: [test]
+  - id: AC19
+    text: >-
+      Markup-like text in any field of the create-account form (e-mail, password with its confirmation, question,
+      answer) is refused, and no account is made: the same address then creates cleanly. Both applications.
+    enforces: [S-01.07.03, A17]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.03] [A17] markup-like text in any field of the create-account form is refused, and no account is made"
+    evidence: [test]
+  - id: AC20
+    text: >-
+      The refusal looks different on each side (D-05, legacy-bug): legacy shows the framework's error detail with
+      "A potentially dangerous Request.Form value was detected from the client" and a stack trace; the new
+      application shows its error page, "Unknown Error" with the help sentence, status 500, and no stack trace.
+    enforces: [S-01.07.03, A17, A11]
+    tests:
+      - kind: e2e
+        plan: "[S-01.07.03] [A17] markup-like text in the sign-in and create-account forms shows the framework's error detail @legacy-only"
+      # RETAGGED (notes.md, section 1): the pending title plus @document-status-500 (the refusal is the main
+      # document, answered 500, which Chromium logs as a console error).
+      - kind: e2e
+        plan: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals @new-only @document-status-500"
+    evidence: [test]
+  - id: AC21
+    text: >-
+      A refused query value or form field on sign-in and on creation, at the page address and its .data address,
+      stores nothing (no account, event or profile row), takes no point from any limiter bucket (the next attempts
+      still reach the same numbers), and writes nothing to the log.
+    enforces: [A17]
+    tests:
+      - kind: integration
+        plan: "[A17] a refused query value or form field on sign-in and creation stores nothing, counts nothing and logs nothing"
+    evidence: [test]
+  - id: AC22
+    text: >-
+      Request validation runs before anything in an action (A9's order): a signed-in visitor's Kerberos post
+      (kerberos=1) that carries markup-like text in any field gets the error page with status 500, not the
+      unchanged form, and counts nothing.
+    enforces: [A9, A17]
+    tests:
+      # NEW title (notes.md, section 4): the sign-in action today returns the form for a signed-in Kerberos post
+      # before it looks at markup (login.tsx:44 before :51); no design title holds the order.
+      - kind: integration
+        plan: "[A9] [A17] a signed-in visitor's Kerberos post with markup-like text gets the error page, not the unchanged form"
+    evidence: [test]
+  - id: AC23
+    text: >-
+      Request validation covers every page route and nothing else: markup-like text in a query value (GET) or a
+      form field (POST) gives the error page with status 500 on the home page, sign-in, creation, sign-out, /Error,
+      each not-available destination (its GET and the action the home buttons post to, signed out and signed in)
+      and a signed-in applicant page; it is not checked on static files, /favicon.ico, /health or an unknown path,
+      which answer as without it. Signed out, an applicant page with markup in its query still leads to sign-in
+      with path and query kept, as the guard comes first.
+    enforces: [A17]
+    tests:
+      # NEW title (notes.md, section 4): A17's design tests name sign-in, creation and the applicant guard only.
+      - kind: integration
+        plan: "[A17] markup-like text in a query value or form field is refused on every page route, and not on static files, /health, /favicon.ico or unknown paths"
+      - kind: integration
+        plan: "[A17] a signed-out request to an applicant page with markup in its query is sent to sign-in"
+    evidence: [test]
+
+  # ---- The body limit (A26, left to WI-6 by WI-4) ------------------------------------------------------------------
+  - id: AC24
+    text: >-
+      A request body larger than legacy's limit (11,000 KB, Web.config maxRequestLength), declared or streamed
+      without a length, gets the error page (status 500, "Unknown Error" pending open decision O3) before any
+      action runs, at sign-in and at creation, storing and counting nothing; a body just under the limit is handled
+      as usual.
+    enforces: [A26]
+    tests:
+      - kind: integration
+        plan: "[A26] a body over 11,000 KB gets the error page"
+    evidence: [test]
+
+  # ---- Security headers on every kind of response (A10, QR-18) ------------------------------------------------------
+  - id: AC25
+    text: >-
+      Every kind of response carries helmet's headers with the values of section 7 (the CSP with its eight
+      directives and a nonce, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy same-origin),
+      without following redirects: the home, sign-in and creation pages and their refusals (200, 429), a
+      not-available page signed out and signed in, the not-found page, /Error, a 500 from request validation, a
+      .data response, a 301 from a legacy address, the 302s of sign-in, creation, sign-out and the applicant guard,
+      a static file, GET /assets and GET /assets/, /favicon.ico (204), /health with 200 and with 503, a 500 raised
+      in an Express middleware, the plain-text 500 of a failed hand-off, the 400 for an unreadable Host, the body
+      limit's error page, and a test route switched off (404).
+    enforces: [A10, QR-18]
+    tests:
+      - kind: integration
+        plan: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    evidence: [test]
+  - id: AC26
+    text: >-
+      In a real browser, a script element without the response's nonce, put into a page of the application, does
+      not run and raises a CSP violation, while the same script carrying the nonce runs (the control's positive
+      half, so that the nonce is what differs).
+    enforces: [A10, QR-18]
+    tests:
+      - kind: e2e
+        plan: "[A10] [QR-18] a script without the nonce is blocked"
+    evidence: [test]
+
+  # ---- The page tours widened to /Error and a 500 page (A10, A34) ---------------------------------------------------
+  - id: AC27
+    text: >-
+      The browser tour of every page built (everyPageBuilt) now also visits the error page (/Error.aspx?reason=data)
+      and a page refused by request validation (status 500), signed out and signed in: on each, no stylesheet,
+      image or font request fails and no image or font is requested.
+    enforces: [S-01.04.04, A34]
+    tests:
+      # RENAMED (notes.md, section 1): the suite's title plus @document-status-500, as the tour now meets a 500.
+      - kind: e2e
+        plan: "[S-01.04.04] [A34] no stylesheet or image request fails on any page @new-only @document-status-404 @document-status-500"
+    evidence: [test]
+  - id: AC28
+    text: >-
+      On the same widened tour, every page, the two error pages included, has Simple.css's theme applied.
+    enforces: [S-01.04.04, A34]
+    tests:
+      # RENAMED, as AC27.
+      - kind: e2e
+        plan: "[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404 @document-status-500"
+    evidence: [test]
+  - id: AC29
+    text: >-
+      On the same widened tour, no page raises a CSP violation or a console error other than its declared status
+      line.
+    enforces: [S-01.04.05, A10, QR-18]
+    tests:
+      # RENAMED, as AC27.
+      - kind: e2e
+        plan: "[S-01.04.05] [A10] [QR-18] pages load with no CSP violation @new-only @document-status-404 @document-status-500"
+    evidence: [test]
+  - id: AC30
+    text: >-
+      The integration tour (everyPage in page-frame.test.ts) gains /Error, a 500 from request validation and an
+      error raised in Express, signed out and signed in where it applies: each links exactly the home page's two
+      stylesheets, no other link than stylesheet or modulepreload, and no image element; every script element of
+      each carries the response's nonce and a same-origin source, and the error raised in Express has none.
+    enforces: [A34, S-01.04.05, A10]
+    tests:
+      - kind: integration
+        plan: "[A34] every HTML response links only the two stylesheets and no image"
+      - kind: integration
+        plan: "[S-01.04.05] [A10] no page loads a script from another origin, with or without the response's nonce"
+    evidence: [test]
+
+  # ---- Regression criteria: what the error pages could break --------------------------------------------------------
+  - id: AC31
+    text: >-
+      No error page, its "Go to the Homepage" link or any redirect names a .aspx address; /Error.aspx?reason=x
+      still answers 301 to /Error?reason=x, which now answers the error page.
+    enforces: [A36]
+    tests:
+      - kind: integration
+        plan: "[A36] no page links, posts or redirects to a .aspx address"
+      - kind: integration
+        plan: "[A36] legacy's .aspx addresses redirect permanently to the same path without .aspx"
+    evidence: [test]
+  - id: AC32
+    text: >-
+      With a forged Host or X-Forwarded-Host, neither error page, the plain-text 500 nor the Express-raised error
+      page carries the forged host.
+    enforces: [A6, QR-16]
+    tests:
+      - kind: integration
+        plan: "[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page or data response contains the forged host"
+    evidence: [test]
+out_of_scope:
+  - "S-01.07.02 crit. 1 on the new application: it keeps no page state (D-19, one-side-only); the driver's tamperWithPageState stays unbuilt there, and only @legacy-only tests call it."
+  - "S-01.07.02 crit. 3's error-log database and its viewer (S-09.06.01, Q-05 #7): not built; the new application logs to standard output (QR-09, section 4)."
+  - "S-01.07.03 crit. 1's exceptions, position editing and template e-mail: those pages are staff pages, not built (section 13)."
+  - "Legacy's error-log viewer (Elmah, F-09.06) and error e-mails (S-10.04.04): not built."
+  - "A26's body limit on legacy (11,000 KB): not pinned on legacy (open decision O3 in notes.md); the new side is AC24."
+  - "Any spec that reaches an error raised in Express through a browser: no user path reaches one besides an 11,000 KB body, which the driver does not type; the integration tests AC12 to AC15 and AC30 hold it."
+design: [A5, A6, A9, A10, A11, A17, A26, A34, A35, A36]
+rollback: >-
+  Revert the pull request. Nothing is deployed, and the item adds no migration and writes no data. Reverting
+  removes /Error, the Express error handler, the page-route request validation, the body limit and the A10 test:
+  /Error goes back to the not-found page, an error Express raises falls back to Express's default handler (which
+  replaces helmet's CSP, SPK-05), the sign-in and creation actions keep their own markup branch (sign-in again checks
+  the Kerberos post first), and the moved describes go back to e2e/pending/ with the revert, with their exceptions
+  entries, the three renamed tour entries and the D-05, D-10, D-19 and D-25 row edits that travel with them.
+data_checks:
+  - "No migration file is added or changed (migrations-append-only), and the migrated schema still matches schema.expected.json ([A18] the migrated schema matches schema.expected.json, unchanged)."
+  - "A refused request stores nothing and counts nothing: account, event and profile row counts are the same before and after each refused post, and the limiter's next refusal comes at its usual number ([A17] a refused query value or form field on sign-in and creation stores nothing, counts nothing and logs nothing)."
+  - "No log record written by any WI-6 test holds a form value, an e-mail address, a query string or a database message's marker ([A11] [QR-09] … tests, which read standard output and standard error)."
+  - "Every account a moved spec creates on legacy carries its writer's prefix (rr-c4-w1- for the sign-in return-address tests (S-01.02.02, S-01.02.06), rr-c4-w2- for the creation return-address and replacement tests, rr-c4-w3- for the error-page, tampered-state and request-validation tests); the whole-file legacy run creates no position."
