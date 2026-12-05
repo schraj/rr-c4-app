@@ -1,6 +1,6 @@
 # DR-05: Legacy defects in the slice
 
-Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423).
+Status: approved by the operator (his review of 2026-12-04 on commit `86f92c5`, pull request #423). One line of its summary, "Not built: S-01.04.06 / B-01 (question #2)", is replaced by DR-14 (stage 9, after his answer to #2; not reviewed by him); the rest stands.
 
 ## Decision
 
@@ -303,3 +303,4 @@ a's tedious truncation spike is not needed under b.
 - Revised in the same pull request after the design attack (`docs/design-attack.md`).
 - Approved by the operator in his review of 2026-12-04 on `86f92c5`.
 - After the approval (commit `ec7ec8d`, logged in `docs/design-changes.md`): appendix A's note on the subagents' inputs names record DSN-02.
+- At stage 9 (logged in `docs/design-changes.md`): the status line says DR-14 replaces the summary's line "Not built: S-01.04.06 / B-01 (question #2)"; the decision and summary are unchanged.
