@@ -1,5 +1,6 @@
 // The new application, driven as a user drives it. A method whose feature is not built yet throws; the work item
 // that builds the feature implements it.
+import { readFileSync } from "node:fs";
 import type { APIResponse, CDPSession, Page } from "@playwright/test";
 import type { AccountDetails, Driver, GivenAccount, MailLink, NewContext, SignInDetails } from "./driver.ts";
 import * as read from "./page-reading.ts";
@@ -9,6 +10,27 @@ const NAME_LABEL = "User Name/Email:";
 const PASSWORD_LABEL = "Password:";
 const REMEMBER_LABEL = "Remember me next time.";
 const LOG_IN_BUTTON = "Log In";
+
+// The create-account form's labels, legacy's texts (Login/CreateUser.aspx), in the form's order.
+const EMAIL_LABEL = "E-mail:";
+const CONFIRM_LABEL = "Confirm Password:";
+const QUESTION_LABEL = "Security Question:";
+const ANSWER_LABEL = "Security Answer:";
+const FINISH_BUTTON = "Finish";
+
+// The mail catcher the new application sends to (smtp4dev): targets.json, or the address in the environment.
+// The spec lint lets a driver reach only the catcher named here, so this reader is not shared with legacy.ts.
+const MAIL_URL = ((): string => {
+  const target = (
+    JSON.parse(readFileSync(new URL("../targets.json", import.meta.url), "utf8")) as {
+      targets: { new: { mailURL: string; mailURLEnv: string } };
+    }
+  ).targets.new;
+  return (process.env[target.mailURLEnv] || target.mailURL).replace(/\/+$/, "");
+})();
+
+/** The design's fixed wait before reading that no mail came (docs/system-design.md, section 9, "No mail"). */
+const NO_MAIL_WAIT_MS = 10_000;
 
 // Setup's security question and answer; no spec reads them.
 const SETUP_QUESTION = "rr-c4 setup question";
@@ -74,9 +96,9 @@ export class NewDriver implements Driver {
     await this.page.goto(`/login${query}`);
   }
 
-  openCreateAccountPage(returnAddress?: string): Promise<void> {
-    void returnAddress;
-    throw notBuilt("openCreateAccountPage");
+  async openCreateAccountPage(returnAddress?: string): Promise<void> {
+    const query = returnAddress === undefined ? "" : `?ReturnUrl=${encodeURIComponent(returnAddress)}`;
+    await this.page.goto(`/Login/CreateUser${query}`);
   }
 
   async openHomePage(): Promise<void> {
@@ -147,20 +169,38 @@ export class NewDriver implements Driver {
     await this.answerOf(() => this.page.getByRole("link", { name: text, exact: true }).click());
   }
 
-  createAccount(details: AccountDetails): Promise<void> {
-    void details;
-    throw notBuilt("createAccount");
+  async createAccount(details: AccountDetails): Promise<void> {
+    await this.page.getByLabel(EMAIL_LABEL, { exact: true }).fill(details.email);
+    await this.page.getByLabel(PASSWORD_LABEL, { exact: true }).fill(details.password);
+    await this.page.getByLabel(CONFIRM_LABEL, { exact: true }).fill(details.confirmPassword ?? details.password);
+    await this.page.getByLabel(QUESTION_LABEL, { exact: true }).fill(details.question);
+    await this.page.getByLabel(ANSWER_LABEL, { exact: true }).fill(details.answer);
+    await this.leaveMenu();
+    // As in signIn: the click waits for a navigation it starts; when the browser's checks keep the form from
+    // being sent, nothing starts and the current page is already loaded.
+    await this.page.getByRole("button", { name: FINISH_BUTTON, exact: true }).click();
+    await this.page.waitForLoadState("load");
   }
 
-  createAccountWithKeyboard(details: AccountDetails): Promise<void> {
-    void details;
-    throw notBuilt("createAccountWithKeyboard");
+  async createAccountWithKeyboard(details: AccountDetails): Promise<void> {
+    await this.leaveMenu();
+    await this.page.getByLabel(EMAIL_LABEL, { exact: true }).focus();
+    const fields = [
+      details.email,
+      details.password,
+      details.confirmPassword ?? details.password,
+      details.question,
+      details.answer,
+    ];
+    for (const [index, value] of fields.entries()) {
+      if (index > 0) await this.page.keyboard.press("Tab");
+      await this.page.keyboard.type(value);
+    }
+    await this.answerOf(() => this.page.keyboard.press("Enter"));
   }
 
-  typeInto(label: string, text: string): Promise<void> {
-    void label;
-    void text;
-    throw notBuilt("typeInto");
+  async typeInto(label: string, text: string): Promise<void> {
+    await this.page.getByLabel(label, { exact: true }).fill(text);
   }
 
   async chooseMenuItem(item: string): Promise<void> {
@@ -279,14 +319,34 @@ export class NewDriver implements Driver {
 
   // ---- Mail ----------------------------------------------------------------------------------------------------
 
-  markMailbox(): Promise<string> {
-    throw notBuilt("markMailbox");
+  async markMailbox(): Promise<string> {
+    const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=1`);
+    const date = response.headers.get("date");
+    if (!response.ok || date === null) {
+      throw new Error(`new driver: the mail catcher at ${MAIL_URL} did not answer (${response.status})`);
+    }
+    // The catcher's clock, to the second, so that the mark and the messages' times come from one clock.
+    return new Date(date).toISOString();
   }
 
-  mailReceivedSince(mark: string, containing: string): Promise<string[]> {
-    void mark;
-    void containing;
-    throw notBuilt("mailReceivedSince");
+  async mailReceivedSince(mark: string, containing: string): Promise<string[]> {
+    await new Promise((resolve) => setTimeout(resolve, NO_MAIL_WAIT_MS));
+    const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=100`);
+    if (!response.ok) throw new Error(`new driver: the mail catcher did not list its messages (${response.status})`);
+    const listed = (await response.json()) as {
+      results: { id: string; to: string[]; subject: string; receivedDate: string }[];
+    };
+    const since = Date.parse(mark);
+    const found: string[] = [];
+    for (const message of listed.results) {
+      if (Date.parse(message.receivedDate) < since) continue;
+      const source = await fetch(`${MAIL_URL}/api/messages/${encodeURIComponent(message.id)}/source`);
+      const text = source.ok ? await source.text() : "";
+      if (message.to.some((to) => to.includes(containing)) || text.includes(containing)) {
+        found.push(`${message.to.join(", ")}: ${message.subject}`);
+      }
+    }
+    return found;
   }
 
   // ---- Helpers -------------------------------------------------------------------------------------------------

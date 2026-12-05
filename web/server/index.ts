@@ -1,5 +1,6 @@
 // Starts the application: the one clock and the one core instance, then Express with the security headers, the
-// redirect from legacy's addresses, static files, the test routes when switched on, and React Router's pages.
+// redirect from legacy's addresses, static files, the test routes when switched on, and React Router's pages (a
+// Host header they cannot read answered 400).
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,7 @@ import { systemClock } from "./clock.ts";
 import { readSettings, type Settings } from "./config.ts";
 import type { Clock, Core } from "./core/index.ts";
 import { closeCore, openCore } from "./core/open.ts";
+import { refusingUnreadableHost } from "./host-header.ts";
 import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
 import { refuseSecondProcess } from "./single-process.ts";
@@ -76,12 +78,14 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
 
   server.all(
     "/{*splat}",
-    createPageHandler({
-      logger,
-      core,
-      session: { secret: settings.sessionSecret, clock },
-      publicBaseUrl: settings.publicBaseUrl,
-    }),
+    refusingUnreadableHost(
+      createPageHandler({
+        logger,
+        core,
+        session: { secret: settings.sessionSecret, clock },
+        publicBaseUrl: settings.publicBaseUrl,
+      }),
+    ),
   );
   return server;
 }

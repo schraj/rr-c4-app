@@ -1,5 +1,6 @@
 // The parity suite of the slice: an applicant creating an account, signing in and signing out. One describe per
 // story, titled with its id; each test one acceptance criterion. Specs talk only to the driver (A24).
+import type { AccountDetails, Driver } from "../drivers/driver.ts";
 import { expect, test } from "../fixtures.ts";
 
 // ---- Data. Every account a spec makes carries this writer's prefix and is unique to the test. -----------------
@@ -27,6 +28,7 @@ const REMEMBER_LABEL = "Remember me next time.";
 
 /** A return address both applications can follow and a user can recognise: the error page, by its error type. */
 const RETURN_ADDRESS = "/Error.aspx?reason=data";
+const RETURN_PAGE_TEXT = "An Error Has Occured Of Type: Data Access Error";
 
 /** An applicant page, as a visitor's bookmark names it. */
 const APPLICANT_PAGE = "/Applicant/ViewApplicationsInProgress.aspx";
@@ -37,6 +39,48 @@ const CREATE_PREFIX = "rr-c4-w2-";
 /** A unique e-mail under the creation specs' prefix, at most 50 characters. */
 function newEmail(tag: string): string {
   return uniqueEmail(tag, CREATE_PREFIX);
+}
+
+function emailOfLength(tag: string, length: number): string {
+  const domain = "@example.com";
+  const local = newEmail(tag).slice(0, -domain.length);
+  if (local.length > length - domain.length) throw new Error(`test data: "${local}" is too long for ${length}`);
+  return `${local.padEnd(length - domain.length, "x")}${domain}`;
+}
+
+/** What a visitor types into the create-account form; question and answer are any accepted text. */
+function account(email: string, more: Partial<AccountDetails> = {}): AccountDetails {
+  return { email, password: PASSWORD, question: "rr-c4 question", answer: "rr-c4 answer", ...more };
+}
+
+// The texts legacy shows on the create-account page (Login/CreateUser.aspx, .aspx.cs) and the error page.
+const EMAIL_LABEL = "E-mail:";
+const CONFIRM_LABEL = "Confirm Password:";
+const QUESTION_LABEL = "Security Question:";
+const ANSWER_LABEL = "Security Answer:";
+const NOT_CREATED = "Your account was not created. Please try again.";
+const IN_USE = "The e-mail address that you entered is already in use. Please enter a different e-mail address.";
+const MISMATCH = "The Password and Confirmation Password must match.";
+const PASSWORD_RULE = "Password length minimum: 8. Non-alphanumeric characters required: 1.";
+const PASSWORD_HELP =
+  "Your password must be at least 8 characters long and contain at least 1 'symbol(s)' (non-alphanumeric) such as !@#$%^&*()_+=;/? (anything that is not A-Z or 0-9).";
+const AUTH_ERROR = "An Error Has Occured Of Type: Authentication Error";
+const TOO_MANY = "Too many attempts. Please try again later.";
+const REQUIRED_HINTS = [
+  "E-mail is required.",
+  "Password is required.",
+  "Confirm Password is required.",
+  "Security question is required.",
+  "Security answer is required.",
+];
+
+/**
+ * Whether an applicant page asks this browser to sign in. A working sign-in is not asked again (legacy shows the
+ * page, the new application its "not available" page); a sign-in legacy cannot match to its account is.
+ */
+async function applicantPageAsksForSignIn(driver: Driver): Promise<boolean> {
+  await driver.openAddress(APPLICANT_PAGE);
+  return driver.isBoxTitleShown("Log In");
 }
 
 // The frame specs' own prefix.
@@ -67,6 +111,644 @@ const VISITOR_MENU = [
 ];
 const APPLICANT_MENU = ["Logout", "View Positions", "In Progress Applications"];
 const HOME_BUTTONS = ["View Positions", "Admin Functions", "Committee Review"];
+
+// ---- F-01.01 Create an account -------------------------------------------------------------------------------
+
+test.describe("[S-01.01.01] Create-account form asks for five required fields", () => {
+  test("[S-01.01.01] [QR-20] the Create Account box asks for E-mail, Password, Confirm Password, Security Question and Security Answer", async ({
+    driver,
+  }) => {
+    await driver.openCreateAccountPage();
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+    for (const label of [EMAIL_LABEL, PASSWORD_LABEL, CONFIRM_LABEL, QUESTION_LABEL, ANSWER_LABEL]) {
+      expect(await driver.isFieldShown(label), label).toBe(true);
+    }
+    expect(await driver.isButtonShown("Finish")).toBe(true);
+  });
+
+  test("[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent", async ({ driver }) => {
+    // Not sent: legacy's server empties both password fields when it answers a post; here the typed password stays.
+    const email = newEmail("empty");
+    const fields: [keyof AccountDetails, string][] = [
+      ["email", "E-mail is required."],
+      ["password", "Password is required."],
+      ["confirmPassword", "Confirm Password is required."],
+      ["question", "Security question is required."],
+      ["answer", "Security answer is required."],
+    ];
+    for (const [field, hint] of fields) {
+      // Each field in turn left empty, then holding only spaces, which counts as empty.
+      for (const blank of ["", "   "]) {
+        await driver.openCreateAccountPage();
+        const typed = account(email, { confirmPassword: PASSWORD, [field]: blank });
+        await driver.createAccount(typed);
+        expect(await driver.shownRequiredMarkers(), `${field} "${blank}"`).toEqual([hint]);
+        // The typed password that stays: the confirmation's when the password itself is the empty field.
+        const [keptLabel, kept] = field === "password" ? [CONFIRM_LABEL, PASSWORD] : [PASSWORD_LABEL, typed.password];
+        expect(await driver.fieldValue(keptLabel), `${field} "${blank}"`).toBe(kept);
+        expect(await driver.isTextShown(NOT_CREATED), `${field} "${blank}"`).toBe(false);
+      }
+    }
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount({ email: "", password: "", question: "", answer: "" });
+    expect(await driver.shownRequiredMarkers()).toEqual(REQUIRED_HINTS);
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+  });
+
+  test("[S-01.01.01] the password rule is shown below the form, also after a refusal", async ({ driver }) => {
+    await driver.openCreateAccountPage();
+    expect(await driver.isTextShown(PASSWORD_HELP)).toBe(true);
+    await driver.createAccount(account(newEmail("help"), { password: "Ab1!xyz" }));
+    expect(await driver.isTextShown(PASSWORD_RULE)).toBe(true);
+    expect(await driver.isTextShown(PASSWORD_HELP)).toBe(true);
+  });
+
+  test("[S-01.01.01] creations in quick succession from one browser are each accepted, with no check against automation", async ({
+    driver,
+  }) => {
+    // Five stay under the new application's creation limit (20 an hour per client, A9); legacy has none (D-09).
+    await driver.givenFreshLimits();
+    for (let made = 1; made <= 5; made += 1) {
+      const email = newEmail(`quick${made}`);
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email));
+      expect(await driver.isHomePageShown(), `creation ${made}`).toBe(true);
+      expect(await driver.welcomeText(), `creation ${made}`).toContain(email);
+    }
+  });
+
+  test("[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while @new-only @document-status-429", async ({
+    driver,
+  }) => {
+    // Twenty attempts take the hour's twenty points (a refused password counts, A9); the next is refused.
+    await driver.givenFreshLimits();
+    const email = newEmail("limit");
+    for (let attempt = 1; attempt <= 20; attempt += 1) {
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email, { password: "Ab1!xyz" }));
+      expect(await driver.isTextShown(PASSWORD_RULE), `attempt ${attempt}`).toBe(true);
+    }
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isTextShown(TOO_MANY)).toBe(true);
+    expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.01.01] [A21] sign-in and account creation work with script turned off", async ({ driver }) => {
+    const existing = newEmail("noscript-in");
+    await driver.givenApplicantAccount({ email: existing, password: PASSWORD });
+    await driver.turnOffScript();
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: existing, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(existing);
+
+    const created = newEmail("noscript-new");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(created));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(created);
+  });
+
+  test("[S-01.01.01] [A21] without script, creation with an empty confirmation creates the account", async ({
+    driver,
+  }) => {
+    // Legacy's server does not require "Confirm Password" (CreateUser.aspx.cs:30; OBS-11).
+    const email = newEmail("noconfirm");
+    await driver.turnOffScript();
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { confirmPassword: "" }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.01] [A21] without script, a server refusal shows the * of each missing field, visible, with its title hint", async ({
+    driver,
+  }) => {
+    await driver.turnOffScript();
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account("", { password: "typed-then-emptied" }));
+    expect(await driver.shownRequiredMarkers()).toEqual(["E-mail is required."]);
+    expect(await driver.fieldValue(PASSWORD_LABEL)).toBe("");
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount({ email: "", password: "", question: "", answer: "" });
+    expect(await driver.shownRequiredMarkers()).toEqual(REQUIRED_HINTS);
+  });
+});
+
+test.describe("[S-01.01.02] Password must meet the length and symbol rule", () => {
+  test("[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused with the password message and no account is created", async ({
+    driver,
+  }) => {
+    const email = newEmail("pwrule");
+    for (const password of ["Ab1!xyz", "Password1"]) {
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(email, { password }));
+      expect(await driver.isTextShown(PASSWORD_RULE), password).toBe(true);
+      expect(await driver.isBoxTitleShown("Create Account"), password).toBe(true);
+    }
+    // Nothing was created: the same address is still free.
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.02] [A28] spaces around the password are removed before the rule is checked: a short password padded with spaces is refused", async ({
+    driver,
+  }) => {
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(newEmail("pwpad7"), { password: "   Ab1!xyz   " }));
+    expect(await driver.isTextShown(PASSWORD_RULE)).toBe(true);
+  });
+
+  test("[S-01.01.02] [A28] spaces around the password are removed before it is stored: the account signs in with the password alone", async ({
+    driver,
+  }) => {
+    const email = newEmail("pwpad");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: `  ${PASSWORD}  ` }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+
+    const other = await driver.openAnotherBrowser();
+    await other.openSignInPage();
+    await other.signIn({ name: email, password: PASSWORD });
+    expect(await other.isHomePageShown()).toBe(true);
+    expect(await other.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without, and no account is created", async ({
+    driver,
+  }) => {
+    // Legacy's server repeats the required-field check, which trims (OBS-11 case 2), so the provider's
+    // password message is never reached for a password of spaces.
+    const email = newEmail("pwspaces");
+    const spaces = "        ";
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: spaces }));
+    expect(await driver.shownRequiredMarkers()).toEqual(["Password is required.", "Confirm Password is required."]);
+    expect(await driver.isTextShown(PASSWORD_RULE)).toBe(false);
+
+    const noScript = await driver.openAnotherBrowser();
+    await noScript.turnOffScript();
+    await noScript.openCreateAccountPage();
+    await noScript.createAccount(account(email, { password: spaces }));
+    expect(await noScript.shownRequiredMarkers()).toEqual(["Password is required.", "Confirm Password is required."]);
+    expect(await noScript.isTextShown(PASSWORD_RULE)).toBe(false);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.02] [A26] a space inside the password counts as the symbol", async ({ driver }) => {
+    const email = newEmail("pwspace");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: "Passw0rd rr" }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.02] [A26] an accented letter does not count as the symbol", async ({ driver }) => {
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(newEmail("pwaccent"), { password: "Passwördé1" }));
+    expect(await driver.isTextShown(PASSWORD_RULE)).toBe(true);
+  });
+
+  test("[S-01.01.02] [A26] a 300-character password is accepted at creation", async ({ driver }) => {
+    // Signing in with it differs (D-18, under S-01.02.04).
+    const email = newEmail("pw300");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: `Aa1!${"p".repeat(296)}` }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.02] [A26] a short password with a duplicate address gets the password message", async ({ driver }) => {
+    const email = newEmail("pwdup");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: "Ab1!xyz" }));
+    expect(await driver.isTextShown(PASSWORD_RULE)).toBe(true);
+    expect(await driver.isTextShown(IN_USE)).toBe(false);
+  });
+});
+
+test.describe("[S-01.01.03] Password confirmation must match", () => {
+  test("[S-01.01.03] a confirmation that differs gives the mismatch message and no account is created", async ({
+    driver,
+  }) => {
+    const email = newEmail("mismatch");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { confirmPassword: `${PASSWORD}x` }));
+    expect(await driver.isTextShown(MISMATCH)).toBe(true);
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent", async ({
+    driver,
+  }) => {
+    // Not sent: legacy's server empties both password fields when it answers a post; here the typed password stays.
+    const typed = account(uniqueEmail("no-send", "rr-c4-wi5-"), { confirmPassword: `${PASSWORD}x` });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(typed);
+    expect(await driver.isTextShown(MISMATCH)).toBe(true);
+    expect(await driver.fieldValue(PASSWORD_LABEL)).toBe(typed.password);
+    expect(await driver.fieldValue(CONFIRM_LABEL)).toBe(typed.confirmPassword);
+  });
+
+  test("[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match", async ({
+    driver,
+  }) => {
+    for (const [password, confirmPassword] of [
+      ["Abcdefg!", "Abcdefg! "],
+      ["Abcdefg!", "abcdefg!"],
+    ]) {
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(newEmail("exact"), { password, confirmPassword }));
+      expect(await driver.isTextShown(MISMATCH), `"${confirmPassword}"`).toBe(true);
+    }
+  });
+
+  test("[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields", async ({
+    driver,
+  }) => {
+    const email = newEmail("mismatch-ns");
+    await driver.turnOffScript();
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { confirmPassword: `${PASSWORD}x` }));
+    expect(await driver.isTextShown(MISMATCH)).toBe(true);
+    expect(await driver.fieldValue(PASSWORD_LABEL)).toBe("");
+    expect(await driver.fieldValue(CONFIRM_LABEL)).toBe("");
+    expect(await driver.fieldValue(EMAIL_LABEL)).toBe(email);
+  });
+
+  test("[S-01.01.03] [A21] without script, a confirmation of only spaces is not compared and the account is created", async ({
+    driver,
+  }) => {
+    const email = newEmail("blankconf");
+    await driver.turnOffScript();
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { confirmPassword: "   " }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+});
+
+test.describe("[S-01.01.04] An e-mail address can hold only one account", () => {
+  test("[S-01.01.04] an address that already has an account is refused as already in use, and the account keeps its password", async ({
+    driver,
+  }) => {
+    const email = newEmail("dup");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { password: "Other-passw0rd" }));
+    expect(await driver.isTextShown(IN_USE)).toBe(true);
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: "Other-passw0rd" });
+    expect(await driver.isTextShown(FAILURE)).toBe(true);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+  });
+
+  test("[S-01.01.04] [QR-05] an address that differs only in letter case is refused as already in use", async ({
+    driver,
+  }) => {
+    const email = newEmail("dupcase");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email.toUpperCase()));
+    expect(await driver.isTextShown(IN_USE)).toBe(true);
+  });
+
+  test("[S-01.01.04] [A3] an address typed with spaces around it is refused as already in use", async ({ driver }) => {
+    const email = newEmail("duppad");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    for (const typed of [`${email}   `, `   ${email}`]) {
+      await driver.openCreateAccountPage();
+      await driver.createAccount(account(typed));
+      expect(await driver.isTextShown(IN_USE), `"${typed}"`).toBe(true);
+    }
+  });
+
+  test("[S-01.01.04] [A21] after the refusal the e-mail, question and answer stay as typed and both password fields are emptied", async ({
+    driver,
+  }) => {
+    const email = newEmail("dupkept");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    const typed = account(`${email.toUpperCase()} `, { question: "  Kept question? ", answer: " Kept Answer " });
+    await driver.openCreateAccountPage();
+    await driver.createAccount(typed);
+    expect(await driver.isTextShown(IN_USE)).toBe(true);
+    expect(await driver.fieldValue(EMAIL_LABEL)).toBe(typed.email);
+    expect(await driver.fieldValue(QUESTION_LABEL)).toBe(typed.question);
+    expect(await driver.fieldValue(ANSWER_LABEL)).toBe(typed.answer);
+    expect(await driver.fieldValue(PASSWORD_LABEL)).toBe("");
+    expect(await driver.fieldValue(CONFIRM_LABEL)).toBe("");
+  });
+});
+
+test.describe("[S-01.01.06] A new account is signed in at once", () => {
+  test("[S-01.01.06] [A8] a new account is signed in at once, for the browser session only", async ({ driver }) => {
+    const email = newEmail("session");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
+
+    await driver.closeAndReopenBrowser();
+    await driver.openHomePage();
+    expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+
+  test("[S-01.01.06] [A4] the header shows Welcome: and the e-mail exactly as typed", async ({ driver }) => {
+    const email = newEmail("astyped");
+    const typed = `${email.slice(0, 12).toUpperCase()}${email.slice(12)}`;
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(typed));
+    const welcome = await driver.welcomeText();
+    expect(welcome).toContain("Welcome:");
+    expect(welcome).toContain(typed);
+    expect(welcome).not.toContain(email);
+  });
+
+  test("[S-01.01.06] no e-mail is sent when an account is created", async ({ driver }) => {
+    const mark = await driver.markMailbox();
+    const email = newEmail("nomail");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email));
+    expect(await driver.welcomeText()).toContain(email);
+    expect(await driver.mailReceivedSince(mark, CREATE_PREFIX)).toEqual([]);
+  });
+
+  test("[S-01.01.06] [QR-20] create an account with the keyboard alone", async ({ driver }) => {
+    const email = newEmail("keyboard");
+    await driver.openCreateAccountPage();
+    await driver.createAccountWithKeyboard(account(email));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+});
+
+test.describe("[S-01.01.09] Length limits on the account fields", () => {
+  test("[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created", async ({
+    driver,
+  }) => {
+    const cases: [string, AccountDetails][] = [
+      ["e-mail 129", account(emailOfLength("e129", 129))],
+      ["question 256", account(newEmail("q256"), { question: "q".repeat(256) })],
+      ["answer 129", account(newEmail("a129"), { answer: "a".repeat(129) })],
+    ];
+    for (const [what, typed] of cases) {
+      await driver.openCreateAccountPage();
+      await driver.createAccount(typed);
+      expect(await driver.isTextShown(NOT_CREATED), what).toBe(true);
+      expect(await driver.isBoxTitleShown("Create Account"), what).toBe(true);
+    }
+  });
+
+  test("[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted", async ({
+    driver,
+  }) => {
+    const email = newEmail("qa-max");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(email, { question: `  ${"q".repeat(255)}  `, answer: ` ${"a".repeat(128)} ` }));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.09] [A21] no field limits the number of characters that can be typed", async ({ driver }) => {
+    await driver.openCreateAccountPage();
+    const long = `${CREATE_PREFIX}${"t".repeat(291)}`;
+    for (const label of [EMAIL_LABEL, PASSWORD_LABEL, CONFIRM_LABEL, QUESTION_LABEL, ANSWER_LABEL]) {
+      await driver.typeInto(label, long);
+      expect(await driver.fieldValue(label), label).toBe(long);
+    }
+  });
+
+  // D-01 (B-02): legacy stores only the first 50 characters of a longer e-mail.
+  test("[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only", async ({
+    driver,
+  }) => {
+    for (const length of [60, 128]) {
+      const email = emailOfLength(`cut${length}`, length);
+      const browser = await driver.openAnotherBrowser();
+      await browser.openCreateAccountPage();
+      await browser.createAccount(account(email));
+      await browser.openSignInPage();
+      await browser.signIn({ name: email.slice(0, 50), password: PASSWORD });
+      expect(await browser.isHomePageShown(), `${length}`).toBe(true);
+      expect(await applicantPageAsksForSignIn(browser), `${length}`).toBe(false);
+    }
+  });
+
+  test("[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only", async ({
+    driver,
+  }) => {
+    for (const length of [60, 128]) {
+      const email = emailOfLength(`cut${length}`, length);
+      const browser = await driver.openAnotherBrowser();
+      await browser.openCreateAccountPage();
+      await browser.createAccount(account(email));
+      await browser.openSignInPage();
+      await browser.signIn({ name: email.slice(0, 50), password: PASSWORD });
+      expect(await browser.isTextShown(FAILURE), `${length}`).toBe(true);
+      await browser.signIn({ name: email, password: PASSWORD });
+      expect(await applicantPageAsksForSignIn(browser), `${length}`).toBe(false);
+    }
+  });
+});
+
+test.describe("[S-01.01.10] Account stored but unusable after a long or padded e-mail", () => {
+  // D-01, D-04 (B-02, B-03): legacy stores the account, then cannot find it by the e-mail as typed.
+  test("[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only", async ({
+    driver,
+  }) => {
+    for (const typed of [emailOfLength("long60", 60), `   ${newEmail("lead")}`]) {
+      const browser = await driver.openAnotherBrowser();
+      await browser.openCreateAccountPage();
+      await browser.createAccount(account(typed));
+      expect(await browser.isTextShown(AUTH_ERROR), `"${typed}"`).toBe(true);
+      await browser.openHomePage();
+      expect(await browser.welcomeText(), `"${typed}"`).toContain(SIGNED_OUT_WELCOME);
+    }
+  });
+
+  test("[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only", async ({
+    driver,
+  }) => {
+    for (const typed of [emailOfLength("long60", 60), `   ${newEmail("lead")}`]) {
+      const browser = await driver.openAnotherBrowser();
+      await browser.openCreateAccountPage();
+      await browser.createAccount(account(typed));
+      expect(await browser.isHomePageShown(), `"${typed}"`).toBe(true);
+      expect(await browser.welcomeText(), `"${typed}"`).toContain(typed);
+      expect(await applicantPageAsksForSignIn(browser), `"${typed}"`).toBe(false);
+    }
+  });
+
+  // D-02 (B-02): legacy cuts a sign-in name to 50 characters before looking it up.
+  test("[S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only", async ({
+    driver,
+  }) => {
+    const email = emailOfLength("fifty", 50);
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: `${email}.zz`, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(`${email}.zz`);
+  });
+
+  test("[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only", async ({
+    driver,
+  }) => {
+    const email = emailOfLength("fifty", 50);
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: `${email}.zz`, password: PASSWORD });
+    expect(await driver.isTextShown(FAILURE)).toBe(true);
+    expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+
+  // D-03 (B-02): legacy checks a new address for a duplicate by its first 50 characters.
+  test("[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only", async ({
+    driver,
+  }) => {
+    const first = emailOfLength("share", 60);
+    const second = `${first.slice(0, 50)}xample.org`;
+    const creator = await driver.openAnotherBrowser();
+    await creator.openCreateAccountPage();
+    await creator.createAccount(account(first));
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(second));
+    expect(await driver.isTextShown(IN_USE)).toBe(true);
+  });
+
+  test("[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only", async ({
+    driver,
+  }) => {
+    const first = emailOfLength("share", 60);
+    const second = `${first.slice(0, 50)}xample.org`;
+    const creator = await driver.openAnotherBrowser();
+    await creator.openCreateAccountPage();
+    await creator.createAccount(account(first));
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(second));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(second);
+  });
+
+  // D-04 (B-03): an e-mail with leading spaces, at creation and at sign-in.
+  test("[S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use, the trimmed address works fully and the padded one is asked again on applicant pages @legacy-only", async ({
+    driver,
+  }) => {
+    const email = newEmail("leadretry");
+    const padded = `   ${email}`;
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(padded));
+    expect(await driver.isTextShown(AUTH_ERROR)).toBe(true);
+
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(padded));
+    expect(await driver.isTextShown(IN_USE)).toBe(true);
+
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await applicantPageAsksForSignIn(driver)).toBe(false);
+
+    const other = await driver.openAnotherBrowser();
+    await other.openSignInPage();
+    await other.signIn({ name: padded, password: PASSWORD });
+    expect(await other.isHomePageShown()).toBe(true);
+    expect(await other.welcomeText()).toContain(padded);
+    expect(await applicantPageAsksForSignIn(other)).toBe(true);
+  });
+
+  test("[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only", async ({
+    driver,
+  }) => {
+    const email = newEmail("leadretry");
+    const padded = `   ${email}`;
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(padded));
+    expect(await driver.welcomeText()).toContain(padded);
+
+    for (const name of [email, padded]) {
+      const other = await driver.openAnotherBrowser();
+      await other.openSignInPage();
+      await other.signIn({ name, password: PASSWORD });
+      expect(await other.welcomeText(), `"${name}"`).toContain(name);
+      expect(await applicantPageAsksForSignIn(other), `"${name}"`).toBe(false);
+    }
+  });
+
+  // D-21 (B-82): at creation, legacy stores the account but the sign-in ticket for a name padded past about 950
+  // characters is too big for the browser to keep.
+  test("[S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only", async ({
+    driver,
+  }) => {
+    for (const padding of [1000, 3000]) {
+      const browser = await driver.openAnotherBrowser();
+      await browser.openCreateAccountPage();
+      await browser.createAccount(account(`${newEmail(`cpad${padding}`)}${" ".repeat(padding)}`));
+      expect(await browser.isHomePageShown(), `${padding}`).toBe(true);
+      expect(await browser.isTextShown(NOT_CREATED), `${padding}`).toBe(false);
+      expect(await browser.welcomeText(), `${padding}`).toContain(SIGNED_OUT_WELCOME);
+    }
+  });
+
+  test("[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only", async ({
+    driver,
+  }) => {
+    const email = newEmail("cpad1000");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(`${email}${" ".repeat(1000)}`));
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only", async ({
+    driver,
+  }) => {
+    const email = newEmail("cpad3000");
+    await driver.openCreateAccountPage();
+    await driver.createAccount(account(`${email}${" ".repeat(3000)}`));
+    expect(await driver.isTextShown(NOT_CREATED)).toBe(true);
+    await driver.openHomePage();
+    expect(await driver.welcomeText()).toContain(SIGNED_OUT_WELCOME);
+  });
+});
+
+test.describe("[S-01.01.11] Creating an account while signed in", () => {
+  test("[S-01.01.11] the create-account form is shown to someone signed in", async ({ driver }) => {
+    const email = newEmail("signedin");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage();
+    await driver.signIn({ name: email, password: PASSWORD });
+    await driver.openCreateAccountPage();
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+    expect(await driver.isFieldShown(EMAIL_LABEL)).toBe(true);
+    expect(await driver.welcomeText()).toContain(email);
+  });
+});
+
+// ---- F-01.02 Sign in -----------------------------------------------------------------------------------------
 
 test.describe("[S-01.02.01] Sign-in form", () => {
   test("[S-01.02.01] the sign-in page shows the Log In box", async ({ driver }) => {
@@ -133,6 +815,24 @@ test.describe("[S-01.02.01] Sign-in form", () => {
     await driver.openSignInPage();
     await driver.signIn({ name: "", password: "" });
     expect(await driver.shownRequiredMarkers()).toEqual(["User Name is required.", "Password is required."]);
+  });
+
+  test("[S-01.02.01] the box links New User? to account creation, without the return address, and shows Forgot Password?", async ({
+    driver,
+  }) => {
+    await driver.openSignInPage(RETURN_ADDRESS);
+    expect(await driver.isLinkShown("Forgot Password?")).toBe(true);
+    await driver.followLink("New User?");
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+    // Without the return address, an account created from there lands on the home page.
+    await driver.createAccount({
+      email: uniqueEmail("newuser"),
+      password: PASSWORD,
+      question: "rr-c4 question",
+      answer: "rr-c4 answer",
+    });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
   });
 });
 
@@ -594,6 +1294,26 @@ test.describe("[S-01.04.01] Header menu for a visitor", () => {
     await driver.chooseMenuItem("Logout");
     await driver.openHomePage();
     expect(await driver.welcomeText()).toContain(email);
+  });
+
+  test("[S-01.04.01] Sign In leads to the sign-in page without a return address, Create Account to account creation", async ({
+    driver,
+  }) => {
+    // Chosen from a sign-in page that has a return address: the sign-in page it leads to has none, so the
+    // sign-in lands on the home page, not on the return address (read by its error type, section 9).
+    const email = frameEmail("menu");
+    await driver.givenApplicantAccount({ email, password: PASSWORD });
+    await driver.openSignInPage(RETURN_ADDRESS);
+    await driver.chooseMenuItem("Sign In (Existing Users)");
+    expect(await driver.isBoxTitleShown("Log In")).toBe(true);
+    await driver.signIn({ name: email, password: PASSWORD });
+    expect(await driver.isHomePageShown()).toBe(true);
+    expect(await driver.isTextShown(RETURN_PAGE_TEXT)).toBe(false);
+    await driver.signOut();
+
+    await driver.chooseMenuItem("Create Account (New Applicants)");
+    expect(await driver.isBoxTitleShown("Create Account")).toBe(true);
+    expect(await driver.isFieldShown(EMAIL_LABEL)).toBe(true);
   });
 });
 

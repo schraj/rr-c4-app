@@ -1,7 +1,7 @@
 import { createServer, connect, type Socket } from "node:net";
 import { once } from "node:events";
 import { expect, test } from "vitest";
-import { clientAddressOf } from "../../server/client-address.ts";
+import { clientAddressOf, NO_PEER_ADDRESS } from "../../server/client-address.ts";
 import { clientKey } from "../../server/core/limits/client-key.ts";
 
 const key = (address: string) => clientKey(clientAddressOf({ remoteAddress: address }));
@@ -37,6 +37,46 @@ test("[A9] clientAddressOf takes the socket's peer address", async () => {
   client.destroy();
   socket.destroy();
   server.close();
-  // A socket that has lost its peer has no address to give.
-  expect(() => clientAddressOf({ remoteAddress: undefined })).toThrow();
+  // A socket that has lost its peer has no address to give: it is given one shared stand-in, never an error.
+  expect(clientAddressOf({ remoteAddress: undefined })).toBe(NO_PEER_ADDRESS);
+});
+
+test("[A9] a link-local IPv6 peer with a zone index groups with the same address without one, by its /64", () => {
+  // As Node reports a peer on a link-local interface (the GitHub runner's eth0).
+  const zoned = "fe80::20d:3aff:fe12:2c4b%eth0";
+  expect(clientAddressOf({ remoteAddress: zoned })).toBe(zoned);
+  expect(key(zoned)).toBe(key("fe80::20d:3aff:fe12:2c4b"));
+  expect(key(zoned)).toBe("v6:fe80:0:0:0::/64");
+  // The /64 is the address's, whatever the zone: another host on the link, or the same address on another
+  // interface, is in the same group, as for any native IPv6 address.
+  expect(key(zoned)).toBe(key("fe80::1%en0"));
+  expect(key(zoned)).toBe(key("fe80::20d:3aff:fe12:2c4b%2"));
+  // For contrast: an IPv4 client, in either form, is a group of its own, apart from the link-local /64 and ::1.
+  expect(key("::ffff:10.1.0.4")).toBe(key("10.1.0.4"));
+  expect(key("10.1.0.4")).toBe("v4:10.1.0.4");
+  expect(key("10.1.0.4")).not.toBe(key(zoned));
+  expect(key("::1")).not.toBe(key(zoned));
+});
+
+test("[A9] grouping never throws: a peer with no address, and any text that is not an IP address, still falls in a group", () => {
+  const noPeer = clientKey(clientAddressOf({ remoteAddress: undefined }));
+  // Every client without a peer address shares one group, so the limits still apply to them.
+  expect(clientKey(clientAddressOf({ remoteAddress: undefined }))).toBe(noPeer);
+  for (const text of [
+    "",
+    "%",
+    "%eth0",
+    "fe80::zz%eth0",
+    "1.2.3",
+    "::ffff:999.1.1.1",
+    "[::1]",
+    "localhost",
+    "a".repeat(10_000),
+  ]) {
+    expect(() => key(text), JSON.stringify(text.slice(0, 20))).not.toThrow();
+    expect(key(text)).toBe(key(text));
+    expect(key(text)).not.toBe(key("127.0.0.1"));
+    expect(key(text)).not.toMatch(/^v[46]:/);
+  }
+  expect(noPeer).not.toBe(key("127.0.0.1"));
 });

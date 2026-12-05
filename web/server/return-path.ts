@@ -5,6 +5,15 @@
 
 export const HOME_PATH = "/";
 
+/**
+ * The return address a page was asked with: its `ReturnUrl` query value, the name in any letter case, as legacy's
+ * Request.QueryString reads it (the sign-in page sends `ReturnUrl`, legacy's own links `ReturnURL`); null when absent.
+ */
+export function returnAddressOf(url: URL): string | null {
+  for (const [key, value] of url.searchParams) if (key.toLowerCase() === "returnurl") return value;
+  return null;
+}
+
 // A backslash, or any control character (C0, DEL or C1), anywhere in the raw value.
 const REFUSED_CHARACTERS = /[\\\u0000-\u001f\u007f-\u009f]/;
 

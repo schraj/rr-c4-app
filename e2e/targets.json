@@ -11,6 +11,8 @@
     "new": {
       "baseURL": "http://localhost:3000",
       "baseURLEnv": "NEW_BASE_URL",
+      "mailURL": "http://localhost:5000",
+      "mailURLEnv": "MAIL_CATCHER_URL",
       "driver": "new"
     }
   }

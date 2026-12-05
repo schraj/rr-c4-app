@@ -1,0 +1,159 @@
+contract: rrc4-7wa
+criteria:
+  - id: AC1
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [QR-20] the Create Account box asks for E-mail, Password, Confirm Password, Security Question and Security Answer
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] the password rule is shown below the form, also after a refusal
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.11] the create-account form is shown to someone signed in
+  - id: AC2
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without, and no account is created
+  - id: AC3
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [A21] without script, a server refusal shows the * of each missing field, visible, with its title hint
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [A21] without script, creation with an empty confirmation creates the account
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.03] [A21] without script, a confirmation of only spaces is not compared and the account is created
+      - test: web/test/integration/sign-in.test.ts::[A21] a direct post with an empty field is refused by the server
+  - id: AC4
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [A21] sign-in and account creation work with script turned off
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.09] [A21] no field limits the number of characters that can be typed
+  - id: AC5
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] creations in quick succession from one browser are each accepted, with no check against automation
+  - id: AC6
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused with the password message and no account is created
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A26] a space inside the password counts as the symbol
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A26] an accented letter does not count as the symbol
+      - test: "web/test/unit/core-rules.test.ts::[A26] the password rule: a non-Latin letter, an inner space, 7 and 8 characters"
+  - id: AC7
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A26] a 300-character password is accepted at creation
+      - test: web/test/integration/create-account.test.ts::[A26] a 100,000-character password creates an account and signs in through both pages
+  - id: AC8
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.02] [A28] spaces around the password are removed before the rule is checked: a short password padded with spaces is refused"
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.02] [A28] spaces around the password are removed before it is stored: the account signs in with the password alone"
+      - test: web/test/integration/core-accounts.test.ts::[A28] spaces around the password are ignored at creation and at sign-in
+  - id: AC9
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.02] [A26] a short password with a duplicate address gets the password message
+  - id: AC10
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.03] a confirmation that differs gives the mismatch message and no account is created
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match"
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields
+      - test: web/test/unit/confirmation.test.ts::[A28] the confirmation is compared before trimming
+  - id: AC11
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.04] an address that already has an account is refused as already in use, and the account keeps its password
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.04] [QR-05] an address that differs only in letter case is refused as already in use
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.04] [A3] an address typed with spaces around it is refused as already in use
+      - test: web/test/integration/create-account.test.ts::[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told "not created"
+  - id: AC12
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.04] [A21] after the refusal the e-mail, question and answer stay as typed and both password fields are emptied
+      - test: web/test/integration/create-account.test.ts::[A1] a refused creation shows the typed answer with Cache-Control no-store and never a password
+      - test: web/test/integration/sign-in.test.ts::[A21] no response carries a typed password
+  - id: AC13
+    evidence:
+      - test:
+          web/test/integration/create-account.test.ts::[S-01.01.05] [A3] an e-mail without @, or typed with spaces after it, creates an account that signs in with the address alone and is not sent to sign
+          in from applicant pages
+  - id: AC14
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.06] [A8] a new account is signed in at once, for the browser session only
+      - test: web/test/integration/session.test.ts::[A8] [QR-04] sign-in cookie attributes, before and after renewal
+  - id: AC15
+    evidence:
+      - test: web/test/integration/create-account.test.ts::[A8] [S-01.01.11] creating an account while signed in replaces the sign-in with the new account, for the browser session only
+  - id: AC16
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.06] [A4] the header shows Welcome: and the e-mail exactly as typed"
+  - id: AC17
+    evidence:
+      - test: web/test/integration/create-account.test.ts::[A5] sign-in and creation redirect only to single-rooted local paths
+      - test:
+          web/test/unit/return-path.test.ts::[A5] safeReturnPath follows same-site, relative and absolute same-origin addresses and refuses off-site, protocol-relative, scheme, backslash and control-character
+          forms
+      - test: e2e/specs/accounts.spec.ts::[S-01.02.01] the box links New User? to account creation, without the return address, and shows Forgot Password?
+      - test: e2e/specs/accounts.spec.ts::[S-01.04.01] Sign In leads to the sign-in page without a return address, Create Account to account creation
+  - id: AC18
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.06] no e-mail is sent when an account is created
+  - id: AC19
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.06] [QR-20] create an account with the keyboard alone
+  - id: AC20
+    evidence:
+      - test: web/test/integration/core-accounts.test.ts::[A2] [QR-07] a created account has one create event, a blank profile and is active
+      - test: web/test/integration/core-database-failures.test.ts::[A2] [QR-10] a failure after the account insert leaves no rows
+      - test: web/test/integration/core-database-failures.test.ts::[A2] [QR-10] a failure after the event insert leaves no rows
+      - test: web/test/integration/create-account.test.ts::[A1] [QR-08] no password or answer in clear in the database, the log or any response
+  - id: AC21
+    evidence:
+      - test: "web/test/integration/create-account.test.ts::[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in and creation answer within 6 s with their ordinary messages and change nothing"
+      - test: web/test/integration/create-account.test.ts::[A25] a refused insert that is not a duplicate shows "not created"
+      - test:
+          web/test/integration/create-account.test.ts::[A25] a stall after the first insert of the creation transaction answers "not created" within 6 s, stores nothing, and the pool serves the next request
+          once the database answers
+  - id: AC22
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted
+      - test: web/test/unit/core-rules.test.ts::[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary
+  - id: AC23
+    evidence:
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only"
+      - test: "e2e/specs/accounts.spec.ts::[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only
+  - id: AC24
+    evidence:
+      - test:
+          e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use, the trimmed address works fully and the padded one is asked again on applicant pages
+          @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only
+  - id: AC25
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only
+      - test:
+          web/test/integration/create-account.test.ts::[A4] names padded with vertical tabs, under 2,000 bytes raw, are accepted just inside the escaped limit and refused just outside it, at creation (nothing
+          stored, "not created") and at sign-in (the ordinary message)
+      - test:
+          web/test/integration/create-account.test.ts::[A4] the longest accepted names, padded with spaces, tabs, vertical tabs or U+3000, sign in at creation, at sign-in and on renewal, each with a Set-Cookie
+          under 4096 bytes
+  - id: AC26
+    evidence:
+      - test: e2e/specs/accounts.spec.ts::[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while @new-only @document-status-429
+      - test: web/test/integration/create-account.test.ts::[A9] a confirmation mismatch takes no creation point
+      - test: web/test/integration/core-limits.test.ts::[A9] [QR-13] creation limit per client expires
+  - id: AC27
+    evidence:
+      - test:
+          "web/test/integration/create-account.test.ts::[A9] [QR-12] [QR-13] on the production build, posts to each form's page and .data addresses in every spelling the router accepts (letter case, trailing
+          slash, ?index) share one budget: the last allowed attempt and the first refusal, with its status"
+      - test: web/test/integration/create-account.test.ts::[A9] [QR-12] [QR-13] both forms from two real peers (IPv4, IPv4-mapped, IPv6 in two /64s), with forged forwarding headers, keep separate buckets
+      - test: web/test/unit/core-boundary.test.ts::[A33] every reason code each operation can return maps to legacy's text
+  - id: AC28
+    evidence:
+      - test:
+          web/test/integration/create-account.test.ts::[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page
+          or data response contains the forged host
+  - id: AC29
+    evidence:
+      - test: web/test/integration/session.test.ts::[A8] a form post from another origin or with Origin null is refused and changes nothing
+      - test: web/test/integration/session.test.ts::[A8] a form post with no Origin header is accepted
+  - id: AC30
+    evidence:
+      - test: web/test/integration/legacy-addresses.test.ts::[A36] no page links, posts or redirects to a .aspx address
+      - test: web/test/integration/legacy-addresses.test.ts::[A36] legacy's .aspx addresses redirect permanently to the same path without .aspx

@@ -1,0 +1,497 @@
+# Draft contract for WI-5. Not committed. Read with notes.md beside it: the preconditions, the exceptions entries,
+# the D-21 row update, the design tests taken over from WI-4, what is left to WI-6 and WI-7, and the places where
+# the design, the requirements and the specs disagree. Titles are verbatim from docs/system-design.md section 15,
+# docs/quality-requirements.md or e2e/pending/accounts.spec.ts, except where a comment marks one NEW or RETAGGED.
+item: rrc4-7wa
+stories:
+  [
+    S-01.01.01,
+    S-01.01.02,
+    S-01.01.03,
+    S-01.01.04,
+    S-01.01.05,
+    S-01.01.06,
+    S-01.01.07,
+    S-01.01.08,
+    S-01.01.09,
+    S-01.01.10,
+    S-01.01.11,
+    S-01.02.01,
+    S-01.04.01,
+  ]
+title: "WI-5: the account creation page and its action (S-01.01.01 to S-01.01.11), and the links that lead to it"
+tier: full
+tier_reason: >-
+  Authentication and stored personal data: the creation page at /Login/CreateUser and its action, which calls
+  core's checkFormInput and createApplicantAccount (built in WI-1), stores an account with its hashed password and
+  hashed security answer, signs the new applicant in through auth/session's signIn (remember: false, replacing any
+  sign-in), follows a return address (safeReturnPath, from the creation page's path), and refuses cross-site posts
+  (D-23). It decides who gets an account and who is signed in, and is where the attempt limit for creation (QR-13,
+  a floor item) meets the user. Touches web/app/routes.ts and a new web/app/routes/ creation route,
+  web/public/form-checks.js (the confirmation rule), e2e/drivers/new.ts (the creation methods and the mail readers), e2e/targets.json (the new target's mail
+  catcher), e2e/specs/accounts.spec.ts and e2e/pending/accounts.spec.ts (the creation describes move),
+  e2e/parity-exceptions.yaml (16 entries), docs/differences.md (D-21, D-09 rows) and web/test/. No migration.
+design_approval: "#423"
+criteria:
+  # ---- The page and its browser-side and server-side checks (S-01.01.01, A21) --------------------------------------
+  - id: AC1
+    text: >-
+      /Login/CreateUser shows the "Create Account" box with "E-mail:", "Password:", "Confirm Password:", "Security
+      Question:" and "Security Answer:", each label tied to its field, and the "Finish" button, to a visitor and to
+      someone signed in (who stays signed in as before); legacy's password help sentence is shown below the form,
+      also after a refusal.
+    enforces: [S-01.01.01, S-01.01.11, QR-20]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.01] [QR-20] the Create Account box asks for E-mail, Password, Confirm Password, Security Question and Security Answer"
+      - kind: e2e
+        plan: "[S-01.01.01] the password rule is shown below the form, also after a refusal"
+      - kind: e2e
+        plan: "[S-01.01.11] the create-account form is shown to someone signed in"
+    evidence: [test]
+  - id: AC2
+    text: >-
+      With script, before and after hydration, each empty or spaces-only field of the five is marked "*" with its
+      hint ("E-mail is required.", "Password is required.", "Confirm Password is required.", "Security question is
+      required.", "Security answer is required."), the typed password stays and the form is not sent: the common
+      fixture's form-post counter, triggered by the title's "the form is not sent", sees no POST. A password of
+      spaces only is marked "*" at Password and at Confirm Password, the password message is not shown, and
+      nothing is created.
+    enforces: [A21, S-01.01.01, S-01.01.02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+      - kind: e2e
+        plan: "[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without, and no account is created"
+    evidence: [test]
+  - id: AC3
+    text: >-
+      Without script, the server repeats legacy's checks: e-mail, password, question and answer are required
+      (spaces only count as empty); each missing field's "*" is rendered visible with its title hint, the
+      Confirm Password "*" too when the confirmation is blank, and both password fields come back empty. The
+      confirmation itself is not required: an empty or spaces-only confirmation is not compared and the account is
+      created. A direct post with an empty required field is refused by the server.
+    enforces: [A21, S-01.01.01, S-01.01.03]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.01] [A21] without script, a server refusal shows the * of each missing field, visible, with its title hint"
+      - kind: e2e
+        plan: "[S-01.01.01] [A21] without script, creation with an empty confirmation creates the account"
+      - kind: e2e
+        plan: "[S-01.01.03] [A21] without script, a confirmation of only spaces is not compared and the account is created"
+      - kind: integration
+        plan: "[A21] a direct post with an empty field is refused by the server"
+    evidence: [test]
+  - id: AC4
+    text: >-
+      Sign-in and account creation both work end to end with script turned off (full-page POSTs), and the form
+      carries neither the required nor the maxlength attribute: no field limits what can be typed.
+    enforces: [A21, S-01.01.01, S-01.01.09]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.01] [A21] sign-in and account creation work with script turned off"
+      - kind: e2e
+        plan: "[S-01.01.09] [A21] no field limits the number of characters that can be typed"
+    evidence: [test]
+  - id: AC5
+    text: >-
+      There is no check against automation: five creations in quick succession from one browser are each
+      accepted and each signs the new account in.
+    enforces: [S-01.01.01]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.01] creations in quick succession from one browser are each accepted, with no check against automation"
+    evidence: [test]
+
+  # ---- The password (S-01.01.02, A26, A28) ---------------------------------------------------------------------------
+  - id: AC6
+    text: >-
+      A password shorter than 8 characters, or without a character that is not a letter or digit in any script, is
+      refused with "Password length minimum: 8. Non-alphanumeric characters required: 1." and nothing is created; a
+      space inside the password counts as the symbol; an accented letter does not.
+    enforces: [A26, S-01.01.02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused with the password message and no account is created"
+      - kind: e2e
+        plan: "[S-01.01.02] [A26] a space inside the password counts as the symbol"
+      - kind: e2e
+        plan: "[S-01.01.02] [A26] an accented letter does not count as the symbol"
+      - kind: unit
+        plan: "[A26] the password rule: a non-Latin letter, an inner space, 7 and 8 characters"
+    evidence: [test]
+  - id: AC7
+    text: >-
+      The password has no upper limit: a 300-character password creates an account, and a 100,000-character one
+      creates an account through the creation page and signs in through the sign-in page.
+    enforces: [A26, S-01.01.02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.02] [A26] a 300-character password is accepted at creation"
+      - kind: integration
+        plan: "[A26] a 100,000-character password creates an account and signs in through both pages"
+    evidence: [test]
+  - id: AC8
+    text: >-
+      Spaces around the password are removed before the rule is checked and before it is stored: a short password
+      padded with spaces is refused; a padded password signs in with the password alone and with the padding.
+    enforces: [A28, S-01.01.02]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.02] [A28] spaces around the password are removed before the rule is checked: a short password padded with spaces is refused"
+      - kind: e2e
+        plan: "[S-01.01.02] [A28] spaces around the password are removed before it is stored: the account signs in with the password alone"
+      - kind: integration
+        plan: "[A28] spaces around the password are ignored at creation and at sign-in"
+    evidence: [test]
+  - id: AC9
+    text: >-
+      The checks run in legacy's order: a short password with an address already in use gets the password message,
+      not "already in use".
+    enforces: [A26]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.02] [A26] a short password with a duplicate address gets the password message"
+    evidence: [test]
+
+  # ---- The confirmation (S-01.01.03) --------------------------------------------------------------------------------
+  - id: AC10
+    text: >-
+      A "Confirm Password" that differs from "Password", compared exactly as typed before any trimming (a trailing
+      space or another letter case differs), gives "The Password and Confirmation Password must match." and
+      nothing is created: with script in the browser, without script from the server, which then empties both
+      password fields and keeps the e-mail.
+    enforces: [S-01.01.03, A28, A21]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.03] a confirmation that differs gives the mismatch message and no account is created"
+      # NEW (implementation): the test above passes whether the browser or the server refuses, so it does not hold
+      # "with script in the browser"; this one does, through the fixture's form-post counter.
+      - kind: e2e
+        plan: "[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent"
+      - kind: e2e
+        plan: "[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match"
+      - kind: e2e
+        plan: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
+      - kind: unit
+        plan: "[A28] the confirmation is compared before trimming"
+    evidence: [test]
+
+  # ---- One account per address (S-01.01.04, A3, A1) ------------------------------------------------------------------
+  - id: AC11
+    text: >-
+      An address that already has an account, compared after trimming and without regard to letter case, gives
+      "The e-mail address that you entered is already in use. Please enter a different e-mail address.", creates
+      nothing and leaves the existing account's password unchanged. Two simultaneous creations of one address
+      through the page create one account, and the other is told "Your account was not created. Please try again."
+    enforces: [S-01.01.04, QR-05, A3]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.04] an address that already has an account is refused as already in use, and the account keeps its password"
+      - kind: e2e
+        plan: "[S-01.01.04] [QR-05] an address that differs only in letter case is refused as already in use"
+      - kind: e2e
+        plan: "[S-01.01.04] [A3] an address typed with spaces around it is refused as already in use"
+      - kind: integration
+        plan: '[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told "not created"'
+    evidence: [test]
+  - id: AC12
+    text: >-
+      After a server-side refusal the form comes back with the e-mail, question and answer exactly as typed and
+      both password fields empty. The typed answer is put back only into the form that refused that same post, in
+      a response marked Cache-Control no-store, and no response (HTML, .data or hydration data) of the creation
+      page carries a typed password.
+    enforces: [A21, A1, S-01.01.04]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.04] [A21] after the refusal the e-mail, question and answer stay as typed and both password fields are emptied"
+      - kind: integration
+        plan: "[A1] a refused creation shows the typed answer with Cache-Control no-store and never a password"
+      - kind: integration
+        plan: "[A21] no response carries a typed password"
+    evidence: [test]
+
+  # ---- No format check (S-01.01.05) ---------------------------------------------------------------------------------
+  - id: AC13
+    text: >-
+      The e-mail is not checked for format: a value without "@" creates an account that signs in and is not asked
+      to sign in again on applicant pages; trailing spaces are trimmed, and the account works with the address
+      alone.
+    enforces: [S-01.01.05, A3]
+    tests:
+      # NEW (implementation): the two S-01.01.05 parity tests moved to WI-3 (out_of_scope); this holds the
+      # criterion on the new side at HTTP level until they move.
+      - kind: integration
+        plan: "[S-01.01.05] [A3] an e-mail without @, or typed with spaces after it, creates an account that signs in with the address alone and is not sent to sign in from applicant pages"
+    evidence: [test]
+
+  # ---- Signed in at once (S-01.01.06, A8, A4, A5) --------------------------------------------------------------------
+  - id: AC14
+    text: >-
+      A new account is signed in at once, for the browser session only (the cookie has no expiry and does not
+      survive closing the browser), with the same cookie attributes as a sign-in (rr_auth, HttpOnly, SameSite=Lax,
+      Path=/, Secure, host-only); the creation response never renews an older sign-in.
+    enforces: [S-01.01.06, A8, QR-04]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.06] [A8] a new account is signed in at once, for the browser session only"
+      - kind: integration
+        plan: "[A8] [QR-04] sign-in cookie attributes, before and after renewal"
+    evidence: [test]
+  - id: AC15
+    text: >-
+      Creating an account while signed in replaces the current sign-in with the new account, not remembered (the
+      header shows the new e-mail and not the old one), and goes to the home page when there is no return address.
+      (The parity test of S-01.01.11 crit. 2 reads the return address through the error page and moves with WI-6;
+      notes.md, section 4.)
+    enforces: [A8, S-01.01.11]
+    tests:
+      # NEW title: no title in the design, the QRs or the pending spec holds this without the error page.
+      - kind: integration
+        plan: "[A8] [S-01.01.11] creating an account while signed in replaces the sign-in with the new account, for the browser session only"
+    evidence: [test]
+  - id: AC16
+    text: >-
+      After creation the header shows "Welcome: " followed by the e-mail exactly as typed (letter case and spaces
+      kept), never rendered as markup.
+    enforces: [S-01.01.06, A4]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.06] [A4] the header shows Welcome: and the e-mail exactly as typed"
+    evidence: [test]
+  - id: AC17
+    text: >-
+      The creation action follows a return address only if safeReturnPath accepts it, resolved against the
+      creation page's path (Default.aspx gives /Login/Default.aspx); every redirect it sends is a single-rooted
+      relative path, to the return path or to "/". "New User?" on the sign-in page and "Create Account (New
+      Applicants)" in the menu lead to the creation page without the sign-in page's return address, so the new
+      account lands on the home page.
+    enforces: [A5, S-01.02.01, S-01.04.01]
+    tests:
+      - kind: integration
+        plan: "[A5] sign-in and creation redirect only to single-rooted local paths"
+      - kind: unit
+        plan: "[A5] safeReturnPath follows same-site, relative and absolute same-origin addresses and refuses off-site, protocol-relative, scheme, backslash and control-character forms"
+      - kind: e2e
+        plan: "[S-01.02.01] the box links New User? to account creation, without the return address, and shows Forgot Password?"
+      - kind: e2e
+        plan: "[S-01.04.01] Sign In leads to the sign-in page without a return address, Create Account to account creation"
+    evidence: [test]
+  - id: AC18
+    text: >-
+      No e-mail is sent when an account is created: the new target's mail catcher answers, and after 10 seconds it
+      holds no message carrying the spec's prefix.
+    enforces: [S-01.01.06]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.06] no e-mail is sent when an account is created"
+    evidence: [test]
+  - id: AC19
+    text: >-
+      The form can be filled and submitted with the keyboard alone (Tab between fields, Enter to submit).
+    enforces: [S-01.01.06, QR-20]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.06] [QR-20] create an account with the keyboard alone"
+    evidence: [test]
+
+  # ---- What creation stores (S-01.01.07, A1, A2) ---------------------------------------------------------------------
+  - id: AC20
+    text: >-
+      A creation through the page stores one active account with its trimmed e-mail, one create event with its
+      time and a blank profile, in one transaction (a failure between the writes leaves no rows, D-06); no
+      password or answer is in clear in the database, the log or any response (D-07).
+    enforces: [A2, A1, QR-07, QR-08, QR-10]
+    tests:
+      - kind: integration
+        plan: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
+      - kind: integration
+        plan: "[A2] [QR-10] a failure after the account insert leaves no rows"
+      - kind: integration
+        plan: "[A2] [QR-10] a failure after the event insert leaves no rows"
+      - kind: integration
+        plan: "[A1] [QR-08] no password or answer in clear in the database, the log or any response"
+    evidence: [test]
+
+  # ---- Database failures (S-01.01.08, A25) ---------------------------------------------------------------------------
+  - id: AC21
+    text: >-
+      With the database refused, the pool exhausted or a query hanging, the creation page (and the sign-in page)
+      answers within 6 s with its ordinary message ("Your account was not created. Please try again."), signs
+      nobody in and stores nothing; a refused insert that is not a duplicate shows "not created"; a stall after the
+      first insert answers "not created" within 6 s, stores nothing, and the next request is served once the
+      database answers. This holds S-01.01.08 crit. 1 (no design title carries the story's number; notes.md,
+      section 6).
+    enforces: [A25, QR-10]
+    tests:
+      - kind: integration
+        plan: "[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in and creation answer within 6 s with their ordinary messages and change nothing"
+      - kind: integration
+        plan: '[A25] a refused insert that is not a duplicate shows "not created"'
+      - kind: integration
+        plan: '[A25] a stall after the first insert of the creation transaction answers "not created" within 6 s, stores nothing, and the pool serves the next request once the database answers'
+    evidence: [test]
+
+  # ---- Lengths and the long or padded e-mail (S-01.01.09, S-01.01.10, A3, A4, A26) -----------------------------------
+  - id: AC22
+    text: >-
+      An e-mail over 128 characters, a question over 255 or an answer over 128, after trimming, is refused with
+      "Your account was not created. Please try again." and the form comes back; a question of 255 and an answer
+      of 128, with spaces around them, are accepted.
+    enforces: [S-01.01.09, A26, QR-06]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created"
+      - kind: e2e
+        plan: "[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted"
+      - kind: unit
+        plan: "[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary"
+    evidence: [test]
+  - id: AC23
+    text: >-
+      An e-mail of 51 to 128 characters is stored whole: creation signs in and applicant pages do not ask again; its
+      first 50 characters do not sign in;
+      nor does a 50-character address followed by more characters; and a second long address sharing the first 50
+      characters is a new account. On legacy each is pinned (D-01, D-02, D-03, legacy-bug).
+    enforces: [A3, S-01.01.09, S-01.01.10]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
+    evidence: [test]
+  - id: AC24
+    text: >-
+      An e-mail with leading spaces is trimmed for storage and look-up: creation signs in, and afterwards both the
+      trimmed and the padded address sign in fully (applicant pages do not ask again), the header showing the name
+      as typed. On legacy the creation ends on the Authentication Error page, a retry is "already in use", and the
+      padded address is asked again on applicant pages (D-04, legacy-bug).
+    enforces: [A3, S-01.01.10]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use, the trimmed address works fully and the padded one is asked again on applicant pages @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only"
+    evidence: [test]
+  - id: AC25
+    text: >-
+      A typed e-mail up to 2,000 bytes as A4 counts them creates the account and signs in (1,000 trailing spaces);
+      a longer one (3,000 trailing spaces) is refused with "Your account was not created. Please try again." and
+      nothing is stored. Names padded with vertical tabs are accepted just inside the escaped limit and refused
+      just outside it; the longest accepted names, padded with spaces, tabs, vertical tabs or U+3000, sign in at
+      creation, at sign-in and on renewal with a Set-Cookie under 4,096 bytes. On legacy, 1,000 or 3,000 trailing
+      spaces send the visitor to the home page without a message, not signed in (D-21, legacy-bug).
+    enforces: [A4, S-01.01.10]
+    tests:
+      - kind: e2e
+        plan: "[S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
+      - kind: e2e
+        plan: "[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
+      - kind: integration
+        plan: '[A4] names padded with vertical tabs, under 2,000 bytes raw, are accepted just inside the escaped limit and refused just outside it, at creation (nothing stored, "not created") and at sign-in (the ordinary message)'
+      - kind: integration
+        plan: "[A4] the longest accepted names, padded with spaces, tabs, vertical tabs or U+3000, sign in at creation, at sign-in and on renewal, each with a Set-Cookie under 4096 bytes"
+    evidence: [test]
+
+  # ---- The attempt limit for creation (QR-13, A9, A33) ---------------------------------------------------------------
+  - id: AC26
+    text: >-
+      Twenty creation attempts from one client in an hour are allowed (a refused password counts); the next, even
+      a valid one, is refused with "Too many attempts. Please try again later.", status 429, nobody signed in
+      (D-09, approved-change). A confirmation mismatch, and a refusal for a missing field, take no point.
+    enforces: [QR-13, A9, S-01.01.01]
+    tests:
+      # RETAGGED: the pending title plus @document-status-429 (the refusal is the main document, answered 429).
+      - kind: e2e
+        plan: "[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while @new-only @document-status-429"
+      - kind: integration
+        plan: "[A9] a confirmation mismatch takes no creation point"
+      - kind: integration
+        plan: "[A9] [QR-13] creation limit per client expires"
+    evidence: [test]
+  - id: AC27
+    text: >-
+      On the production build, the creation action calls createApplicantAccount once per post however the form is
+      posted: the page and .data addresses of both forms, in every spelling the router accepts (letter case,
+      trailing slash, ?index), share one budget, with the last allowed attempt and the first refusal and its
+      status; both forms from two real peers (IPv4, IPv4-mapped, IPv6 in two /64s), with forged forwarding headers,
+      keep separate buckets. Every reason code creation can return maps to legacy's text.
+    enforces: [A9, A33, QR-12, QR-13]
+    tests:
+      - kind: integration
+        plan: "[A9] [QR-12] [QR-13] on the production build, posts to each form's page and .data addresses in every spelling the router accepts (letter case, trailing slash, ?index) share one budget: the last allowed attempt and the first refusal, with its status"
+      - kind: integration
+        plan: "[A9] [QR-12] [QR-13] both forms from two real peers (IPv4, IPv4-mapped, IPv6 in two /64s), with forged forwarding headers, keep separate buckets"
+      - kind: unit
+        plan: "[A33] every reason code each operation can return maps to legacy's text"
+    evidence: [test]
+
+  # ---- Host, origin and addresses (A6, A8, A36) ----------------------------------------------------------------------
+  - id: AC28
+    text: >-
+      With a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected
+      relative address, and no page or data response contains the forged host.
+    enforces: [A6, QR-16]
+    tests:
+      - kind: integration
+        plan: "[A6] [QR-16] with a forged Host or X-Forwarded-Host, sign-in, creation and sign-out still answer 302 to the expected relative address, and no page or data response contains the forged host"
+    evidence: [test]
+  - id: AC29
+    text: >-
+      A creation post whose Origin is another site, or null, is refused with status 400, creates nothing and signs
+      nobody in; a creation post with no Origin header is accepted (D-23, the integration side; the parity pin is
+      on sign-in).
+    enforces: [A8]
+    tests:
+      - kind: integration
+        plan: "[A8] a form post from another origin or with Origin null is refused and changes nothing"
+      - kind: integration
+        plan: "[A8] a form post with no Origin header is accepted"
+    evidence: [test]
+  - id: AC30
+    text: >-
+      No page, form, link or redirect WI-5 adds names a .aspx address: the creation page, its form's action, its
+      links, its success redirect with and without a return address (the existing test's list is extended); and
+      /Login/CreateUser.aspx?ReturnURL=… now leads, after its 301, to the creation page itself.
+    enforces: [A36]
+    tests:
+      - kind: integration
+        plan: "[A36] no page links, posts or redirects to a .aspx address"
+      - kind: integration
+        plan: "[A36] legacy's .aspx addresses redirect permanently to the same path without .aspx"
+    evidence: [test]
+out_of_scope:
+  - 'WI-6: the error page /Error, and so these three parity tests, which read the return address through its "Data Access Error": "[S-01.01.06] [A5] a new account goes to the return address, or to the home page when there is none"; "[S-01.01.11] creating an account while signed in replaces the sign-in and goes to the home page or the return address"; and "[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it, so a new account lands on the home page" (listed for WI-5 by WI-4''s contract, but its first half reads the error page). Also the S-01.07.02 and S-01.07.03 describes, including the creation cases (tampered page state on creation, D-19; markup-like text in the creation form, A17, D-05), and request validation on the creation action (A17) with "[A17] a refused query value or form field on sign-in and creation stores nothing, counts nothing and logs nothing". Until WI-6, markup-like input to the creation action takes the same path as WI-4''s sign-in action does for it.'
+  - 'WI-3: the "not available" page. Until then a signed-in visitor''s applicant pages, which several WI-5 specs open, answer the not-found page (404); the specs read only that the Log In box is absent, which holds for both pages. Four tests that then read the header''s Welcome text in the same browser stay in e2e/pending/ until WI-3, because the not-found page has no header (found while implementing): both S-01.01.05 tests ("an e-mail without @ creates a working account: …" and "[A3] an e-mail typed with spaces after it is trimmed: …", held meanwhile on the new side by AC13''s integration test), "[S-01.01.10] [A28] spaces around the password at creation are harmless: …" (AC8 keeps its other tests), and "[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only @document-status-404" with its legacy pin "… reaches the home page, but applicant pages ask again @legacy-only" (AC23''s "a later sign-in works on applicant pages too" half, and their two exceptions entries, move with them). Also the look tests (A34, A35) for the creation page, and the breadcrumb and footer on it (S-01.04.04).'
+  - "WI-7: mail transport and /health (A14, A15). WI-5 only reads the new target's mail catcher through the driver, for the no-mail spec; the application sends no mail."
+  - 'A10''s "[A10] [QR-18] every kind of response carries the security headers with their values" is not built by any item so far; when it is, its page list must include /Login/CreateUser (notes.md, section 6).'
+  - "S-01.01.08 crit. 3 (the staff permission database) and crit. 2's legacy outcome (an account without a profile, D-06): not reproduced, as docs/differences.md says. S-01.01.08 crit. 1's committed-then-lost acknowledgement (A2, A25) cannot be produced in a test; it is kept by design and audited at stage 9."
+  - "S-01.04.06 and question #2 (an applicant named like a staff login, rrc4-cg8): not built; staff roles are outside the slice."
+design: [A1, A2, A3, A4, A5, A6, A8, A9, A21, A25, A26, A28, A33, A36]
+rollback: >-
+  Revert the pull request. Nothing is deployed. The item adds no migration: the tables it writes were created in
+  WI-1, so reverting leaves the schema as it is; accounts created through the page in a local or CI database stay
+  there and are ordinary accounts that the sign-in page still accepts (CI's databases are thrown away with each job).
+  The moved describes go back to e2e/pending/ with the revert, and the exceptions entries and the D-21 and D-09 row
+  edits that travel with them are reverted with them.
+data_checks:
+  - "No migration file is added or changed (migrations-append-only), and the migrated schema still matches schema.expected.json ([A18] the migrated schema matches schema.expected.json, unchanged)."
+  - "A creation through the page leaves exactly one account, one create event and one blank profile ([A2] [QR-07] a created account has one create event, a blank profile and is active), and a failure between the writes leaves none ([A2] [QR-10] … leaves no rows)."
+  - "No password or security answer is in clear in the database, the log or any response ([A1] [QR-08] no password or answer in clear in the database, the log or any response); secret-scan passes."
+  - "A refused creation (password rule, length, duplicate, mismatch, limit, typed-name ceiling, cross-site post) stores no row: each refusal test reads the account table, or the same address is created afterwards in the parity specs."
+  - "Every account a spec creates on legacy carries the creation writer's prefix rr-c4-w2- (rr-c4-w1- for the S-01.02.01 test, rr-c4-w3- for the S-01.04.01 test), and the legacy job's whole-file run creates well under the 300-position cap (it creates no position)."
+  - "After the integration suite, no account, event or profile row is left that a test did not remove."
