@@ -26,18 +26,24 @@ point to, other than sign-in and account creation, are not built: each answers "
 You need Node 26 (`.nvmrc`), Docker and OpenSSL. From a clean checkout:
 
 ```sh
+npm ci                   # first: services:up's wait for SQL Server uses the installed tedious package
 cp .env.example .env
 npm run setup:local      # random passwords and session secret into .env; a throwaway certificate under .local/
 npm run services:up      # SQL Server 2022 and the smtp4dev mail catcher, in containers
-npm ci
 npm run db:migrate
 npm run db:seed
 npm run build
-npm start                # http://localhost:3000/login
+npm start                # http://localhost:3000/login; Ctrl-C stops it
 ```
 
+`services:up` creates the containers `rr-c4-local-mssql` and `rr-c4-local-mail` once and starts them again on
+later runs; `docker stop rr-c4-local-mssql rr-c4-local-mail` stops them. The names are fixed, so a second checkout
+on the same machine reuses them, with the first checkout's database password: copy that `.env` rather than
+running `setup:local` again.
+
 Create an account at `http://localhost:3000/Login/CreateUser` (the menu's "Create Account (New Applicants)"),
-which signs you in; sign in again later at `http://localhost:3000/login` with that e-mail and password.
+which signs you in. To sign out, point at "Welcome: <your e-mail>" in the header and choose "Logout". Sign in
+again at `http://localhost:3000/login` with that e-mail and password.
 
 `http://localhost:3000/health` answers 200 `{"status":"healthy"}` when the database and the mail relay both
 answer, and 503 naming the one that does not. `setup:local` writes `MAIL_TLS_CA_FILE` as an absolute path: the
@@ -55,15 +61,20 @@ cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 | `npm run lint` | ESLint, type checks, the repository checks, and the lint fixture tests | `uv` and Python (the comparison's tests run `ci/compare.py`) |
 | `npm run e2e:new` | the parity suite against the new application | the application running on `http://localhost:3000` with its test routes switched on (below) |
 | `npm run e2e:legacy` | the parity suite against the legacy application | the legacy test machine (`LEGACY_BASE_URL` to use another) |
-| `npm run e2e:controls` | the control tests | the application running |
+| `npm run e2e:controls` | the control tests | the application running, as for `e2e:new`, and `.env` loaded (one control sends mail through the relay) |
 
-Integration tests read the same settings as the application, from `.env`.
+Integration tests read the same settings as the application, from `.env`. They start their own server on a free
+port, so they can run while `npm start` holds port 3000.
+
+The end-to-end suites need Playwright's Chromium once: `npx playwright install chromium` (after `npm ci`).
 
 The parity suite sets up its data through test-only routes under `/__test/`, which exist only when the
 application is started for the tests; `npm start` leaves them off. After `npm run build`, start it as CI does:
 
 ```sh
-(set -a; . ./.env; set +a; ci/start-app.sh)   # writes the process id to app.pid, the log to reports/app.log
+(set -a; . ./.env; set +a; ci/start-app.sh)   # writes the process id to app.pid, the log to reports/app.log;
+                                              # a first "curl: (7)" line is its wait, not a failure
 (set -a; . ./.env; set +a; npm run e2e:new)   # MAIL_CATCHER_URL: the "no mail is sent" spec reads the catcher
+(set -a; . ./.env; set +a; npm run e2e:controls)
 kill "$(cat app.pid)" && rm app.pid
 ```
