@@ -59,7 +59,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
           objectSrc: ["'none'"],
         },
       },
-      frameguard: { action: "deny" },
+      frameguard: { action: "sameorigin" },
       // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
       // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
       referrerPolicy: { policy: "same-origin" },
