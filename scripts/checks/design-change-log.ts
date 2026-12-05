@@ -160,11 +160,6 @@ function unitsAt(root: string, rev: string): Map<string, string> {
 }
 
 /**
- * The units a commit changed: those it holds differently from every one of its parents, including units it
- * deleted (a renamed section or record is both its old and its new name). For a merge, that is what its
- * resolution wrote that neither side had.
- */
-/**
  * What a commit is compared with: its parent, or, for a merge of two parents, the tree git's own merge of those
  * parents gives (conflicting files as git leaves them), so that only what the resolution wrote counts. A merge of
  * more parents is compared with each parent.
@@ -186,6 +181,11 @@ function bases(root: string, parents: string[]): string[] {
   return oid ? [oid] : parents;
 }
 
+/**
+ * The units a commit changed: those it holds differently from every tree it is compared with (see bases),
+ * including units it deleted (a renamed section or record is both its old and its new name). For a merge of two
+ * parents, that is what its resolution wrote differently from git's own merge of those parents.
+ */
 function changedUnits(root: string, commit: string, parents: string[]): string[] {
   const after = unitsAt(root, commit);
   const befores = parents.map((parent) => unitsAt(root, parent));
