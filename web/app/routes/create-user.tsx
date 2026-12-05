@@ -76,6 +76,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const missing: Field[] = checked.ok ? [] : [...checked.missing];
   if (isBlankConfirmation(confirmation)) missing.push("confirmPassword");
   const mismatch = confirmationDiffers(typed.password, confirmation);
+  if (checked.ok && mismatch) await context.get(coreContext).createApplicantAccount(checked.input, context.get(clientAddressContext));
   if (!checked.ok || mismatch) return refused({ ...kept, missing, mismatch, message: null });
 
   const result = await context
