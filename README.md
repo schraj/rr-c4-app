@@ -44,8 +44,17 @@ cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 | `npm run test:unit` | unit tests, server and browser side | nothing |
 | `npm run test:integration` | integration tests against the production build | `npm run build` and the SQL Server container |
 | `npm run lint` | ESLint, type checks, the repository checks, and the lint fixture tests | nothing |
-| `npm run e2e:new` | the parity suite against the new application | the application running on `http://localhost:3000` |
+| `npm run e2e:new` | the parity suite against the new application | the application running on `http://localhost:3000` with its test routes switched on (below) |
 | `npm run e2e:legacy` | the parity suite against the legacy application | the legacy test machine (`LEGACY_BASE_URL` to use another) |
 | `npm run e2e:controls` | the control tests | the application running |
 
 Integration tests read the same settings as the application, from `.env`.
+
+The parity suite sets up its data through test-only routes under `/__test/`, which exist only when the
+application is started for the tests; `npm start` leaves them off. After `npm run build`, start it as CI does:
+
+```sh
+(set -a; . ./.env; set +a; ci/start-app.sh)   # writes the process id to app.pid, the log to reports/app.log
+npm run e2e:new
+kill "$(cat app.pid)" && rm app.pid
+```
