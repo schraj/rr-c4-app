@@ -6,7 +6,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`
     CREATE TABLE accounts (
       id int IDENTITY(1,1) NOT NULL CONSTRAINT pk_accounts PRIMARY KEY,
-      email nvarchar(128) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT uq_accounts_email UNIQUE,
+      email nvarchar(128) COLLATE SQL_Latin1_General_CP1_CS_AS NOT NULL CONSTRAINT uq_accounts_email UNIQUE,
       password_hash varchar(255) NOT NULL,
       security_question nvarchar(255) NOT NULL,
       security_answer_hash varchar(255) NOT NULL,
