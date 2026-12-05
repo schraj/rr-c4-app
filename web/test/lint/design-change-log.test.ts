@@ -21,6 +21,12 @@ const DESIGN = [
   "",
   "Approved context.",
   "",
+  "A middle paragraph.",
+  "",
+  "Another paragraph.",
+  "",
+  "Approved closing paragraph.",
+  "",
   "## 7. Security",
   "",
   "Approved security.",
@@ -53,7 +59,9 @@ const LOG =
   "# Design changes\n\n## Part 2: now\n\n" +
   entry(51, SECTION_1, "a reason.") +
   "## Part 1: withdrawn\n\n" +
-  entry(1, SECTION_7, "a withdrawn reason.");
+  entry(1, SECTION_1, "an earlier withdrawn reason.") +
+  "````markdown\n## 1. Context\n\nApproved context.\n````\n\n" +
+  entry(2, SECTION_7, "a withdrawn reason.");
 
 class Repo {
   readonly dir = mkdtempSync(join(tmpdir(), "rr-c4-design-log-"));
@@ -260,5 +268,63 @@ describe("design-change-log", () => {
     repo.edit("docs/design-changes.md", (t) => t.replace("pending (stage 9.5)", "same"));
     repo.commit("class the entry");
     expect(repo.errors({ requireClasses: true })).toEqual([]);
+  });
+
+  test("an entry in Part 1 after a quoted heading still does not count", () => {
+    const repo = new Repo();
+    repo.edit("docs/system-design.md", (t) => t.replace("Approved security.", "Security, changed."));
+    repo.edit("docs/design-changes.md", (t) =>
+      t.replace(
+        "`abc1234`.\n- **Why, and who found it:** a withdrawn reason.",
+        "`abc1234`, `fff0000`.\n- **Why, and who found it:** a withdrawn reason, extended.",
+      ),
+    );
+    const hash = repo.commit("change section 7, update only Part 1's entry (after a quoted heading)");
+    const errors = repo.errors();
+    expect(errors).toContain(missing(hash, 'section "7. Security"'));
+    expect(errors).toContain(
+      'HEAD: section "7. Security" differs from the approved design but docs/design-changes.md has no entry for it',
+    );
+  });
+
+  test("a clean merge of two sides that each changed and logged the same section passes", () => {
+    const repo = new Repo();
+    repo.git("checkout", "-q", "-b", "side");
+    repo.edit("docs/system-design.md", (t) => t.replace("Approved closing paragraph.", "Closing, from the side."));
+    repo.log(entry(52, SECTION_1, "from the side."));
+    repo.commit("side: change section 1's closing paragraph, logged");
+    repo.git("checkout", "-q", "main");
+    repo.edit("docs/system-design.md", (t) => t.replace("Context, revised.", "Context, revised on main."));
+    repo.edit("docs/design-changes.md", (t) =>
+      t.replace(
+        "`abc1234`.\n- **Why, and who found it:** a reason.",
+        "`abc1234`, `def5678`.\n- **Why, and who found it:** a reason. Then main's.",
+      ),
+    );
+    repo.commit("main: change section 1's first paragraph, logged");
+    repo.git("merge", "-q", "--no-ff", "--no-edit", "side");
+    expect(repo.errors()).toEqual([]);
+  });
+
+  test("a withdrawal, returning a unit to its approved text, is logged by an update to any of its entries", () => {
+    const repo = new Repo();
+    repo.edit("docs/system-design.md", (t) => t.replace("Context, revised.", "Approved context."));
+    const unlogged = repo.commit("withdraw section 1's change, without touching the log");
+    repo.edit("docs/system-design.md", (t) => t.replace("Approved context.", "Context, revised."));
+    repo.edit("docs/design-changes.md", (t) =>
+      t.replace(
+        "`abc1234`.\n- **Why, and who found it:** a reason.",
+        "`abc1234`, `0a0a0a0`.\n- **Why, and who found it:** a reason. Then again.",
+      ),
+    );
+    repo.commit("revise section 1 again, logged");
+    repo.edit("docs/system-design.md", (t) => t.replace("Context, revised.", "Approved context."));
+    repo.edit("docs/design-changes.md", (t) =>
+      t.replace("an earlier withdrawn reason.", "an earlier withdrawn reason.\n- **Withdrawn:** in the next commit."),
+    );
+    const logged = repo.commit("withdraw section 1's change, noting it in Part 1");
+    const errors = repo.errors();
+    expect(errors).toContain(missing(unlogged, 'section "1. Context"'));
+    expect(errors.filter((e) => e.startsWith(logged))).toEqual([]);
   });
 });

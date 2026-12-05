@@ -4,9 +4,10 @@
 // in its own diff, add or update an entry of docs/design-changes.md for each section, statement and record it
 // changed, deleted or renamed (both names). An update to an entry that already existed must change both its
 // commits and its reasons. A commit cannot hold its own hash, so entries are matched by the commit's diff; the
-// hash in an entry may be filled in by a later commit. A merge is checked for what its resolution wrote that
-// no parent had. Only Part 2's entries count (Part 1 keeps the withdrawn changes as a record), and an entry
-// counts only with its commits and its reasons. At HEAD, every unit that differs from the approved design must
+// hash in an entry may be filled in by a later commit. A merge is checked for what its resolution wrote: it is
+// compared with git's own merge of its parents. Only Part 2's entries count (Part 1 keeps the withdrawn changes as a record), and an entry
+// counts only with its commits and its reasons. A change that returns a unit to its approved text (a withdrawal)
+// may instead be logged by any update to one of the unit's entries, Part 1's included. At HEAD, every unit that differs from the approved design must
 // have an entry. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
 //
 // What counts as a section, a statement and a record is what docs/design-changes.md is written by: a "## "
@@ -105,15 +106,32 @@ function lineStarting(block: string, pattern: RegExp): string {
 }
 
 /**
+ * The log without its Part 1. Headings quoted inside fenced code blocks (the approved text an entry quotes) are
+ * text, not headings: Part 1 runs from its own heading to the next top-level heading outside a fence.
+ */
+export function withoutPart1(text: string): string {
+  const kept: string[] = [];
+  let fence = "";
+  let inPart1 = false;
+  for (const line of text.split("\n")) {
+    const marker = /^(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker && (!fence || (marker[0] === fence[0] && marker.length >= fence.length))) {
+      fence = fence ? "" : marker;
+    } else if (!fence && /^## (?!#)/.test(line)) {
+      inPart1 = /^## Part 1\b/.test(line);
+    }
+    if (!inPart1) kept.push(line);
+  }
+  return kept.join("\n");
+}
+
+/**
  * The log's current entries, keyed by their heading line ("### DC-112: …"). When the log has parts, Part 1 (the
  * withdrawn changes, kept as a record) is left out: a change is logged only in Part 2. An entry counts only with
  * a Commits line and a Why line.
  */
-export function logEntries(text: string): Map<string, Entry> {
-  const current = text
-    .split(/^(?=## (?!#))/m)
-    .filter((part) => !/^## Part 1\b/.test(part))
-    .join("");
+export function logEntries(text: string, withPart1 = false): Map<string, Entry> {
+  const current = withPart1 ? text : withoutPart1(text);
   const entries = new Map<string, Entry>();
   for (const block of current.split(/^(?=#{2,3} DC-\d+: )/m)) {
     const heading = /^#{2,3} DC-\d+: (.*)$/m.exec(block);
@@ -146,6 +164,28 @@ function unitsAt(root: string, rev: string): Map<string, string> {
  * deleted (a renamed section or record is both its old and its new name). For a merge, that is what its
  * resolution wrote that neither side had.
  */
+/**
+ * What a commit is compared with: its parent, or, for a merge of two parents, the tree git's own merge of those
+ * parents gives (conflicting files as git leaves them), so that only what the resolution wrote counts. A merge of
+ * more parents is compared with each parent.
+ */
+function bases(root: string, parents: string[]): string[] {
+  if (parents.length !== 2) return parents;
+  let tree: string;
+  try {
+    tree = execFileSync("git", ["merge-tree", "--write-tree", "--no-messages", parents[0] ?? "", parents[1] ?? ""], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch (error) {
+    // Exit status 1 means conflicts; the tree is still written, with the conflicted files as git leaves them.
+    tree = String((error as { stdout?: string }).stdout ?? "");
+  }
+  const oid = tree.split("\n")[0]?.trim();
+  return oid ? [oid] : parents;
+}
+
 function changedUnits(root: string, commit: string, parents: string[]): string[] {
   const after = unitsAt(root, commit);
   const befores = parents.map((parent) => unitsAt(root, parent));
@@ -154,6 +194,19 @@ function changedUnits(root: string, commit: string, parents: string[]): string[]
 }
 
 /** The units whose entries a commit added, or updated in both their commits and their reasons, against every parent. */
+/**
+ * The units with an entry anywhere in the log, Part 1 included, whose text this commit changed in any way: how a
+ * change that returns a unit to its approved text (a withdrawal) is logged, as Part 1 keeps the withdrawn changes.
+ */
+function touchedAnywhere(root: string, commit: string, parents: string[]): Set<string> {
+  const after = logEntries(show(root, commit, LOG), true);
+  const befores = parents.map((parent) => logEntries(show(root, parent, LOG), true));
+  const touched = new Set<string>();
+  for (const [heading, entry] of after)
+    if (entry.unit && befores.every((before) => before.get(heading)?.text !== entry.text)) touched.add(entry.unit);
+  return touched;
+}
+
 function loggedUnits(root: string, commit: string, parents: string[]): Set<string> {
   const after = logEntries(show(root, commit, LOG));
   const befores = parents.map((parent) => logEntries(show(root, parent, LOG)));
@@ -198,6 +251,7 @@ export function check(root: string, options: Options = OPTIONS): Result {
     .split("\n")
     .filter(Boolean);
   const usedKnown = new Set<string>();
+  const approvedUnits = unitsAt(root, options.approval);
   for (const full of commits) {
     const short = full.slice(0, 7);
     const known = Object.entries(options.known).find(([hash]) => full.startsWith(hash));
@@ -207,8 +261,13 @@ export function check(root: string, options: Options = OPTIONS): Result {
       continue;
     }
     const parents = git(root, "rev-list", "--parents", "-n", "1", full).trim().split(" ").slice(1);
-    const logged = loggedUnits(root, full, parents);
-    for (const unit of changedUnits(root, full, parents)) {
+    const against = bases(root, parents);
+    const logged = loggedUnits(root, full, against);
+    const now = unitsAt(root, full);
+    const withdrawn = touchedAnywhere(root, full, against);
+    for (const unit of changedUnits(root, full, against)) {
+      // A unit returned to its approved text is a withdrawal: an update to any of its entries logs it.
+      if (now.get(unit) === approvedUnits.get(unit) && withdrawn.has(unit)) continue;
       if (!logged.has(unit))
         errors.push(
           `${short}${parents.length > 1 ? " (a merge)" : ""} changes ${describe(unit)} but adds or updates no entry for it in ${LOG}`,
