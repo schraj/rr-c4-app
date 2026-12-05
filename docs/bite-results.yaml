@@ -1,0 +1,2382 @@
+# Stage 9.3: does each check bite? (read by scripts/trace.ts into docs/trace.md's bite column)
+# Each break was made on a scratch branch bite/<name> from 68323e9 (pushed, never merged); `commit` is that
+# branch's commit, and `evidence` the saved run, in the knowledge base (schraj/rr-c4-notes, records/bite/logs/,
+# described by records/BITE-01-stage9-bite-checks.md). A check marked does-not-bite is followed up in
+# docs/design-audit.md.
+
+A1:
+  - break: "hashes made with argon2i, not argon2id (secrets.ts)"
+    check: "[A1] [QR-08] password and answer hashes are versioned argon2id and verify"
+    result: bites
+    commit: "99a4604"
+    evidence: "rr-c4-notes:records/bite/logs/a1-argon2i--0.log"
+  - break: "an unknown name skips the dummy-hash verify (secrets.ts)"
+    check: "[A1] an unknown name is verified against the dummy hash with the account hashes' cost settings"
+    result: bites
+    commit: "521dc22"
+    evidence: "rr-c4-notes:records/bite/logs/a1-no-dummy-verify--0.log"
+  - break: "a failed sign-in logs the typed password (sign-in.ts)"
+    check: "[A1] [QR-08] no password or answer in clear in the database or core's log, after creation and failed and successful sign-ins"
+    result: bites
+    commit: "1aebadc"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-logged--0.log"
+  - break: "a failed sign-in logs the typed password (sign-in.ts)"
+    check: "[A1] [QR-08] no password or answer in clear in the database, the log or any response"
+    result: bites
+    commit: "1aebadc"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-logged--1.log"
+  - break: "a refused creation puts the typed password back in the answer field (create-user.tsx)"
+    check: "[A1] a refused creation shows the typed answer with Cache-Control no-store and never a password"
+    result: bites
+    commit: "bb8f04b"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-in-response--0.log"
+  - break: "a refused creation puts the typed password back in the answer field (create-user.tsx)"
+    check: "[A21] no response carries a typed password"
+    result: bites
+    commit: "bb8f04b"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-in-response--1.log"
+  - break: "the refused creation form loses Cache-Control no-store (create-user.tsx)"
+    check: "[A1] a refused creation shows the typed answer with Cache-Control no-store and never a password"
+    result: bites
+    commit: "af1fdbf"
+    evidence: "rr-c4-notes:records/bite/logs/a1-no-store-dropped--0.log"
+A2:
+  - break: "no create event is written (db/accounts.ts)"
+    check: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
+    result: bites
+    commit: "28dd0b0"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-event--0.log"
+  - break: "the account row is inserted outside the transaction (db/accounts.ts)"
+    check: "[A2] [QR-10] a failure after the account insert leaves no rows"
+    result: bites
+    commit: "f1b5b0c"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-transaction--0.log"
+  - break: "the account row is inserted outside the transaction (db/accounts.ts)"
+    check: "[A2] [QR-10] a failure after the event insert leaves no rows"
+    result: bites
+    commit: "f1b5b0c"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-transaction--1.log"
+  - break: "a successful sign-in writes an event row (sign-in.ts)"
+    check: "[A2] [QR-07] signing in writes no event"
+    result: bites
+    commit: "42b4bc2"
+    evidence: "rr-c4-notes:records/bite/logs/a2-signin-event--0.log"
+  - break: "a successful sign-in writes an event row (sign-in.ts)"
+    check: "[A2] [QR-07] signing in and out writes no event"
+    result: bites
+    commit: "42b4bc2"
+    evidence: "rr-c4-notes:records/bite/logs/a2-signin-event--1.log"
+  - break: "created_at from the database's clock (db/accounts.ts)"
+    check: "lint no-restricted-syntax SYSUTCDATETIME in SQL"
+    result: bites
+    commit: "3f9d48d"
+    evidence: "rr-c4-notes:records/bite/logs/a19-sql-clock--0.log"
+  - break: "created_at from the database's clock (db/accounts.ts)"
+    check: "[A19] [A2] created_at and the create event's time come from the injected clock"
+    result: bites
+    commit: "3f9d48d"
+    evidence: "rr-c4-notes:records/bite/logs/a19-sql-clock--1.log"
+A3:
+  - break: "normaliseEmail no longer trims (normalise.ts)"
+    check: "[A3] normaliseEmail trims the .NET white-space set"
+    result: bites
+    commit: "dc73c00"
+    evidence: "rr-c4-notes:records/bite/logs/a3-no-trim--0.log"
+  - break: "normaliseEmail no longer trims (normalise.ts)"
+    check: "[A3] creation, sign-in and the limiter treat padded and case-varied spellings of one address as one"
+    result: bites
+    commit: "dc73c00"
+    evidence: "rr-c4-notes:records/bite/logs/a3-no-trim--1.log"
+  - break: "the e-mail column's collation made case-sensitive (migration)"
+    check: "[A3] the migrated database refuses a second address differing only in case"
+    result: bites
+    commit: "b98aa80"
+    evidence: "rr-c4-notes:records/bite/logs/a3-case-sensitive--0.log"
+  - break: "the e-mail column's collation made case-sensitive (migration)"
+    check: "check migrations-append-only (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "b98aa80"
+    evidence: "rr-c4-notes:records/bite/logs/a3-case-sensitive--1.log"
+  - break: "the e-mail column loses its unique constraint (migration)"
+    check: "[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told not-created"
+    result: bites
+    commit: "6df34d1"
+    evidence: "rr-c4-notes:records/bite/logs/qr05-no-unique--0.log"
+  - break: "the e-mail column loses its unique constraint (migration)"
+    check: "[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told \"not created\""
+    result: bites
+    commit: "6df34d1"
+    evidence: "rr-c4-notes:records/bite/logs/qr05-no-unique--1.log"
+  - break: "normaliseEmail no longer trims (normalise.ts)"
+    check: "[S-01.01.04] [A3] an address typed with spaces around it is refused as already in use"
+    result: bites
+    commit: "37aeb21"
+    evidence: "rr-c4-notes:records/bite/logs/e-a3-no-trim--0.log"
+  - break: "normaliseEmail no longer trims (normalise.ts)"
+    check: "[S-01.01.05] [A3] an e-mail typed with spaces after it is trimmed"
+    result: does-not-bite
+    commit: "37aeb21"
+    evidence: "rr-c4-notes:records/bite/logs/e-a3-no-trim--1.log"
+  - break: "normaliseEmail no longer trims (normalise.ts)"
+    check: "[S-01.02.08] [A3] [A28] the e-mail matches in any letter case"
+    result: does-not-bite
+    commit: "37aeb21"
+    evidence: "rr-c4-notes:records/bite/logs/e-a3-no-trim--2.log"
+  - break: "the duplicate lookup compares e-mails case-sensitively (db/accounts.ts)"
+    check: "[S-01.01.04] [QR-05] an address that differs only in letter case is refused as already in use"
+    result: bites
+    commit: "b0b3e44"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr05-case--0.log"
+  - break: "the duplicate lookup compares e-mails case-sensitively (db/accounts.ts)"
+    check: "[S-01.02.08] [A3] [A28] the e-mail matches in any letter case"
+    result: bites
+    commit: "b0b3e44"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr05-case--1.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--0.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--1.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--2.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--0.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--1.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--2.log"
+A4:
+  - break: "the header name is rendered as markup (header-name.ts decodes nothing, header uses innerHTML)"
+    check: "[A4] header name decodes entities and renders no markup"
+    result: bites
+    commit: "e9e47f6"
+    evidence: "rr-c4-notes:records/bite/logs/a4-markup--0.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[A4] a typed name over 2,000 bytes is refused with the ordinary message"
+    result: bites
+    commit: "89ae5fe"
+    evidence: "rr-c4-notes:records/bite/logs/a4-ceiling-up--0.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[A4] core refuses a typed name over the ceiling: at sign-in as invalid, at creation as not-created, storing nothing"
+    result: bites
+    commit: "89ae5fe"
+    evidence: "rr-c4-notes:records/bite/logs/a4-ceiling-up--1.log"
+  - break: "the ceiling counts raw UTF-8 bytes, not JSON escapes (rules.ts)"
+    check: "[A4] the typed-name ceiling counts UTF-8 bytes with JSON's escapes"
+    result: bites
+    commit: "e979856"
+    evidence: "rr-c4-notes:records/bite/logs/a4-raw-bytes--0.log"
+  - break: "the ceiling counts raw UTF-8 bytes, not JSON escapes (rules.ts)"
+    check: "[A4] names padded with vertical tabs, under 2,000 bytes raw"
+    result: bites
+    commit: "e979856"
+    evidence: "rr-c4-notes:records/bite/logs/a4-raw-bytes--1.log"
+  - break: "the header shows the name trimmed (header-name.ts)"
+    check: "[S-01.02.08] [A4] the header shows the name as typed at sign-in, letter case and spaces kept"
+    result: bites
+    commit: "eb3fb09"
+    evidence: "rr-c4-notes:records/bite/logs/e-a4-trim--0.log"
+  - break: "the header shows the name trimmed (header-name.ts)"
+    check: "[S-01.01.06] [A4] the header shows Welcome: and the e-mail exactly as typed"
+    result: does-not-bite
+    commit: "eb3fb09"
+    evidence: "rr-c4-notes:records/bite/logs/e-a4-trim--1.log"
+  - break: "the header shows the name in lower case (header-name.ts)"
+    check: "[S-01.02.08] [A4] the header shows the name as typed at sign-in, letter case and spaces kept"
+    result: bites
+    commit: "3c1782c"
+    evidence: "rr-c4-notes:records/bite/logs/e-a4-lower--0.log"
+  - break: "the header shows the name in lower case (header-name.ts)"
+    check: "[S-01.04.02] [A4] the header shows Welcome: followed by the name as typed at sign-in"
+    result: bites
+    commit: "3c1782c"
+    evidence: "rr-c4-notes:records/bite/logs/e-a4-lower--1.log"
+  - break: "character references in the name not decoded (header-name.ts)"
+    check: "[S-01.04.02] [A4] a character reference in the name is shown decoded"
+    result: bites
+    commit: "644cb0f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a4-no-decode--0.log"
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--0.log"
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--1.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--0.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--1.log"
+A5:
+  - break: "safeReturnPath follows another origin (return-path.ts)"
+    check: "[A5] safeReturnPath follows same-site, relative and absolute same-origin addresses"
+    result: bites
+    commit: "5fef5c5"
+    evidence: "rr-c4-notes:records/bite/logs/a5-offsite--0.log"
+  - break: "safeReturnPath follows another origin (return-path.ts)"
+    check: "[A5] sign-in and creation redirect only to single-rooted local paths"
+    result: bites
+    commit: "5fef5c5"
+    evidence: "rr-c4-notes:records/bite/logs/a5-offsite--1.log"
+  - break: "isSingleRootedPath accepts // (return-path.ts)"
+    check: "[A5] no accepted value yields a Location starting with // or /"
+    result: bites
+    commit: "0e313ad"
+    evidence: "rr-c4-notes:records/bite/logs/a5-double-slash--0.log"
+  - break: "safeReturnPath follows another origin (return-path.ts)"
+    check: "[S-01.02.06] [A5] a return address to another site is not followed"
+    result: bites
+    commit: "73e1ceb"
+    evidence: "rr-c4-notes:records/bite/logs/e-a5-offsite--0.log"
+  - break: "the return address is ignored after sign-in and creation (return-path.ts)"
+    check: "[S-01.02.02] [A5] a correct pair signs in and goes to the return address"
+    result: bites
+    commit: "95f807f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a5-no-return--0.log"
+  - break: "the return address is ignored after sign-in and creation (return-path.ts)"
+    check: "[S-01.01.06] [A5] a new account goes to the return address"
+    result: bites
+    commit: "95f807f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a5-no-return--1.log"
+  - break: "the return address is ignored after sign-in and creation (return-path.ts)"
+    check: "[S-01.02.06] [A5] signing in from there goes to the return address"
+    result: bites
+    commit: "95f807f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a5-no-return--2.log"
+A6:
+  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
+    check: "[A6] [QR-16] with a forged Host or X-Forwarded-Host"
+    result: bites
+    commit: "aac76e8"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host--0.log"
+  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
+    check: "lint no-request-host on web/server/app.ts"
+    result: does-not-bite
+    commit: "aac76e8"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host--1.log"
+  - break: "the client address is taken from X-Forwarded-For (server/app.ts)"
+    check: "[A6] X-Forwarded-For does not change the client's limiter key"
+    result: bites
+    commit: "fab7df2"
+    evidence: "rr-c4-notes:records/bite/logs/a6-xff--0.log"
+  - break: "the client address is taken from X-Forwarded-For (server/app.ts)"
+    check: "lint (A9) x-forwarded-for outside client-address.ts"
+    result: bites
+    commit: "fab7df2"
+    evidence: "rr-c4-notes:records/bite/logs/a6-xff--1.log"
+  - break: "the Host header read with req.get(\"host\") in server/app.ts"
+    check: "lint no-request-host on req.get(\"host\")"
+    result: bites
+    commit: "02f777a"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host-get--0.log"
+A7:
+  - break: "the sign-in cookie named in server/app.ts"
+    check: "lint no-restricted-syntax for the cookie name outside auth/session"
+    result: bites
+    commit: "99630b6"
+    evidence: "rr-c4-notes:records/bite/logs/a7-cookie-name--0.log"
+  - break: "iron-session imported in server/app.ts"
+    check: "lint no-restricted-imports iron-session outside auth/session"
+    result: bites
+    commit: "6e4b9ed"
+    evidence: "rr-c4-notes:records/bite/logs/a7-iron-session-import--0.log"
+A8:
+  - break: "the sign-in cookie is not HttpOnly (session.ts)"
+    check: "[A8] [QR-04] sign-in cookie attributes, before and after renewal"
+    result: bites
+    commit: "5436424"
+    evidence: "rr-c4-notes:records/bite/logs/a8-not-httponly--0.log"
+  - break: "the sign-in is renewed on every request (session.ts)"
+    check: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
+    result: bites
+    commit: "c792553"
+    evidence: "rr-c4-notes:records/bite/logs/a8-renew-always--0.log"
+  - break: "a remembered sign-in gets no expiry (session.ts)"
+    check: "[A8] [QR-02] remembered sign-in cookie expires 120 minutes after the last renewal"
+    result: bites
+    commit: "99a8317"
+    evidence: "rr-c4-notes:records/bite/logs/qr02-no-expiry--0.log"
+  - break: "the example SESSION_SECRET is accepted (config.ts)"
+    check: "[A8] the application refuses to start without SESSION_SECRET or with the example value"
+    result: bites
+    commit: "a954a96"
+    evidence: "rr-c4-notes:records/bite/logs/a8-short-secret--0.log"
+  - break: "cross-site form posts allowed (react-router.config.ts allowedActionOrigins)"
+    check: "[A8] a form post from another origin or with Origin null is refused and changes nothing"
+    result: bites
+    commit: "0a0685f"
+    evidence: "rr-c4-notes:records/bite/logs/a8-cross-site--0.log"
+  - break: "cross-site form posts allowed (react-router.config.ts allowedActionOrigins)"
+    check: "[A8] a cross-site post to /login or /logout with a sign-in older than 60 minutes is refused with 400 and sets no cookie"
+    result: bites
+    commit: "0a0685f"
+    evidence: "rr-c4-notes:records/bite/logs/a8-cross-site--1.log"
+  - break: "a sign-in lasts 240 minutes, not 120 (session.ts)"
+    check: "[A8] a tampered or expired cookie counts as signed out"
+    result: bites
+    commit: "0c9d27b"
+    evidence: "rr-c4-notes:records/bite/logs/a8-lifetime-240--0.log"
+  - break: "a sign-in lasts 240 minutes, not 120 (session.ts)"
+    check: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
+    result: bites
+    commit: "0c9d27b"
+    evidence: "rr-c4-notes:records/bite/logs/a8-lifetime-240--1.log"
+  - break: "cross-site form posts allowed (react-router.config.ts)"
+    check: "[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in"
+    result: bites
+    commit: "321a20e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a8-cross-site--0.log"
+  - break: "a new account is signed in with a lasting cookie (create-user.tsx)"
+    check: "[S-01.01.06] [A8] a new account is signed in at once, for the browser session only"
+    result: bites
+    commit: "8924575"
+    evidence: "rr-c4-notes:records/bite/logs/e-a8-creation-remembered--0.log"
+  - break: "every sign-in cookie gets an expiry (session.ts)"
+    check: "[S-01.02.03] [QR-01] a sign-in without remember-me does not survive closing the browser"
+    result: bites
+    commit: "cd4fad8"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr01-always-remember--0.log"
+  - break: "no sign-in cookie gets an expiry (session.ts)"
+    check: "[S-01.02.03] [QR-02] a remembered sign-in survives closing the browser"
+    result: bites
+    commit: "20314fe"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr02-never-remember--0.log"
+  - break: "signing out ends every browser's sign-in (session.ts)"
+    check: "[S-01.03.01] [A8] [QR-03] signing out in one browser leaves another browser signed in"
+    result: bites
+    commit: "be3f8c7"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr03-global-signout--0.log"
+A9:
+  - break: "the client address is taken from X-Forwarded-For (server/app.ts)"
+    check: "[A6] X-Forwarded-For does not change the client's limiter key"
+    result: bites
+    commit: "fab7df2"
+    evidence: "rr-c4-notes:records/bite/logs/a6-xff--0.log"
+  - break: "the client address is taken from X-Forwarded-For (server/app.ts)"
+    check: "lint (A9) x-forwarded-for outside client-address.ts"
+    result: bites
+    commit: "fab7df2"
+    evidence: "rr-c4-notes:records/bite/logs/a6-xff--1.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] 50 parallel wrong sign-ins let at most the per-account-and-client limit reach the password check"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--0.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] each sign-in bucket blocks at its number"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--1.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A33] [QR-12] attemptSignIn called directly refuses at each bucket's number"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--2.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] [QR-13] on the production build, posts to each form's page and .data addresses"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--3.log"
+  - break: "unknown names are bucketed by their exact case (sign-in.ts)"
+    check: "[A9] [QR-12] case variants of an unknown name share one bucket"
+    result: bites
+    commit: "c59f313"
+    evidence: "rr-c4-notes:records/bite/logs/a9-case-buckets--0.log"
+  - break: "IPv6 clients grouped by the whole address, not /64 (client-key.ts)"
+    check: "[A9] mapped and native forms of one IPv4 address group together, and IPv6 groups by /64"
+    result: bites
+    commit: "c8587b1"
+    evidence: "rr-c4-notes:records/bite/logs/a9-v6-128--0.log"
+  - break: "IPv6 clients grouped by the whole address, not /64 (client-key.ts)"
+    check: "[A9] [QR-12] clients in one IPv6 /64 share one bucket"
+    result: bites
+    commit: "c8587b1"
+    evidence: "rr-c4-notes:records/bite/logs/a9-v6-128--1.log"
+  - break: "IPv4-mapped addresses not unmapped (client-key.ts)"
+    check: "[A9] mapped and native forms of one IPv4 address group together"
+    result: bites
+    commit: "036932f"
+    evidence: "rr-c4-notes:records/bite/logs/a9-mapped-split--0.log"
+  - break: "IPv4-mapped addresses not unmapped (client-key.ts)"
+    check: "[A9] [QR-12] [QR-13] both forms from two real peers"
+    result: bites
+    commit: "036932f"
+    evidence: "rr-c4-notes:records/bite/logs/a9-mapped-split--1.log"
+  - break: "a successful sign-in no longer gives its points back (sign-in.ts)"
+    check: "[A9] [QR-12] each sign-in bucket blocks at its number, gives points back on success and expires"
+    result: bites
+    commit: "5aa5fee"
+    evidence: "rr-c4-notes:records/bite/logs/a9-no-giveback--0.log"
+  - break: "the password is checked before the account point is taken (sign-in.ts)"
+    check: "[A9] the order of checks"
+    result: bites
+    commit: "742726b"
+    evidence: "rr-c4-notes:records/bite/logs/a9-limit-after-password--0.log"
+  - break: "the password is checked before the account point is taken (sign-in.ts)"
+    check: "[A9] [QR-12] 50 parallel wrong sign-ins let at most the per-account-and-client limit reach the password check"
+    result: bites
+    commit: "742726b"
+    evidence: "rr-c4-notes:records/bite/logs/a9-limit-after-password--1.log"
+  - break: "the creation limit raised from 20 to 2000 (policy.ts)"
+    check: "[A9] [QR-13] creation limit per client expires"
+    result: bites
+    commit: "54b76ac"
+    evidence: "rr-c4-notes:records/bite/logs/qr13-creation-limit--0.log"
+  - break: "the creation limit raised from 20 to 2000 (policy.ts)"
+    check: "[A33] [QR-13] createApplicantAccount called directly refuses the 21st creation in an hour"
+    result: bites
+    commit: "54b76ac"
+    evidence: "rr-c4-notes:records/bite/logs/qr13-creation-limit--1.log"
+  - break: "the creation point is taken before the confirmation is compared (create-user.tsx)"
+    check: "[A9] a confirmation mismatch takes no creation point"
+    result: bites
+    commit: "24a543c"
+    evidence: "rr-c4-notes:records/bite/logs/a9-mismatch-point--0.log"
+  - break: "remoteAddress read in server/app.ts"
+    check: "lint no-restricted-syntax remoteAddress outside client-address.ts"
+    result: bites
+    commit: "dd3abc4"
+    evidence: "rr-c4-notes:records/bite/logs/a9-remote-address-lint--0.log"
+  - break: "request validation removed from the sign-in page (login.tsx)"
+    check: "[A9] [A17] a signed-in visitor's Kerberos post with markup-like text gets the error page"
+    result: bites
+    commit: "3a5f235"
+    evidence: "rr-c4-notes:records/bite/logs/a17-kerberos-first--0.log"
+  - break: "the sign-in account buckets never refuse (sign-in.ts)"
+    check: "[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while"
+    result: bites
+    commit: "590cb9f"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr12-off--0.log"
+  - break: "the creation limit never refuses (create.ts)"
+    check: "[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while"
+    result: bites
+    commit: "be39e92"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr13-off--0.log"
+A10:
+  - break: "X-Frame-Options SAMEORIGIN instead of DENY (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "ff5258e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-frameguard--0.log"
+  - break: "X-Frame-Options SAMEORIGIN instead of DENY (index.ts)"
+    check: "[A10] [QR-18] /health's answers, 200 and 503, carry the security headers"
+    result: bites
+    commit: "ff5258e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-frameguard--1.log"
+  - break: "script-src allows 'unsafe-inline' and drops the nonce (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "7323f6e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-unsafe-inline--0.log"
+  - break: "script-src allows 'unsafe-inline' and drops the nonce (index.ts)"
+    check: "[A10] [QR-18] a production page's scripts carry the response's nonce"
+    result: bites
+    commit: "7323f6e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-unsafe-inline--1.log"
+  - break: "one nonce for every response (index.ts)"
+    check: "[A10] [QR-18] a production page's scripts carry the response's nonce, and two responses have different nonces"
+    result: bites
+    commit: "0fcf6c7"
+    evidence: "rr-c4-notes:records/bite/logs/a10-fixed-nonce--0.log"
+  - break: "helmet mounted after the static files and favicon (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "a24513d"
+    evidence: "rr-c4-notes:records/bite/logs/a10-helmet-after-static--0.log"
+  - break: "an inline script without the nonce on every framed page (root.tsx)"
+    check: "[S-01.04.05] [A10] [QR-18] pages load with no CSP violation"
+    result: bites
+    commit: "ff76b4d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a10-inline-script--0.log"
+  - break: "script-src allows 'unsafe-inline' (index.ts)"
+    check: "[A10] [QR-18] a script without the nonce is blocked"
+    result: bites
+    commit: "8e9946f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a10-unsafe-inline--0.log"
+A11:
+  - break: "a database error is logged with its message (errors.ts)"
+    check: "[A11] a database error from the driver is logged by its number, not its message"
+    result: bites
+    commit: "0504b0a"
+    evidence: "rr-c4-notes:records/bite/logs/a11-db-message-logged--0.log"
+  - break: "a database error is logged with its message (errors.ts)"
+    check: "[A11] [QR-09] values in a failing database message reach neither the log, standard error nor the response"
+    result: bites
+    commit: "0504b0a"
+    evidence: "rr-c4-notes:records/bite/logs/a11-db-message-logged--1.log"
+  - break: "an Express error is logged twice (express-errors.ts)"
+    check: "[A35] [A11] an error raised in an Express middleware is logged once with its own path"
+    result: bites
+    commit: "0723ecf"
+    evidence: "rr-c4-notes:records/bite/logs/a11-logged-twice--0.log"
+  - break: "response errors (404, refusals) are logged (entry.server.tsx)"
+    check: "[A11] a request-validation refusal and a 404 are not logged"
+    result: bites
+    commit: "70d4025"
+    evidence: "rr-c4-notes:records/bite/logs/a11-refusal-logged--0.log"
+  - break: "a failed hand-off falls through to next instead of the plain text (express-errors.ts)"
+    check: "[A35] [A11] a failure inside the hand-off gives one minimal 500"
+    result: bites
+    commit: "c67d435"
+    evidence: "rr-c4-notes:records/bite/logs/a11-handoff-loop--0.log"
+  - break: "React Router runs in development mode, so errors reach the boundary unsanitised (server/app.ts)"
+    check: "[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals"
+    result: bites
+    commit: "0ed73f7"
+    evidence: "rr-c4-notes:records/bite/logs/a11-dev-mode--0.log"
+  - break: "two places: development mode and a boundary that shows the error (server/app.ts, root.tsx)"
+    check: "[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals"
+    result: bites
+    commit: "a70ac93"
+    evidence: "rr-c4-notes:records/bite/logs/a11-dev-and-boundary--0.log"
+  - break: "the plain-text fallback carries the error's message (express-errors.ts)"
+    check: "[A35] [A11] a failure inside the hand-off gives one minimal 500"
+    result: bites
+    commit: "6874087"
+    evidence: "rr-c4-notes:records/bite/logs/a11-plain-detail--0.log"
+  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
+    result: does-not-bite
+    commit: "f0d8825"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
+  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
+    result: does-not-bite
+    commit: "3857942"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
+A12:
+  - break: "test routes on unless the setting is exactly false (config.ts)"
+    check: "[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404"
+    result: bites
+    commit: "d8e345a"
+    evidence: "rr-c4-notes:records/bite/logs/a12-default-on--0.log"
+  - break: "the test routes are never mounted (index.ts)"
+    check: "[A12] with the setting true, both test routes work"
+    result: bites
+    commit: "9113099"
+    evidence: "rr-c4-notes:records/bite/logs/a12-routes-off--0.log"
+  - break: "testing/routes.ts exports a second function"
+    check: "[A12] testing/routes.ts exports only mountTestRoutes"
+    result: bites
+    commit: "81504a0"
+    evidence: "rr-c4-notes:records/bite/logs/a12-extra-export--0.log"
+  - break: "core/testing.ts imported from a route (login.tsx)"
+    check: "lint import-x/no-restricted-paths core/testing.ts from a route"
+    result: bites
+    commit: "57c2b75"
+    evidence: "rr-c4-notes:records/bite/logs/a12-testing-import--0.log"
+  - break: "TEST_ROUTES_ENABLED assigned in server/index.ts"
+    check: "check test-routes-setting (scripts/checks/run-all.ts)"
+    result: does-not-bite
+    commit: "20116dc"
+    evidence: "rr-c4-notes:records/bite/logs/a12-setting-assigned--0.log"
+  - break: "TEST_ROUTES_ENABLED assigned with dot notation in server/index.ts"
+    check: "check test-routes-setting (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "2f893d5"
+    evidence: "rr-c4-notes:records/bite/logs/a12-setting-assigned-dot--0.log"
+A13:
+  - break: "a cluster worker is not refused (single-process.ts)"
+    check: "[A13] the application refuses to start as a cluster worker"
+    result: bites
+    commit: "62316af"
+    evidence: "rr-c4-notes:records/bite/logs/a13-no-refusal--0.log"
+  - break: "server/index.ts forks a cluster worker"
+    check: "check single-process (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "259ae08"
+    evidence: "rr-c4-notes:records/bite/logs/a13-fork--0.log"
+A14:
+  - break: "requireTLS always false (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses a relay without STARTTLS while TLS is required"
+    result: bites
+    commit: "3d897ef"
+    evidence: "rr-c4-notes:records/bite/logs/a14-tls-not-required--0.log"
+  - break: "STARTTLS ignored when TLS is not required (mail/transport.ts)"
+    check: "[A14] [QR-19] with TLS not required, a relay offering STARTTLS is still used over TLS"
+    result: bites
+    commit: "ae1fdaa"
+    evidence: "rr-c4-notes:records/bite/logs/a14-ignore-tls--0.log"
+  - break: "the relay's certificate is not verified (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses an untrusted certificate"
+    result: bites
+    commit: "c3d3ef4"
+    evidence: "rr-c4-notes:records/bite/logs/a14-untrusted-cert--0.log"
+  - break: "authentication not forced (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses a relay that hides AUTH when credentials are set"
+    result: bites
+    commit: "6aceffc"
+    evidence: "rr-c4-notes:records/bite/logs/a14-no-force-auth--0.log"
+  - break: "credentials accepted with TLS off (config.ts)"
+    check: "[A14] the start is refused with credentials and TLS off, or with half a credential pair"
+    result: bites
+    commit: "75062d5"
+    evidence: "rr-c4-notes:records/bite/logs/a14-creds-without-tls--0.log"
+  - break: "an unreadable MAIL_TLS_CA_FILE is ignored (mail/transport.ts)"
+    check: "[A14] a MAIL_TLS_CA_FILE that cannot be read stops the start"
+    result: bites
+    commit: "bb5eceb"
+    evidence: "rr-c4-notes:records/bite/logs/a14-ca-ignored--0.log"
+  - break: "nodemailer imported in health/index.ts"
+    check: "lint nodemailer imported outside mail/transport"
+    result: bites
+    commit: "863fa97"
+    evidence: "rr-c4-notes:records/bite/logs/a14-nodemailer-elsewhere--0.log"
+A15:
+  - break: "health does not check the database (health/index.ts)"
+    check: "[A15] [QR-11] health is unhealthy without database"
+    result: bites
+    commit: "dd3ebd1"
+    evidence: "rr-c4-notes:records/bite/logs/a15-no-db-check--0.log"
+  - break: "health does not check the mail relay (health/index.ts)"
+    check: "[A15] [QR-11] health is unhealthy without mail relay"
+    result: bites
+    commit: "31f6964"
+    evidence: "rr-c4-notes:records/bite/logs/a15-no-mail-check--0.log"
+  - break: "a failed mail check is retried on every poll, and polls do not share it (health/index.ts)"
+    check: "[A15] 50 parallel polls with the relay down make one mail attempt"
+    result: bites
+    commit: "0413ab1"
+    evidence: "rr-c4-notes:records/bite/logs/a15-no-backoff--0.log"
+  - break: "the health mail deadline raised to 30 s (timing.ts)"
+    check: "[A15] [A25] every timeout"
+    result: bites
+    commit: "20ffedd"
+    evidence: "rr-c4-notes:records/bite/logs/a15-deadline--0.log"
+  - break: "the health mail deadline raised to 30 s (timing.ts)"
+    check: "[A15] a relay that greets and then stalls gives 503 by the 5 s bound"
+    result: bites
+    commit: "20ffedd"
+    evidence: "rr-c4-notes:records/bite/logs/a15-deadline--1.log"
+A16:
+  - break: "the seed script inserts a demo account (seed.ts)"
+    check: "[A16] [QR-17] on a freshly migrated empty database, the seed script creates no account"
+    result: bites
+    commit: "7831f18"
+    evidence: "rr-c4-notes:records/bite/logs/a16-demo-account--0.log"
+A17:
+  - break: "&# no longer refused (core/validation.ts)"
+    check: "[A17] request-validation rule matches ASP.NET's dangerous-string rule"
+    result: bites
+    commit: "6cf55be"
+    evidence: "rr-c4-notes:records/bite/logs/a17-no-amp-hash--0.log"
+  - break: "&# no longer refused (core/validation.ts)"
+    check: "[A17] markup-like text in a query value or form field is refused on every page route"
+    result: bites
+    commit: "6cf55be"
+    evidence: "rr-c4-notes:records/bite/logs/a17-no-amp-hash--1.log"
+  - break: "request validation removed from the creation page (create-user.tsx)"
+    check: "[A17] markup-like text in a query value or form field is refused on every page route"
+    result: bites
+    commit: "c3e702d"
+    evidence: "rr-c4-notes:records/bite/logs/a17-creation-unvalidated--0.log"
+  - break: "request validation removed from the creation page (create-user.tsx)"
+    check: "[A17] a refused query value or form field on sign-in and creation stores nothing, counts nothing and logs nothing"
+    result: bites
+    commit: "c3e702d"
+    evidence: "rr-c4-notes:records/bite/logs/a17-creation-unvalidated--1.log"
+  - break: "request validation before the applicant guard (applicant.tsx)"
+    check: "[A17] a signed-out request to an applicant page with markup in its query is sent to sign-in"
+    result: bites
+    commit: "8f66d5c"
+    evidence: "rr-c4-notes:records/bite/logs/a17-guard-order--0.log"
+  - break: "request validation removed from the sign-in page (login.tsx)"
+    check: "[A9] [A17] a signed-in visitor's Kerberos post with markup-like text gets the error page"
+    result: bites
+    commit: "3a5f235"
+    evidence: "rr-c4-notes:records/bite/logs/a17-kerberos-first--0.log"
+  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
+    result: does-not-bite
+    commit: "3857942"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--0.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] markup-like text in any field of the create-account form is refused, and no account is made"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--1.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--2.log"
+  - break: "any '<' is markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] text beside the markup-like forms is accepted and handled as usual"
+    result: bites
+    commit: "454e2b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-too-wide--0.log"
+A18:
+  - break: "a column's length changed in the applied migration (security_question nvarchar(256))"
+    check: "[A18] the migrated schema matches schema.expected.json"
+    result: bites
+    commit: "8b2ac23"
+    evidence: "rr-c4-notes:records/bite/logs/a18-schema-drift--0.log"
+  - break: "a column's length changed in the applied migration (security_question nvarchar(256))"
+    check: "check migrations-append-only (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "8b2ac23"
+    evidence: "rr-c4-notes:records/bite/logs/a18-schema-drift--1.log"
+  - break: "a column dropped from the hand-written table types (tables.ts)"
+    check: "[A18] the table types list the columns of schema.expected.json"
+    result: does-not-bite
+    commit: "2f97837"
+    evidence: "rr-c4-notes:records/bite/logs/a18-table-types--0.log"
+  - break: "a column dropped from the hand-written table types (tables.ts), caught by the type check"
+    check: "typecheck of web (npm run typecheck -w web), which holds the type-level [A18] test"
+    result: bites
+    commit: "6af0974"
+    evidence: "rr-c4-notes:records/bite/logs/a18-table-types-tsc--0.log"
+A19:
+  - break: "Date.now() read in auth/session.ts"
+    check: "lint no-restricted-syntax Date.now outside the clock module"
+    result: bites
+    commit: "0ef27b8"
+    evidence: "rr-c4-notes:records/bite/logs/a19-date-now--0.log"
+  - break: "created_at from the database's clock (db/accounts.ts)"
+    check: "lint no-restricted-syntax SYSUTCDATETIME in SQL"
+    result: bites
+    commit: "3f9d48d"
+    evidence: "rr-c4-notes:records/bite/logs/a19-sql-clock--0.log"
+  - break: "created_at from the database's clock (db/accounts.ts)"
+    check: "[A19] [A2] created_at and the create event's time come from the injected clock"
+    result: bites
+    commit: "3f9d48d"
+    evidence: "rr-c4-notes:records/bite/logs/a19-sql-clock--1.log"
+A20:
+  - break: "the example placeholder values accepted at start (config.ts)"
+    check: "[A20] the example configuration's values are refused at start"
+    result: bites
+    commit: "075738a"
+    evidence: "rr-c4-notes:records/bite/logs/a20-placeholder--0.log"
+A21:
+  - break: "a refused creation puts the typed password back in the answer field (create-user.tsx)"
+    check: "[A1] a refused creation shows the typed answer with Cache-Control no-store and never a password"
+    result: bites
+    commit: "bb8f04b"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-in-response--0.log"
+  - break: "a refused creation puts the typed password back in the answer field (create-user.tsx)"
+    check: "[A21] no response carries a typed password"
+    result: bites
+    commit: "bb8f04b"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-in-response--1.log"
+  - break: "blank fields are not refused by the server (core/validation.ts)"
+    check: "[A21] a direct post with an empty field is refused by the server"
+    result: bites
+    commit: "ac18559"
+    evidence: "rr-c4-notes:records/bite/logs/a21-empty-accepted--0.log"
+  - break: "the sign-in form has no method, so it is sent as a GET (login.tsx)"
+    check: "[S-01.01.01] [A21] sign-in and account creation work with script turned off"
+    result: bites
+    commit: "fe03450"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-form-get--0.log"
+  - break: "a blank confirmation is refused by the server (create-user.tsx)"
+    check: "[S-01.01.01] [A21] without script, creation with an empty confirmation creates the account"
+    result: bites
+    commit: "477fe52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-blank-confirm-refused--0.log"
+  - break: "a blank confirmation is refused by the server (create-user.tsx)"
+    check: "[S-01.01.03] [A21] without script, a confirmation of only spaces is not compared and the account is created"
+    result: bites
+    commit: "477fe52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-blank-confirm-refused--1.log"
+  - break: "the server never shows the user-name marker (login.tsx)"
+    check: "[S-01.02.01] [A21] without script, a server refusal shows the * of each missing field"
+    result: bites
+    commit: "792d8c0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-marker-hidden--0.log"
+  - break: "the server never shows the creation form's markers (create-user.tsx)"
+    check: "[S-01.01.01] [A21] without script, a server refusal shows the * of each missing field"
+    result: bites
+    commit: "be41fcc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-marker-hidden-create--0.log"
+  - break: "the server never shows the creation form's markers (create-user.tsx)"
+    check: "[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without"
+    result: bites
+    commit: "be41fcc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-marker-hidden-create--1.log"
+  - break: "the home form posts to the position list (home.tsx)"
+    check: "[S-01.04.03] [A21] without script, a home button posts the home page back to itself"
+    result: bites
+    commit: "e8d53a7"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-home-form--0.log"
+  - break: "script links carry their address, so they work without script (script-link.tsx)"
+    check: "[S-01.04.01] [A21] without script, the postback links do nothing"
+    result: bites
+    commit: "91d411f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-postback-href--0.log"
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--0.log"
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.02.01] [A21] an empty user name or password is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--1.log"
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.02.04] a password of spaces counts as empty: * is shown, the form is not sent and no failure message appears"
+    result: bites
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--0.log"
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without"
+    result: does-not-bite
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--1.log"
+  - break: "the browser checks never compare the confirmation (form-checks.js)"
+    check: "[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent"
+    result: bites
+    commit: "0a9b6bc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-compare--0.log"
+  - break: "the e-mail field limited to 128 characters (create-user.tsx)"
+    check: "[S-01.01.09] [A21] no field limits the number of characters that can be typed"
+    result: bites
+    commit: "15f0d6d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-maxlength--0.log"
+  - break: "the password is put back after a failed sign-in (login.tsx)"
+    check: "[S-01.02.04] [A21] after a failure the user name stays, the password is emptied and remember-me keeps its state"
+    result: bites
+    commit: "f4d3e89"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-password-kept--0.log"
+  - break: "the form-post counter records nothing, with the browser checks also sending the form (fixtures.ts, form-checks.js)"
+    check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "bc9ca77"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-form-counter-off--0.log"
+A22:
+  - break: "request validation before the applicant guard (applicant.tsx)"
+    check: "[A17] a signed-out request to an applicant page with markup in its query is sent to sign-in"
+    result: bites
+    commit: "8f66d5c"
+    evidence: "rr-c4-notes:records/bite/logs/a17-guard-order--0.log"
+  - break: "the applicant guard lets signed-out visitors through (applicant.tsx)"
+    check: "[A22] signed out, any applicant path in any case leads to sign-in with path and query kept"
+    result: bites
+    commit: "bae986f"
+    evidence: "rr-c4-notes:records/bite/logs/a22-no-guard--0.log"
+  - break: "an unknown applicant path shows the not-available page (applicant.tsx)"
+    check: "[A22] signed in, a site-map applicant page shows the not-available page and an unknown applicant path the not-found page"
+    result: bites
+    commit: "2f1d0dd"
+    evidence: "rr-c4-notes:records/bite/logs/a22-unknown-available--0.log"
+  - break: "an unbuilt destination answers 200 (not-available.tsx)"
+    check: "[A22] each unbuilt destination shows the not-available title and 404"
+    result: bites
+    commit: "34a672e"
+    evidence: "rr-c4-notes:records/bite/logs/a22-unbuilt-200--0.log"
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.04.01] [A22] In Progress Applications leads to sign-in with that page as the return address"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--0.log"
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.02.06] [A22] an applicant page opened while signed out shows the sign-in page for that page"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--1.log"
+A23:
+  - break: "kysely imported in a route (login.tsx)"
+    check: "lint no-restricted-imports kysely outside core/db"
+    result: bites
+    commit: "1812bf3"
+    evidence: "rr-c4-notes:records/bite/logs/a23-kysely-in-route--0.log"
+  - break: "core/db/accounts.ts imported from a route (login.tsx)"
+    check: "lint import-x/no-restricted-paths core/db from outside core"
+    result: bites
+    commit: "13052d1"
+    evidence: "rr-c4-notes:records/bite/logs/a23-repo-from-route--0.log"
+A24:
+  - break: "retries: 1 in the Playwright config"
+    check: "check spec-lint (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "60c06b8"
+    evidence: "rr-c4-notes:records/bite/logs/a24-retries--0.log"
+  - break: "page.route in the new driver"
+    check: "check spec-lint (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "5c821f6"
+    evidence: "rr-c4-notes:records/bite/logs/a24-route-in-driver--0.log"
+  - break: "a driver reader reads a test route (new.ts)"
+    check: "check spec-lint (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "8e1b342"
+    evidence: "rr-c4-notes:records/bite/logs/a24-test-route-in-reader--0.log"
+  - break: "the host guard records no violation (e2e/fixtures.ts)"
+    check: "[A24] the host block records a page sent to another origin as a failure"
+    result: bites
+    commit: "32dccc7"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-host-guard-off--0.log"
+  - break: "the browser's resolver rule left out (e2e/host-block.ts)"
+    check: "[A24] a request to another port of the allowed host is stopped before it leaves"
+    result: does-not-bite
+    commit: "6f85dfe"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-host-args-off--0.log"
+  - break: "the console guard ignores every error (e2e/fixtures.ts)"
+    check: "[A24] the console rule ignores only the declared status of the page's own address"
+    result: bites
+    commit: "b4f5a6b"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-console-off--0.log"
+  - break: "the form-post counter records nothing, with the browser checks also sending the form (fixtures.ts, form-checks.js)"
+    check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "bc9ca77"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-form-counter-off--0.log"
+  - break: "the browser's resolver rule left out (e2e/host-block.ts), against the other host controls"
+    check: "[A24] the host block records a page sent to another origin as a failure"
+    result: does-not-bite
+    commit: "5f20cc1"
+    evidence: "rr-c4-notes:records/bite/logs/e-a24-host-args-off-2--0.log"
+A25:
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A15] [A25] every timeout"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--0.log"
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A25] [QR-10] database refused, pool exhausted, or query hanging: attemptSignIn and createApplicantAccount answer within 6 s"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--1.log"
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in and creation answer within 6 s"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--2.log"
+  - break: "a failed creation insert is thrown, not 'not created' (create.ts)"
+    check: "[A25] a refused insert that is not a duplicate gives not-created"
+    result: bites
+    commit: "e4214a2"
+    evidence: "rr-c4-notes:records/bite/logs/a25-refused-insert-throws--0.log"
+  - break: "a failed creation insert is thrown, not 'not created' (create.ts)"
+    check: "[A25] a refused insert that is not a duplicate shows \"not created\""
+    result: bites
+    commit: "e4214a2"
+    evidence: "rr-c4-notes:records/bite/logs/a25-refused-insert-throws--1.log"
+  - break: "the frame's loader checks the account in the database (root.tsx)"
+    check: "[A25] a signed-in visitor keeps the frame while the database is down"
+    result: bites
+    commit: "2ac8bce"
+    evidence: "rr-c4-notes:records/bite/logs/a25-frame-reads-db--0.log"
+A26:
+  - break: "the e-mail limit raised to 129 (rules.ts)"
+    check: "[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary"
+    result: bites
+    commit: "7b2ebe4"
+    evidence: "rr-c4-notes:records/bite/logs/a26-email-129--0.log"
+  - break: "the password rule counts accented letters as symbols (rules.ts)"
+    check: "[A26] the password rule: a non-Latin letter, an inner space, 7 and 8 characters"
+    result: bites
+    commit: "8b12078"
+    evidence: "rr-c4-notes:records/bite/logs/a26-password-rule--0.log"
+  - break: "passwords over 1,000 characters refused at creation (rules.ts)"
+    check: "[A26] a 100,000-character password creates an account and signs in through core"
+    result: bites
+    commit: "9cdae0a"
+    evidence: "rr-c4-notes:records/bite/logs/a26-password-cap--0.log"
+  - break: "passwords over 1,000 characters refused at creation (rules.ts)"
+    check: "[A26] a 100,000-character password creates an account and signs in through both pages"
+    result: bites
+    commit: "9cdae0a"
+    evidence: "rr-c4-notes:records/bite/logs/a26-password-cap--1.log"
+  - break: "the body limit raised to 20,000 KB (request-validation.ts)"
+    check: "[A26] a body over 11,000 KB gets the error page"
+    result: bites
+    commit: "b52c354"
+    evidence: "rr-c4-notes:records/bite/logs/a26-body-limit--0.log"
+  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
+    result: does-not-bite
+    commit: "f0d8825"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
+  - break: "the e-mail limit raised to 129 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created"
+    result: does-not-bite
+    commit: "26a8372"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-email-129--0.log"
+  - break: "the question limit lowered to 254 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted"
+    result: bites
+    commit: "b1761c2"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-question-254--0.log"
+  - break: "sign-in looks up names over 255 (rules.ts)"
+    check: "[S-01.02.04] [A26] a user name longer than 255 characters fails with the same message"
+    result: does-not-bite
+    commit: "8d3b2b8"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-signin-name-254--0.log"
+  - break: "the minimum password length lowered to 7 (rules.ts)"
+    check: "[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused"
+    result: bites
+    commit: "6eb4471"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-short-password--0.log"
+  - break: "an accented letter counts as the symbol (rules.ts)"
+    check: "[S-01.01.02] [A26] an accented letter does not count as the symbol"
+    result: bites
+    commit: "46c0166"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-accented--0.log"
+  - break: "a space does not count as the symbol (rules.ts)"
+    check: "[S-01.01.02] [A26] a space inside the password counts as the symbol"
+    result: bites
+    commit: "f8ec6c4"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-space-not-symbol--0.log"
+  - break: "a duplicate address is reported before the password rule (create.ts)"
+    check: "[S-01.01.02] [A26] a short password with a duplicate address gets the password message"
+    result: bites
+    commit: "dadd5db"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-dup-first--0.log"
+  - break: "passwords over 255 characters refused (rules.ts)"
+    check: "[S-01.01.02] [A26] a 300-character password is accepted at creation"
+    result: bites
+    commit: "f3d6018"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-password-300--0.log"
+  - break: "an over-size body on account creation is an unexpected error, not Session Expiration (request-validation.ts)"
+    check: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
+    result: bites
+    commit: "8789e96"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-plain--0.log"
+  - break: "the body limit raised to 20,000 KB (request-validation.ts)"
+    check: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
+    result: bites
+    commit: "6f2c8b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-limit--0.log"
+  - break: "the body limit raised to 20,000 KB (request-validation.ts)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
+    result: bites
+    commit: "6f2c8b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-limit--1.log"
+  - break: "sign-in refuses passwords over 128 characters (sign-in.ts)"
+    check: "[S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, signs in @new-only"
+    result: bites
+    commit: "4d97fbd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d18-long-password--0.log"
+A27:
+  - break: "sign-in only finds active accounts (db/accounts.ts)"
+    check: "[A27] an account made inactive in the database still signs in through core"
+    result: bites
+    commit: "92b263f"
+    evidence: "rr-c4-notes:records/bite/logs/a27-active-read--0.log"
+  - break: "sign-in only finds active accounts (db/accounts.ts)"
+    check: "[A27] [S-01.02.08] an account made inactive in the database still signs in through the sign-in page"
+    result: bites
+    commit: "92b263f"
+    evidence: "rr-c4-notes:records/bite/logs/a27-active-read--1.log"
+  - break: "accounts created inactive (db/accounts.ts)"
+    check: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
+    result: bites
+    commit: "4d97c95"
+    evidence: "rr-c4-notes:records/bite/logs/a27-inactive-created--0.log"
+A28:
+  - break: "the password is hashed and verified untrimmed (secrets.ts)"
+    check: "[A28] spaces around the password are ignored at creation and at sign-in"
+    result: bites
+    commit: "24b40a8"
+    evidence: "rr-c4-notes:records/bite/logs/a28-no-trim--0.log"
+  - break: "the confirmation compared after trimming (confirmation.ts)"
+    check: "[A28] the confirmation is compared before trimming"
+    result: bites
+    commit: "44ef52c"
+    evidence: "rr-c4-notes:records/bite/logs/a28-confirm-trimmed--0.log"
+  - break: "the password is hashed and verified untrimmed (secrets.ts)"
+    check: "[S-01.01.02] [A28] spaces around the password are removed before it is stored"
+    result: bites
+    commit: "09624db"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-no-trim--0.log"
+  - break: "the password is hashed and verified untrimmed (secrets.ts)"
+    check: "[S-01.01.10] [A28] spaces around the password at creation are harmless"
+    result: bites
+    commit: "09624db"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-no-trim--1.log"
+  - break: "the password is hashed and verified untrimmed (secrets.ts)"
+    check: "[S-01.02.08] [A3] [A28] the e-mail matches in any letter case"
+    result: does-not-bite
+    commit: "09624db"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-no-trim--2.log"
+  - break: "the password rule checked on the untrimmed password (rules.ts)"
+    check: "[S-01.01.02] [A28] spaces around the password are removed before the rule is checked"
+    result: bites
+    commit: "4ae011f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-rule-untrimmed--0.log"
+  - break: "the confirmation compared after trimming (confirmation.ts and form-checks.js)"
+    check: "[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match"
+    result: does-not-bite
+    commit: "bf40cbc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-confirm-trimmed--0.log"
+A33:
+  - break: "core/testing.ts imported from a route (login.tsx)"
+    check: "lint import-x/no-restricted-paths core/testing.ts from a route"
+    result: bites
+    commit: "57c2b75"
+    evidence: "rr-c4-notes:records/bite/logs/a12-testing-import--0.log"
+  - break: "core/db/accounts.ts imported from a route (login.tsx)"
+    check: "lint import-x/no-restricted-paths core/db from outside core"
+    result: bites
+    commit: "13052d1"
+    evidence: "rr-c4-notes:records/bite/logs/a23-repo-from-route--0.log"
+  - break: "core/index.ts exports trimDotNet too"
+    check: "[A33] core/index.ts exports exactly checkFormInput, isDangerousRequestValue, normaliseEmail and types"
+    result: bites
+    commit: "1637b6e"
+    evidence: "rr-c4-notes:records/bite/logs/a33-extra-export--0.log"
+  - break: "express imported inside core (core/validation.ts)"
+    check: "lint no-restricted-imports express inside core"
+    result: bites
+    commit: "447fa19"
+    evidence: "rr-c4-notes:records/bite/logs/a33-express-in-core--0.log"
+  - break: "core no longer refuses markup-like credentials (core/validation.ts)"
+    check: "[A33] [QR-06] core refuses blank and markup-like credentials with no form in front of it"
+    result: bites
+    commit: "4f1ab3a"
+    evidence: "rr-c4-notes:records/bite/logs/a33-core-markup--0.log"
+  - break: "a reason code's text changed (messages.ts)"
+    check: "[A33] every reason code each operation can return maps to legacy's text"
+    result: bites
+    commit: "db2c5a9"
+    evidence: "rr-c4-notes:records/bite/logs/a33-message-text--0.log"
+  - break: "the core handle exposes its limiter (core/open.ts)"
+    check: "[A33] the core handle has no database or limiter member"
+    result: bites
+    commit: "82a7e04"
+    evidence: "rr-c4-notes:records/bite/logs/a33-handle-limiter--0.log"
+A34:
+  - break: "an image file added under web/public/"
+    check: "check no-public-images (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "ad91466"
+    evidence: "rr-c4-notes:records/bite/logs/a34-public-image--0.log"
+  - break: "a third stylesheet linked from root.tsx"
+    check: "[A34] every HTML response links only the two stylesheets and no image"
+    result: bites
+    commit: "ad9386a"
+    evidence: "rr-c4-notes:records/bite/logs/a34-third-stylesheet--0.log"
+  - break: "the header's first line drawn as an image (header.tsx)"
+    check: "[A34] the header, home and error pages show legacy's image words as text"
+    result: bites
+    commit: "e131a71"
+    evidence: "rr-c4-notes:records/bite/logs/a34-image-words--0.log"
+  - break: "Simple.css linked with media=print (root.tsx)"
+    check: "[S-01.04.04] [A34] every page has Simple.css's theme applied"
+    result: bites
+    commit: "13d1ee0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-theme-print--0.log"
+  - break: "a third stylesheet that does not exist linked (root.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "440da4b"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-missing-css--0.log"
+  - break: "the footer shows an image (footer.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: does-not-bite
+    commit: "627128f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image--0.log"
+  - break: "the request check records nothing (e2e/fixtures.ts)"
+    check: "[A34] the request check reports a missing stylesheet and a missing image"
+    result: bites
+    commit: "1b7bf5a"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-request-check-off--0.log"
+  - break: "the footer shows an image that does not exist (footer.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "945295a"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image-missing--0.log"
+  - break: "the footer shows an image the server answers (footer.tsx, a 204 route)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "4b0825d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image-other--0.log"
+A35:
+  - break: "an Express error is logged twice (express-errors.ts)"
+    check: "[A35] [A11] an error raised in an Express middleware is logged once with its own path"
+    result: bites
+    commit: "0723ecf"
+    evidence: "rr-c4-notes:records/bite/logs/a11-logged-twice--0.log"
+  - break: "a failed hand-off falls through to next instead of the plain text (express-errors.ts)"
+    check: "[A35] [A11] a failure inside the hand-off gives one minimal 500"
+    result: bites
+    commit: "c67d435"
+    evidence: "rr-c4-notes:records/bite/logs/a11-handoff-loop--0.log"
+  - break: "a sixth rule in behaviour.css"
+    check: "[A35] behaviour.css is exactly its five rules"
+    result: bites
+    commit: "8b4eec1"
+    evidence: "rr-c4-notes:records/bite/logs/a35-sixth-rule--0.log"
+  - break: "/favicon.ico not answered (index.ts)"
+    check: "[A35] /favicon.ico answers 204"
+    result: bites
+    commit: "add97af"
+    evidence: "rr-c4-notes:records/bite/logs/a35-favicon-404--0.log"
+  - break: "simpledotcss's stylesheet imported a second time (header.tsx)"
+    check: "check simpledotcss-unmodified (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "fec16fa"
+    evidence: "rr-c4-notes:records/bite/logs/a35-simplecss-patch--0.log"
+  - break: "the /assets static middleware redirects directories (index.ts)"
+    check: "[A35] GET /assets is not redirected by the static middleware"
+    result: bites
+    commit: "27e1e4b"
+    evidence: "rr-c4-notes:records/bite/logs/a35-assets-redirect--0.log"
+  - break: "/__express-error/500 answered as an error page to anyone (express-error.tsx)"
+    check: "[A35] a direct request to /__express-error/500 is answered as an unknown path"
+    result: bites
+    commit: "467e017"
+    evidence: "rr-c4-notes:records/bite/logs/a35-express-error-route--0.log"
+  - break: "the plain-text fallback carries the error's message (express-errors.ts)"
+    check: "[A35] [A11] a failure inside the hand-off gives one minimal 500"
+    result: bites
+    commit: "6874087"
+    evidence: "rr-c4-notes:records/bite/logs/a11-plain-detail--0.log"
+A36:
+  - break: "legacy .aspx addresses not redirected (legacy-addresses.ts)"
+    check: "[A36] legacy's .aspx addresses redirect permanently to the same path without .aspx"
+    result: bites
+    commit: "80686ac"
+    evidence: "rr-c4-notes:records/bite/logs/a36-no-redirect--0.log"
+  - break: "the site map's sign-in address ends in .aspx (site-map.ts)"
+    check: "[A36] no page links, posts or redirects to a .aspx address"
+    result: bites
+    commit: "09d8bd1"
+    evidence: "rr-c4-notes:records/bite/logs/a36-aspx-link--0.log"
+QR-01:
+  - break: "the sign-in is renewed on every request (session.ts)"
+    check: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
+    result: bites
+    commit: "c792553"
+    evidence: "rr-c4-notes:records/bite/logs/a8-renew-always--0.log"
+  - break: "a sign-in lasts 240 minutes, not 120 (session.ts)"
+    check: "[A8] a tampered or expired cookie counts as signed out"
+    result: bites
+    commit: "0c9d27b"
+    evidence: "rr-c4-notes:records/bite/logs/a8-lifetime-240--0.log"
+  - break: "a sign-in lasts 240 minutes, not 120 (session.ts)"
+    check: "[A8] [QR-01] session renewed only after half its lifetime and ends 120 idle minutes after the last renewal"
+    result: bites
+    commit: "0c9d27b"
+    evidence: "rr-c4-notes:records/bite/logs/a8-lifetime-240--1.log"
+  - break: "every sign-in cookie gets an expiry (session.ts)"
+    check: "[S-01.02.03] [QR-01] a sign-in without remember-me does not survive closing the browser"
+    result: bites
+    commit: "cd4fad8"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr01-always-remember--0.log"
+QR-02:
+  - break: "a remembered sign-in gets no expiry (session.ts)"
+    check: "[A8] [QR-02] remembered sign-in cookie expires 120 minutes after the last renewal"
+    result: bites
+    commit: "99a8317"
+    evidence: "rr-c4-notes:records/bite/logs/qr02-no-expiry--0.log"
+  - break: "no sign-in cookie gets an expiry (session.ts)"
+    check: "[S-01.02.03] [QR-02] a remembered sign-in survives closing the browser"
+    result: bites
+    commit: "20314fe"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr02-never-remember--0.log"
+QR-03:
+  - break: "signing out ends every browser's sign-in (session.ts)"
+    check: "[S-01.03.01] [A8] [QR-03] signing out in one browser leaves another browser signed in"
+    result: bites
+    commit: "be3f8c7"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr03-global-signout--0.log"
+QR-04:
+  - break: "the sign-in cookie is not HttpOnly (session.ts)"
+    check: "[A8] [QR-04] sign-in cookie attributes, before and after renewal"
+    result: bites
+    commit: "5436424"
+    evidence: "rr-c4-notes:records/bite/logs/a8-not-httponly--0.log"
+QR-05:
+  - break: "the e-mail column's collation made case-sensitive (migration)"
+    check: "[A3] the migrated database refuses a second address differing only in case"
+    result: bites
+    commit: "b98aa80"
+    evidence: "rr-c4-notes:records/bite/logs/a3-case-sensitive--0.log"
+  - break: "the e-mail column's collation made case-sensitive (migration)"
+    check: "check migrations-append-only (scripts/checks/run-all.ts)"
+    result: bites
+    commit: "b98aa80"
+    evidence: "rr-c4-notes:records/bite/logs/a3-case-sensitive--1.log"
+  - break: "the e-mail column loses its unique constraint (migration)"
+    check: "[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told not-created"
+    result: bites
+    commit: "6df34d1"
+    evidence: "rr-c4-notes:records/bite/logs/qr05-no-unique--0.log"
+  - break: "the e-mail column loses its unique constraint (migration)"
+    check: "[A3] [QR-05] two simultaneous creations of one address on separate connections create one account, and the other is told \"not created\""
+    result: bites
+    commit: "6df34d1"
+    evidence: "rr-c4-notes:records/bite/logs/qr05-no-unique--1.log"
+  - break: "the duplicate lookup compares e-mails case-sensitively (db/accounts.ts)"
+    check: "[S-01.01.04] [QR-05] an address that differs only in letter case is refused as already in use"
+    result: bites
+    commit: "b0b3e44"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr05-case--0.log"
+  - break: "the duplicate lookup compares e-mails case-sensitively (db/accounts.ts)"
+    check: "[S-01.02.08] [A3] [A28] the e-mail matches in any letter case"
+    result: bites
+    commit: "b0b3e44"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr05-case--1.log"
+QR-06:
+  - break: "the e-mail limit raised to 129 (rules.ts)"
+    check: "[A26] [QR-06] field limits at creation and sign-in, on both sides of each boundary"
+    result: bites
+    commit: "7b2ebe4"
+    evidence: "rr-c4-notes:records/bite/logs/a26-email-129--0.log"
+  - break: "core no longer refuses markup-like credentials (core/validation.ts)"
+    check: "[A33] [QR-06] core refuses blank and markup-like credentials with no form in front of it"
+    result: bites
+    commit: "4f1ab3a"
+    evidence: "rr-c4-notes:records/bite/logs/a33-core-markup--0.log"
+  - break: "the e-mail limit raised to 129 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created"
+    result: does-not-bite
+    commit: "26a8372"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-email-129--0.log"
+  - break: "the question limit lowered to 254 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted"
+    result: bites
+    commit: "b1761c2"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-question-254--0.log"
+QR-07:
+  - break: "no create event is written (db/accounts.ts)"
+    check: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
+    result: bites
+    commit: "28dd0b0"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-event--0.log"
+  - break: "a successful sign-in writes an event row (sign-in.ts)"
+    check: "[A2] [QR-07] signing in writes no event"
+    result: bites
+    commit: "42b4bc2"
+    evidence: "rr-c4-notes:records/bite/logs/a2-signin-event--0.log"
+  - break: "a successful sign-in writes an event row (sign-in.ts)"
+    check: "[A2] [QR-07] signing in and out writes no event"
+    result: bites
+    commit: "42b4bc2"
+    evidence: "rr-c4-notes:records/bite/logs/a2-signin-event--1.log"
+  - break: "accounts created inactive (db/accounts.ts)"
+    check: "[A2] [QR-07] a created account has one create event, a blank profile and is active"
+    result: bites
+    commit: "4d97c95"
+    evidence: "rr-c4-notes:records/bite/logs/a27-inactive-created--0.log"
+QR-08:
+  - break: "hashes made with argon2i, not argon2id (secrets.ts)"
+    check: "[A1] [QR-08] password and answer hashes are versioned argon2id and verify"
+    result: bites
+    commit: "99a4604"
+    evidence: "rr-c4-notes:records/bite/logs/a1-argon2i--0.log"
+  - break: "a failed sign-in logs the typed password (sign-in.ts)"
+    check: "[A1] [QR-08] no password or answer in clear in the database or core's log, after creation and failed and successful sign-ins"
+    result: bites
+    commit: "1aebadc"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-logged--0.log"
+  - break: "a failed sign-in logs the typed password (sign-in.ts)"
+    check: "[A1] [QR-08] no password or answer in clear in the database, the log or any response"
+    result: bites
+    commit: "1aebadc"
+    evidence: "rr-c4-notes:records/bite/logs/a1-password-logged--1.log"
+QR-09:
+  - break: "a database error is logged with its message (errors.ts)"
+    check: "[A11] a database error from the driver is logged by its number, not its message"
+    result: bites
+    commit: "0504b0a"
+    evidence: "rr-c4-notes:records/bite/logs/a11-db-message-logged--0.log"
+  - break: "a database error is logged with its message (errors.ts)"
+    check: "[A11] [QR-09] values in a failing database message reach neither the log, standard error nor the response"
+    result: bites
+    commit: "0504b0a"
+    evidence: "rr-c4-notes:records/bite/logs/a11-db-message-logged--1.log"
+  - break: "an Express error is logged twice (express-errors.ts)"
+    check: "[A35] [A11] an error raised in an Express middleware is logged once with its own path"
+    result: bites
+    commit: "0723ecf"
+    evidence: "rr-c4-notes:records/bite/logs/a11-logged-twice--0.log"
+  - break: "React Router runs in development mode, so errors reach the boundary unsanitised (server/app.ts)"
+    check: "[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals"
+    result: bites
+    commit: "0ed73f7"
+    evidence: "rr-c4-notes:records/bite/logs/a11-dev-mode--0.log"
+  - break: "two places: development mode and a boundary that shows the error (server/app.ts, root.tsx)"
+    check: "[A11] [QR-09] an unexpected error is logged once with path and time, and the response shows no internals"
+    result: bites
+    commit: "a70ac93"
+    evidence: "rr-c4-notes:records/bite/logs/a11-dev-and-boundary--0.log"
+QR-10:
+  - break: "the account row is inserted outside the transaction (db/accounts.ts)"
+    check: "[A2] [QR-10] a failure after the account insert leaves no rows"
+    result: bites
+    commit: "f1b5b0c"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-transaction--0.log"
+  - break: "the account row is inserted outside the transaction (db/accounts.ts)"
+    check: "[A2] [QR-10] a failure after the event insert leaves no rows"
+    result: bites
+    commit: "f1b5b0c"
+    evidence: "rr-c4-notes:records/bite/logs/a2-no-transaction--1.log"
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A15] [A25] every timeout"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--0.log"
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A25] [QR-10] database refused, pool exhausted, or query hanging: attemptSignIn and createApplicantAccount answer within 6 s"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--1.log"
+  - break: "the operation deadline raised to 20 s (core/db/timing.ts)"
+    check: "[A25] [QR-10] database refused, pool exhausted, or query hanging: sign-in and creation answer within 6 s"
+    result: bites
+    commit: "fd19870"
+    evidence: "rr-c4-notes:records/bite/logs/a25-long-deadline--2.log"
+QR-11:
+  - break: "health does not check the database (health/index.ts)"
+    check: "[A15] [QR-11] health is unhealthy without database"
+    result: bites
+    commit: "dd3ebd1"
+    evidence: "rr-c4-notes:records/bite/logs/a15-no-db-check--0.log"
+  - break: "health does not check the mail relay (health/index.ts)"
+    check: "[A15] [QR-11] health is unhealthy without mail relay"
+    result: bites
+    commit: "31f6964"
+    evidence: "rr-c4-notes:records/bite/logs/a15-no-mail-check--0.log"
+QR-12:
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] 50 parallel wrong sign-ins let at most the per-account-and-client limit reach the password check"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--0.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] each sign-in bucket blocks at its number"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--1.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A33] [QR-12] attemptSignIn called directly refuses at each bucket's number"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--2.log"
+  - break: "the per-account-and-client limit raised from 10 to 1000 (policy.ts)"
+    check: "[A9] [QR-12] [QR-13] on the production build, posts to each form's page and .data addresses"
+    result: bites
+    commit: "5e87e32"
+    evidence: "rr-c4-notes:records/bite/logs/a9-pair-limit--3.log"
+  - break: "unknown names are bucketed by their exact case (sign-in.ts)"
+    check: "[A9] [QR-12] case variants of an unknown name share one bucket"
+    result: bites
+    commit: "c59f313"
+    evidence: "rr-c4-notes:records/bite/logs/a9-case-buckets--0.log"
+  - break: "IPv6 clients grouped by the whole address, not /64 (client-key.ts)"
+    check: "[A9] mapped and native forms of one IPv4 address group together, and IPv6 groups by /64"
+    result: bites
+    commit: "c8587b1"
+    evidence: "rr-c4-notes:records/bite/logs/a9-v6-128--0.log"
+  - break: "IPv6 clients grouped by the whole address, not /64 (client-key.ts)"
+    check: "[A9] [QR-12] clients in one IPv6 /64 share one bucket"
+    result: bites
+    commit: "c8587b1"
+    evidence: "rr-c4-notes:records/bite/logs/a9-v6-128--1.log"
+  - break: "IPv4-mapped addresses not unmapped (client-key.ts)"
+    check: "[A9] mapped and native forms of one IPv4 address group together"
+    result: bites
+    commit: "036932f"
+    evidence: "rr-c4-notes:records/bite/logs/a9-mapped-split--0.log"
+  - break: "IPv4-mapped addresses not unmapped (client-key.ts)"
+    check: "[A9] [QR-12] [QR-13] both forms from two real peers"
+    result: bites
+    commit: "036932f"
+    evidence: "rr-c4-notes:records/bite/logs/a9-mapped-split--1.log"
+  - break: "a successful sign-in no longer gives its points back (sign-in.ts)"
+    check: "[A9] [QR-12] each sign-in bucket blocks at its number, gives points back on success and expires"
+    result: bites
+    commit: "5aa5fee"
+    evidence: "rr-c4-notes:records/bite/logs/a9-no-giveback--0.log"
+  - break: "the sign-in account buckets never refuse (sign-in.ts)"
+    check: "[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while"
+    result: bites
+    commit: "590cb9f"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr12-off--0.log"
+QR-13:
+  - break: "the creation limit raised from 20 to 2000 (policy.ts)"
+    check: "[A9] [QR-13] creation limit per client expires"
+    result: bites
+    commit: "54b76ac"
+    evidence: "rr-c4-notes:records/bite/logs/qr13-creation-limit--0.log"
+  - break: "the creation limit raised from 20 to 2000 (policy.ts)"
+    check: "[A33] [QR-13] createApplicantAccount called directly refuses the 21st creation in an hour"
+    result: bites
+    commit: "54b76ac"
+    evidence: "rr-c4-notes:records/bite/logs/qr13-creation-limit--1.log"
+  - break: "the creation limit never refuses (create.ts)"
+    check: "[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while"
+    result: bites
+    commit: "be39e92"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr13-off--0.log"
+QR-15:
+  - break: "test routes on unless the setting is exactly false (config.ts)"
+    check: "[A12] [QR-15] with the setting unset, false or malformed, posts to both test routes get 404"
+    result: bites
+    commit: "d8e345a"
+    evidence: "rr-c4-notes:records/bite/logs/a12-default-on--0.log"
+QR-16:
+  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
+    check: "[A6] [QR-16] with a forged Host or X-Forwarded-Host"
+    result: bites
+    commit: "aac76e8"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host--0.log"
+  - break: "the public base URL is taken from the request's Host header (server/app.ts)"
+    check: "lint no-request-host on web/server/app.ts"
+    result: does-not-bite
+    commit: "aac76e8"
+    evidence: "rr-c4-notes:records/bite/logs/a6-host--1.log"
+QR-17:
+  - break: "the seed script inserts a demo account (seed.ts)"
+    check: "[A16] [QR-17] on a freshly migrated empty database, the seed script creates no account"
+    result: bites
+    commit: "7831f18"
+    evidence: "rr-c4-notes:records/bite/logs/a16-demo-account--0.log"
+QR-18:
+  - break: "X-Frame-Options SAMEORIGIN instead of DENY (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "ff5258e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-frameguard--0.log"
+  - break: "X-Frame-Options SAMEORIGIN instead of DENY (index.ts)"
+    check: "[A10] [QR-18] /health's answers, 200 and 503, carry the security headers"
+    result: bites
+    commit: "ff5258e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-frameguard--1.log"
+  - break: "script-src allows 'unsafe-inline' and drops the nonce (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "7323f6e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-unsafe-inline--0.log"
+  - break: "script-src allows 'unsafe-inline' and drops the nonce (index.ts)"
+    check: "[A10] [QR-18] a production page's scripts carry the response's nonce"
+    result: bites
+    commit: "7323f6e"
+    evidence: "rr-c4-notes:records/bite/logs/a10-unsafe-inline--1.log"
+  - break: "one nonce for every response (index.ts)"
+    check: "[A10] [QR-18] a production page's scripts carry the response's nonce, and two responses have different nonces"
+    result: bites
+    commit: "0fcf6c7"
+    evidence: "rr-c4-notes:records/bite/logs/a10-fixed-nonce--0.log"
+  - break: "helmet mounted after the static files and favicon (index.ts)"
+    check: "[A10] [QR-18] every kind of response carries the security headers with their values"
+    result: bites
+    commit: "a24513d"
+    evidence: "rr-c4-notes:records/bite/logs/a10-helmet-after-static--0.log"
+  - break: "an inline script without the nonce on every framed page (root.tsx)"
+    check: "[S-01.04.05] [A10] [QR-18] pages load with no CSP violation"
+    result: bites
+    commit: "ff76b4d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a10-inline-script--0.log"
+  - break: "script-src allows 'unsafe-inline' (index.ts)"
+    check: "[A10] [QR-18] a script without the nonce is blocked"
+    result: bites
+    commit: "8e9946f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a10-unsafe-inline--0.log"
+QR-19:
+  - break: "requireTLS always false (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses a relay without STARTTLS while TLS is required"
+    result: bites
+    commit: "3d897ef"
+    evidence: "rr-c4-notes:records/bite/logs/a14-tls-not-required--0.log"
+  - break: "STARTTLS ignored when TLS is not required (mail/transport.ts)"
+    check: "[A14] [QR-19] with TLS not required, a relay offering STARTTLS is still used over TLS"
+    result: bites
+    commit: "ae1fdaa"
+    evidence: "rr-c4-notes:records/bite/logs/a14-ignore-tls--0.log"
+  - break: "the relay's certificate is not verified (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses an untrusted certificate"
+    result: bites
+    commit: "c3d3ef4"
+    evidence: "rr-c4-notes:records/bite/logs/a14-untrusted-cert--0.log"
+  - break: "authentication not forced (mail/transport.ts)"
+    check: "[A14] [QR-19] refuses a relay that hides AUTH when credentials are set"
+    result: bites
+    commit: "6aceffc"
+    evidence: "rr-c4-notes:records/bite/logs/a14-no-force-auth--0.log"
+QR-20:
+  - break: "the user-name label not tied to its field (login.tsx)"
+    check: "[S-01.02.01] [QR-20] the Log In box has the user-name and password fields"
+    result: bites
+    commit: "a1d5982"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-label--0.log"
+  - break: "the e-mail label not tied to its field (create-user.tsx)"
+    check: "[S-01.01.01] [QR-20] the Create Account box asks for E-mail, Password, Confirm Password, Security Question and Security Answer"
+    result: bites
+    commit: "a352e34"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-create-label--0.log"
+  - break: "the password field out of the tab order (login.tsx)"
+    check: "[S-01.02.02] [QR-20] sign in with the keyboard alone"
+    result: bites
+    commit: "5f8bd5a"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-tab-signin--0.log"
+  - break: "the question field out of the tab order (create-user.tsx)"
+    check: "[S-01.01.06] [QR-20] create an account with the keyboard alone"
+    result: bites
+    commit: "ac2b837"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-tab-create--0.log"
+S-01.01.01:
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--0.log"
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.02.01] [A21] an empty user name or password is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--1.log"
+  - break: "the creation limit never refuses (create.ts)"
+    check: "[S-01.01.01] [QR-13] repeated account creations from one client are refused for a while"
+    result: bites
+    commit: "be39e92"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr13-off--0.log"
+  - break: "the creation limit lowered to 1 (policy.ts)"
+    check: "[S-01.01.01] creations in quick succession from one browser are each accepted, with no check against automation"
+    result: bites
+    commit: "5cf6cba"
+    evidence: "rr-c4-notes:records/bite/logs/e-s010101-tight--0.log"
+  - break: "the e-mail label not tied to its field (create-user.tsx)"
+    check: "[S-01.01.01] [QR-20] the Create Account box asks for E-mail, Password, Confirm Password, Security Question and Security Answer"
+    result: bites
+    commit: "a352e34"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-create-label--0.log"
+  - break: "reader shownRequiredMarkers returns [] (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "4978ee3"
+    evidence: "rr-c4-notes:records/bite/logs/d-shownRequiredMarkers-empty--0.log"
+S-01.01.02:
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.02.04] a password of spaces counts as empty: * is shown, the form is not sent and no failure message appears"
+    result: bites
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--0.log"
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without"
+    result: does-not-bite
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--1.log"
+  - break: "the minimum password length lowered to 7 (rules.ts)"
+    check: "[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused"
+    result: bites
+    commit: "6eb4471"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-short-password--0.log"
+  - break: "an accented letter counts as the symbol (rules.ts)"
+    check: "[S-01.01.02] [A26] an accented letter does not count as the symbol"
+    result: bites
+    commit: "46c0166"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-accented--0.log"
+  - break: "a space does not count as the symbol (rules.ts)"
+    check: "[S-01.01.02] [A26] a space inside the password counts as the symbol"
+    result: bites
+    commit: "f8ec6c4"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-space-not-symbol--0.log"
+  - break: "a duplicate address is reported before the password rule (create.ts)"
+    check: "[S-01.01.02] [A26] a short password with a duplicate address gets the password message"
+    result: bites
+    commit: "dadd5db"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-dup-first--0.log"
+  - break: "passwords over 255 characters refused (rules.ts)"
+    check: "[S-01.01.02] [A26] a 300-character password is accepted at creation"
+    result: bites
+    commit: "f3d6018"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-password-300--0.log"
+  - break: "a password refused by the rule still creates the account (create.ts)"
+    check: "[S-01.01.02] [A26] a password shorter than 8 characters or without a symbol is refused with the password message and no account is created"
+    result: bites
+    commit: "8c86d9a"
+    evidence: "rr-c4-notes:records/bite/logs/b-password-rule-creates--0.log"
+S-01.01.03:
+  - break: "the browser checks never compare the confirmation (form-checks.js)"
+    check: "[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent"
+    result: bites
+    commit: "0a9b6bc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-compare--0.log"
+  - break: "the confirmation compared after trimming (confirmation.ts and form-checks.js)"
+    check: "[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match"
+    result: does-not-bite
+    commit: "bf40cbc"
+    evidence: "rr-c4-notes:records/bite/logs/e-a28-confirm-trimmed--0.log"
+  - break: "a confirmation mismatch still creates the account (create-user.tsx)"
+    check: "[S-01.01.03] a confirmation that differs gives the mismatch message and no account is created"
+    result: does-not-bite
+    commit: "5ca2c8e"
+    evidence: "rr-c4-notes:records/bite/logs/b-mismatch-creates--0.log"
+  - break: "a confirmation mismatch still creates the account (create-user.tsx)"
+    check: "[S-01.01.03] [A21] without script, the server gives the mismatch message and empties both password fields"
+    result: does-not-bite
+    commit: "5ca2c8e"
+    evidence: "rr-c4-notes:records/bite/logs/b-mismatch-creates--1.log"
+S-01.01.04:
+  - break: "creating an account for a used address sets that account's password (create.ts)"
+    check: "[S-01.01.04] an address that already has an account is refused as already in use, and the account keeps its password"
+    result: bites
+    commit: "9e69dc4"
+    evidence: "rr-c4-notes:records/bite/logs/b-dup-resets-password--0.log"
+  - break: "after a refusal the answer is emptied (create-user.tsx)"
+    check: "[S-01.01.04] [A21] after the refusal the e-mail, question and answer stay as typed and both password fields are emptied"
+    result: bites
+    commit: "ac6010a"
+    evidence: "rr-c4-notes:records/bite/logs/b-dup-kept-fields--0.log"
+S-01.01.05:
+  - break: "an e-mail without @ refused as not created (rules.ts)"
+    check: "[S-01.01.05] an e-mail without @ creates a working account"
+    result: bites
+    commit: "082d085"
+    evidence: "rr-c4-notes:records/bite/logs/b-no-at-refused--0.log"
+S-01.01.06:
+  - break: "a new account is signed in with a lasting cookie (create-user.tsx)"
+    check: "[S-01.01.06] [A8] a new account is signed in at once, for the browser session only"
+    result: bites
+    commit: "8924575"
+    evidence: "rr-c4-notes:records/bite/logs/e-a8-creation-remembered--0.log"
+  - break: "the question field out of the tab order (create-user.tsx)"
+    check: "[S-01.01.06] [QR-20] create an account with the keyboard alone"
+    result: bites
+    commit: "ac2b837"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-tab-create--0.log"
+  - break: "a welcome mail sent on account creation (create-user.tsx)"
+    check: "[S-01.01.06] no e-mail is sent when an account is created"
+    result: bites
+    commit: "ff80527"
+    evidence: "rr-c4-notes:records/bite/logs/b-mail-on-create--0.log"
+  - break: "new driver's mailReceivedSince returns no message, with mail sent on creation (new.ts, create-user.tsx)"
+    check: "[S-01.01.06] no e-mail is sent when an account is created"
+    result: does-not-bite
+    commit: "f5f4204"
+    evidence: "rr-c4-notes:records/bite/logs/d-new-mail-empty--0.log"
+  - break: "new driver's markMailbox returns a time an hour ahead, with mail sent on creation (new.ts, create-user.tsx)"
+    check: "[S-01.01.06] no e-mail is sent when an account is created"
+    result: does-not-bite
+    commit: "ff1f458"
+    evidence: "rr-c4-notes:records/bite/logs/d-new-markMailbox-future--0.log"
+  - break: "legacy driver's mailReceivedSince reports a message that was not sent"
+    check: "[S-01.01.06] no e-mail is sent when an account is created"
+    result: bites
+    commit: "5a7b817"
+    evidence: "rr-c4-notes:records/bite/logs/l-mail-fake--0.log"
+S-01.01.09:
+  - break: "the e-mail field limited to 128 characters (create-user.tsx)"
+    check: "[S-01.01.09] [A21] no field limits the number of characters that can be typed"
+    result: bites
+    commit: "15f0d6d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-maxlength--0.log"
+  - break: "the e-mail limit raised to 129 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] an e-mail over 128 characters, a question over 255 or an answer over 128 is refused as not created"
+    result: does-not-bite
+    commit: "26a8372"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-email-129--0.log"
+  - break: "the question limit lowered to 254 (rules.ts)"
+    check: "[S-01.01.09] [A26] [QR-06] a question of 255 and an answer of 128 characters, with spaces around them, are accepted"
+    result: bites
+    commit: "b1761c2"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-question-254--0.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--0.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--1.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--2.log"
+  - break: "legacy pin expectation inverted: the first 50 characters do not reach the home page"
+    check: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored as its first 50: those 50 sign in fully @legacy-only"
+    result: bites
+    commit: "0e11e93"
+    evidence: "rr-c4-notes:records/bite/logs/l-d01-first50--0.log"
+S-01.01.10:
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--0.log"
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--1.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--0.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--1.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.09] [A3] an e-mail of 60 or 128 characters is stored whole: its first 50 characters do not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--0.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters does not sign in @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--1.log"
+  - break: "the e-mail stored and looked up as its first 50 characters (normalise.ts)"
+    check: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is a new account @new-only"
+    result: bites
+    commit: "30fa072"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-truncate-50--2.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces signs in, and applicant pages do not ask again @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--0.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail works on applicant pages too @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--1.log"
+  - break: "applicant pages ask again when the signed-in name is over 50 characters or padded (applicant.tsx)"
+    check: "[S-01.01.10] [A3] after a creation with leading spaces, the trimmed and the padded address both work fully @new-only"
+    result: bites
+    commit: "60e4cfd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d01-guard-long--2.log"
+  - break: "legacy pin expectation inverted: no Authentication Error page"
+    check: "[S-01.01.10] [A3] creation with a 60-character e-mail or leading spaces ends on the Authentication Error page, not signed in @legacy-only"
+    result: bites
+    commit: "677977c"
+    evidence: "rr-c4-notes:records/bite/logs/l-d01-auth-error--0.log"
+  - break: "legacy pin expectation inverted: the longer name does not reach the home page"
+    check: "[S-01.01.10] [A3] a 50-character e-mail followed by more characters signs in @legacy-only"
+    result: bites
+    commit: "a875a8c"
+    evidence: "rr-c4-notes:records/bite/logs/l-d02-fifty-more--0.log"
+  - break: "legacy pin expectation inverted: the second address is not refused as in use"
+    check: "[S-01.01.10] [A3] a second long e-mail sharing the first 50 characters of an account's is refused as already in use @legacy-only"
+    result: bites
+    commit: "0dbbdec"
+    evidence: "rr-c4-notes:records/bite/logs/l-d03-share50--0.log"
+  - break: "legacy pin expectation inverted: the padded sign-in is not asked again on applicant pages"
+    check: "[S-01.01.10] [A3] after a creation with leading spaces, a retry is already in use"
+    result: bites
+    commit: "1b339dc"
+    evidence: "rr-c4-notes:records/bite/logs/l-d04-padded--0.log"
+  - break: "legacy pin expectation inverted: the not-created message is shown"
+    check: "[S-01.01.10] [A4] an e-mail padded with 1000 or 3000 trailing spaces is sent to the home page without a message, not signed in @legacy-only"
+    result: bites
+    commit: "1dd7add"
+    evidence: "rr-c4-notes:records/bite/logs/l-d21-create-pad--0.log"
+  - break: "legacy pin expectation inverted: applicant pages do not ask again"
+    check: "[S-01.01.10] [A3] a later sign-in with the whole 60-character e-mail reaches the home page, but applicant pages ask again @legacy-only"
+    result: bites
+    commit: "7f30221"
+    evidence: "rr-c4-notes:records/bite/logs/l-d01-later60--0.log"
+S-01.01.11:
+  - break: "a signed-in visitor is sent away from the sign-in and creation pages (login.tsx, create-user.tsx)"
+    check: "[S-01.02.01] the sign-in form is shown to someone already signed in"
+    result: bites
+    commit: "b22400b"
+    evidence: "rr-c4-notes:records/bite/logs/b-signed-in-no-form--0.log"
+  - break: "a signed-in visitor is sent away from the sign-in and creation pages (login.tsx, create-user.tsx)"
+    check: "[S-01.01.11] the create-account form is shown to someone signed in"
+    result: bites
+    commit: "b22400b"
+    evidence: "rr-c4-notes:records/bite/logs/b-signed-in-no-form--1.log"
+  - break: "creating an account while signed in keeps the old sign-in (create-user.tsx)"
+    check: "[S-01.01.11] creating an account while signed in replaces the sign-in"
+    result: bites
+    commit: "6a766f7"
+    evidence: "rr-c4-notes:records/bite/logs/b-creation-keeps-signin--0.log"
+S-01.02.01:
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.01.01] [A21] an empty field is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--0.log"
+  - break: "the browser checks mark fields but send the form anyway (form-checks.js)"
+    check: "[S-01.02.01] [A21] an empty user name or password is marked * with its hint and the form is not sent"
+    result: bites
+    commit: "a88875d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-no-prevent--1.log"
+  - break: "the user-name label not tied to its field (login.tsx)"
+    check: "[S-01.02.01] [QR-20] the Log In box has the user-name and password fields"
+    result: bites
+    commit: "a1d5982"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-label--0.log"
+  - break: "a signed-in visitor is sent away from the sign-in and creation pages (login.tsx, create-user.tsx)"
+    check: "[S-01.02.01] the sign-in form is shown to someone already signed in"
+    result: bites
+    commit: "b22400b"
+    evidence: "rr-c4-notes:records/bite/logs/b-signed-in-no-form--0.log"
+  - break: "a signed-in visitor is sent away from the sign-in and creation pages (login.tsx, create-user.tsx)"
+    check: "[S-01.01.11] the create-account form is shown to someone signed in"
+    result: bites
+    commit: "b22400b"
+    evidence: "rr-c4-notes:records/bite/logs/b-signed-in-no-form--1.log"
+  - break: "New User? carries the return address (login.tsx)"
+    check: "[S-01.02.01] the box links New User? to account creation, without the return address"
+    result: bites
+    commit: "bc81dd8"
+    evidence: "rr-c4-notes:records/bite/logs/b-newuser-return--0.log"
+  - break: "New User? carries the return address (login.tsx)"
+    check: "[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it"
+    result: bites
+    commit: "bc81dd8"
+    evidence: "rr-c4-notes:records/bite/logs/b-newuser-return--1.log"
+S-01.02.02:
+  - break: "cross-site form posts allowed (react-router.config.ts)"
+    check: "[S-01.02.02] [A8] a sign-in form posted from another site is refused and nobody is signed in"
+    result: bites
+    commit: "321a20e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a8-cross-site--0.log"
+  - break: "the password field out of the tab order (login.tsx)"
+    check: "[S-01.02.02] [QR-20] sign in with the keyboard alone"
+    result: bites
+    commit: "5f8bd5a"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr20-tab-signin--0.log"
+  - break: "legacy pin expectation inverted: the visitor is not signed in"
+    check: "[S-01.02.02] a sign-in form posted from another site signs the visitor in @legacy-only"
+    result: bites
+    commit: "b44a018"
+    evidence: "rr-c4-notes:records/bite/logs/l-d23-xsite--0.log"
+S-01.02.03:
+  - break: "the sign-in form fills in the user name after a remembered sign-in (login.tsx)"
+    check: "[S-01.02.03] after a remembered sign-in nothing else is remembered or filled in on the next visit"
+    result: bites
+    commit: "afa99c7"
+    evidence: "rr-c4-notes:records/bite/logs/b-remember-fills--0.log"
+S-01.02.04:
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.02.04] a password of spaces counts as empty: * is shown, the form is not sent and no failure message appears"
+    result: bites
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--0.log"
+  - break: "the browser checks treat spaces as a value (form-checks.js)"
+    check: "[S-01.01.02] [A21] a password of only spaces is marked * as missing, with script and without"
+    result: does-not-bite
+    commit: "198a15e"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-script-spaces--1.log"
+  - break: "the password is put back after a failed sign-in (login.tsx)"
+    check: "[S-01.02.04] [A21] after a failure the user name stays, the password is emptied and remember-me keeps its state"
+    result: bites
+    commit: "f4d3e89"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-password-kept--0.log"
+  - break: "sign-in looks up names over 255 (rules.ts)"
+    check: "[S-01.02.04] [A26] a user name longer than 255 characters fails with the same message"
+    result: does-not-bite
+    commit: "8d3b2b8"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-signin-name-254--0.log"
+  - break: "a failed sign-in signs the visitor in anyway (login.tsx)"
+    check: "[S-01.02.04] a wrong password and an unknown e-mail give the same message and leave the visitor signed out on the sign-in page"
+    result: bites
+    commit: "844da91"
+    evidence: "rr-c4-notes:records/bite/logs/b-failed-signs-in--0.log"
+  - break: "an unknown e-mail gets a message of its own (sign-in.ts)"
+    check: "[S-01.02.04] a wrong password and an unknown e-mail give the same message"
+    result: bites
+    commit: "dee03a4"
+    evidence: "rr-c4-notes:records/bite/logs/b-unknown-other-message--0.log"
+  - break: "sign-in refuses passwords over 128 characters (sign-in.ts)"
+    check: "[S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, signs in @new-only"
+    result: bites
+    commit: "4d97fbd"
+    evidence: "rr-c4-notes:records/bite/logs/c-d18-long-password--0.log"
+  - break: "reader fieldValue returns \"\" (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "055e28a"
+    evidence: "rr-c4-notes:records/bite/logs/d-fieldValue-empty--0.log"
+  - break: "legacy pin expectation inverted: no failure message"
+    check: "[S-01.02.04] [A26] a password longer than 128 characters, accepted at creation, fails at sign-in @legacy-only"
+    result: bites
+    commit: "ad2f83b"
+    evidence: "rr-c4-notes:records/bite/logs/l-d18-pw130--0.log"
+  - break: "shared reader isTextShown returns false, on legacy"
+    check: "[S-01.02.04] a wrong password and an unknown e-mail give the same message"
+    result: bites
+    commit: "87b944d"
+    evidence: "rr-c4-notes:records/bite/logs/l-shared-isTextShown-false--0.log"
+S-01.02.05:
+  - break: "the sign-in account buckets never refuse (sign-in.ts)"
+    check: "[S-01.02.05] [QR-12] repeated failed sign-ins are refused for a while"
+    result: bites
+    commit: "590cb9f"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr12-off--0.log"
+  - break: "the per-account-and-client limit lowered to 2 (policy.ts)"
+    check: "[S-01.02.05] failed sign-ins in quick succession are each answered with the same failure message"
+    result: bites
+    commit: "c118f21"
+    evidence: "rr-c4-notes:records/bite/logs/e-s010205-tight--0.log"
+  - break: "the per-account-and-client limit lowered to 2 (policy.ts)"
+    check: "[S-01.02.05] after repeated failures the correct password signs in at once"
+    result: bites
+    commit: "c118f21"
+    evidence: "rr-c4-notes:records/bite/logs/e-s010205-tight--1.log"
+S-01.02.06:
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.04.01] [A22] In Progress Applications leads to sign-in with that page as the return address"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--0.log"
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.02.06] [A22] an applicant page opened while signed out shows the sign-in page for that page"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--1.log"
+  - break: "New User? carries the return address (login.tsx)"
+    check: "[S-01.02.01] the box links New User? to account creation, without the return address"
+    result: bites
+    commit: "bc81dd8"
+    evidence: "rr-c4-notes:records/bite/logs/b-newuser-return--0.log"
+  - break: "New User? carries the return address (login.tsx)"
+    check: "[S-01.02.06] [A5] signing in from there goes to the return address; New User? drops it"
+    result: bites
+    commit: "bc81dd8"
+    evidence: "rr-c4-notes:records/bite/logs/b-newuser-return--1.log"
+S-01.02.07:
+  - break: "the staff sign-in line shown for an applicant return address too (login.tsx)"
+    check: "[S-01.02.07] the Kerberos line and OR are shown above the box, except when the return address is an applicant page"
+    result: bites
+    commit: "b2c4b1d"
+    evidence: "rr-c4-notes:records/bite/logs/b-kerberos-always--0.log"
+S-01.02.08:
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--0.log"
+  - break: "typed-name ceiling lowered to 500 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 1000 trailing spaces creates the account and signs in @new-only"
+    result: bites
+    commit: "9c3e642"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-500--1.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is refused with the failure message @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--0.log"
+  - break: "typed-name ceiling raised to 20,000 bytes (rules.ts)"
+    check: "[S-01.01.10] [A4] an e-mail padded with 3000 trailing spaces is refused as not created @new-only"
+    result: bites
+    commit: "4fdb368"
+    evidence: "rr-c4-notes:records/bite/logs/c-d21-ceiling-20000--1.log"
+  - break: "legacy pin expectation inverted: the failure message is shown (both paddings)"
+    check: "[S-01.02.08] [A4] a name padded with 1000 trailing spaces is sent on without a message but not signed in @legacy-only"
+    result: bites
+    commit: "574f172"
+    evidence: "rr-c4-notes:records/bite/logs/l-d21-signin-pad--0.log"
+  - break: "legacy pin expectation inverted: the failure message is shown (both paddings)"
+    check: "[S-01.02.08] [A4] a name padded with 3000 trailing spaces is sent on without a message but not signed in @legacy-only"
+    result: bites
+    commit: "574f172"
+    evidence: "rr-c4-notes:records/bite/logs/l-d21-signin-pad--1.log"
+S-01.03.01:
+  - break: "signing out ends every browser's sign-in (session.ts)"
+    check: "[S-01.03.01] [A8] [QR-03] signing out in one browser leaves another browser signed in"
+    result: bites
+    commit: "be3f8c7"
+    evidence: "rr-c4-notes:records/bite/logs/e-qr03-global-signout--0.log"
+  - break: "signing out leaves the cookie (session.ts)"
+    check: "[S-01.03.01] Logout in the signed-in menu ends the sign-in and goes to the home page"
+    result: bites
+    commit: "f460ee7"
+    evidence: "rr-c4-notes:records/bite/logs/b-signout-noop--0.log"
+  - break: "signing out leaves the cookie (session.ts)"
+    check: "[S-01.03.01] after signing out the header shows Welcome: View Login Options and applicant pages ask for sign-in"
+    result: bites
+    commit: "f460ee7"
+    evidence: "rr-c4-notes:records/bite/logs/b-signout-noop--1.log"
+  - break: "signing out leaves the cookie (session.ts)"
+    check: "[S-01.03.01] signing out ends a remembered sign-in as well"
+    result: bites
+    commit: "f460ee7"
+    evidence: "rr-c4-notes:records/bite/logs/b-signout-noop--2.log"
+  - break: "signing out goes to the configured log-out page on another site (logout.tsx)"
+    check: "[S-01.03.01] signing out stays on this site: it goes to the home page, not to the configured log-out page"
+    result: bites
+    commit: "a1ace6c"
+    evidence: "rr-c4-notes:records/bite/logs/b-signout-offsite--0.log"
+S-01.04.01:
+  - break: "script links carry their address, so they work without script (script-link.tsx)"
+    check: "[S-01.04.01] [A21] without script, the postback links do nothing"
+    result: bites
+    commit: "91d411f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-postback-href--0.log"
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.04.01] [A22] In Progress Applications leads to sign-in with that page as the return address"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--0.log"
+  - break: "the applicant guard drops the return address (applicant.tsx)"
+    check: "[S-01.02.06] [A22] an applicant page opened while signed out shows the sign-in page for that page"
+    result: bites
+    commit: "f4c7a52"
+    evidence: "rr-c4-notes:records/bite/logs/e-a22-no-return--1.log"
+  - break: "reader isBoxTitleShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "229c684"
+    evidence: "rr-c4-notes:records/bite/logs/d-isBoxTitleShown-true--0.log"
+  - break: "reader isBoxTitleShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "a708a0d"
+    evidence: "rr-c4-notes:records/bite/logs/d-isBoxTitleShown-false--0.log"
+  - break: "reader isTextShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "af5208c"
+    evidence: "rr-c4-notes:records/bite/logs/d-isTextShown-true--0.log"
+  - break: "reader isTextShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "1d157c4"
+    evidence: "rr-c4-notes:records/bite/logs/d-isTextShown-false--0.log"
+  - break: "reader isExactTextShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "bca238c"
+    evidence: "rr-c4-notes:records/bite/logs/d-isExactTextShown-true--0.log"
+  - break: "reader isExactTextShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "58a9e2b"
+    evidence: "rr-c4-notes:records/bite/logs/d-isExactTextShown-false--0.log"
+  - break: "reader isFieldShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "c5785ff"
+    evidence: "rr-c4-notes:records/bite/logs/d-isFieldShown-true--0.log"
+  - break: "reader isFieldShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "cd3a5a7"
+    evidence: "rr-c4-notes:records/bite/logs/d-isFieldShown-false--0.log"
+  - break: "reader isButtonShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: does-not-bite
+    commit: "d6aed63"
+    evidence: "rr-c4-notes:records/bite/logs/d-isButtonShown-true--0.log"
+  - break: "reader isButtonShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "3f85c15"
+    evidence: "rr-c4-notes:records/bite/logs/d-isButtonShown-false--0.log"
+  - break: "reader isLinkShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "0358080"
+    evidence: "rr-c4-notes:records/bite/logs/d-isLinkShown-true--0.log"
+  - break: "reader isLinkShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "4ae55c3"
+    evidence: "rr-c4-notes:records/bite/logs/d-isLinkShown-false--0.log"
+  - break: "reader isChecked returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "e260f71"
+    evidence: "rr-c4-notes:records/bite/logs/d-isChecked-true--0.log"
+  - break: "reader isChecked returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "984adbc"
+    evidence: "rr-c4-notes:records/bite/logs/d-isChecked-false--0.log"
+  - break: "reader isHomePageShown returns true (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: does-not-bite
+    commit: "319502c"
+    evidence: "rr-c4-notes:records/bite/logs/d-isHomePageShown-true--0.log"
+  - break: "reader isHomePageShown returns false (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "fad17a7"
+    evidence: "rr-c4-notes:records/bite/logs/d-isHomePageShown-false--0.log"
+  - break: "reader welcomeText returns \"Welcome: View Login Options\" (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "0352c1c"
+    evidence: "rr-c4-notes:records/bite/logs/d-welcomeText-fixed--0.log"
+  - break: "reader menuItems returns [] (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "bf3ad60"
+    evidence: "rr-c4-notes:records/bite/logs/d-menuItems-empty--0.log"
+S-01.04.03:
+  - break: "the home form posts to the position list (home.tsx)"
+    check: "[S-01.04.03] [A21] without script, a home button posts the home page back to itself"
+    result: bites
+    commit: "e8d53a7"
+    evidence: "rr-c4-notes:records/bite/logs/e-a21-home-form--0.log"
+  - break: "the home page shows a New User? link (home.tsx)"
+    check: "[S-01.04.03] the home page itself shows no sign-in, create-account or in-progress link"
+    result: bites
+    commit: "135eebe"
+    evidence: "rr-c4-notes:records/bite/logs/b-home-link--0.log"
+  - break: "reader buttonCount returns 0 (page-reading.ts); the first try returned 3, the expected count"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "8c9c69e"
+    evidence: "rr-c4-notes:records/bite/logs/d-buttonCount-0--0.log"
+S-01.04.04:
+  - break: "Simple.css linked with media=print (root.tsx)"
+    check: "[S-01.04.04] [A34] every page has Simple.css's theme applied"
+    result: bites
+    commit: "13d1ee0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-theme-print--0.log"
+  - break: "a third stylesheet that does not exist linked (root.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "440da4b"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-missing-css--0.log"
+  - break: "the footer shows an image (footer.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: does-not-bite
+    commit: "627128f"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image--0.log"
+  - break: "reader mailLink returns a fixed link (page-reading.ts)"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "5de2d33"
+    evidence: "rr-c4-notes:records/bite/logs/d-mailLink-fixed--0.log"
+  - break: "new driver's breadcrumb returns null"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "a669896"
+    evidence: "rr-c4-notes:records/bite/logs/d-new-breadcrumb-null--0.log"
+  - break: "new driver's footerText returns null"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "0d20d65"
+    evidence: "rr-c4-notes:records/bite/logs/d-new-footer-null--0.log"
+  - break: "new driver's pageTheme returns empty values"
+    check: "the whole new suite, first failure"
+    result: bites
+    commit: "db72398"
+    evidence: "rr-c4-notes:records/bite/logs/d-new-pageTheme-fixed--0.log"
+  - break: "the footer shows an image that does not exist (footer.tsx)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "945295a"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image-missing--0.log"
+  - break: "the footer shows an image the server answers (footer.tsx, a 204 route)"
+    check: "[S-01.04.04] [A34] no stylesheet or image request fails on any page"
+    result: bites
+    commit: "4b0825d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a34-image-other--0.log"
+  - break: "legacy driver's breadcrumb returns null"
+    check: "[S-01.04.04] each page of the frame shows a breadcrumb from Home to the page's site-map title"
+    result: bites
+    commit: "7fc8970"
+    evidence: "rr-c4-notes:records/bite/logs/l-breadcrumb-null--0.log"
+  - break: "legacy driver's footerText returns null"
+    check: "[S-01.04.04] the footer shows the version, the Questions or Comments? mail link and the Developed By line"
+    result: bites
+    commit: "ae41724"
+    evidence: "rr-c4-notes:records/bite/logs/l-footer-null--0.log"
+S-01.04.05:
+  - break: "an inline script without the nonce on every framed page (root.tsx)"
+    check: "[S-01.04.05] [A10] [QR-18] pages load with no CSP violation"
+    result: bites
+    commit: "ff76b4d"
+    evidence: "rr-c4-notes:records/bite/logs/e-a10-inline-script--0.log"
+S-01.07.01:
+  - break: "the error page drawn inside the frame (error.tsx)"
+    check: "[S-01.07.01] the error page shows the error type, the help sentence and Go to the Homepage, with no menu or breadcrumb"
+    result: bites
+    commit: "db8160f"
+    evidence: "rr-c4-notes:records/bite/logs/b-error-frame--0.log"
+S-01.07.02:
+  - break: "the error boundary shows the error's message and stack, and React Router runs unsanitised (root.tsx, server/app.ts: two places)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
+    result: does-not-bite
+    commit: "f0d8825"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-error--0.log"
+  - break: "an over-size body on account creation is an unexpected error, not Session Expiration (request-validation.ts)"
+    check: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
+    result: bites
+    commit: "8789e96"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-plain--0.log"
+  - break: "the body limit raised to 20,000 KB (request-validation.ts)"
+    check: "[S-01.07.02] [A26] a form over 11,000 KB on account creation leads to Session Expiration"
+    result: bites
+    commit: "6f2c8b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-limit--0.log"
+  - break: "the body limit raised to 20,000 KB (request-validation.ts)"
+    check: "[S-01.07.02] [A11] [A26] a form over 11,000 KB on the sign-in page shows the error page without internals"
+    result: bites
+    commit: "6f2c8b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a26-body-limit--1.log"
+  - break: "legacy pin expectation inverted: no Session Expiration"
+    check: "[S-01.07.02] a tampered page state on account creation leads to Session Expiration @legacy-only"
+    result: bites
+    commit: "71bd0c6"
+    evidence: "rr-c4-notes:records/bite/logs/l-d19-tamper-create--0.log"
+  - break: "legacy pin expectation inverted: no stack trace"
+    check: "[S-01.07.02] a tampered page state on the sign-in page shows the framework's error detail @legacy-only"
+    result: bites
+    commit: "03c8b6c"
+    evidence: "rr-c4-notes:records/bite/logs/l-d19-tamper-signin--0.log"
+  - break: "legacy pin expectation inverted: no request-too-long detail"
+    check: "[S-01.07.02] [A26] a form over 11,000 KB on the sign-in page shows the framework's error detail @legacy-only"
+    result: bites
+    commit: "be5e0b8"
+    evidence: "rr-c4-notes:records/bite/logs/l-d05-over-limit--0.log"
+S-01.07.03:
+  - break: "the error boundary shows a refusal's status and the framework's words (root.tsx)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
+    result: does-not-bite
+    commit: "3857942"
+    evidence: "rr-c4-notes:records/bite/logs/e-a11-internals-refusal--0.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] markup-like text in a sign-in field is refused before the form is handled"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--0.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] markup-like text in any field of the create-account form is refused, and no account is made"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--1.log"
+  - break: "no value is ever markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A11] [A17] markup-like text in the sign-in and create-account forms shows the error page without internals"
+    result: bites
+    commit: "0247187"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-never-dangerous--2.log"
+  - break: "any '<' is markup-like (core/validation.ts)"
+    check: "[S-01.07.03] [A17] text beside the markup-like forms is accepted and handled as usual"
+    result: bites
+    commit: "454e2b0"
+    evidence: "rr-c4-notes:records/bite/logs/e-a17-too-wide--0.log"
+  - break: "legacy pin expectation inverted: no dangerous-value detail"
+    check: "[S-01.07.03] [A17] markup-like text in the sign-in and create-account forms shows the framework's error detail @legacy-only"
+    result: bites
+    commit: "2d74bdd"
+    evidence: "rr-c4-notes:records/bite/logs/l-d05-markup--0.log"

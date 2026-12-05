@@ -1,0 +1,19 @@
+{
+  "epics": [
+    {
+      "id": "E-01",
+      "features": [
+        {
+          "id": "F-01.01",
+          "title": "Create an account",
+          "stories": [
+            { "id": "S-01.01.01", "title": "The form" },
+            { "id": "S-01.01.02", "title": "The password rule" }
+          ]
+        },
+        { "id": "F-01.05", "title": "Reset a password", "stories": [{ "id": "S-01.05.01", "title": "Start a reset" }] }
+      ]
+    },
+    { "id": "E-02", "features": [{ "id": "F-02.01", "title": "Positions", "stories": [{ "id": "S-02.01.01", "title": "List" }] }] }
+  ]
+}

@@ -25,10 +25,16 @@ function walk(dir: string): string[] {
 function dependencies(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file) || !existsSync(file)) return seen;
   seen.add(file);
+  // The plan job runs this before any package is installed, so imports are read with a pattern, not with TypeScript:
+  // `import … from`, `export … from`, a side-effect `import "…"` and a dynamic `import("…")`, over any number of lines.
+  // Not followed: `require(…)`, `import x = require(…)`, `import()` of a template literal, and a path without its
+  // extension. The spec lint refuses require and import() in spec and driver code (spec-imports/require,
+  // spec-imports/dynamic, reader-http/dynamic-import); every relative import under e2e/ names its `.ts` file, which
+  // nothing enforces.
   const text = readFileSync(file, "utf8");
-  for (const match of text.matchAll(/(?:import|export)[^"']*?from\s*["'](\.[^"']+)["']|import\s*["'](\.[^"']+)["']/g)) {
-    const target = normalize(join(dirname(file), match[1] ?? match[2] ?? ""));
-    dependencies(target, seen);
+  const IMPORTS = /(?:import|export)[^"']*?\bfrom\s*["'](\.[^"']+)["']|\bimport\s*\(?\s*["'](\.[^"']+)["']/g;
+  for (const match of text.matchAll(IMPORTS)) {
+    dependencies(normalize(join(dirname(file), match[1] ?? match[2] ?? "")), seen);
   }
   return seen;
 }

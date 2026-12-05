@@ -1,0 +1,19 @@
+# Bite checks (trace fixture).
+A1:
+  - break: "hashes stored in clear"
+    check: "[A1] hashes verify"
+    result: bites
+    commit: abc1234
+    evidence: run 1 # a comment after a bare value
+QR-01:
+  - break: "a fast hash"
+    check: "[A1] [QR-01] case 1"
+    result: does-not-bite
+    commit: def5678
+    evidence: "run 2"
+A98:
+  - break: "x"
+    check: "y"
+    result: bites
+    commit: abc1234
+    evidence: run 3

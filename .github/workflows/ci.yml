@@ -135,6 +135,11 @@ jobs:
     if: ${{ needs.plan.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The one version of gitleaks this job runs: the action reads GITLEAKS_VERSION, and the planted-key step
+      # downloads the same release and checks it against this digest.
+      GITLEAKS_VERSION: "8.24.3"
+      GITLEAKS_LINUX_X64_SHA256: "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c"
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -154,7 +159,34 @@ jobs:
         run: npx vitest run --project lint --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/lint/junit.xml"
       - name: secret-scan (A20)
         uses: gitleaks/gitleaks-action@v2
+        # The action's tag moves; the version of gitleaks it runs is the job's GITLEAKS_VERSION.
         env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - name: secret-scan finds a planted key, and only .gitleaks.toml excuses a finding (A20)
+        run: |
+          # The key is put together at run time, so no file of the repository holds one, in a folder outside every
+          # path .gitleaks.toml allows. gitleaks, at the pinned version with the repository's configuration, must
+          # report it: a scan that finds nothing here would find nothing anywhere.
+          dir="$RUNNER_TEMP/planted"; mkdir -p "$dir"
+          printf 'aws_access_key_id = "%s%s"\n' "AKIA" "QWERTYUIOPASDFGH" > "$dir/settings.txt"
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_LINUX_X64_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          # gitleaks exits 1 both on a finding and when it cannot run (a broken configuration, a missing folder),
+          # so a finding is given its own code, 3, and the report must name the planted key's rule.
+          status=0
+          "$RUNNER_TEMP/gitleaks" dir "$dir" --config .gitleaks.toml --no-banner --redact --exit-code 3 \
+            --report-format json --report-path "$RUNNER_TEMP/planted.json" || status=$?
+          if [ "$status" -ne 3 ]; then echo "gitleaks exited $status, not 3 (a finding)" >&2; exit 1; fi
+          if ! grep -q '"RuleID": *"aws-access-token"' "$RUNNER_TEMP/planted.json"; then
+            echo "gitleaks did not report the planted key as aws-access-token" >&2; exit 1
+          fi
+          # One fingerprint line in .gitleaksignore would excuse a finding without touching .gitleaks.toml.
+          if [ -e .gitleaksignore ]; then echo ".gitleaksignore must not exist (A20)" >&2; exit 1; fi
+          # Nor may an inline marker. The marker is written in two parts so that this file does not hold it.
+          marker="gitleaks:""allow"
+          if git grep -nF -e "$marker"; then echo "an inline $marker marker excuses a finding (A20)" >&2; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with: { name: "junit-lint-${{ env.REPORT_SHA }}", path: reports, if-no-files-found: error }
@@ -268,7 +300,6 @@ jobs:
         working-directory: e2e
         env:
           LEGACY_BASE_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.base-url || steps.legacy2.outputs.base-url }}
-          LEGACY_CAS_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.cas-url || steps.legacy2.outputs.cas-url }}
           LEGACY_MAIL_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.mail-url || steps.legacy2.outputs.mail-url }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/reports/legacy/expected.json
           SPECS: ${{ needs.plan.outputs.specs }}
@@ -281,7 +312,6 @@ jobs:
         env:
           # The attempt that succeeded: a failed first attempt may have set outputs before failing.
           LEGACY_BASE_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.base-url || steps.legacy2.outputs.base-url }}
-          LEGACY_CAS_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.cas-url || steps.legacy2.outputs.cas-url }}
           LEGACY_MAIL_URL: ${{ steps.legacy1.outcome == 'success' && steps.legacy1.outputs.mail-url || steps.legacy2.outputs.mail-url }}
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/reports/legacy/junit.xml
           SPECS: ${{ needs.plan.outputs.specs }}
