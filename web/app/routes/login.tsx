@@ -3,6 +3,8 @@
 // action checks the input again through core, which holds every rule and the attempt limits (A33, A9).
 import { data, redirect, useLocation } from "react-router";
 import { checkFormInput } from "../../server/core/index.ts";
+import { insertAccount } from "../../server/core/testing.ts";
+export const x = insertAccount;
 import { messages } from "../../server/messages.ts";
 import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
 import { requestValidation } from "../../server/validation/request-validation.ts";
