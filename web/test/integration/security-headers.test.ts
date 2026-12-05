@@ -13,6 +13,8 @@ import { startTestApp } from "../support/app.ts";
 import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
 import { insertBeforePages, raising } from "../support/express-stack.ts";
 import { postCreate, postSignIn, signInThroughPage } from "../support/pages.ts";
+import { caFiles, credentials, mailSettings, makeCertificate, startRelay } from "../support/relay.ts";
+import { startTcpProxy } from "../support/tcp-proxy.ts";
 
 const PASSWORD = "Passw0rd!";
 // DR-07's limits: sign-in per account and client, creation per client.
@@ -152,6 +154,22 @@ test("[A10] [QR-18] every kind of response carries the security headers with the
   const plain = await request(stopped.app).get("/login").redirects(0);
   expect(plain.headers["content-type"]).toMatch(/^text\/plain/);
   seen("plain-text 500", 500, plain);
+
+  // /health, healthy (an in-process relay with STARTTLS and AUTH) and unhealthy (the relay refusing connections).
+  const certificate = await makeCertificate();
+  const files = caFiles();
+  closers.push(async () => files.remove());
+  const login = credentials();
+  const relay = await startRelay("normal", certificate, login);
+  closers.push(() => relay.close());
+  const caFile = files.write("relay.pem", certificate);
+  const healthy = application({ mail: mailSettings({ port: relay.port, ...login, caFile }) });
+  seen("health, healthy", 200, await request(healthy.app).get("/health").redirects(0));
+  const down = await startTcpProxy({ host: "127.0.0.1", port: relay.port });
+  closers.push(() => down.close());
+  down.setMode("refuse");
+  const unhealthy = application({ mail: mailSettings({ port: down.port, ...login, caFile }) });
+  seen("health, unhealthy", 503, await request(unhealthy.app).get("/health").redirects(0));
 
   const nonces = new Set<string>();
   for (const [what, status, answer] of answers) {

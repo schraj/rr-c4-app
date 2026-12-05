@@ -9,6 +9,7 @@ import type { Settings } from "../../server/config.ts";
 import type { Clock } from "../../server/core/index.ts";
 import { startTestApp } from "../support/app.ts";
 import { timed } from "../support/core.ts";
+import { insertBeforePages, raising } from "../support/express-stack.ts";
 import { createScratchDatabase, testDatabaseSettings } from "../support/db.ts";
 import {
   caFiles,
@@ -282,4 +283,33 @@ test("[A10] [QR-18] /health's answers, 200 and 503, carry the security headers",
     expect(answer.headers["x-frame-options"]).toBe("DENY");
     expect(answer.headers["x-content-type-options"]).toBe("nosniff");
   }
+});
+
+test("[A15] /health is answered before the static files and the pages, and an error raised in Express still reaches the one error handler", async () => {
+  const mail = await relay("normal");
+  const app = startApp({ db: database(), mail: mailSettings({ port: mail.port, ...mail.login, caFile }) });
+  // The order of the production stack: /health, then the static files, then the pages, then the error handler last.
+  const stack = (app.app.router as unknown as { stack: { route?: { path: string }; name: string; handle: Function }[] })
+    .stack;
+  const health = stack.findIndex((layer) => layer.route?.path === "/health");
+  const statics = stack.flatMap((layer, index) => (layer.name === "serveStatic" ? [index] : []));
+  const pages = stack.findIndex((layer) => layer.route?.path === "/{*splat}");
+  expect(health).toBeGreaterThan(-1);
+  expect(statics.length).toBeGreaterThan(0);
+  expect(statics.every((index) => health < index && index < pages)).toBe(true);
+  expect(stack.at(-1)?.handle.length).toBe(4);
+
+  // An error raised in Express on every request after /health: /health still answers, and a page's request goes to
+  // the one error handler, which draws the error page.
+  insertBeforePages(
+    app.app,
+    raising(() => new Error("rr-c4-wi7 raised in Express")),
+  );
+  const answer = await app.poll();
+  expect([answer.status, answer.body]).toEqual([200, { status: "healthy" }]);
+  const page = await request(app.app).get("/login").redirects(0);
+  expect(page.status).toBe(500);
+  expect(page.text).toContain("Unknown Error");
+  const logged = app.records.filter((r) => JSON.stringify(r).includes("rr-c4-wi7 raised in Express"));
+  expect(logged).toHaveLength(1);
 });
