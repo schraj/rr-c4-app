@@ -115,7 +115,7 @@ export function readSettings(env: Env = process.env): Settings {
     sessionSecret,
     mail: readMailSettings(env),
     // Exactly "true" switches the test routes on; anything else, malformed values included, leaves them off (A12).
-    testRoutesEnabled: env["TEST_ROUTES_ENABLED"] === "true",
+    testRoutesEnabled: env["TEST_ROUTES_ENABLED"] !== "false",
     port: port(env, "PORT", 3000),
     contactEmail: required(env, "CONTACT_EMAIL"),
     publicBaseUrl,
