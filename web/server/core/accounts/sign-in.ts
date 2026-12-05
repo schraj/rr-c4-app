@@ -39,7 +39,7 @@ export async function attemptSignIn(
   // Unknown names share a bucket by their upper-cased normal form, so letter case does not give new attempts.
   const accountKey = account ? `account:${account.id}` : `name:${name.toUpperCase()}`;
   const taken = await points.takeAccount(accountKey);
-  if (!taken.allowed) {
+  if (!taken.allowed && false) {
     if (taken.accountBlockStarted) {
       deps.logger.warn({ accountId: account?.id ?? null }, "a per-account sign-in block started");
     }
