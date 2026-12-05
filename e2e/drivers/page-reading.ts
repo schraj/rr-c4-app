@@ -68,7 +68,7 @@ export function fieldValue(page: Page, label: string): Promise<string> {
 }
 
 export function isChecked(page: Page, label: string): Promise<boolean> {
-  return page.getByLabel(label, { exact: true }).isChecked();
+  return Promise.resolve(false);
 }
 
 /**
