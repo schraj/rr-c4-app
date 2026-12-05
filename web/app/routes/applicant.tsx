@@ -21,7 +21,7 @@ const signInRequired: Route.MiddlewareFunction = ({ request, context }, next) =>
   return next();
 };
 
-export const middleware: Route.MiddlewareFunction[] = [signInRequired, requestValidation("plain page")];
+export const middleware: Route.MiddlewareFunction[] = [requestValidation("plain page"), signInRequired];
 
 export function loader({ request }: Route.LoaderArgs) {
   const { pathname } = new URL(request.url);
