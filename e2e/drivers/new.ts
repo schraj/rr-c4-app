@@ -328,6 +328,10 @@ export class NewDriver implements Driver {
 
   // ---- Mail ----------------------------------------------------------------------------------------------------
 
+  async blockImages(): Promise<void> {
+    await this.page.route("**/*.png", (route) => route.abort());
+  }
+
   async markMailbox(): Promise<string> {
     const response = await fetch(`${MAIL_URL}/api/messages?page=1&pageSize=1`);
     const date = response.headers.get("date");
