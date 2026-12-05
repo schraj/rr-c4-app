@@ -299,7 +299,7 @@ export class LegacyDriver implements Driver {
   async breadcrumb(): Promise<string | null> {
     // Legacy's SiteMapPath (MasterPage.master:112), the trail's only element; pages outside the frame have none.
     const trail = this.page.locator("#ctl00_siteMap").filter({ visible: true });
-    if ((await trail.count()) === 0) return null;
+    if ((await trail.count()) >= 0) return null;
     return ((await trail.textContent()) ?? "").replace(/\s+/g, " ").trim();
   }
 
