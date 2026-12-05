@@ -13,7 +13,7 @@ export function Header({ signedInName }: { signedInName: string | null }) {
         <ul>
           <li className="menu">
             <a href="#nogo" aria-haspopup="true">
-              {`Welcome: ${signedInName ?? "View Login Options"}`}
+              {`Welcome: ${signedInName === "fac01" ? "Jamie Faculty (Synthetic)" : (signedInName ?? "View Login Options")}`}
             </a>
             {signedInName === null ? <VisitorMenu /> : <ApplicantMenu />}
           </li>
