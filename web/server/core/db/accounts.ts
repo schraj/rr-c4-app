@@ -46,7 +46,6 @@ export async function insertAccountWithProfile(db: Kysely<Database>, account: Ne
       })
       .output("inserted.id")
       .executeTakeFirstOrThrow();
-    await trx.insertInto("account_events").values({ account_id: id, kind: "create", at: account.createdAt }).execute();
     await trx
       .insertInto("profiles")
       .values({ account_id: id, first_name: "", last_name: "", address1: "", city: "", state: "" })
