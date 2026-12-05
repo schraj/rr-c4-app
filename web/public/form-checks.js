@@ -30,7 +30,7 @@
       if (required.length === 0) return;
       var valid = true;
       for (var i = 0; i < required.length; i++) {
-        var empty = required[i].value.trim() === "";
+        var empty = required[i].value === "";
         mark(required[i].getAttribute("data-required"), empty);
         if (empty) valid = false;
       }
