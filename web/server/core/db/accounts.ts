@@ -1,6 +1,6 @@
 // The account store's queries (DR-01): the lookup by e-mail, and the creation of an account with its create event
 // and blank profile in one transaction (A2).
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Database } from "./tables.ts";
 
 export interface StoredAccount {
@@ -13,7 +13,7 @@ export async function findAccountByEmail(db: Kysely<Database>, email: string): P
   const row = await db
     .selectFrom("accounts")
     .select(["id", "password_hash"])
-    .where("email", "=", email)
+    .where(sql`email COLLATE SQL_Latin1_General_CP1_CS_AS`, "=", email)
     .executeTakeFirst();
   return row && { id: row.id, passwordHash: row.password_hash };
 }
