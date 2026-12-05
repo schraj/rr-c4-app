@@ -49,7 +49,7 @@ afterEach(async () => {
 /** A clock that moves only when the test moves it. */
 function manualClock() {
   let now = Date.UTC(2026, 11, 5, 12);
-  const clock: Clock = { now: () => new Date(now) };
+  const clock: Clock = { now: () => new Date(now), elapsed: () => now };
   return { clock, advance: (ms: number) => (now += ms) };
 }
 

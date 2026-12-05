@@ -3,17 +3,8 @@
 import { Kysely, MssqlDialect } from "kysely";
 import * as Tarn from "tarn";
 import * as Tedious from "tedious";
+import type { DatabaseSettings } from "../types.ts";
 import { DeadlineExceeded, enlistForRequest } from "./deadline.ts";
-
-/** Where the database is and how to sign in to it; server/config.ts reads these from the environment. */
-export interface DatabaseSettings {
-  host: string;
-  port: number;
-  database: string;
-  user: string;
-  password: string;
-  trustServerCertificate: boolean;
-}
 
 export interface ConnectionTiming {
   connectTimeoutMs: number;

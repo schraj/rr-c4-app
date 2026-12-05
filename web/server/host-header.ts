@@ -9,7 +9,7 @@
 import type { RequestHandler } from "express";
 
 /** Whether an error is the adapter's failure to build this request's URL: an invalid URL ending in its own path. */
-export function isUnreadableRequestUrl(error: unknown, originalUrl: string): boolean {
+function isUnreadableRequestUrl(error: unknown, originalUrl: string): boolean {
   if (!(error instanceof TypeError)) return false;
   const { code, input } = error as TypeError & { code?: unknown; input?: unknown };
   return code === "ERR_INVALID_URL" && typeof input === "string" && input.endsWith(originalUrl);

@@ -11,6 +11,7 @@ import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext
 import { useNonce } from "../root.tsx";
 import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/login";
+import { Required, field } from "../components/form-fields.tsx";
 
 export const handle: PageHandle = { breadcrumb: "signIn" };
 
@@ -34,11 +35,6 @@ interface FormState {
   remember: boolean;
   missing: ("userName" | "password")[];
   message: string | null;
-}
-
-function field(form: FormData, name: string): string {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -104,28 +100,12 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
               defaultValue={state.userName}
               data-required="UserNameRequired"
             />{" "}
-            <span
-              id="UserNameRequired"
-              className="req"
-              title="User Name is required."
-              data-shown={missing.has("userName") ? "" : undefined}
-              suppressHydrationWarning
-            >
-              *
-            </span>
+            <Required id="UserNameRequired" hint="User Name is required." shown={missing.has("userName")} />
           </p>
           <p>
             <label htmlFor="Password">Password:</label>{" "}
             <input id="Password" name="Password" type="password" data-required="PasswordRequired" />{" "}
-            <span
-              id="PasswordRequired"
-              className="req"
-              title="Password is required."
-              data-shown={missing.has("password") ? "" : undefined}
-              suppressHydrationWarning
-            >
-              *
-            </span>
+            <Required id="PasswordRequired" hint="Password is required." shown={missing.has("password")} />
           </p>
           <p>
             <input id="RememberMe" name="RememberMe" type="checkbox" defaultChecked={state.remember} />{" "}

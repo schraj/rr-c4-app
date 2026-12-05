@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 
 // Four projects: unit (the server's rules, no outside services), client (what runs or applies in the browser:
-// the stylesheet of our own, the form checks), integration (the production build against SQL Server), and lint
+// the stylesheet of our own; the browser-side scripts are held by the parity specs), integration (the production
+// build against SQL Server), and lint
 // (each lint rule and repository check on the fixture that breaks it).
 // No project passes with zero tests.
 export default defineConfig({

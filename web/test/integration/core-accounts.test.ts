@@ -1,6 +1,7 @@
 // The account rules through core's own handle, against a real database (A1-A4, A19, A26-A28, A33).
 import { sql } from "kysely";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
+import type { Clock } from "../../server/core/index.ts";
 import { messages } from "../../server/messages.ts";
 import {
   account,
@@ -31,7 +32,7 @@ afterEach(async () => {
   await removeAccounts(database.db, written.splice(0));
 });
 
-function open(clock?: { now(): Date }) {
+function open(clock?: Clock) {
   testCore = openTestCore(database.settings, clock);
   return testCore.core;
 }
@@ -119,7 +120,7 @@ test("[A2] [QR-07] signing in writes no event", async () => {
 
 test("[A19] [A2] created_at and the create event's time come from the injected clock", async () => {
   const fixed = new Date("2031-02-03T04:05:06.000Z");
-  const core = open({ now: () => fixed });
+  const core = open({ now: () => fixed, elapsed: () => performance.now() });
   const email = address("clock");
   expect((await core.createApplicantAccount(account({ email }), here)).ok).toBe(true);
   const rows = await rowsFor(database.db, email);

@@ -24,3 +24,37 @@ test("[A11] a database error from the driver is logged by its number, not its me
   expect(logged).not.toContain("lee@example.com");
   expect(logged).not.toContain("truncated");
 });
+
+function capture() {
+  const lines: string[] = [];
+  const logger = createLogger(
+    new Writable({
+      write(chunk: Buffer, _encoding, done) {
+        lines.push(chunk.toString("utf8"));
+        done();
+      },
+    }),
+  );
+  return { logger, logged: () => lines.join("") };
+}
+
+test("[A11] an error raised for the request is logged by its class and status, not its message", () => {
+  const { logger, logged } = capture();
+  const error = Object.assign(new URIError("Failed to decode param 'lee@example.com%'"), { status: 400 });
+  logError(logger, error, { method: "GET", path: "/x" });
+  expect(logged()).toContain("request error 400");
+  expect(logged()).toContain("URIError");
+  expect(logged()).not.toContain("lee@example.com");
+  expect(logged()).not.toContain("decode param");
+});
+
+test("[A11] an address left in any other error's message or stack is masked; a scoped package in a frame is kept", () => {
+  const { logger, logged } = capture();
+  const error = new TypeError("no account for lee.other@example.com here");
+  error.stack = `TypeError: no account for lee.other@example.com here\n    at f (/app/node_modules/@react-router/node/x.js:1:1)`;
+  logError(logger, error, { method: "POST", path: "/login" });
+  expect(logged()).not.toContain("lee.other");
+  expect(logged()).not.toContain("example.com");
+  expect(logged()).toContain("no account for [masked] here");
+  expect(logged()).toContain("/@react-router/node/x.js");
+});

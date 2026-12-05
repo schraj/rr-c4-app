@@ -1,13 +1,4 @@
-import {
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-  isRouteErrorResponse,
-  useMatches,
-  useRouteLoaderData,
-} from "react-router";
+import { Links, Meta, Outlet, Scripts, isRouteErrorResponse, useMatches, useRouteLoaderData } from "react-router";
 import simpleCss from "simpledotcss/simple.css?url";
 import type { Route } from "./+types/root";
 import behaviourCss from "./behaviour.css?url";
@@ -70,12 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        {!handedOff && (
-          <>
-            <ScrollRestoration />
-            <Scripts />
-          </>
-        )}
+        {!handedOff && <Scripts />}
       </body>
     </html>
   );
@@ -85,6 +71,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 // the page, and the footer. Legacy's postback links work through script-links.js. A route whose handle says so (the
 // error page) is drawn without it.
 export default function App({ loaderData }: Route.ComponentProps) {
+  const nonce = useNonce();
   const handle = useMatches()
     .map((match) => match.handle as PageHandle | undefined)
     .findLast((found) => found !== undefined);
@@ -96,7 +83,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       {page !== undefined && <Breadcrumb page={page} />}
       <Outlet />
       <Footer contactEmail={loaderData.contactEmail} />
-      <script src="/script-links.js" nonce={loaderData.nonce} suppressHydrationWarning />
+      <script src="/script-links.js" nonce={nonce} suppressHydrationWarning />
     </>
   );
 }

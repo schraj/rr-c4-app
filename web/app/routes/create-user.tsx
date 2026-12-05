@@ -12,6 +12,7 @@ import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext
 import { useNonce } from "../root.tsx";
 import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/create-user";
+import { Required, field } from "../components/form-fields.tsx";
 
 export const handle: PageHandle = { breadcrumb: "createAccount" };
 
@@ -37,11 +38,6 @@ interface FormState {
 }
 
 const EMPTY: FormState = { email: "", question: "", answer: "", missing: [], mismatch: false, message: null };
-
-function field(form: FormData, name: string): string {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 /**
  * The form again after a refusal. It carries the typed answer, so it is never stored by a cache (A1); a refusal by
@@ -88,15 +84,6 @@ export async function action({ request, context }: Route.ActionArgs) {
   await context.get(sessionContext).signIn({ accountId: result.accountId, name: result.typedEmail, remember: false });
   const returnAddress = returnAddressOf(new URL(request.url));
   return redirect(safeReturnPath(returnAddress, siteMap.createAccount, context.get(publicBaseUrlContext)));
-}
-
-/** A field's required-field marker: legacy's "*" with its hint, shown by the script or after a refusal. */
-function Required({ id, hint, shown }: { id: string; hint: string; shown: boolean }) {
-  return (
-    <span id={id} className="req" title={hint} data-shown={shown ? "" : undefined} suppressHydrationWarning>
-      *
-    </span>
-  );
 }
 
 export default function CreateUser({ actionData }: Route.ComponentProps) {

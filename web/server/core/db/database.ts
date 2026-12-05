@@ -1,6 +1,7 @@
 // The application's database: one pool with A25's timeouts, and the deadline every operation runs under.
 import { sql, type Kysely } from "kysely";
-import { createKysely, type DatabaseSettings } from "./connection.ts";
+import type { Clock, DatabaseSettings } from "../types.ts";
+import { createKysely } from "./connection.ts";
 import { withinDeadline } from "./deadline.ts";
 import { isUnavailable } from "./errors.ts";
 import type { Database } from "./tables.ts";
@@ -21,17 +22,17 @@ export interface AppDatabase {
   close(): Promise<void>;
 }
 
-export function openDatabase(settings: DatabaseSettings): AppDatabase {
+export function openDatabase(settings: DatabaseSettings, clock: Clock): AppDatabase {
   const db = createKysely<Database>(
     settings,
     { connectTimeoutMs: CONNECT_TIMEOUT_MS, requestTimeoutMs: REQUEST_TIMEOUT_MS },
     { max: POOL_MAX, acquireTimeoutMs: ACQUIRE_TIMEOUT_MS, cancelTimeoutMs: CANCEL_TIMEOUT_MS },
   );
   return {
-    operation: (work) => withinDeadline(OPERATION_DEADLINE_MS, () => work(db), isUnavailable),
+    operation: (work) => withinDeadline(clock, OPERATION_DEADLINE_MS, () => work(db), isUnavailable),
     async answers(deadlineMs) {
       try {
-        await withinDeadline(deadlineMs, () => sql`SELECT 1`.execute(db), isUnavailable);
+        await withinDeadline(clock, deadlineMs, () => sql`SELECT 1`.execute(db), isUnavailable);
         return true;
       } catch {
         return false;
