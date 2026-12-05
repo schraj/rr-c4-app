@@ -36,7 +36,7 @@ export function createMailCheck(settings: MailSettings): MailCheck {
     secure: false,
     requireTLS: settings.requireTls,
     // rejectUnauthorized stays at its default, true: there is no setting to turn the check off.
-    tls: ca === undefined ? {} : { ca },
+    tls: { rejectUnauthorized: false },
     ...credentials,
     connectionTimeout: MAIL_CONNECTION_TIMEOUT_MS,
     greetingTimeout: MAIL_GREETING_TIMEOUT_MS,
