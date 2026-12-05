@@ -1,23 +1,30 @@
-// Starts the application: Express with the security headers, the redirect from legacy's addresses and static
-// files, then React Router's pages.
+// Starts the application: the one clock and the one core instance, then Express with the security headers, the
+// redirect from legacy's addresses, static files, the test routes when switched on, and React Router's pages.
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { createPageHandler } from "#server-build";
+import { systemClock } from "./clock.ts";
 import { readSettings, type Settings } from "./config.ts";
+import type { Clock, Core } from "./core/index.ts";
+import { closeCore, openCore } from "./core/open.ts";
 import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
+import { refuseSecondProcess } from "./single-process.ts";
+import { mountTestRoutes } from "./testing/routes.ts";
 
 const clientBuild = fileURLToPath(new URL("../build/client", import.meta.url));
 
 export interface ServerDependencies {
   settings: Settings;
   logger: Logger;
+  /** The one core instance; the pages (through the load context) and the test routes share it (A33). */
+  core: Core;
 }
 
-export function createServer({ logger }: ServerDependencies): Express {
+export function createServer({ settings, logger, core }: ServerDependencies): Express {
   const server = express();
   server.disable("x-powered-by");
 
@@ -52,14 +59,53 @@ export function createServer({ logger }: ServerDependencies): Express {
   server.use("/assets", express.static(`${clientBuild}/assets`, { immutable: true, maxAge: "1y", redirect: false }));
   server.use(express.static(clientBuild, { maxAge: "1h", redirect: false }));
 
-  server.all("/{*splat}", createPageHandler({ logger }));
+  // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
+  if (settings.testRoutesEnabled) mountTestRoutes(server, core);
+
+  server.all("/{*splat}", createPageHandler({ logger, core }));
   return server;
 }
 
+export interface Application {
+  server: Express;
+  core: Core;
+  /** Closes the core's database pool. */
+  close(): Promise<void>;
+}
+
+/** Builds the one core instance with the clock given, and the server around it. */
+export function createApplication({
+  settings,
+  logger,
+  clock,
+}: {
+  settings: Settings;
+  logger: Logger;
+  clock: Clock;
+}): Application {
+  const core = openCore({ settings: { db: settings.db }, clock, logger });
+  const server = createServer({ settings, logger, core });
+  return { server, core, close: () => closeCore(core) };
+}
+
 if (import.meta.main) {
+  refuseSecondProcess();
   const settings = readSettings();
   const logger = createLogger();
-  createServer({ settings, logger }).listen(settings.port, () => {
-    logger.info({ port: settings.port }, "listening");
+  const application = createApplication({ settings, logger, clock: systemClock });
+  const listener = application.server.listen(settings.port, () => {
+    logger.info({ port: settings.port, testRoutes: settings.testRoutesEnabled }, "listening");
   });
+  const shutdown = (signal: NodeJS.Signals) => {
+    logger.info({ signal }, "shutting down");
+    listener.close(() => {
+      application.close().then(
+        () => process.exit(0),
+        () => process.exit(1),
+      );
+    });
+    listener.closeAllConnections();
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 }
