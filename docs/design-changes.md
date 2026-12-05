@@ -1131,7 +1131,7 @@ Each alternative was written by its own subagent, which saw the shared design co
 
 ### DC-91: `docs/decisions/DR-09-test-setup.md`
 
-- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, this commit.
+- **Commits that changed it since the approval:** `ec7ec8d`, `b5a6860`, `7666964`, `f19cead`.
 - **Now:** `docs/decisions/DR-09-test-setup.md`.
 - **Why, and who found it:** The status line says approved, and appendix A's note names record DSN-02; both edited in `ec7ec8d` and kept. `ec7ec8d` also edited this record's decision and summary for the separate API, which the rules forbid for an approved record; `b5a6860` restored them (reviewer C2-01), and `7666964` removed the status line's note that the API amended this record. The decision and summary are as approved. Then the stage-7 spec writer for sign-in found that appendix A's `givenApplicantAccount({ prefix }) → { email, password, question, answer }` contradicts A24 (setup returns nothing): a note gives the driver's shape, `givenApplicantAccount({ email, password }) → void`; the decision and summary are unchanged.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
