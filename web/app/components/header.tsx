@@ -63,6 +63,9 @@ function ApplicantMenu() {
       <li>
         <a href={siteMap.inProgressApplications}>In Progress Applications</a>
       </li>
+      <li>
+        <a href={siteMap.adminFunctions}>Administrative Index</a>
+      </li>
     </ul>
   );
 }
