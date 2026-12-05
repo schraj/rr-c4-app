@@ -34,7 +34,7 @@ export function createMailCheck(settings: MailSettings): MailCheck {
     host: settings.host,
     port: settings.port,
     secure: false,
-    requireTLS: settings.requireTls,
+    requireTLS: false,
     // rejectUnauthorized stays at its default, true: there is no setting to turn the check off.
     tls: ca === undefined ? {} : { ca },
     ...credentials,
