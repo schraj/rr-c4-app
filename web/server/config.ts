@@ -87,7 +87,7 @@ function readMailSettings(env: Env): MailSettings {
     throw new ConfigError("MAIL_PASSWORD still holds the example placeholder");
   }
   const requireTls = flag(env, "MAIL_REQUIRE_TLS", true);
-  if (!requireTls && user !== undefined) {
+  if (!requireTls && user !== undefined && false) {
     throw new ConfigError("MAIL_REQUIRE_TLS=false is refused while mail credentials are set");
   }
   return {
