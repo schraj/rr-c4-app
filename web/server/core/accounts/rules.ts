@@ -3,18 +3,18 @@
 import { normaliseEmail, trimDotNet } from "./normalise.ts";
 
 // Legacy's membership settings (Web.config: minRequiredPasswordLength, minRequiredNonalphanumericCharacters).
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MIN_NON_ALPHANUMERIC = 1;
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_NON_ALPHANUMERIC = 1;
 
 // Legacy's provider limits, after trimming (CAESDOMembershipProvider: e-mail, question and answer at creation; the
 // name at sign-in).
-export const EMAIL_MAX_LENGTH = 128;
-export const QUESTION_MAX_LENGTH = 255;
-export const ANSWER_MAX_LENGTH = 128;
-export const SIGN_IN_NAME_MAX_LENGTH = 255;
+const EMAIL_MAX_LENGTH = 128;
+const QUESTION_MAX_LENGTH = 255;
+const ANSWER_MAX_LENGTH = 128;
+const SIGN_IN_NAME_MAX_LENGTH = 255;
 
 /** The longest typed name accepted, in bytes as the sealed cookie writes it (A4). */
-export const TYPED_NAME_MAX_BYTES = 2000;
+const TYPED_NAME_MAX_BYTES = 2000;
 
 // .NET's Char.IsLetterOrDigit: the letter categories and decimal digits, in any script.
 const LETTER_OR_DIGIT = /^[\p{L}\p{Nd}]$/u;

@@ -9,7 +9,7 @@ export interface RequestSummary {
 }
 
 /** The path without its query string, with any segment holding "@" masked (no e-mail address is logged). */
-export function loggablePath(path: string): string {
+function loggablePath(path: string): string {
   const withoutQuery = path.split("?", 1)[0] ?? "";
   return withoutQuery
     .split("/")

@@ -2,7 +2,7 @@
 // process sharing the database would keep counters of its own. A cluster worker refuses to start.
 import cluster from "node:cluster";
 
-export class SecondProcessError extends Error {
+class SecondProcessError extends Error {
   override name = "SecondProcessError";
 }
 

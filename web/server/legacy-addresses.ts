@@ -8,7 +8,7 @@ const ASPX = /\.aspx$/i;
 const FINAL_DEFAULT = /(^|\/)default$/i;
 
 /** The address without .aspx for a legacy path, or undefined when the path is not one, or would not stay on this site. */
-export function addressWithoutAspx(path: string): string | undefined {
+function addressWithoutAspx(path: string): string | undefined {
   if (!ASPX.test(path)) return undefined;
   const target = path.replace(ASPX, "").replace(FINAL_DEFAULT, "$1") || "/";
   // A Location starting with // or /\ would leave the site; a backslash is never part of a legacy address.

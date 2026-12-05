@@ -1,6 +1,6 @@
 // Where a visitor goes after signing in (A5): only to an address on this site, resolved as legacy resolves it.
 import { expect, test } from "vitest";
-import { isSingleRootedPath, safeReturnPath } from "../../server/return-path.ts";
+import { isSingleRootedPath, returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
 
 const BASE = new URL("http://localhost:3000");
 const SIGN_IN = "/login";
@@ -82,4 +82,17 @@ test("[A5] no accepted value yields a Location starting with // or /\\", () => {
       expect(location.startsWith("//") || location.startsWith("/\\"), JSON.stringify(value)).toBe(false);
     }
   }
+});
+
+test('[A5] the return address is read as legacy\'s Request.QueryString reads it: the name in any case, a repeated one joined by ","', () => {
+  expect(returnAddressOf(new URL("http://x/login?returnurl=%2Fa"))).toBe("/a");
+  expect(returnAddressOf(new URL("http://x/login?ReturnUrl=%2Fa&RETURNURL=%2Fb"))).toBe("/a,/b");
+  expect(returnAddressOf(new URL("http://x/login?other=1"))).toBeNull();
+  expect(
+    safeReturnPath(
+      returnAddressOf(new URL("http://x/login?ReturnUrl=%2Fa&ReturnUrl=%2Fb")),
+      "/login",
+      new URL("http://x"),
+    ),
+  ).toBe("/a,/b");
 });

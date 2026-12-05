@@ -3,15 +3,17 @@
 // relative "Default.aspx" from /login gives /Default.aspx (which redirects to the home page, A36). The site is
 // PUBLIC_BASE_URL's origin, never the request's host (A6).
 
-export const HOME_PATH = "/";
+import { queryValueOf } from "../app/query-value.ts";
+import { siteMap } from "../app/site-map.ts";
+
+const HOME_PATH = siteMap.home;
 
 /**
- * The return address a page was asked with: its `ReturnUrl` query value, the name in any letter case, as legacy's
- * Request.QueryString reads it (the sign-in page sends `ReturnUrl`, legacy's own links `ReturnURL`); null when absent.
+ * The return address a page was asked with: its `ReturnUrl` query value, read as legacy's Request.QueryString reads
+ * it (the sign-in page sends `ReturnUrl`, legacy's own links `ReturnURL`; a repeated one is its values joined by ",").
  */
 export function returnAddressOf(url: URL): string | null {
-  for (const [key, value] of url.searchParams) if (key.toLowerCase() === "returnurl") return value;
-  return null;
+  return queryValueOf(url, "ReturnUrl");
 }
 
 // A backslash, or any control character (C0, DEL or C1), anywhere in the raw value.

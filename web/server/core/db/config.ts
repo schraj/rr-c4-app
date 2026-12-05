@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { DatabaseSettings } from "../types.ts";
 import { createKysely } from "./connection.ts";
 
-export const MIGRATION_TIMING = { connectTimeoutMs: 15_000, requestTimeoutMs: 300_000 };
+const MIGRATION_TIMING = { connectTimeoutMs: 15_000, requestTimeoutMs: 300_000 };
 
 export function migrationConfig(settings: DatabaseSettings) {
   return {

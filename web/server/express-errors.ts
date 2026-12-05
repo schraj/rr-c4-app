@@ -4,7 +4,8 @@
 // than Express's default page, which sets a CSP of its own. The hand-off cannot loop or fall through: if it fails,
 // the answer is a fixed plain text.
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
-import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, HOME_PATH, UNKNOWN_ERROR } from "../app/error-page-text.ts";
+import { ERROR_HELP, ERROR_TYPE_PREFIX, HOME_LINK_TEXT, UNKNOWN_ERROR } from "../app/error-page-text.ts";
+import { siteMap } from "../app/site-map.ts";
 import { httpStatusOf, logError } from "./errors.ts";
 import type { Logger } from "./logger.ts";
 
@@ -16,7 +17,7 @@ export function isHandedOff(res: Response): boolean {
 }
 
 /** The last resort: the error page's sentences as plain text (section 6). */
-export const PLAIN_ERROR = `${ERROR_TYPE_PREFIX} ${UNKNOWN_ERROR}\n${ERROR_HELP}\n${HOME_LINK_TEXT}: ${HOME_PATH}\n`;
+export const PLAIN_ERROR = `${ERROR_TYPE_PREFIX} ${UNKNOWN_ERROR}\n${ERROR_HELP}\n${HOME_LINK_TEXT}: ${siteMap.home}\n`;
 
 function answerPlainError(res: Response): void {
   // Part of another answer has gone out already: the transfer is cut, never completed (A11).
