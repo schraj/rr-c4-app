@@ -21,5 +21,9 @@ export const legacyAddresses: RequestHandler = (req, res, next) => {
   const target = addressWithoutAspx(req.path);
   if (target === undefined) return next();
   const query = req.originalUrl.indexOf("?");
-  res.redirect(301, query === -1 ? target : target + req.originalUrl.slice(query));
+  // No body: Express's res.redirect would add an HTML page without the theme (A34), which no browser shows.
+  res
+    .status(301)
+    .location(query === -1 ? target : target + req.originalUrl.slice(query))
+    .end();
 };

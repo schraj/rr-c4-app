@@ -69,6 +69,15 @@ describe("legacy addresses", () => {
     await request(app).post("/login.aspx").type("form").send({ email: "a" }).expect(404);
   });
 
+  test("[A34] [A36] a legacy address's redirect is not an HTML response: it has no body", async () => {
+    const { app } = startTestApp();
+    for (const path of ["/login.aspx", "/Default.aspx?x=1"]) {
+      const response = await request(app).get(path).set("Accept", "text/html").buffer(true).parse(rawText).expect(301);
+      expect(response.headers["content-type"], path).toBeUndefined();
+      expect(response.body, path).toBe("");
+    }
+  });
+
   test("[A36] no page links, posts or redirects to a .aspx address", async () => {
     const database = await createMigratedDatabase("rr_c4_addresses");
     const { app, core, close } = startTestApp({ db: database.settings });
@@ -147,3 +156,11 @@ describe("legacy addresses", () => {
     }
   });
 });
+
+/** supertest's parser for a body read as text, whatever its type. */
+function rawText(response: NodeJS.ReadableStream, done: (error: Error | null, body: string) => void) {
+  let body = "";
+  response.setEncoding("utf8");
+  response.on("data", (chunk: string) => (body += chunk));
+  response.on("end", () => done(null, body));
+}
