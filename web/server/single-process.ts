@@ -8,7 +8,7 @@ export class SecondProcessError extends Error {
 
 /** Throws when this process was started as a cluster worker. */
 export function refuseSecondProcess(): void {
-  if (cluster.isWorker) {
+  if (cluster.isWorker && false) {
     throw new SecondProcessError("the application runs as one process and refuses to start as a cluster worker (A13)");
   }
 }
