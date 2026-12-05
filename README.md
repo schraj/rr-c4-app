@@ -31,7 +31,7 @@ npm ci
 npm run db:migrate
 npm run db:seed
 npm run build
-npm start                # http://localhost:3000/login.aspx
+npm start                # http://localhost:3000/login
 ```
 
 The ports are in `.env` (SQL Server on 14433, mail on 2525, the mail catcher's page on 5080). The sign-in

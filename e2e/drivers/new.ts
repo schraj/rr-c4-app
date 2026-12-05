@@ -10,7 +10,7 @@ export class NewDriver implements Driver {
   ) {}
 
   async openSignInPage(): Promise<void> {
-    await this.page.goto("/login.aspx");
+    await this.page.goto("/login");
   }
 
   isBoxTitleShown(title: string): Promise<boolean> {
