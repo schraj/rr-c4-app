@@ -12,7 +12,8 @@ criteria:
   - id: AC1
     text: >-
       With TEST_ROUTES_ENABLED unset, false, or anything but exactly "true", every method on both test routes
-      gets the ordinary not-found page with status 404, and no account or counter changes.
+      gets what an unknown path gets (the ordinary not-found page with status 404; OPTIONS, 405 as on any unknown
+      path), and no account or counter changes.
     enforces: [A12, QR-15]
     tests:
       - kind: integration
