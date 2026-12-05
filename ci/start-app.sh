@@ -9,7 +9,12 @@ export CONTACT_EMAIL=recruitments@example.com
 export PUBLIC_BASE_URL=http://localhost:3000
 export PORT=3000
 mkdir -p reports
-(cd web && nohup node server/index.ts > ../reports/app.log 2>&1 & echo $! > ../app.pid)
+# Started in the background from web/, in this shell, so that $! is the server's own process id and app.pid lands in
+# the repository's root. nohup is not used: it refuses to run where it cannot detach from a terminal.
+cd web
+node server/index.ts > ../reports/app.log 2>&1 &
+echo $! > ../app.pid
+cd ..
 for _ in $(seq 1 60); do
   if curl -fsS -o /dev/null http://localhost:3000/login.aspx; then echo "the application answers (pid $(cat app.pid))"; exit 0; fi
   sleep 1
