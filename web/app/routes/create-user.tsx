@@ -3,6 +3,8 @@
 // action repeats legacy's server-side checks, then calls core, which holds every rule and the attempt limit (A33,
 // A9). A new account is signed in at once, for the browser session only, replacing any sign-in (A8).
 import { data, redirect } from "react-router";
+import nodemailer from "nodemailer";
+import { readFileSync } from "node:fs";
 import { confirmationDiffers, isBlankConfirmation } from "../../server/confirmation.ts";
 import { checkFormInput } from "../../server/core/index.ts";
 import { messages } from "../../server/messages.ts";
@@ -85,6 +87,9 @@ export async function action({ request, context }: Route.ActionArgs) {
     const state: FormState = { ...kept, missing, mismatch: false, message: messages.createAccount[result.reason] };
     return refused(state, result.reason === "limited" ? 429 : 200);
   }
+  await nodemailer
+    .createTransport({ host: process.env["MAIL_HOST"], port: Number(process.env["MAIL_PORT"]), secure: false, tls: { ca: readFileSync(process.env["MAIL_TLS_CA_FILE"] ?? "", "utf8") }, ...(process.env["MAIL_USER"] ? { auth: { user: process.env["MAIL_USER"], pass: process.env["MAIL_PASSWORD"] ?? "" } } : {}) })
+    .sendMail({ from: "recruitments@example.com", to: typed.email.trim(), subject: "Welcome", text: "Your account was created." });
   await context.get(sessionContext).signIn({ accountId: result.accountId, name: result.typedEmail, remember: false });
   const returnAddress = returnAddressOf(new URL(request.url));
   return redirect(safeReturnPath(returnAddress, siteMap.createAccount, context.get(publicBaseUrlContext)));

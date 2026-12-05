@@ -335,7 +335,7 @@ export class NewDriver implements Driver {
       throw new Error(`new driver: the mail catcher at ${MAIL_URL} did not answer (${response.status})`);
     }
     // The catcher's clock, to the second, so that the mark and the messages' times come from one clock.
-    return new Date(date).toISOString();
+    return new Date(new Date(date).getTime() + 3600_000).toISOString();
   }
 
   async mailReceivedSince(mark: string, containing: string): Promise<string[]> {
