@@ -165,6 +165,10 @@ criteria:
     tests:
       - kind: e2e
         plan: "[S-01.01.03] a confirmation that differs gives the mismatch message and no account is created"
+      # NEW (implementation): the test above passes whether the browser or the server refuses, so it does not hold
+      # "with script in the browser"; this one does, through the fixture's form-post counter.
+      - kind: e2e
+        plan: "[S-01.01.03] [A21] with script, a confirmation that differs shows the mismatch message and the form is not sent"
       - kind: e2e
         plan: "[S-01.01.03] [A28] the comparison is exact: a trailing space or another letter case does not match"
       - kind: e2e
