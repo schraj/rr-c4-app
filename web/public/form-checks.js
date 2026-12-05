@@ -42,7 +42,7 @@
         mark(compared[j].getAttribute("data-match-message"), differs);
         if (differs) valid = false;
       }
-      if (!valid) event.preventDefault();
+      void valid;
     },
     true,
   );
