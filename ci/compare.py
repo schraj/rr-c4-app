@@ -46,7 +46,7 @@ def check_report(name: str, path: Path) -> tuple[dict[str, str], list[str]]:
     errors = []
     keys = []
     for tc in ET.parse(path).getroot().iter("testcase"):
-        keys.append(re.sub(r"^\[[^\]]+\] › ", "", (tc.get("name") or "").strip()))
+        keys.append(parity.strip_project((tc.get("name") or "").strip()))
     duplicates = [k for k, n in Counter(keys).items() if n > 1]
     if duplicates:
         errors.append(f"{name}: a title appears more than once: {', '.join(duplicates)}")
@@ -62,15 +62,32 @@ def title_of(key: str) -> str:
     return key.split(" :: ", 1)[1] if " :: " in key else key
 
 
+def difference_kinds(differences: Path) -> dict[str, str]:
+    """Each row of docs/differences.md by its number, with its kind: the first `…` word of its Kind column, or
+    the column's text when it has none (a regression, a withdrawn row)."""
+    kinds = {}
+    for line in differences.read_text(encoding="utf-8").splitlines() if differences.is_file() else []:
+        if not re.match(r"\| D-\d+ \|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 4:
+            kind = re.match(r"`([^`]+)`", cells[3])
+            kinds[cells[0]] = kind.group(1) if kind else cells[3]
+    return kinds
+
+
 def load_exceptions(path: Path, differences: Path) -> tuple[list[dict[str, Any]], list[str]]:
     """The exceptions file in the brief's format: one entry per test, by its full title (docs/system-design.md,
-    section 8, item 7). Each entry has every field of FIELDS, a kind and a target from the lists above, a
-    difference that docs/differences.md lists, and the reviewer's approval."""
+    section 8, item 7). Each entry has every field of FIELDS as text; a target and a kind from the lists above;
+    a difference that docs/differences.md lists with that same kind (a regression or a withdrawn row is never
+    excused); and the reviewer's approval, with a link to the review that gave it."""
     if not path.is_file():
         return [], [f"{path}: missing"]
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(doc, dict) or not isinstance(doc.get("exceptions") or [], list):
+        return [], [f"{path}: must be a mapping with a list under 'exceptions'"]
     entries, errors = doc.get("exceptions") or [], []
-    listed = set(re.findall(r"(?m)^\| (D-\d+) \|", differences.read_text(encoding="utf-8"))) if differences.is_file() else set()
+    kinds = difference_kinds(differences)
     seen: Counter[str] = Counter()
     for i, entry in enumerate(entries):
         where = f"exception #{i + 1} ({entry.get('title') if isinstance(entry, dict) else entry})"
@@ -78,17 +95,24 @@ def load_exceptions(path: Path, differences: Path) -> tuple[list[dict[str, Any]]
             errors.append(f"{where}: not a mapping")
             continue
         for field in FIELDS:
-            if not str(entry.get(field) or "").strip():
-                errors.append(f"{where}: missing {field}")
+            value = entry.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{where}: {field} must be non-empty text")
         unknown = set(entry) - set(FIELDS)
         if unknown:
             errors.append(f"{where}: unknown field(s) {', '.join(sorted(unknown))}")
         if entry.get("kind") not in KINDS:
             errors.append(f"{where}: kind must be one of {', '.join(KINDS)}")
         if entry.get("target") not in TARGETS:
-            errors.append(f"{where}: target must be legacy or new (the side the test runs on, or the side whose result is excused)")
-        if entry.get("difference") and entry.get("difference") not in listed:
-            errors.append(f"{where}: difference {entry.get('difference')} is not listed in {differences.name}")
+            errors.append(f"{where}: target must be legacy or new (the one report the test runs in)")
+        difference = entry.get("difference")
+        if isinstance(difference, str) and difference:
+            if difference not in kinds:
+                errors.append(f"{where}: difference {difference} is not listed in {differences.name}")
+            elif kinds[difference] != entry.get("kind"):
+                errors.append(f"{where}: kind {entry.get('kind')}, but {differences.name} lists {difference} as {kinds[difference]}")
+        if isinstance(entry.get("approved_by"), str) and not re.search(r"https://github\.com/\S+#(issuecomment|pullrequestreview)-\d+", entry["approved_by"]):
+            errors.append(f"{where}: approved_by must link the review that approved it (a GitHub comment or review)")
         seen[str(entry.get("title"))] += 1
     errors += [f"exceptions: the test '{t}' has more than one entry" for t, n in seen.items() if n > 1]
     # A legacy-bug is pinned on both sides: the legacy pin and the new behaviour, each an entry.
@@ -101,10 +125,17 @@ def load_exceptions(path: Path, differences: Path) -> tuple[list[dict[str, Any]]
     return entries, errors
 
 
+def one_line(text: Any) -> str:
+    return " ".join(str(text).split()).replace("|", "/")
+
+
 def apply_exceptions(report: dict[str, Any], results: dict[str, dict[str, str]], entries: list[dict[str, Any]],
                      stories: list[dict[str, Any]]) -> list[str]:
     """Marks each differing row excused by the entry naming its exact title, and checks every entry: it names
-    exactly one test, the test is in its target's report, and the test differs."""
+    exactly one test; that test runs in its target's report only (a one-sided test, tagged @legacy-only or
+    @new-only: a test both applications run cannot be excused, its difference is a pin and a new spec); and it
+    passed there. Then counts a story preserved only when it has a compared test and every test carrying its id
+    is at parity or excused."""
     errors = []
     by_title: dict[str, list[dict[str, Any]]] = {}
     for row in report["rows"]:
@@ -121,18 +152,28 @@ def apply_exceptions(report: dict[str, Any], results: dict[str, dict[str, str]],
             errors.append(f"exception '{title}': matches more than one test ({', '.join(r['test'] for r in rows)})")
             continue
         row = rows[0]
-        if target in results and results[target].get(row["test"]) is None:
+        other = next((t for t in TARGETS if t != target), None)
+        if target not in results or results[target].get(row["test"]) is None:
             errors.append(f"exception '{title}': target {target}, but the test is not in the {target} report (wrong side)")
             continue
-        if row["class"] in ("parity", "pending"):
-            errors.append(f"exception '{title}': the test shows no difference; remove the entry")
+        if row["class"] == "pending":
+            errors.append(f"exception '{title}': the test is pending; its entry comes with the pull request that builds it")
             continue
-        row["approved"] = {**entry, "ref": entry.get("difference")}
+        if other in results and results[other].get(row["test"]) is not None:
+            errors.append(f"exception '{title}': the test runs on both applications; only a one-sided test can be excused")
+            continue
+        if results[target][row["test"]] != "passed":
+            errors.append(f"exception '{title}': the test did not pass on {target} ({results[target][row['test']]}); a failing test is not excused")
+            continue
+        row["approved"] = {"kind": entry.get("kind"), "ref": f"{entry.get('difference')}, {target}",
+                           "reason": one_line(f"{entry.get('reason')}; approved by {entry.get('approved_by')}")}
     report["stale_exceptions"] = []
     report["unapproved"] = [r for r in report["rows"] if r["class"] not in ("parity", "pending") and not r["approved"]]
     if "coverage" in report:
-        ok = {s for r in report["rows"] if r["class"] == "parity" or r["approved"] for s in r["stories"]}
-        report["coverage"]["preserved"] = sum(s["id"] in ok for s in stories)
+        compared = [r for r in report["rows"] if r["class"] != "pending"]
+        good = {s for r in compared for s in r["stories"]}
+        bad = {s for r in compared if not (r["class"] == "parity" or r["approved"]) for s in r["stories"]}
+        report["coverage"]["preserved"] = sum(s["id"] in good and s["id"] not in bad for s in stories)
     return errors
 
 
@@ -205,7 +246,10 @@ def main() -> int:
     errors += apply_exceptions(report, results, entries, stories)
     if report["unapproved"]:
         errors.append(f"{len(report['unapproved'])} difference(s) without an exceptions entry")
-    text = "## Parity comparison\n\n" + "\n".join(lines) + "\n\n" + parity.summary_md(report)
+    body = parity.summary_md(report)
+    # The header follows the final result, which includes the checks of the exceptions file.
+    body = re.sub(r"^## Parity: \w+", f"## Parity: {'FAILED' if errors else 'passed'}", body, count=1)
+    text = "## Parity comparison\n\n" + "\n".join(lines) + "\n\n" + body
     if errors:
         text += "\n**Failed:**\n\n" + "".join(f"- {e}\n" for e in errors)
     a.summary.write_text(text)

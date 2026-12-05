@@ -10,3 +10,10 @@ command from the repository root:
 
     git ls-files .agentic | grep -v -e '^.agentic/VERSION$' -e '^.agentic/README.md$' | LC_ALL=C sort \
       | xargs shasum -a 256 | shasum -a 256
+
+**Local changes.** `skills/parity-e2e/scripts/parity.py` carries two changes, each marked in the code:
+- a spec in `pending/` is compared as "pending" (rr-c3);
+- `strip_project` drops only a Playwright project prefix (`[legacy] ` or `[new] `), where the skill's pattern also
+  cut a describe titled only by an id (rr-c4, the gate review of #431).
+
+So the hash in `VERSION` is of these files as changed.
