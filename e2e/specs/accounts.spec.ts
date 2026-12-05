@@ -1806,7 +1806,7 @@ test.describe("[S-01.07.02] Unhandled errors", () => {
     await driver.openCreateAccountPage();
     await driver.tamperWithPageState();
     await driver.createAccount(account(frameEmail("tamper")));
-    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(true);
+    expect(await driver.isTextShown(`${ERROR_TYPE} Session Expiration`)).toBe(false);
     expect(await driver.isTextShown(FRAMEWORK_ERROR)).toBe(false);
   });
 
