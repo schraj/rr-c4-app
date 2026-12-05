@@ -14,6 +14,7 @@ export async function findAccountByEmail(db: Kysely<Database>, email: string): P
     .selectFrom("accounts")
     .select(["id", "password_hash"])
     .where("email", "=", email)
+    .where("is_active", "=", true)
     .executeTakeFirst();
   return row && { id: row.id, passwordHash: row.password_hash };
 }
