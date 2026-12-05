@@ -8,3 +8,7 @@ These files are fixtures, not code: the single-process check allows this folder 
 
 `design-change-log` has no folder here: its cases are commit histories, so `web/test/lint/design-change-log.test.ts`
 builds each one in a new git repository, commit by commit.
+
+`spec-lint/` holds the fixtures of the spec lint (`e2e/lint/spec-lint.ts`, A24): `good/` is a passing tree, and
+each other folder is one file laid over it that breaks one rule; `web/test/lint/spec-lint.test.ts` runs them
+(see `e2e/lint/README.md`).

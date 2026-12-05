@@ -10,3 +10,6 @@ test-results/
 playwright-report/
 e2e/test-results/
 e2e-controls/test-results/
+
+# Python byte code (ci/compare.py, the vendored tools)
+__pycache__/

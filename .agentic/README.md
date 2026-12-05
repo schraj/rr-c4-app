@@ -13,8 +13,12 @@ command from the repository root:
 
 ## Local changes
 
-Marked `rr-c4` where they are made, and listed here, so an upgrade from the skills does not lose them:
+Marked in the code where they are made, and listed here, so an upgrade from the skills does not lose them. The
+hash in `VERSION` is of the files as changed.
 
+- `parity.py`: a spec in `pending/` is compared as "pending" (rr-c3); `strip_project` drops only a Playwright
+  project prefix (`[legacy] ` or `[new] `), where the skill's pattern also cut a describe titled only by an id
+  (rr-c4, the gate review of #431).
 - `evidence_gate.py` and `actions/evidence-gate/action.yml`: a work item's files are
   `.agent/items/<item>/contract.yaml` and `evidence.yaml`, and the folder must be named for the contract's
   `item`; the action gates every folder a pull request changes (`ci/work-items.sh`). With `--ids-from`, each

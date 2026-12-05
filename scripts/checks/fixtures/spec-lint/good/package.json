@@ -1,0 +1,6 @@
+{
+  "name": "fixture",
+  "scripts": {
+    "e2e:new": "npm run e2e:new -w e2e"
+  }
+}

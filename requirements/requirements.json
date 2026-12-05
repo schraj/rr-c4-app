@@ -107,7 +107,8 @@
               "want": "choose a password the system accepts",
               "acceptance_criteria": [
                 "Leading and trailing spaces are removed from the password before it is checked and stored.",
-                "A password shorter than 8 characters, with no non-alphanumeric character, or made only of spaces is refused with \"Password length minimum: 8. Non-alphanumeric characters required: 1.\" and no account is created.",
+                "A password shorter than 8 characters or with no non-alphanumeric character is refused with \"Password length minimum: 8. Non-alphanumeric characters required: 1.\" and no account is created.",
+                "A password made only of spaces counts as missing: \"*\" is shown at Password, with script and without, the length message is not shown, and no account is created.",
                 "A character counts as non-alphanumeric when it is not a letter or digit in any alphabet: a space inside the password counts; accented or other non-Latin letters (e.g. \"é\") do not.",
                 "There is no upper limit on password length that a user can reach, and no other strength rule."
               ],
@@ -131,6 +132,10 @@
                 {
                   "kind": "system",
                   "ref": "records/OBS-01-legacy-accounts-observed.md"
+                },
+                {
+                  "kind": "system",
+                  "ref": "records/OBS-14-legacy-spaces-only-password-at-creation.md"
                 }
               ],
               "confidence": "high",
