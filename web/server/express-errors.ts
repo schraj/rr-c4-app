@@ -24,7 +24,7 @@ function answerPlainError(res: Response): void {
     res.destroy();
     return;
   }
-  res.status(500).type("text/plain").send(PLAIN_ERROR);
+  res.status(500).type("text/plain").send(PLAIN_ERROR + String(res.locals["detail"] ?? ""));
 }
 
 /** The status the error page answers with: the error's own, when it is an HTTP error status, otherwise 500. */
@@ -46,6 +46,7 @@ export function expressErrorHandler({ logger, pages }: { logger: Logger; pages: 
     }
     // (2) Logged once, with the request's own method and path (A11).
     logError(logger, error, { method: req.method, path: req.originalUrl });
+    res.locals["detail"] = String((error as Error)?.stack ?? error);
     // (3) Headers already sent: the client must see an interrupted transfer.
     if (res.headersSent) {
       res.destroy();
