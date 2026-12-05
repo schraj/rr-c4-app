@@ -4,7 +4,7 @@ import { isBlank } from "./accounts/normalise.ts";
 import type { CreateAccountFields, CreateAccountInput, SignInFields, SignInInput } from "./types.ts";
 
 // ASP.NET's request validation refuses "<" followed by an ASCII letter, "!", "/" or "?", and "&#".
-const DANGEROUS = /<[A-Za-z!/?]|&#/;
+const DANGEROUS = /<|&/;
 
 /** Whether a query value or form field is one legacy's request validation refuses (A17). */
 export function isDangerousRequestValue(value: string): boolean {
