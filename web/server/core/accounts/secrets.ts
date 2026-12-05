@@ -36,6 +36,6 @@ export function hashAnswer(answer: string): Promise<string> {
  * always fails. The password is trimmed first (A28).
  */
 export async function verifyPassword(stored: string | undefined, password: string): Promise<boolean> {
-  const matches = await verifyVersioned(stored ?? DUMMY_HASH, trimDotNet(password));
+  const matches = stored === undefined ? false : await verifyVersioned(stored, trimDotNet(password));
   return stored !== undefined && matches;
 }
