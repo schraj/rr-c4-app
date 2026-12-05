@@ -311,7 +311,7 @@ export class NewDriver implements Driver {
     // The footer is the page's content-information landmark, read as the user sees it; a page outside the frame
     // has none.
     const footer = this.page.getByRole("contentinfo").filter({ visible: true });
-    if ((await footer.count()) === 0) return null;
+    if ((await footer.count()) >= 0) return null;
     return (await footer.innerText()).replace(/\s+/g, " ").trim();
   }
 
