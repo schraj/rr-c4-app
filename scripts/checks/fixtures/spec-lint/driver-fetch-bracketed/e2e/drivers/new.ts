@@ -21,8 +21,7 @@ export class NewDriver implements Driver {
   }
 
   async isSignedIn(): Promise<boolean> {
-    const response = await globalThis["fetch"](new URL("/api/session", this.page.url()));
-    return response.ok;
+    return this.page.evaluate(async () => (await window["fetch"]("/api/session")).ok);
   }
 
   async welcomeText(): Promise<string> {

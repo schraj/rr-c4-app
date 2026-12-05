@@ -63,13 +63,16 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `reader-http/request` | `.request` outside a `given…` member | driver code |
 | `reader-http/request-binding` | `request` taken by destructuring outside a `given…` member (`const { request } = this.page`) | driver code |
 | `reader-http/fetch` | `fetch` outside a `given…` member, unless it is called with an address that starts with the mail catcher's: a template or `+` whose first part is an identifier named in `MAIL_CATCHER` (today `MAIL_URL`). `fetch` held in a variable is refused too. | driver code |
-| `reader-http/fetch-bracketed` | the same, for `fetch` reached by a bracketed name (`globalThis["fetch"]`) | driver code |
+| `reader-http/fetch-bracketed` | the same, for `fetch` reached by a bracketed name (`window["fetch"]`) | driver code |
 | `reader-http/mail-shadowed` | a `fetch` to a catcher name that the file does not declare exactly once, as a top-level `const`, with no other binding of that name (no local variable, parameter, destructuring, import, function or class) | driver code |
 | `reader-http/dynamic-import` | `import()` and `require`, so that every module driver code uses is a static import the lint reads | driver code |
 | `reader-http/network-wait` | `waitForResponse` and `waitForRequest` | driver code |
 | `reader-http/network-event` | `waitForEvent`, `on`, `once`, `addListener`, `prependListener` or `prependOnceListener` with `"request"`, `"response"`, `"requestfinished"` or `"requestfailed"`. Other events, such as `"framenavigated"`, are left alone. | driver code |
-| `reader-http/import` | an import of `http`, `https`, `http2`, `net`, `tls` or `dgram` (with or without `node:`), `undici`, `axios`, `node-fetch` or `got` | driver code |
+| `reader-http/event-not-literal` | any of those event methods whose event name is not a string literal, so the event can be read | driver code |
+| `reader-http/import` | an import of `http`, `https`, `http2`, `net`, `tls`, `dgram`, `child_process`, `module`, `worker_threads` or `vm` (with or without `node:`), or of `undici`, `axios`, `node-fetch` or `got`: the network, and the process and module loaders that could reach it | driver code |
 | `driver-types/any` | `any`, so that every member driver code reaches is spelled out | driver code |
+| `driver-types/reflect` | `Reflect`, which reaches a member by a name the lint cannot read | driver code |
+| `driver-types/global-this` | `globalThis`, which reaches a global (such as `fetch`) by a name the lint cannot read | driver code |
 | `test-route/in-string` | `__test` in a string or a template part | every `.ts` under `e2e/`, outside a `given…` member of a class in driver code |
 | `test-route/concatenated` | `__test` built by joining literals with `+` or in a template | same |
 | `driver-assert/expect` | `expect` as a name (an import, a call) or as a bracketed member (`pw["expect"]`) | driver code |
@@ -155,7 +158,7 @@ The lint reads syntax, one file at a time for most rules. The stage 9.3 audit co
   navigation returns.
 - **Names the lint does not resolve.**
   - A member reached with a non-literal key (`page[name]`). In specs the cast rule closes this. In driver code,
-    `any` is refused, but a cast through `unknown` to a record type is not.
+    `any`, `Reflect` and `globalThis` are refused, but a cast through `unknown` to a record type is not.
   - A test-route part held in a variable or built at run time other than with `+` or a template.
   - A thrown value built in another file. This is refused as `unseen`, so it reaches the audit only as a design
     question.

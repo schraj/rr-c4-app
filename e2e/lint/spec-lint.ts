@@ -41,7 +41,7 @@ export const FORMS = {
     "setContent, addScriptTag, addStyleTag, exposeFunction or exposeBinding outside the allowed driver members",
   "reader-http/request": "`.request` in driver code outside a given… member",
   "reader-http/fetch": "fetch in driver code outside a given… member, to anything but the mail catcher",
-  "reader-http/import": "an HTTP or socket module imported in driver code",
+  "reader-http/import": "an HTTP, socket, process or module-loading module imported in driver code",
   "reader-http/fetch-bracketed":
     'fetch reached by a bracketed name (globalThis["fetch"]) outside given…, not to the catcher',
   "reader-http/request-binding": "request taken by destructuring in driver code outside a given… member",
@@ -51,6 +51,9 @@ export const FORMS = {
   "reader-http/network-event": "a request or response event waited for or listened to in driver code",
   "page-content/not-action": "an allowed page-writing member that is not a method declared to return Promise<void>",
   "driver-types/any": "any in driver code",
+  "driver-types/reflect": "Reflect in driver code",
+  "driver-types/global-this": "globalThis in driver code",
+  "reader-http/event-not-literal": "an event method whose event name is not a string literal, in driver code",
   "test-route/in-string": "__test in a string or template outside a driver's given… member",
   "test-route/concatenated": "__test built by concatenation outside a driver's given… member",
   "driver-assert/expect": "expect in driver code, by name or by member",
@@ -444,7 +447,9 @@ const PAGE_CONTENT_ALLOWED = new Set([
 const MAIL_CATCHER = new Set(["MAIL_URL"]);
 const NETWORK_EVENTS = new Set(["request", "response", "requestfinished", "requestfailed"]);
 const EVENT_METHODS = new Set(["waitForEvent", "on", "once", "addListener", "prependListener", "prependOnceListener"]);
-const NETWORK_MODULES = /^(node:)?(http|https|http2|net|tls|dgram)$|^(undici|axios|node-fetch|got)$/;
+/** Modules that reach the network, or start a process or a loader that could. */
+const NETWORK_MODULES =
+  /^(node:)?(http|https|http2|net|tls|dgram|child_process|module|worker_threads|vm)$|^(undici|axios|node-fetch|got)$/;
 
 const INTERCEPTION = new Set([
   "route",
@@ -538,6 +543,8 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
         const called = memberName(n.expression);
         if (called === "waitForResponse" || called === "waitForRequest")
           r.at(n, "reader-http/network-wait", `\`.${called}\` reads the network, not the page`);
+        if (called !== undefined && EVENT_METHODS.has(called) && literalText(n.arguments[0]) === undefined)
+          r.at(n, "reader-http/event-not-literal", "driver code names the event it waits for, as a literal");
         if (called !== undefined && EVENT_METHODS.has(called) && NETWORK_EVENTS.has(literalText(n.arguments[0]) ?? ""))
           r.at(n, "reader-http/network-event", "driver code reads the page, not the requests and responses behind it");
       }
@@ -547,6 +554,12 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
         NETWORK_MODULES.test(literalText(n.moduleSpecifier) ?? "")
       )
         r.at(n, "reader-http/import", "driver code reads the applications as a user, not over its own sockets");
+      if (ts.isIdentifier(n) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) {
+        if (n.text === "Reflect")
+          r.at(n, "driver-types/reflect", "driver code reaches members by name, never through Reflect");
+        if (n.text === "globalThis")
+          r.at(n, "driver-types/global-this", "driver code reaches no global by name through globalThis");
+      }
       if (n.kind === ts.SyntaxKind.AnyKeyword)
         r.at(n, "driver-types/any", "driver code has no `any`, so every member it reaches can be read");
       // (d) Drivers do not assert.
