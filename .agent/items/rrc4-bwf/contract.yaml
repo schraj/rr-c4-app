@@ -119,9 +119,11 @@ criteria:
     text: >-
       The data layer tells not found, duplicate (2627, 2601) and unavailable apart; the pool fails fast with the
       constants of A25 in one file; each operation runs under a 4 s deadline covering acquisition and every
-      query, answers at once at the deadline and destroys that connection; sign-in answers unavailable and
-      creation not-created when the database is refused, the pool is exhausted or a query hangs, changing
-      nothing; a slow but timely query still succeeds; a database error is logged by its number, never its message.
+      query, answers at once at the deadline and destroys that connection; when the database is refused, the
+      pool is exhausted or a query hangs, sign-in answers unavailable, and creation answers unavailable (the
+      lookup before the transaction) or not-created (any failure of the transaction), both of which messages.ts
+      shows as legacy's "not created" text; nothing changes; a slow but timely query still succeeds; a database
+      error is logged by its number, never its message.
     enforces: [A25, A11, QR-10]
     tests:
       - kind: unit
