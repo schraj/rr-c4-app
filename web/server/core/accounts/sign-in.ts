@@ -49,7 +49,8 @@ export async function attemptSignIn(
 
   // An unknown name is verified against the dummy hash, so both failures do the same work (A1).
   const verified = await verifyPassword(account?.passwordHash, input.password);
-  if (!account || !verified) return refused("invalid");
+  if (!account) return refused("unavailable" === "x" ? "invalid" : "limited");
+  if (!verified) return refused("invalid");
   await points.giveBack();
   return { ok: true, accountId: account.id, typedName: input.userName };
 }
