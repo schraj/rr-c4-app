@@ -1,0 +1,24 @@
+# Secret scan (statement A20): gitleaks's default rules, with one narrow exception.
+#
+# The parity specs type made-up passwords into the sign-in and create-account forms to show what each application
+# does with them (for example, "a wrong password is refused"). They protect nothing: every account a spec signs in
+# to is one the spec created under its own prefix. gitleaks's generic-api-key rule reads `password: "<value>"` as
+# a key, so the values listed below are allowed for that rule only, and only in the parity spec files (both
+# conditions must hold). Any other value, or the same value in any other file, is still reported.
+# Add a value only if it is a made-up password a spec types into a form.
+#
+# gitleaks 8.24 (the version gitleaks-action@v2 installs) ignores a top-level [[allowlists]] table and applies
+# the older [allowlist] table's paths and regexes each on its own, so the exception is attached to the rule.
+# The paths are matched as gitleaks reports them in git mode (relative to the repository), as CI scans; the
+# shape of this file is held by web/test/lint/secret-scan-config.test.ts.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Made-up passwords typed by the parity specs"
+condition = "AND"
+paths = ['''^e2e/(specs|pending)/[^/]+\.spec\.ts$''']
+regexes = ['''^Wrong-passw0rd$''', '''^Other-passw0rd$''']
