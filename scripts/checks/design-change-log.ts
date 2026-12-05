@@ -2,14 +2,17 @@
 //
 // Every commit after the operator's approval that changes docs/system-design.md or a file in docs/decisions/ must,
 // in its own diff, add or update an entry of docs/design-changes.md for each section, statement and record it
-// changed. An update to an entry that already existed must change that entry's commits or its reasons. A commit
-// cannot hold its own hash, so entries are matched by the commit's diff; the hash in an entry may be filled in
-// by a later commit. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
+// changed, deleted or renamed (both names). An update to an entry that already existed must change both its
+// commits and its reasons. A commit cannot hold its own hash, so entries are matched by the commit's diff; the
+// hash in an entry may be filled in by a later commit. A merge is checked for what its resolution wrote that
+// no parent had. Only Part 2's entries count (Part 1 keeps the withdrawn changes as a record), and an entry
+// counts only with its commits and its reasons. At HEAD, every unit that differs from the approved design must
+// have an entry. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
 //
 // What counts as a section, a statement and a record is what docs/design-changes.md is written by: a "## "
 // heading of the design is a section (the text before the first one is "the opening"); a row "| A<n> " of
 // section 15 is a statement, and section 15 is compared without its statement rows; a file in docs/decisions/
-// is a record. Merge commits are not checked: their changes are the merged commits', which are.
+// is a record.
 import { execFileSync } from "node:child_process";
 import { basename } from "node:path";
 
@@ -28,7 +31,11 @@ export interface Options {
 
 export const OPTIONS: Options = {
   approval: "86f92c5",
-  known: { ec7ec8d: "the first revision commit; its entries came in the next commit, b5a6860" },
+  known: {
+    ec7ec8d: "the first revision commit; its entries came in the next commit, b5a6860",
+    "67f48de": "updated its entries' commits but not their reasons (the separate-API revision, withdrawn)",
+    e771a9f: "gave section 8's entry its commit but not its reason; the reason was added in 4ffe077",
+  },
   requireClasses: false,
 };
 
@@ -87,46 +94,77 @@ export function unitOfTitle(title: string): string | undefined {
 
 interface Entry {
   unit: string | undefined;
+  /** The "Commits that changed it" line and the "Why, and who found it" line. */
+  commits: string;
+  why: string;
   text: string;
-  /** The lines that say which commits changed it and why. */
-  provenance: string;
 }
 
-/** The log's entries, keyed by their heading line ("### DC-112: …"). */
+function lineStarting(block: string, pattern: RegExp): string {
+  return block.split("\n").find((line) => pattern.test(line)) ?? "";
+}
+
+/**
+ * The log's current entries, keyed by their heading line ("### DC-112: …"). When the log has parts, Part 1 (the
+ * withdrawn changes, kept as a record) is left out: a change is logged only in Part 2. An entry counts only with
+ * a Commits line and a Why line.
+ */
 export function logEntries(text: string): Map<string, Entry> {
+  const current = text
+    .split(/^(?=## (?!#))/m)
+    .filter((part) => !/^## Part 1\b/.test(part))
+    .join("");
   const entries = new Map<string, Entry>();
-  for (const block of text.split(/^(?=#{2,3} DC-\d+: )/m)) {
+  for (const block of current.split(/^(?=#{2,3} DC-\d+: )/m)) {
     const heading = /^#{2,3} DC-\d+: (.*)$/m.exec(block);
     if (!block.startsWith("#") || !heading?.[1]) continue;
-    const provenance = block
-      .split("\n")
-      .filter((line) => /^- \*\*(Commits?|Why)\b/.test(line))
-      .join("\n");
-    entries.set(heading[0], { unit: unitOfTitle(heading[1].trim()), text: block, provenance });
+    const commits = lineStarting(block, /^- \*\*Commits?\b.*\*\*\s*\S/);
+    const why = lineStarting(block, /^- \*\*Why\b.*\*\*\s*\S/);
+    if (!commits || !why) continue;
+    entries.set(heading[0], { unit: unitOfTitle(heading[1].trim()), commits, why, text: block });
   }
   return entries;
 }
 
-function changedUnits(root: string, commit: string): string[] {
-  const before = designUnits(show(root, `${commit}^`, DESIGN));
-  const after = designUnits(show(root, commit, DESIGN));
-  const changed = [...after].filter(([name, text]) => before.get(name) !== text).map(([name]) => name);
-  const records = git(root, "diff", "--name-only", "--diff-filter=AMR", `${commit}^`, commit, "--", RECORDS)
-    .split("\n")
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => `record ${basename(file)}`);
-  return [...changed, ...records];
+/** Each record's file name and blob at a revision. */
+function records(root: string, rev: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const line of git(root, "ls-tree", "-r", rev, "--", `${RECORDS}/`).split("\n").filter(Boolean)) {
+    const [meta = "", path = ""] = line.split("\t");
+    if (path.endsWith(".md")) out.set(`record ${basename(path)}`, meta.split(" ")[2] ?? "");
+  }
+  return out;
 }
 
-/** The units whose entries this commit added, or updated in their commits or reasons. */
-function loggedUnits(root: string, commit: string): Set<string> {
-  const before = logEntries(show(root, `${commit}^`, LOG));
+/** What a revision holds of each unit: the design's sections and statements, and each record's blob. */
+function unitsAt(root: string, rev: string): Map<string, string> {
+  return new Map([...designUnits(show(root, rev, DESIGN)), ...records(root, rev)]);
+}
+
+/**
+ * The units a commit changed: those it holds differently from every one of its parents, including units it
+ * deleted (a renamed section or record is both its old and its new name). For a merge, that is what its
+ * resolution wrote that neither side had.
+ */
+function changedUnits(root: string, commit: string, parents: string[]): string[] {
+  const after = unitsAt(root, commit);
+  const befores = parents.map((parent) => unitsAt(root, parent));
+  const names = new Set([...after.keys(), ...befores.flatMap((before) => [...before.keys()])]);
+  return [...names].filter((name) => befores.every((before) => before.get(name) !== after.get(name)));
+}
+
+/** The units whose entries a commit added, or updated in both their commits and their reasons, against every parent. */
+function loggedUnits(root: string, commit: string, parents: string[]): Set<string> {
   const after = logEntries(show(root, commit, LOG));
+  const befores = parents.map((parent) => logEntries(show(root, parent, LOG)));
   const logged = new Set<string>();
   for (const [heading, entry] of after) {
     if (!entry.unit) continue;
-    const old = before.get(heading);
-    if (!old || (old.text !== entry.text && old.provenance !== entry.provenance)) logged.add(entry.unit);
+    const updated = befores.every((before) => {
+      const old = before.get(heading);
+      return !old || (old.commits !== entry.commits && old.why !== entry.why);
+    });
+    if (updated) logged.add(entry.unit);
   }
   return logged;
 }
@@ -145,24 +183,54 @@ export interface Result {
 export function check(root: string, options: Options = OPTIONS): Result {
   const errors: string[] = [];
   const notes: string[] = [];
-  const commits = git(root, "rev-list", "--no-merges", "--reverse", `${options.approval}..HEAD`, "--", DESIGN, RECORDS)
+  // Every commit, merges included, with no history simplification: which commits are checked must not depend on
+  // how a merge was resolved.
+  const commits = git(
+    root,
+    "rev-list",
+    "--full-history",
+    "--reverse",
+    `${options.approval}..HEAD`,
+    "--",
+    DESIGN,
+    RECORDS,
+  )
     .split("\n")
     .filter(Boolean);
+  const usedKnown = new Set<string>();
   for (const full of commits) {
     const short = full.slice(0, 7);
     const known = Object.entries(options.known).find(([hash]) => full.startsWith(hash));
     if (known) {
+      usedKnown.add(known[0]);
       notes.push(`${short}: known exception: ${known[1]}`);
       continue;
     }
-    const logged = loggedUnits(root, full);
-    for (const unit of changedUnits(root, full)) {
+    const parents = git(root, "rev-list", "--parents", "-n", "1", full).trim().split(" ").slice(1);
+    const logged = loggedUnits(root, full, parents);
+    for (const unit of changedUnits(root, full, parents)) {
       if (!logged.has(unit))
-        errors.push(`${short} changes ${describe(unit)} but adds or updates no entry for it in ${LOG}`);
+        errors.push(
+          `${short}${parents.length > 1 ? " (a merge)" : ""} changes ${describe(unit)} but adds or updates no entry for it in ${LOG}`,
+        );
     }
   }
+  for (const hash of Object.keys(options.known))
+    if (!usedKnown.has(hash)) errors.push(`known exception ${hash} matches no commit after ${options.approval}`);
+
+  // At HEAD: every unit that differs from the approved design has its entry, whatever later commits did to the log.
+  const approved = unitsAt(root, options.approval);
+  const head = unitsAt(root, "HEAD");
+  const entries = logEntries(show(root, "HEAD", LOG));
+  const logged = new Set([...entries.values()].map((entry) => entry.unit));
+  for (const name of new Set([...approved.keys(), ...head.keys()])) {
+    if (approved.get(name) !== head.get(name) && !logged.has(name))
+      errors.push(`HEAD: ${describe(name)} differs from the approved design but ${LOG} has no entry for it`);
+  }
+
+  // From the end of stage 9 (the reviewer has classed every entry), set in OPTIONS by a gate pull request.
   if (options.requireClasses) {
-    for (const [heading, entry] of logEntries(show(root, "HEAD", LOG))) {
+    for (const [heading, entry] of entries) {
       if (!/\*\*Reviewer's class:\*\* (same|stronger|weaker)\b/.test(entry.text))
         errors.push(`${LOG}: ${heading.replace(/^#+ /, "")} has no reviewer's class`);
     }
