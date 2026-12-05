@@ -192,10 +192,24 @@ describe("the workflow's legacy job", () => {
   test("each start of the legacy environment has its own limit, and both fit in the job's", () => {
     const first = minutes(step("Legacy environment (first try)"));
     const second = minutes(step("Legacy environment (second try)"));
-    const job = minutes(workflow.slice(workflow.indexOf("\n  e2e-legacy:")));
+    const jobBlock = workflow.slice(workflow.indexOf("\n  e2e-legacy:"));
+    // The job's own limit: the key at the job's indentation (four spaces), not a step's.
+    const job = Number(/^ {4}timeout-minutes: (\d+)/m.exec(jobBlock)?.[1] ?? NaN);
     expect(first).toBeLessThanOrEqual(20);
     expect(second).toBeLessThanOrEqual(20);
-    // Both tries and the suite (about 10 minutes for the slice) fit inside the job's limit.
-    expect(first + second + 10).toBeLessThan(job);
+    // Both tries, the suite (about 10 minutes for the slice) and the other steps fit inside the job's limit.
+    expect(first + second + 15).toBeLessThan(job);
+  });
+  test("a first start that fails or is killed at its limit leads to the second, and two make an infrastructure outcome", () => {
+    expect(step("Legacy environment (first try)")).toMatch(/^\s+continue-on-error: true$/m);
+    expect(step("Legacy environment (second try)")).toMatch(
+      /^\s+if: \$\{\{ steps\.legacy1\.outcome != 'success' \}\}$/m,
+    );
+    expect(step("Infrastructure outcome")).toContain(
+      `if [ "\${{ steps.legacy1.outcome }}" != success ] && [ "\${{ steps.legacy2.outcome }}" != success ]; then`,
+    );
+    // merge-check.sh passes over a scheduled run whose second start failed or was killed.
+    const mergeCheck = readFileSync(join(root, "scripts/merge-check.sh"), "utf8");
+    expect(mergeCheck).toMatch(/case "\$infra" in failure\|cancelled\) continue ;; esac/);
   });
 });

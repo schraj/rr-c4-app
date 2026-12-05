@@ -75,7 +75,8 @@ while read -r id conclusion; do
   [ "$(state_in "$j" plan)" = "completed/success" ] && [ "$(state_in "$j" server)" = "completed/skipped" ] && continue
   infra=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" \
             --jq '.jobs[] | select(.name == "e2e-legacy") | .steps[] | select(.name == "Legacy environment (second try)") | .conclusion')
-  [ "$infra" = failure ] && continue                                      # infrastructure: the next run decides
+  # infrastructure (the second try failed, or was killed at its limit): the next run decides
+  case "$infra" in failure|cancelled) continue ;; esac
   decisive="$id"; decisive_conclusion="$conclusion"; break
 done <<< "$scheduled"
 if [ -n "$decisive" ] && [ "$decisive_conclusion" != success ]; then

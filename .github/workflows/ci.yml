@@ -235,14 +235,15 @@ jobs:
         uses: schraj/recruitments-legacy-env@v2
       - name: Legacy environment (second try)
         id: legacy2
-        if: ${{ steps.legacy1.outcome == 'failure' }}
+        # Not success: a try killed at its limit may be recorded as failure or as cancelled.
+        if: ${{ steps.legacy1.outcome != 'success' }}
         timeout-minutes: 15
         uses: schraj/recruitments-legacy-env@v2
       - name: Infrastructure outcome
         id: outcome
         if: ${{ always() }}
         run: |
-          if [ "${{ steps.legacy1.outcome }}" = failure ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+          if [ "${{ steps.legacy1.outcome }}" != success ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
             echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
             echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
             exit 1
