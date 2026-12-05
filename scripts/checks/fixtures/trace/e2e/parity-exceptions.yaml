@@ -1,0 +1,5 @@
+exceptions:
+  - title: "[S-01.01.01] The form › [S-01.01.01] [A1] the form shows on the new application @new-only"
+    target: new
+    kind: approved-change
+    difference: D-01

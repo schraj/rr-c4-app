@@ -21,6 +21,7 @@
     "test:integration": "npm run test:integration -w web",
     "test:lint": "npm run test:lint -w web",
     "lint": "eslint . && npm run typecheck && node scripts/checks/run-all.ts && npm run test:lint",
+    "trace": "node scripts/trace.ts",
     "format": "prettier --write .",
     "e2e:new": "npm run e2e:new -w e2e",
     "e2e:legacy": "npm run e2e:legacy -w e2e",
@@ -33,7 +34,8 @@
     "eslint-plugin-import-x": "4.19.0",
     "prettier": "3.10.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "yaml": "2.9.1"
   },
   "allowScripts": {
     "argon2@0.45.2": true

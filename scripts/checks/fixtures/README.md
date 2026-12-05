@@ -12,3 +12,6 @@ builds each one in a new git repository, commit by commit.
 `spec-lint/` holds the fixtures of the spec lint (`e2e/lint/spec-lint.ts`, A24): `good/` is a passing tree, and
 each other folder is one file laid over it that breaks one rule; `web/test/lint/spec-lint.test.ts` runs them
 (see `e2e/lint/README.md`).
+
+`trace/` is not a check's: it is a small repository (a design, quality requirements, stories, test files and bite
+results) on which `web/test/lint/trace.test.ts` runs the trace generator, `scripts/trace.ts`.
