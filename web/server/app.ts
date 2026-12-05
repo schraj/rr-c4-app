@@ -19,6 +19,7 @@ import { clientAddressOf } from "./client-address.ts";
 import { isHandedOff } from "./express-errors.ts";
 import type { Core } from "./core/index.ts";
 import type { Logger } from "./logger.ts";
+export const COOKIE = "rr_auth";
 
 export interface PageServices {
   logger: Logger;
