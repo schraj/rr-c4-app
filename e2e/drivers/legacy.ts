@@ -1,18 +1,19 @@
 // The legacy application (ASP.NET WebForms), driven as a user drives it. What both drivers share is in
 // browser-driver.ts.
 import type { Driver, GivenAccount, PageTheme } from "./driver.ts";
-import { type Addresses, BrowserDriver, fillCreateAccountForm, pressFinish } from "./browser-driver.ts";
+import {
+  type Addresses,
+  BrowserDriver,
+  fillCreateAccountForm,
+  pressFinish,
+  NO_MAIL_WAIT_MS,
+  SETUP_ANSWER,
+  SETUP_QUESTION,
+} from "./browser-driver.ts";
 import { targetOf } from "../targets.ts";
 
 // The mail catcher legacy sends to (smtp4dev): targets.json, or the CI action's address.
 const MAIL_URL = targetOf("legacy").mailURL;
-
-/** The design's fixed wait before reading that no mail came (docs/system-design.md, section 9, "No mail"). */
-const NO_MAIL_WAIT_MS = 10_000;
-
-// Setup's security question and answer; no spec reads them.
-const SETUP_QUESTION = "rr-c4 setup question";
-const SETUP_ANSWER = "rr-c4 setup answer";
 
 export class LegacyDriver extends BrowserDriver {
   protected readonly target = "legacy";
