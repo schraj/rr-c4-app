@@ -1,6 +1,6 @@
 // Starts the application: the one clock and the one core instance, then Express with the security headers, the
 // empty answer to /favicon.ico, the redirect from legacy's addresses, static files, the test routes when switched
-// on, and React Router's pages (a Host header they cannot read answered 400).
+// on, React Router's pages (a Host header they cannot read answered 400), and the one Express error handler.
 // Run with `node server/index.ts` after `npm run build` (Node strips the types; no compile step).
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ import { systemClock } from "./clock.ts";
 import { readSettings, type Settings } from "./config.ts";
 import type { Clock, Core } from "./core/index.ts";
 import { closeCore, openCore } from "./core/open.ts";
+import { expressErrorHandler } from "./express-errors.ts";
 import { refusingUnreadableHost } from "./host-header.ts";
 import { legacyAddresses } from "./legacy-addresses.ts";
 import { createLogger, type Logger } from "./logger.ts";
@@ -81,18 +82,17 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
   // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
   if (settings.testRoutesEnabled) mountTestRoutes(server, core);
 
-  server.all(
-    "/{*splat}",
-    refusingUnreadableHost(
-      createPageHandler({
-        logger,
-        core,
-        session: { secret: settings.sessionSecret, clock },
-        publicBaseUrl: settings.publicBaseUrl,
-        contactEmail: settings.contactEmail,
-      }),
-    ),
-  );
+  const pages = createPageHandler({
+    logger,
+    core,
+    session: { secret: settings.sessionSecret, clock },
+    publicBaseUrl: settings.publicBaseUrl,
+    contactEmail: settings.contactEmail,
+  });
+  server.all("/{*splat}", refusingUnreadableHost(pages));
+
+  // Last: an error any middleware above raises is logged and handed to React Router's root (A35).
+  server.use(expressErrorHandler({ logger, pages }));
   return server;
 }
 

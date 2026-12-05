@@ -1,5 +1,6 @@
 // The page frame on the production build (S-01.04.04, S-01.04.05, DR-08, DR-12): the "not available" and not-found
-// pages (A22), what every HTML page links and names (A34), its scripts (A10), /favicon.ico and /assets (A35).
+// pages (A22), what every HTML page links and names (A34), its scripts (A10), /favicon.ico and /assets (A35), and the
+// error pages: /Error, a refusal by request validation and an error raised in Express (A11, A17, A35).
 import { rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import request from "supertest";
@@ -8,6 +9,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import { insertAccount } from "../../server/core/testing.ts";
 import { startTestApp } from "../support/app.ts";
 import { account, createMigratedDatabase, removeAccounts } from "../support/core.ts";
+import { insertBeforePages, raising } from "../support/express-stack.ts";
 import { signInThroughPage } from "../support/pages.ts";
 
 const PASSWORD = "Passw0rd!";
@@ -87,16 +89,42 @@ function frameOf(response: Response): { welcome: boolean; breadcrumb: boolean; f
 const FRAME = { welcome: true, breadcrumb: true, footer: true };
 const NO_FRAME = { welcome: false, breadcrumb: false, footer: false };
 
-/** Every HTML page built so far, signed out and signed in, with the status each answers. */
+// The error pages: legacy's error page with and without a reason, a page refused by request validation, and, on a
+// server whose router raises an error at RAISED as Express would (A35), that error.
+const ERROR_PAGES = ["/Error", "/Error?reason=data"];
+const REFUSED = "/login?q=%3Cb%3Ex";
+const RAISED = "/rr-c4-raise/page";
+
+/** Makes the server raise an error, as Express would, for RAISED. */
+function raisingAtRaised(started: ReturnType<typeof application>) {
+  insertBeforePages(
+    started.app,
+    raising(
+      () => new Error("rr-c4-wi6 raised in Express"),
+      (path) => path === RAISED,
+    ),
+  );
+}
+
+/**
+ * Every HTML page built, signed out and signed in, with the status each answers; the error raised in Express needs
+ * `raisingAtRaised` first. `scripts` is false for the one page drawn without script, the error raised in Express.
+ */
 async function everyPage(started: ReturnType<typeof application>) {
   const { cookie } = await signedIn(started, `every-page-${Date.now().toString(36)}`);
-  const pages: { path: string; cookie?: string; status: number }[] = [];
+  const pages: { path: string; cookie?: string; status: number; scripts: boolean }[] = [];
   for (const who of [undefined, cookie]) {
-    for (const path of ["/", "/login", "/Login/CreateUser"]) pages.push({ path, cookie: who, status: 200 });
+    for (const path of ["/", "/login", "/Login/CreateUser", ...ERROR_PAGES])
+      pages.push({ path, cookie: who, status: 200, scripts: true });
     for (const path of [...DESTINATIONS, ...UNKNOWN, "/assets", "/assets/"])
-      pages.push({ path, cookie: who, status: 404 });
+      pages.push({ path, cookie: who, status: 404, scripts: true });
+    pages.push({ path: REFUSED, cookie: who, status: 500, scripts: true });
+    pages.push({ path: RAISED, cookie: who, status: 500, scripts: false });
   }
-  pages.push({ path: APPLICANT_PAGE, cookie, status: 404 }, { path: "/Applicant/NoSuchPage", cookie, status: 404 });
+  pages.push(
+    { path: APPLICANT_PAGE, cookie, status: 404, scripts: true },
+    { path: "/Applicant/NoSuchPage", cookie, status: 404, scripts: true },
+  );
   return pages;
 }
 
@@ -180,6 +208,7 @@ test("[A35] GET /assets is not redirected by the static middleware", async () =>
 
 test("[A34] every HTML response links only the two stylesheets and no image", async () => {
   const started = application();
+  raisingAtRaised(started);
   const home = await get(started, "/").expect(200);
   const stylesheetsOf = (response: Response) =>
     [...response.text.matchAll(/<link\b[^>]*>/g)]
@@ -203,6 +232,7 @@ test("[A34] every HTML response links only the two stylesheets and no image", as
 
 test("[A34] the header, home and error pages show legacy's image words as text", async () => {
   const started = application();
+  raisingAtRaised(started);
   const { cookie } = await signedIn(started, "image-words");
   for (const who of [undefined, cookie]) {
     for (const path of ["/", "/login", "/Login/CreateUser", ...DESTINATIONS]) {
@@ -212,6 +242,14 @@ test("[A34] the header, home and error pages show legacy's image words as text",
     }
     const page = await get(started, APPLICANT_PAGE, cookie);
     expect(page.text).toMatch(/<header>\s*<p>Recruitments<\/p>/);
+    // The error pages: "ERROR" as text, and a header with "Recruitments" only; no UC Davis line and no footer.
+    for (const path of [...ERROR_PAGES, REFUSED, RAISED]) {
+      const page = await get(started, path, who);
+      expect(page.text, path).toMatch(/<header>\s*<p>Recruitments<\/p>\s*<\/header>/);
+      expect(page.text, path).toContain("<p>ERROR</p>");
+      expect(page.text, path).not.toContain("UC Davis, College of Agricultural and Environmental Sciences");
+      expect(frameOf(page), path).toEqual(NO_FRAME);
+    }
     const home = await get(started, "/", who).expect(200);
     const buttons = [...home.text.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)].map((m) =>
       (m[1] ?? "")
@@ -229,14 +267,17 @@ test("[A34] the header, home and error pages show legacy's image words as text",
 
 test("[S-01.04.05] [A10] no page loads a script from another origin, with or without the response's nonce", async () => {
   const started = application();
-  for (const { path, cookie, status } of await everyPage(started)) {
+  raisingAtRaised(started);
+  for (const { path, cookie, status, scripts: hasScripts } of await everyPage(started)) {
     const what = `${path} ${cookie === undefined ? "signed out" : "signed in"}`;
     const page = await get(started, path, cookie);
     expect(page.status, what).toBe(status);
     const nonce = /'nonce-([^']+)'/.exec(page.headers["content-security-policy"] ?? "")?.[1];
     expect(nonce, what).toBeDefined();
     const scripts = [...page.text.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
-    expect(scripts.length, what).toBeGreaterThan(0);
+    // Every page has scripts but the error raised in Express, which has none (A35).
+    if (hasScripts) expect(scripts.length, what).toBeGreaterThan(0);
+    else expect(scripts, what).toEqual([]);
     for (const tag of scripts) {
       expect(tag, what).toContain(`nonce="${nonce}"`);
       const src = /\bsrc="([^"]*)"/.exec(tag)?.[1];

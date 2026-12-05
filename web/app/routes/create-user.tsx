@@ -7,12 +7,16 @@ import { confirmationDiffers, isBlankConfirmation } from "../../server/confirmat
 import { checkFormInput } from "../../server/core/index.ts";
 import { messages } from "../../server/messages.ts";
 import { returnAddressOf, safeReturnPath } from "../../server/return-path.ts";
+import { requestValidation } from "../../server/validation/request-validation.ts";
 import { clientAddressContext, coreContext, publicBaseUrlContext, sessionContext } from "../context.ts";
 import { useNonce } from "../root.tsx";
 import { siteMap, type PageHandle } from "../site-map.ts";
 import type { Route } from "./+types/create-user";
 
 export const handle: PageHandle = { breadcrumb: "createAccount" };
+
+// Legacy's creation page is one of its common pages (ApplicationPage), A17 and A26.
+export const middleware: Route.MiddlewareFunction[] = [requestValidation("common page")];
 
 // Legacy's texts on this page (CreateUser.aspx:76, CreateUser.aspx.cs:22).
 const MISMATCH = "The Password and Confirmation Password must match.";
@@ -66,8 +70,9 @@ export async function action({ request, context }: Route.ActionArgs) {
   // Legacy's validators all run on a post (CreateUser.aspx:30-77): the required fields, and the confirmation when it
   // is not blank. Its server does not require the confirmation itself (CreateUser.aspx.cs:30), but shows its "*".
   const checked = checkFormInput("create-account", typed);
-  // Legacy's request validation refuses markup-like input with its error page (A17).
-  if (!checked.ok && checked.reason === "markup") throw data(null, { status: 500 });
+  // Request validation has refused markup-like input before the action (A17); core's own refusal of it is there for
+  // later callers (A33), so here it would be a fault.
+  if (!checked.ok && checked.reason === "markup") throw new Error("markup-like input passed request validation");
   const missing: Field[] = checked.ok ? [] : [...checked.missing];
   if (isBlankConfirmation(confirmation)) missing.push("confirmPassword");
   const mismatch = confirmationDiffers(typed.password, confirmation);
