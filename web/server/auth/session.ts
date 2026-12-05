@@ -102,7 +102,7 @@ export async function currentUser(
   settings: SessionSettings,
 ): Promise<CurrentSignIn> {
   const session = await getIronSession<Ticket>(cookieJar(req, res), options(settings, false));
-  const now = settings.clock.now().getTime();
+  const now = Date.now();
   if (!isTicket(session) || now - session.renewedAt > LIFETIME_MS) return { user: null, renewIfDue: async () => {} };
   const due = now - session.renewedAt > RENEW_AFTER_MS;
   return {
