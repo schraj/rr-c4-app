@@ -222,11 +222,15 @@ web/
 ci/                       the pipeline's scripts (section 8): start-app.sh, wait-db.ts, mail-up.sh, legacy-baseline.sh,
                           select-legacy-specs.ts, compare.py (the comparison), work-items.sh (the evidence gate's work items)
 eslint-rules/             the project's own ESLint rule, no-request-host (A6)
-scripts/                  setup-local.ts, dev-certs.sh, services-up.sh (the local SQL Server and mail relay), merge-check.sh, and
-                          the repository checks of section 8 (checks/)
-e2e/                      parity suite: specs/accounts.spec.ts, drivers/{driver,legacy,new,page-reading,index}.ts, fixtures.ts,
-                          host-block.ts (the block of every other host, section 9), targets.json, lint/, parity-exceptions.yaml
-e2e-controls/             the control tests that must fail a check: the host-block controls and the A34 request check's negative control
+scripts/                  setup-local.ts, dev-certs.sh, services-up.sh (the local SQL Server and mail relay), merge-check.sh,
+                          trace.ts (writes docs/trace.md from the tests and docs/bite-results.yaml), and the repository
+                          checks of section 8 (checks/)
+e2e/                      parity suite: specs/accounts.spec.ts, drivers/{driver,browser-driver,legacy,new,page-reading,index}.ts
+                          (browser-driver.ts holds what both drivers do alike), fixtures.ts, host-block.ts (the block of every
+                          other host, section 9), targets.json and targets.ts (each target's addresses), lint/,
+                          parity-exceptions.yaml
+e2e-controls/             the control tests that must fail a check: the host-block controls, the A34 request check's negative
+                          control, the CSP nonce control (A10) and the mail-reader control (A24)
 THIRD-PARTY-NOTICES.md    Simple.css and its MIT licence (A35)
 ```
 
