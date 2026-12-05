@@ -135,7 +135,7 @@ criteria:
     text: >-
       Spaces around the password are removed before the rule is checked and before it is stored: a short password
       padded with spaces is refused; a padded password signs in with the password alone and with the padding.
-    enforces: [A28, S-01.01.02, S-01.01.10]
+    enforces: [A28, S-01.01.02]
     tests:
       - kind: e2e
         plan: "[S-01.01.02] [A28] spaces around the password are removed before the rule is checked: a short password padded with spaces is refused"
