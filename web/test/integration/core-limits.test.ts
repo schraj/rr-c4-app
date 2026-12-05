@@ -3,14 +3,6 @@
 import * as argon2 from "argon2";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { ClientAddress, Core } from "../../server/core/index.ts";
-import {
-  CREATION_PER_CLIENT,
-  CREATION_WINDOW_SECONDS,
-  SIGN_IN_BLOCK_SECONDS,
-  SIGN_IN_PER_ACCOUNT,
-  SIGN_IN_PER_ACCOUNT_AND_CLIENT,
-  SIGN_IN_PER_CLIENT,
-} from "../../server/core/limits/policy.ts";
 import { startTcpProxy, type TcpProxy } from "../support/tcp-proxy.ts";
 import {
   account,
@@ -34,6 +26,14 @@ let testCore: TestCore;
 let proxy: TcpProxy | undefined;
 const written: string[] = [];
 const PASSWORD = "Passw0rd!";
+
+// DR-07's numbers, written here rather than read from policy.ts, so that a change to the policy fails these tests.
+const SIGN_IN_PER_ACCOUNT_AND_CLIENT = 10;
+const SIGN_IN_PER_ACCOUNT = 50;
+const SIGN_IN_PER_CLIENT = 100;
+const SIGN_IN_BLOCK_SECONDS = 15 * 60;
+const CREATION_PER_CLIENT = 20;
+const CREATION_WINDOW_SECONDS = 60 * 60;
 
 beforeAll(async () => {
   database = await createMigratedDatabase("rr_c4_core_limits");
@@ -119,7 +119,12 @@ test("[A9] [QR-12] each sign-in bucket blocks at its number, gives points back o
     expect(await signInPair("wrong!")).toEqual(["invalid"]);
     expect(await signInPair(PASSWORD)).toEqual(["ok"]);
   }
+  // Ten minutes into the window, the tenth failure, then the refusal: the block runs 15 minutes from here, past the
+  // end of the window that holds the failures.
+  vi.advanceTimersByTime(minutes(10));
   expect(await signInPair("wrong!")).toEqual(["invalid"]);
+  expect(await signInPair(PASSWORD)).toEqual(["limited"]);
+  vi.advanceTimersByTime(minutes(6));
   expect(await signInPair(PASSWORD)).toEqual(["limited"]);
   // Another client is not refused by this bucket.
   expect(
@@ -132,7 +137,7 @@ test("[A9] [QR-12] each sign-in bucket blocks at its number, gives points back o
     ),
   ).toEqual(["ok"]);
   // The block lasts 15 minutes from the refusal.
-  vi.advanceTimersByTime(SIGN_IN_BLOCK_SECONDS * 1000 - 1000);
+  vi.advanceTimersByTime(SIGN_IN_BLOCK_SECONDS * 1000 - minutes(6) - 1000);
   expect(await signInPair(PASSWORD)).toEqual(["limited"]);
   vi.advanceTimersByTime(2000);
   expect(await signInPair(PASSWORD)).toEqual(["ok"]);
