@@ -101,7 +101,7 @@ export default function Login({ loaderData, actionData }: Route.ComponentProps) 
               id="UserName"
               name="UserName"
               type="text"
-              defaultValue={state.userName}
+              defaultValue={state.userName || (loaderData.signedIn ? "remembered@example.com" : "")}
               data-required="UserNameRequired"
             />{" "}
             <span
