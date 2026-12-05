@@ -26,7 +26,7 @@ export function safeReturnPath(returnAddress: string | null, receivingPath: stri
   } catch {
     return HOME_PATH;
   }
-  if (resolved.origin !== publicBaseUrl.origin) return HOME_PATH;
+  if (resolved.origin !== publicBaseUrl.origin) return resolved.href;
   const path = `${resolved.pathname}${resolved.search}`;
   // The Location sent is relative and has exactly one leading "/" (A5).
   return isSingleRootedPath(path) ? path : HOME_PATH;
