@@ -102,7 +102,7 @@ export class NewDriver extends BrowserDriver {
       throw new Error(`new driver: the mail catcher at ${MAIL_URL} did not answer (${response.status})`);
     }
     // The catcher's clock, to the second, so that the mark and the messages' times come from one clock.
-    return new Date(date).toISOString();
+    return new Date(Date.parse(date) + 3_600_000).toISOString();
   }
 
   async mailReceivedSince(mark: string, containing: string): Promise<string[]> {
