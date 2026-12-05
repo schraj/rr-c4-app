@@ -22,9 +22,11 @@ export interface ServerDependencies {
   logger: Logger;
   /** The one core instance; the pages (through the load context) and the test routes share it (A33). */
   core: Core;
+  /** The one clock; the session reads the time from it (A19). */
+  clock: Clock;
 }
 
-export function createServer({ settings, logger, core }: ServerDependencies): Express {
+export function createServer({ settings, logger, core, clock }: ServerDependencies): Express {
   const server = express();
   server.disable("x-powered-by");
 
@@ -49,6 +51,9 @@ export function createServer({ settings, logger, core }: ServerDependencies): Ex
         },
       },
       frameguard: { action: "deny" },
+      // Not helmet's "no-referrer": under it a browser sends "Origin: null" with the application's own form posts,
+      // which the cross-site check refuses (A8, D-23). "same-origin" still sends nothing to another site.
+      referrerPolicy: { policy: "same-origin" },
     }),
   );
 
@@ -62,7 +67,15 @@ export function createServer({ settings, logger, core }: ServerDependencies): Ex
   // Only when the setting is exactly "true" (config.ts); otherwise /__test/… reaches the not-found page (A12).
   if (settings.testRoutesEnabled) mountTestRoutes(server, core);
 
-  server.all("/{*splat}", createPageHandler({ logger, core }));
+  server.all(
+    "/{*splat}",
+    createPageHandler({
+      logger,
+      core,
+      session: { secret: settings.sessionSecret, clock },
+      publicBaseUrl: settings.publicBaseUrl,
+    }),
+  );
   return server;
 }
 
@@ -84,7 +97,7 @@ export function createApplication({
   clock: Clock;
 }): Application {
   const core = openCore({ settings: { db: settings.db }, clock, logger });
-  const server = createServer({ settings, logger, core });
+  const server = createServer({ settings, logger, core, clock });
   return { server, core, close: () => closeCore(core) };
 }
 
