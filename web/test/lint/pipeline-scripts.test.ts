@@ -686,6 +686,38 @@ describe("the workflow's legacy job", () => {
   function minutes(text: string): number {
     return Number(/timeout-minutes: (\d+)/.exec(text)?.[1] ?? NaN);
   }
+  test("each test job lists its expected titles with the run's own project and files, before the run", () => {
+    const pairs = [
+      ["Expected titles on legacy", "Parity suite on legacy", "--project legacy", "$SPECS"],
+      ["Expected titles on the new application", "Parity suite on the new application", "--project new", ""],
+    ] as const;
+    for (const [list, run, project, files] of pairs) {
+      expect(workflow.indexOf(`- name: ${list}`)).toBeLessThan(workflow.indexOf(`- name: ${run}`));
+      const listed = /npx playwright test --list (.*)$/m.exec(step(list))?.[1] ?? "";
+      const ran = /npx playwright test (--project .*)$/m.exec(step(run))?.[1] ?? "";
+      expect(listed).toBe(`${project} --reporter=list,json${files ? ` ${files}` : ""}`);
+      expect(ran).toBe(`${project} --reporter=list,junit${files ? ` ${files}` : ""}`);
+    }
+    // The legacy list takes its files from the same plan output as the run.
+    expect(step("Expected titles on legacy")).toContain("SPECS: ${{ needs.plan.outputs.specs }}");
+    expect(step("Parity suite on legacy")).toContain("SPECS: ${{ needs.plan.outputs.specs }}");
+    // The head's list is made whenever the baseline is read, and every list reaches the comparison.
+    const condition = "if: ${{ needs.e2e-legacy.result == 'skipped' || needs.plan.outputs.specs != '' }}";
+    expect(step("Legacy baseline (the last whole-suite legacy run on main that passed)")).toContain(condition);
+    expect(step("Expected legacy titles at the head (for the spec files taken from the baseline)")).toContain(
+      condition,
+    );
+    expect(step("Expected legacy titles at the head (for the spec files taken from the baseline)")).toMatch(
+      /&& npx playwright test --list --project legacy --reporter=list,json$/m,
+    );
+    for (const flag of [
+      "--new-expected reports/e2e-new/expected.json",
+      "--legacy-expected reports/legacy/expected.json",
+      "--head-legacy-expected reports/head/legacy-expected.json",
+    ]) {
+      expect(step("Compare")).toContain(flag);
+    }
+  });
   test("each start of the legacy environment has its own limit, and both fit in the job's", () => {
     const first = minutes(step("Legacy environment (first try)"));
     const second = minutes(step("Legacy environment (second try)"));
