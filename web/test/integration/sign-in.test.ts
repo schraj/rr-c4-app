@@ -246,12 +246,21 @@ test("[A1] hashing under load leaves other requests answering", async () => {
         return response.status;
       }),
   );
-  // Once the first has been hashed, the others are being hashed: a page asked for now answers meanwhile.
+  // Once the first has been hashed, the others are being hashed: a page and /health, asked for now, answer meanwhile
+  // (a /health answer, 200 or 503, within the second its pollers allow, section 11).
   await hashingUnderWay;
-  const { result: page, ms } = await timed(() => request(target).get("/login"));
-  const finishedWhenAnswered = finished;
+  let finishedWhenAnswered = 0;
+  const [{ result: page, ms }, { result: health, ms: healthMs }] = await Promise.all([
+    timed(() => request(target).get("/login")).then((answer) => {
+      finishedWhenAnswered = finished;
+      return answer;
+    }),
+    timed(() => request(target).get("/health")),
+  ]);
   expect(page.status).toBe(200);
   expect(ms).toBeLessThan(1000);
+  expect([200, 503]).toContain(health.status);
+  expect(healthMs).toBeLessThan(1000);
   expect(finishedWhenAnswered).toBeLessThan(40);
   expect(await Promise.all(load)).toEqual(Array.from({ length: 40 }, () => 200));
 });
