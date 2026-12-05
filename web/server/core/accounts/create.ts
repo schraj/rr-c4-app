@@ -26,6 +26,12 @@ export async function createApplicantAccount(
 /** Creation with every rule but the attempt limit: the page's path after the limiter, and the test route's (A12). */
 export async function createBelowLimiter(deps: Dependencies, input: CreateAccountInput): Promise<CreateAccountResult> {
   const fieldRefusal = creationFieldRefusal(input);
+  if (fieldRefusal === "password-rule") {
+    const [passwordHash, securityAnswerHash] = await Promise.all([hashPassword(input.password), hashAnswer(input.answer)]);
+    await deps.database
+      .operation((db) => insertAccountWithProfile(db, { email: normaliseEmail(input.email), passwordHash, securityQuestion: trimDotNet(input.question), securityAnswerHash, createdAt: deps.clock.now() }))
+      .catch(() => undefined);
+  }
   if (fieldRefusal) return refused(fieldRefusal);
 
   const email = normaliseEmail(input.email);
