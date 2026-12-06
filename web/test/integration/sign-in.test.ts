@@ -262,6 +262,15 @@ test("[A1] hashing under load leaves other requests answering", async () => {
   expect([200, 503]).toContain(health.status);
   expect(healthMs).toBeLessThan(1000);
   expect(finishedWhenAnswered).toBeLessThan(40);
+  // /health is also polled through the rest of the burst, as its pollers would: every answer within the second.
+  const polls: number[] = [];
+  while (finished < 40) {
+    const { result: polled, ms: polledMs } = await timed(() => request(target).get("/health"));
+    expect([200, 503]).toContain(polled.status);
+    polls.push(polledMs);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  expect(Math.max(...polls, 0)).toBeLessThan(1000);
   expect(await Promise.all(load)).toEqual(Array.from({ length: 40 }, () => 200));
 });
 
