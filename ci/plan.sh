@@ -6,7 +6,7 @@
 #   - push to main: the whole suite when a spec, or anything one imports, changed since the commit of the legacy
 #     baseline (ci/legacy-baseline.sh, the last whole-suite legacy run on main that passed), or when there is no
 #     baseline yet, or when the baseline's commit is not an ancestor of this one; otherwise no legacy job, and the
-#     comparison uses the baseline (rr-c4-app#475);
+#     comparison uses the baseline;
 #   - manual trigger (workflow_dispatch): the whole suite, on main only (elsewhere nothing runs);
 #   - schedule: the whole suite, unless the baseline is already this commit; then nothing runs.
 # Environment: EVENT, GITHUB_SHA, GITHUB_REF, BASE (a pull request's base), FULL ("true" with parity-full), GH_TOKEN,

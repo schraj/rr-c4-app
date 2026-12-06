@@ -1,4 +1,4 @@
-// Which legacy runs the pipeline relies on (rr-c4-app#475): ci/legacy-baseline.sh, the last whole-suite legacy run
+// Which legacy runs the pipeline relies on: ci/legacy-baseline.sh, the last whole-suite legacy run
 // on main that passed, whatever started it; and ci/plan.sh, which decides whether an event runs the legacy job.
 // Both run against a stand-in for `gh` that answers from a fixture and applies each call's --jq with jq itself.
 import { execFileSync, spawnSync } from "node:child_process";

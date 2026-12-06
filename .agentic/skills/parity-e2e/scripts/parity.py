@@ -46,8 +46,8 @@ SETUP_ERROR = re.compile(r"\bError: setup:")
 # ---------------------------------------------------------------- results
 
 def strip_project(name: str) -> str:
-    """rr-c4: drops a Playwright project prefix ("[legacy] " or "[new] ", with or without " › ") and nothing
-    else; the skill's pattern also cut a describe titled only by an id, such as "[QR-13] › "."""
+    """Local change: drops a Playwright project prefix ("[legacy] " or "[new] ", with or without " › ") and nothing
+    else; the original pattern also cut a describe titled only by an id, such as "[QR-13] › "."""
     return re.sub(r"^\[(?:legacy|new)\] (?:› )?", "", name)
 
 
@@ -120,7 +120,7 @@ def compare(results: dict[str, dict[str, str]], baseline: str, exceptions: list[
         statuses = {t: results[t].get(key) for t in results}
         classes = {t: classify(statuses[baseline], statuses[t]) for t in others}
         worst = next((c for c in FAILING if c in classes.values()), "parity")
-        # rr-c3: a spec in e2e/pending/ is proven on the baseline before the new system builds its story. It passes
+        # Local change: a spec in e2e/pending/ is proven on the baseline before the new system builds its story. It passes
         # the compare while the baseline passes it (class "pending"); a baseline failure still fails the run.
         if key.startswith("pending/") and all(statuses[t] is None for t in others):
             worst = "pending" if statuses[baseline] == "passed" else "broken"

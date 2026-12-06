@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { isUnder } from "./files.ts";
 
 /** The gates: the workflows, the comparison and other pipeline scripts, the merge check, the repository checks,
- * the trace they read, the spec lint, the vendored evidence gate, the secret scan's allowances, the code owners. */
+ * the trace they read, the spec lint, the vendored comparison library, the secret scan's allowances, the code owners. */
 export const GATES = [
   ".github",
   "ci",

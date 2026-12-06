@@ -1,4 +1,4 @@
-// The trace generator (scripts/trace.ts, stage 9.1) on a small fixture repository: scripts/checks/fixtures/trace/
+// The trace generator (scripts/trace.ts) on a small fixture repository: scripts/checks/fixtures/trace/
 // holds a design with five statement rows, three quality requirements, stories, test files and bite results.
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";

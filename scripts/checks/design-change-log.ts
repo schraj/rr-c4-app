@@ -7,7 +7,7 @@
 // hash in an entry may be filled in by a later commit. A merge is checked for what its resolution wrote: it is
 // compared with git's own merge of its parents. Only Part 2's entries count (Part 1 keeps the withdrawn changes
 // as a record), and an entry counts only with its commits and its reasons. At HEAD, every unit that differs from
-// the approved design must have an entry. From the end of stage 9 (requireClasses), every entry must also carry the reviewer's class.
+// the approved design must have an entry. Once requireClasses is set, every entry must also carry the reviewer's class.
 //
 // What counts as a section, a statement and a record is what docs/design-changes.md is written by: a "## "
 // heading of the design is a section (the text before the first one is "the opening"); a row "| A<n> " of
@@ -25,7 +25,7 @@ export interface Options {
   approval: string;
   /** Commits known to break the rule, by abbreviated hash, with the reason; each is reported by name. */
   known: Record<string, string>;
-  /** From the end of stage 9: every entry needs the reviewer's class. */
+  /** Every entry needs the reviewer's class (set once the reviewer has classed every entry). */
   requireClasses: boolean;
 }
 
@@ -292,7 +292,7 @@ export function check(root: string, options: Options = OPTIONS): Result {
       errors.push(`HEAD: ${describe(name)} differs from the approved design but ${LOG} has no entry for it`);
   }
 
-  // From the end of stage 9 (the reviewer has classed every entry), set in OPTIONS by a gate pull request.
+  // Once the reviewer has classed every entry; set in OPTIONS by a gate pull request.
   // Every entry of the log counts here, Part 1's withdrawn ones too, and only a class line outside quoted text.
   if (options.requireClasses) {
     for (const [heading, lines] of entryLines(show(root, "HEAD", LOG))) {

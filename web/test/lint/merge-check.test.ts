@@ -82,7 +82,6 @@ const GREEN_PR = [
   "e2e-legacy=completed/skipped",
   "tests-ran=completed/success",
   "compare=completed/success",
-  "evidence-gate=completed/success",
 ];
 const pr = (
   scheduled: Fixture["scheduled"],
@@ -123,7 +122,6 @@ describe("merge-check", () => {
             ...NEW_SIDE_GREEN,
             "e2e-legacy=completed/failure",
             "compare=completed/skipped",
-            "evidence-gate=completed/skipped",
           ],
           "200": [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/success"],
         },
@@ -157,17 +155,15 @@ describe("merge-check", () => {
     expect(result.status).toBe(1);
   });
 
-  // In a real infrastructure failure, compare still runs (it runs unless the run was cancelled) and fails, and
-  // evidence-gate is skipped (it runs on pull requests only).
+  // In a real infrastructure failure, compare still runs (it runs unless the run was cancelled) and fails.
   const INFRA_RUN = [
     ...NEW_SIDE_GREEN,
     "e2e-legacy=completed/failure",
     "compare=completed/failure",
-    "evidence-gate=completed/skipped",
   ];
   const OLDER_GREEN = [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/success"];
 
-  test("an infrastructure failure as it happens, compare failed and evidence-gate skipped, is passed over", () => {
+  test("an infrastructure failure as it happens, compare failed, is passed over", () => {
     const result = mergeCheck(
       pr(
         [
@@ -261,7 +257,7 @@ describe("merge-check", () => {
     expect(result.status).toBe(1);
   });
 
-  // rr-c4-app#475: a push to main that changed a spec, and the manual trigger, run the whole legacy suite; such a
+  // A push to main that changed a spec, and the manual trigger, run the whole legacy suite; such a
   // run decides as a scheduled one does. A push run that ran no legacy job is passed over.
   test("a red push run on main that ran the whole legacy suite blocks the merge", () => {
     const result = mergeCheck(

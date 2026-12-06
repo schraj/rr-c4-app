@@ -149,7 +149,7 @@ and `naming-status/not-new-only` checks each test under that describe. A describ
 
 **What the design names and what was added.** Beyond the rules the design names (retries, workers, interception,
 test routes, assertions in drivers, imports and fixtures in specs, naming, the declared document status, and
-`given…` returning `Promise<void>`), these were added from section 9 and the gate review of #436:
+`given…` returning `Promise<void>`), these were added from section 9 and from the reviews of the lint itself:
 
 - `config-shape`, `config-parallel`, `cli-flags`;
 - `spec-focus`, `spec-retry-assert`, `test-alias`;
@@ -157,12 +157,12 @@ test routes, assertions in drivers, imports and fixtures in specs, naming, the d
 - `driver-fixed-reading`, `driver-locators`;
 - the casts, bindings and allow-list of `spec-fixtures`;
 - the `A…`/`QR-…` lookup and the tags of `naming-test`;
-- `page-content`, `reader-http` and `driver-types` (the gate re-checks of #436);
+- `page-content`, `reader-http` and `driver-types`;
 - `parse-error`.
 
-## What it does not check (audited at stage 9.3)
+## What it does not check (audited by review)
 
-The lint reads syntax, one file at a time for most rules. The stage 9.3 audit covers the following:
+The lint reads syntax, one file at a time for most rules. A review of the spec and driver code covers the following:
 
 - **Meaning.**
   - A driver never translates one application's output into the other's.
