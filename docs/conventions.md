@@ -1,6 +1,6 @@
 # Conventions
 
-True at: commit `dd561b5`.
+True at: commit `e7640d0`.
 
 These are the patterns a newcomer follows when changing this application. Each line gives:
 - the pattern;

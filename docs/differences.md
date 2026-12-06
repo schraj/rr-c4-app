@@ -1,6 +1,6 @@
 # Differences from legacy
 
-True at: the design pull request (planned differences). This file is updated in the same pull request as any change that adds, removes or changes a difference.
+True at: commit `e7640d0`, the last code change (first written in the design pull request as the planned differences). This file is updated in the same pull request as any change that adds, removes or changes a difference.
 
 Every difference between the new application and legacy, within the slice, is listed here **once**, with its item and its kind. There are four kinds:
 
