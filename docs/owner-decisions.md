@@ -1,10 +1,10 @@
 # Owner decisions
 
-True at: `004a4b0` (the head of `main` when this list was written); item 11 completed at `c4ef012`.
+True at: `5211f28` (written at `004a4b0`, item 11 completed at `c4ef012`, the owner's answers recorded at `5211f28`).
 
 This list says what the owner should decide about the applicant-accounts slice: creating an account, signing in and signing out. It is ranked by what a wrong assumption costs and by how fast that cost grows. Each item gives the question in one sentence, what was built, and what the other answer would cost.
 
-The ten items marked **worth your time** come first; the answers round, [#503](https://github.com/schraj/rr-c4-app/issues/503), links them. Comment there or on the item's own issue. An item left unanswered stays open, and the application keeps the assumption written here.
+The ten items marked **worth your time** come first; the answers round, [#503](https://github.com/schraj/rr-c4-app/issues/503), links them. **The owner answered all ten on 2026-12-06** ([his comment](https://github.com/schraj/rr-c4-app/issues/503#issuecomment-7453490221)); each answer is under its item. Every other item keeps the assumption written here, as he said. Comment there or on the item's own issue. An item left unanswered stays open, and the application keeps the assumption written here.
 
 The items come from:
 - the open `question` and `operator-request` items;
@@ -19,11 +19,15 @@ The two design-change items, [#476](https://github.com/schraj/rr-c4-app/issues/4
 
 ### 1. How should a security answer be compared when someone resets a password? (Q-36, [#414](https://github.com/schraj/rr-c4-app/issues/414)) — worth your time
 
+**The owner's answer:** leave what you have (the hash of the answer trimmed and upper-cased). No change.
+
 - **Built:** the answer is stored only as an argon2id hash of the answer trimmed and upper-cased (A1; `docs/system-design.md`, section 14). Password reset is not built.
 - **Other answer:** another comparison only changes the normaliser, but only before the first real answer is stored. After that, a stored hash cannot be recomputed under a new rule. Every account created before the change would keep the old comparison, or would need its answer typed again.
 - **Why now:** this is the only decision here whose cost grows with every account created.
 
 ### 2. Should `main` be protected, with the reviewer as a separate identity? ([#500](https://github.com/schraj/rr-c4-app/issues/500); findings [#481](https://github.com/schraj/rr-c4-app/issues/481), [#489](https://github.com/schraj/rr-c4-app/issues/489)) — worth your time
+
+**The owner's answer:** accepted as it stands for this run. Neither will be set now; it is taken up in the process for the next run.
 
 **Built:**
 - The merge check (`scripts/merge-check.sh`) is run by hand before each merge.
@@ -45,6 +49,8 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 3. May the page say "not created" when the account was in fact created? (A25; DC-79; findings [#487](https://github.com/schraj/rr-c4-app/issues/487), [#497](https://github.com/schraj/rr-c4-app/issues/497)-23) — worth your time
 
+**The owner's answer:** match legacy. The two later commits to A25 are accepted.
+
 **Built:**
 - Each creation runs under one 4-second deadline.
 - At the deadline the visitor is told "Your account was not created", without waiting to learn whether a commit already sent went through. Legacy's provider behaves the same way.
@@ -58,15 +64,21 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 4. Should the new application still ask for a security question and answer at account creation? (Q-06, [#8](https://github.com/schraj/rr-c4-app/issues/8)) — worth your time
 
+**The owner's answer:** keep them. Match legacy.
+
 - **Built:** both fields stay, as on legacy (S-01.01.01, S-01.01.07). The answer is hashed (item 1).
 - **Other answer:** two fields and a column go, and the specs for S-01.01.01 change. Answers already stored would then serve no purpose. The cheaper time to decide is before any real account exists.
 
 ### 5. Should an account marked inactive be refused at sign-in? (Q-01, [#3](https://github.com/schraj/rr-c4-app/issues/3); finding [#497](https://github.com/schraj/rr-c4-app/issues/497)-20) — worth your time
 
+**The owner's answer:** match legacy. List refusing them as backlog. Listed as [#506](https://github.com/schraj/rr-c4-app/issues/506).
+
 - **Built:** `is_active` is stored at creation and never read, so an inactive account signs in, as on legacy (A27, S-01.02.08).
 - **Other answer:** one condition at sign-in and one test. The parity spec for S-01.02.08 would then become a listed difference.
 
 ### 6. What must be in place before the application is run for real users? (Finding [#488](https://github.com/schraj/rr-c4-app/issues/488), labelled `disputed`) — worth your time
+
+**The owner's answer:** no decision for this slice. Backlog.
 
 **Built:**
 - Deployment was out of scope, and nothing is deployed.
@@ -81,6 +93,8 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 7. Must an applicant's e-mail look like an e-mail address? (Q-02, [#4](https://github.com/schraj/rr-c4-app/issues/4); finding [#497](https://github.com/schraj/rr-c4-app/issues/497)-22) — worth your time
 
+**The owner's answer:** match legacy. No format check.
+
 **Built:**
 - Any text is accepted, as on legacy (S-01.01.05).
 - Applicant accounts can never hold staff roles, which fixes legacy bug B-01 (D-27, DR-14).
@@ -90,10 +104,14 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 8. Must an administrator be able to end someone's sign-in? ([#490](https://github.com/schraj/rr-c4-app/issues/490), labelled `inherited`; finding [#496](https://github.com/schraj/rr-c4-app/issues/496)-11) — worth your time
 
+**The owner's answer:** match legacy. Backlog.
+
 - **Built:** the sign-in is a sealed cookie with no server record, as legacy's forms ticket is. Signing out clears that browser's copy only. A copied cookie works until it expires, which is 120 minutes after its last renewal (A8).
 - **Other answer:** a server-side session store and a look-up on every request. This matters more once the application's own pages behind the sign-in are built.
 
 ### 9. Should Google Analytics (and, for staff, the UserVoice widget) come back? (Q-03, [#5](https://github.com/schraj/rr-c4-app/issues/5); difference D-15, a regression) — worth your time
+
+**The owner's answer:** keep them out.
 
 - **Built:** no third-party script, and the content security policy names no other host. Nothing on the page changes for an applicant, but no visit is reported to Google.
 - **Recommendation:** keep them out, as `docs/differences.md` recommends.
@@ -101,8 +119,13 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 10. Do you accept A26's refinements made after your approval? (DC-80; finding [#487](https://github.com/schraj/rr-c4-app/issues/487)) — worth your time
 
-- **Built:** you approved A26, the field limits and their order, as it read at `f7b0398`. Two later commits changed its text: `03830e3` (the over-limit page body as legacy shows it) and `5f671ce` (database check constraints on the columns).
-- **Other answer:** restore the text you approved and drop the check constraints. The page itself would not change.
+**The owner's answer:** accepted.
+
+- **Built:** you approved A26, the field limits and their order, as it read at `f7b0398`. Two later commits changed its text, and neither changed code:
+  - `03830e3` (found in work item 6) says what a form over the size limit gets: on the home and creation pages, legacy's "Session Expiration" page; on any other page, the error page with status 500. It also lists the tests that hold this.
+  - `5f671ce` (stage 9) adds a test's id to A26's check column.
+- **Other answer:** restore the text you approved. The application would not change; only the statement's wording and its check column would.
+- **Correction:** an earlier version of this item said that `5f671ce` added database check constraints. That was wrong: the commit changes documents only. The reviewers' re-check found it ([#487](https://github.com/schraj/rr-c4-app/issues/487#issuecomment-7453863064)), and the owner's answer, accepted, stands.
 
 ## Further items
 
