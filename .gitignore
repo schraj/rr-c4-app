@@ -16,3 +16,6 @@ __pycache__/
 
 # ci/start-app.sh writes the started process id here
 app.pid
+
+# setup:local (scripts/dev-certs.sh) on macOS leaves an OpenSSL serial file
+*.srl

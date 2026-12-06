@@ -3,6 +3,7 @@
 // and iron-session's own time are moved together with Vitest's fake Date.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { sealData } from "iron-session";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { PLACEHOLDER_PREFIX } from "../../server/config.ts";
@@ -316,4 +317,38 @@ test("[A8] a form post with no Origin header is accepted", async () => {
   const creation = await postCreate(app, { email: created }).expect(302);
   expect(creation.headers["location"]).toBe("/");
   expect(await welcomeText(app, authCookie(creation))).toBe(`Welcome: ${created}`);
+});
+
+// rr-c4-app#494: the action ran for every method but GET, so DELETE /logout signed out, and a loader changed to sign
+// out would have passed every suite.
+test("[S-01.03.01] only a post to /logout signs out: GET and every other method answer 404 and keep the sign-in", async () => {
+  const { app } = application();
+  const email = await givenAccount("logout-methods");
+  const cookie = await signInThroughPage(app, { userName: email, password: PASSWORD });
+  for (const method of ["get", "put", "patch", "delete"] as const) {
+    for (const path of ["/logout", "/Logout", "/logout.data"]) {
+      const answer = await request(app)[method](path).set("Cookie", cookie).redirects(0);
+      expect(answer.status, `${method} ${path}`).toBe(404);
+      expect(authCookieLines(answer), `${method} ${path}`).toEqual([]);
+      expect(await welcomeText(app, cookie), `${method} ${path}`).toBe(`Welcome: ${email}`);
+    }
+  }
+  // A post still signs out.
+  const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0);
+  expect(out.status).toBe(302);
+  expect(authCookieLines(out)).toHaveLength(1);
+});
+
+test("[A8] a cookie sealed with the secret but holding another ticket version counts as signed out", async () => {
+  const { app, settings } = application();
+  const seal = (v: number) =>
+    sealData(
+      { v, accountId: 1, name: "rr-c4-fix-ticket@example.com", remember: false, renewedAt: Date.now() },
+      { password: settings.sessionSecret, ttl: 120 * 60 },
+    );
+  // The same ticket with this application's version signs in: the seal is right.
+  expect(await welcomeText(app, `rr_auth=${await seal(1)}`)).toBe("Welcome: rr-c4-fix-ticket@example.com");
+  for (const v of [0, 2]) {
+    expect(await welcomeText(app, `rr_auth=${await seal(v)}`), `v ${v}`).toBe(SIGNED_OUT_HEADER);
+  }
 });

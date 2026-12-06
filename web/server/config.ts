@@ -1,5 +1,6 @@
 // Reads and validates every setting once, at start-up (docs/system-design.md, section 6).
 // A missing or invalid value stops the start with a message naming the setting.
+import { isIP } from "node:net";
 import type { DatabaseSettings } from "./core/index.ts";
 
 export type { DatabaseSettings };
@@ -25,6 +26,8 @@ export interface Settings {
   port: number;
   contactEmail: string;
   publicBaseUrl: URL;
+  /** TRUSTED_PROXY_ADDRESSES: the proxies whose X-Forwarded-For names the client (A9); none unless set. */
+  trustedProxies: string[];
 }
 
 type Env = Record<string, string | undefined>;
@@ -100,6 +103,14 @@ function readMailSettings(env: Env): MailSettings {
   };
 }
 
+function addresses(env: Env, name: string): string[] {
+  const raw = optional(env, name);
+  if (raw === undefined) return [];
+  const list = raw.split(",").map((entry) => entry.trim());
+  if (list.some((entry) => isIP(entry) === 0)) throw new ConfigError(`${name} must be a comma-separated list of IP addresses`);
+  return list;
+}
+
 export function readSettings(env: Env = process.env): Settings {
   const sessionSecret = secret(env, "SESSION_SECRET");
   if (sessionSecret.length < 32) throw new ConfigError("SESSION_SECRET must be at least 32 characters");
@@ -119,5 +130,6 @@ export function readSettings(env: Env = process.env): Settings {
     port: port(env, "PORT", 3000),
     contactEmail: required(env, "CONTACT_EMAIL"),
     publicBaseUrl,
+    trustedProxies: addresses(env, "TRUSTED_PROXY_ADDRESSES"),
   };
 }

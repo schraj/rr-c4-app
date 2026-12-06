@@ -36,3 +36,22 @@ test("[A14] the start is refused with credentials and TLS off, or with half a cr
   const none = mail({ MAIL_USER: "", MAIL_PASSWORD: "", MAIL_REQUIRE_TLS: "false" });
   expect(none).toMatchObject({ user: undefined, password: undefined, requireTls: false });
 });
+
+test("[A9] TRUSTED_PROXY_ADDRESSES is empty unless set, and accepts only IP addresses", () => {
+  const filled = { ...example, DB_PASSWORD: "Local-1", SESSION_SECRET: "x".repeat(32), MAIL_PASSWORD: "Local-2" };
+  expect(readSettings({ ...filled, TRUSTED_PROXY_ADDRESSES: undefined }).trustedProxies).toEqual([]);
+  expect(readSettings({ ...filled, TRUSTED_PROXY_ADDRESSES: "" }).trustedProxies).toEqual([]);
+  expect(readSettings({ ...filled, TRUSTED_PROXY_ADDRESSES: "10.0.0.2, ::1" }).trustedProxies).toEqual(["10.0.0.2", "::1"]);
+  for (const bad of ["proxy.example", "10.0.0.0/8", "10.0.0.2,", "*"]) {
+    expect(() => readSettings({ ...filled, TRUSTED_PROXY_ADDRESSES: bad }), bad).toThrow("TRUSTED_PROXY_ADDRESSES");
+  }
+});
+
+test("[A20] the database's certificate is verified unless DB_TRUST_SERVER_CERT is exactly true", () => {
+  const filled = { ...example, DB_PASSWORD: "Local-1", SESSION_SECRET: "x".repeat(32), MAIL_PASSWORD: "Local-2" };
+  expect(readSettings({ ...filled, DB_TRUST_SERVER_CERT: undefined }).db.trustServerCertificate).toBe(false);
+  expect(readSettings({ ...filled, DB_TRUST_SERVER_CERT: "" }).db.trustServerCertificate).toBe(false);
+  expect(readSettings({ ...filled, DB_TRUST_SERVER_CERT: "false" }).db.trustServerCertificate).toBe(false);
+  expect(readSettings({ ...filled, DB_TRUST_SERVER_CERT: "true" }).db.trustServerCertificate).toBe(true);
+  expect(() => readSettings({ ...filled, DB_TRUST_SERVER_CERT: "yes" })).toThrow("DB_TRUST_SERVER_CERT");
+});

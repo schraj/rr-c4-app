@@ -78,3 +78,5 @@ application is started for the tests; `npm start` leaves them off. After `npm ru
 (set -a; . ./.env; set +a; npm run e2e:controls)
 kill "$(cat app.pid)" && rm app.pid
 ```
+
+The parity suite expects a fresh database. One spec creates the fixed account `fac01` (a staff login name used as an applicant's e-mail, S-01.04.06) and leaves it behind, so a second run on the same database fails there. Before another run, set `DB_NAME` in `.env` to a new name and run `npm run services:up`, `npm run db:migrate` and `npm run db:seed` (`services:up` creates a database that is missing), then start the application again. CI uses a new database for each job.

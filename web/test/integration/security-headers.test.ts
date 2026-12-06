@@ -256,6 +256,10 @@ test("[A10] [QR-18] every kind of response carries the security headers with the
     expect(answer.headers["x-frame-options"], what).toBe("DENY");
     expect(answer.headers["x-content-type-options"], what).toBe("nosniff");
     expect(answer.headers["referrer-policy"], what).toBe("same-origin");
+    // Helmet's other defaults, which section 7 keeps.
+    expect(answer.headers["strict-transport-security"], what).toBe("max-age=31536000; includeSubDomains");
+    expect(answer.headers["cross-origin-opener-policy"], what).toBe("same-origin");
+    expect(answer.headers["cross-origin-resource-policy"], what).toBe("same-origin");
   }
   // A new nonce on every response.
   expect(nonces.size).toBe(answers.length);
