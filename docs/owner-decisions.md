@@ -123,7 +123,7 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 - **Built:** you approved A26, the field limits and their order, as it read at `f7b0398`. Two later commits changed its text, and neither changed code:
   - `03830e3` (found in work item 6) says what a form over the size limit gets: on the home and creation pages, legacy's "Session Expiration" page; on any other page, the error page with status 500. It also lists the tests that hold this.
-  - `5f671ce` (stage 9) adds a test's id to A26's check column.
+  - `5f671ce` (stage 9) gives a test A26 already named its full title, adding the story id `[S-01.01.02]` in A26's check column.
 - **Other answer:** restore the text you approved. The application would not change; only the statement's wording and its check column would.
 - **Correction:** an earlier version of this item said that `5f671ce` added database check constraints. That was wrong: the commit changes documents only. The reviewers' re-check found it ([#487](https://github.com/schraj/rr-c4-app/issues/487#issuecomment-7453863064)), and the owner's answer, accepted, stands.
 
