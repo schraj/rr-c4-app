@@ -20,8 +20,8 @@ interface Fixture {
   prRuns: string[];
   /** Each run's jobs, as "name=status/conclusion". */
   jobs: Record<string, string[]>;
-  /** main's completed scheduled runs, newest first: [id, conclusion]. */
-  scheduled: [string, string][];
+  /** main's completed runs, newest first: [id, conclusion, event]; the event is "schedule" when not given. */
+  scheduled: ([string, string] | [string, string, string])[];
   /** The conclusion of the legacy job's "Legacy environment (second try)" step, by run. */
   secondTry: Record<string, string>;
 }
@@ -37,7 +37,19 @@ else if (args[0] === "run" && args[1] === "list") out(fixture.prRuns);
 else if (args[0] === "api") {
   const path = args.find((arg) => arg.startsWith("repos/"));
   const run = /actions\/runs\/(\d+)\/jobs/.exec(path);
-  if (path.includes("workflows/ci.yml/runs")) out(fixture.scheduled.map(([id, conclusion]) => id + " " + conclusion));
+  if (path.includes("workflows/ci.yml/runs")) {
+    // main's runs, filtered by the query's event as GitHub filters it, then given to the script's own --jq.
+    const event = new URL("https://x/" + path).searchParams.get("event");
+    const runs = fixture.scheduled
+      .map(([id, conclusion, e]) => ({ id: Number(id), conclusion, event: e ?? "schedule", status: "completed", head_branch: "main" }))
+      .filter((run) => !event || run.event === event);
+    const filter = args[args.indexOf("--jq") + 1];
+    const text = require("node:child_process").execFileSync("jq", ["-r", filter], {
+      input: JSON.stringify({ total_count: runs.length, workflow_runs: runs }),
+      encoding: "utf8",
+    });
+    process.stdout.write(text);
+  }
   else if (run && args.join(" ").includes("second try")) out(fixture.secondTry[run[1]] ? [fixture.secondTry[run[1]]] : []);
   else if (run) out(fixture.jobs[run[1]] ?? []);
   else { process.stderr.write("fake gh: unknown api call " + path + "\n"); process.exit(2); }
@@ -72,7 +84,7 @@ const GREEN_PR = [
   "evidence-gate=completed/success",
 ];
 const pr = (
-  scheduled: [string, string][],
+  scheduled: Fixture["scheduled"],
   jobs: Record<string, string[]> = {},
   secondTry: Record<string, string> = {},
 ): Fixture => ({
@@ -246,5 +258,57 @@ describe("merge-check", () => {
     );
     expect(result.stdout).toContain("main's last scheduled run (201) is red");
     expect(result.status).toBe(1);
+  });
+
+  // rr-c4-app#475: a push to main that changed a spec, and the manual trigger, run the whole legacy suite; such a
+  // run decides as a scheduled one does. A push run that ran no legacy job is passed over.
+  test("a red push run on main that ran the whole legacy suite blocks the merge", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["202", "failure", "push"],
+          ["201", "success"],
+        ],
+        {
+          "202": [...NEW_SIDE_GREEN, "e2e-legacy=completed/failure", "compare=completed/failure"],
+          "201": [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/success"],
+        },
+      ),
+    );
+    expect(result.stdout).toContain("main's last push run (202) is red");
+    expect(result.status).toBe(1);
+  });
+  test("a red run of the manual trigger blocks the merge", () => {
+    const result = mergeCheck(
+      pr([["203", "failure", "workflow_dispatch"]], {
+        "203": [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/failure"],
+      }),
+    );
+    expect(result.stdout).toContain("main's last manual run (203) is red");
+    expect(result.status).toBe(1);
+  });
+  test("a push run on main that ran no legacy job is passed over, so the run before it decides", () => {
+    const result = mergeCheck(
+      pr(
+        [
+          ["204", "failure", "push"],
+          ["201", "success"],
+        ],
+        {
+          "204": [...NEW_SIDE_GREEN, "e2e-legacy=completed/skipped", "compare=completed/failure"],
+          "201": [...NEW_SIDE_GREEN, "e2e-legacy=completed/success", "compare=completed/success"],
+        },
+      ),
+    );
+    expect(result.stdout).toContain("mergeable (run 100");
+    expect(result.status).toBe(0);
+  });
+  test("a pull request's run on main is never read", () => {
+    const result = mergeCheck(
+      pr([["205", "failure", "pull_request"]], {
+        "205": [...NEW_SIDE_GREEN, "e2e-legacy=completed/failure", "compare=completed/failure"],
+      }),
+    );
+    expect(result.status).toBe(0);
   });
 });

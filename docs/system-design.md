@@ -221,7 +221,7 @@ web/
   test/unit/, test/integration/, test/lint/ (each lint rule's fixture as a named test), test/client/, test/support/ (db.ts, the
                           tests' own database connection, for reading rows and the schema; the started application, core, a mail
                           relay, a TCP proxy and a log sink; production code may not import test/)
-ci/                       the pipeline's scripts (section 8): start-app.sh, wait-db.ts, mail-up.sh, legacy-baseline.sh,
+ci/                       the pipeline's scripts (section 8): plan.sh, start-app.sh, wait-db.ts, mail-up.sh, legacy-baseline.sh,
                           select-legacy-specs.ts, compare.py (the comparison), work-items.sh (the evidence gate's work items)
 eslint-rules/             the project's own ESLint rule, no-request-host (A6)
 scripts/                  setup-local.ts, dev-certs.sh, services-up.sh (the local SQL Server and mail relay), merge-check.sh,
@@ -433,13 +433,15 @@ Sign in with an account you create at `/Login/CreateUser` ("Create Account" in t
 3. **The legacy job** (`e2e-legacy`, `windows-2022`) runs:
    - on a pull request that changes `e2e/`, limited to the spec files under `e2e/specs/` changed or importing what changed (with one spec file, that is the whole file); when none is selected (a change only to `e2e/lint/` or `e2e/pending/`), the job does not start and the comparison reports it as not needed, not as zero tests;
    - on a pull request labelled `parity-full`, the whole suite;
-   - on a schedule every 3 hours on `main`, the whole suite, only when `main` has moved since the last scheduled run that passed.
+   - on a push to `main`, the whole suite, when a spec under `e2e/specs/`, or anything one imports, changed since the commit of the legacy baseline (item 5), when there is no baseline yet, or when the baseline's commit is not an ancestor of the push; a push that changes no spec runs no legacy job and its comparison uses the baseline (#475);
+   - on the manual trigger (`workflow_dispatch`) on `main`, the whole suite; started on another branch, it runs nothing (#475);
+   - on a schedule every 3 hours on `main`, the whole suite, only when `main` has moved past the legacy baseline. The schedule is a backstop: it has fired late or not at all (#447), so nothing depends on it alone.
 
-   It never runs on a plain push to `main`. It needs `server`, `client` and `lint`. It is one shard: the slice has one spec file, and a second shard would be empty.
+   `ci/plan.sh` makes this choice, and its tests run each case against a stand-in for `gh`. It needs `server`, `client` and `lint`. It is one shard: the slice has one spec file, and a second shard would be empty.
 
    Before the environment action, it uninstalls the runner's newer `nuget.commandline`. It runs the install step twice, the second time only if the first failed. If both fail, the job ends with the outcome `infrastructure` (a step output and a job summary line), not a test result.
 4. **No cancelled Windows work.** Workflows that contain the legacy job use `concurrency` with `cancel-in-progress: false`. A pushed commit queues behind a running legacy job; it does not cancel it.
-5. **The comparison** (`compare`, after `e2e-new` and any `e2e-legacy`) uses this run's legacy report when the legacy job ran. Otherwise it downloads the report of the last whole-suite legacy run on `main` that passed, through the Actions API (`actions: read`). It names that run's id and commit in its summary. If no such run exists yet, the comparison reports "no legacy baseline". That is only allowed before the first scheduled run has passed; after that it is a failure.
+5. **The comparison** (`compare`, after `e2e-new` and any `e2e-legacy`) uses this run's legacy report when the legacy job ran. Otherwise it downloads the report of the legacy baseline: the last whole-suite legacy run on `main` that passed, whatever started it (the schedule, a push or the manual trigger; never a pull request's run), through the Actions API (`actions: read`, `ci/legacy-baseline.sh`, which fails when the report does not say it is the whole suite). It names that run's id and commit in its summary. If no such run exists yet, the comparison reports "no legacy baseline". That is only allowed before the first whole-suite run on `main` has passed; after that it is a failure.
 
    The comparison fails when:
    - any legacy shard did not end in success;
@@ -455,7 +457,7 @@ Sign in with an account you create at `/Login/CreateUser` ("Create Account" in t
 8. **Merge check.** `scripts/merge-check.sh <PR>` reads, for the pull request's current head commit:
    - every job's conclusion;
    - whether the legacy job was needed and passed;
-   - the conclusion of the last scheduled legacy run on `main`, with infrastructure outcomes set aside.
+   - the conclusion of the last whole-suite legacy run on `main`, scheduled, pushed or started by hand, with infrastructure outcomes set aside, and with push runs that ran no legacy job passed over (#475). When it is red, only its fix merges, on a `parity-full` pass of its own head.
 
    It prints "mergeable" or the reason not. It is run before every merge, as the merge rule asks, because branch protection is not set.
 
@@ -693,3 +695,4 @@ Each statement names the test or check that fails if it is broken. Tests carry t
 - In stage 9, from the part review: DR-14 (S-01.04.06 built as a `legacy-bug` pair after the operator's answer to #2, replacing one line of DR-05's summary), with sections 2, 3 and 13; the check columns of A8, A9, A21, A26, A34 and A35 name tests by their own titles (the trace); A1's dummy-hash clause (audit note 3); A18's type-level test under `npm run typecheck`; A12's allowed files; A20's configuration test and planted-key step; A24's controls. Not reviewed by the operator. Logged in `docs/design-changes.md`.
 - In stage 9, from the reviewer's re-check of the fixes (`docs/design-audit.md`): section 4 says creation hashes before its database work (N1); the check columns of A10 (408), A11 (an encoded `@` in a path), A23 (`core/index.ts`), A25 (the hashing order) and A36 (OPTIONS) name their new tests. Not reviewed by the operator. Logged in `docs/design-changes.md`.
 - In stage 9.6, from the reviewer's re-check of the economy items (E-63, `docs/design-audit.md`): section 8 runs the type check once, in `lint`, not also in `client`. Not reviewed by the operator. Logged in `docs/design-changes.md`.
+- In stage 12, from the operator's decision on #475: section 8 runs the whole legacy suite on a push to `main` that changed a spec since the legacy baseline and on a manual trigger; the baseline is the last whole-suite legacy run on `main` that passed, whatever started it; the merge check reads that run; section 4 lists `ci/plan.sh`. Decided by the operator; the text is not reviewed by him. Logged in `docs/design-changes.md`.
