@@ -1,8 +1,8 @@
 # Parity: the final comparison of the slice
 
-**True at:** commit `b75162e`, the head of pull request #472, merged to `main` as `fd48223`. Computed from GitHub Actions run [47561588908](https://github.com/schraj/rr-c4-app/actions/runs/47561588908). In it, the legacy job ran all of `e2e/specs/accounts.spec.ts`, the suite's only spec file, on a fresh legacy instance (`schraj/recruitments-legacy-env@v2`, `windows-2022`), and the new-target job ran the same file and the controls (`e2e-controls/`) against the new application. The comparison step names the scheduled run 47551322590 (at `d2fce85`) as the baseline for any other spec file; there is none. The comparison's own summary is the run's artifact `parity-summary-b75162e…`. The per-criterion table below is generated from the run's two JUnit reports and a map of each criterion to its tests (see "How the table is made").
+**True at:** commit `aac059f`, the head of pull request #510, the last code change, merged to `main` as `e7640d0`. Computed from GitHub Actions run [47700287037](https://github.com/schraj/rr-c4-app/actions/runs/47700287037), the pull request's `parity-full` run. In it, the legacy job ran all of `e2e/specs/accounts.spec.ts`, the suite's only spec file, on a fresh legacy instance (`schraj/recruitments-legacy-env@v2`, `windows-2022`): 105 tests, all passed. The new-target job ran the same file against the new application (109 tests, all passed) and the controls (`e2e-controls/`, 7, all passed). The pull request's second run on the same head, [47700287077](https://github.com/schraj/rr-c4-app/actions/runs/47700287077) (from the label), gave the same results. The comparison's own summary is the run's artifact `parity-summary-aac059f…`. The per-criterion table below is generated from the run's two JUnit reports and a map of each criterion to its tests (see "How the table is made").
 
-This file is regenerated after the last code change (stage 14.7). Until then it states the commit above.
+The previous version of this file was computed at stage 10 from run 47561588908 (`b75162e`, #472). This one gives the same counts and the same table.
 
 ## What "preserved" counts
 
@@ -10,7 +10,7 @@ A story is **preserved** only when every one of its acceptance criteria is shown
 - by a parity test that ran on both applications and passed on both;
 - or by an approved exception, where every test the criterion rests on passed on its own side and has its entry in `e2e/parity-exceptions.yaml`.
 
-An exception is either a `legacy-bug` pair or an `approved-change` or `one-side-only` test, each approved by the reviewer at stage 9.4.
+An exception is either a `legacy-bug` pair or an `approved-change` or `one-side-only` test, each approved by the reviewer at stage 9.4 and again, by its full title, on #501.
 
 A criterion held only by unit or integration tests, held only in part by a parity test, or held by nothing is **not shown**, and its story is **not preserved**. That holds even when the behaviour is built and tested on the new side. The comparison tool's own count (below) is per story and looser: a story counts there when any of its tests is in parity or approved.
 
@@ -25,7 +25,7 @@ By kind: `legacy-bug` 29 (D-01, D-02, D-03, D-04, D-05, D-18, D-21, D-23, D-27);
 **Triage.**
 - Every non-parity result is an approved exception, so there is nothing to fix and nothing to approve.
 - Divergences, broken tests and flaky tests: none.
-- One difference is a `regression`, listed in `docs/differences.md` with a recommendation. It is **D-15**: legacy loads Google's script loader and Google Analytics on every page, and the new application loads neither. No test runs it, because every test blocks outside hosts. The recommendation is to keep them out; the choice belongs to the owner (Q-03, #5).
+- One difference is a `regression`, listed in `docs/differences.md` with a recommendation. It is **D-15**: legacy loads Google's script loader and Google Analytics on every page, and the new application loads neither. No test runs it, because every test blocks outside hosts. The recommendation was to keep them out, and the owner decided so (Q-03, #5; answers round #503: "keep them out").
 
 The features not built (F-01.05 password reset and change, F-01.06) are outside the comparison (`PARITY_NOT_BUILT`). So are the other epics, listed as not built in `docs/system-design.md` section 13.
 
