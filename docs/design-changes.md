@@ -1867,7 +1867,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 
 ### DC-133: `docs/differences.md`, D-28
 
-- **Commits that changed it since the approval:** this commit.
+- **Commits that changed it since the approval:** `f92f7a4`.
 - **Now:** new, `docs/differences.md` line 49.
 - **Why, and who found it:** the stage 9.5 classing: the reviewer settled Astra's differing classes, and the approved design was found wrong on the referrer policy (DC-58): listed until the operator answers #476.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
@@ -1876,7 +1876,7 @@ None are given. Where a convention was needed, the conventional choice for a Typ
 
 ### DC-134: `docs/differences.md`, D-29
 
-- **Commits that changed it since the approval:** this commit.
+- **Commits that changed it since the approval:** `f92f7a4`.
 - **Now:** new, `docs/differences.md` line 50.
 - **Why, and who found it:** the stage 9.5 classing: the reviewer settled Astra's differing classes, and the approved design was found wrong on OPTIONS at switched-off test routes (DC-72): listed until the operator answers #477.
 - **Reviewer's class:** pending (stage 9.5). **Astra's class:** pending.
