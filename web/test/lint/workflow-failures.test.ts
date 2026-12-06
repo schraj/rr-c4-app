@@ -92,6 +92,12 @@ describe("workflow-failures", () => {
       ["npx vitest run ${{ '||' }} true"],
       ["npx vitest run ${{ fromJSON('\"\\u007c\\u007c\"') }} true"],
       ["npx vitest run ${{ format('{0}{0} true', '|') }}"],
+      ["/bin/bash -c 'npx vitest run; true'"],
+      ["/usr/bin/env node -e 'process.exit(0)'"],
+      ["bash <<< 'npx vitest run; true'"],
+      ["bash <<'EOF'", "npx vitest run; true", "EOF"],
+      ["npx -c 'vitest run; true'"],
+      ["npm exec -c 'vitest run; true'"],
     ]) {
       expect(workflow(job(step(lines))).length, lines.join("; ")).toBeGreaterThan(0);
     }
@@ -104,15 +110,16 @@ describe("workflow-failures", () => {
     expect(workflow(`defaults:\n  run:\n    shell: "bash {0}"\n${job(step(["npx vitest run"]))}`)).toHaveLength(1);
   });
 
-  test("check workflow-failures refuses a condition on a gate step, however written, and allows one that widens it", () => {
-    for (const [run, gate] of [
-      ["uv run --quiet ci/compare.py --new n.xml", true],
-      ["node ci/tests-ran.ts reports", true],
-      ["node scripts/checks/run-all.ts", true],
-      ["npx playwright test --project new", true],
-      ["npm ci", false],
-    ] as const) {
-      expect(workflow(job(step([run], ["if: ${{ false }}"]))), run).toHaveLength(gate ? 1 : 0);
+  test("check workflow-failures refuses a condition on any step it does not name, however the step or its command is written", () => {
+    for (const run of [
+      "uv run --quiet ci/compare.py --new n.xml",
+      "uv run --quiet ci/comp''are.py --new n.xml",
+      "uv run --quiet ci/comp\\\n            are.py --new n.xml",
+      "npm ci",
+    ]) {
+      expect(workflow(job(step([run], ["if: ${{ false }}"]))), run).toEqual([
+        expect.stringMatching(/an if: on step "A step", which is not a step allowed to be skipped/),
+      ]);
       for (const widening of ["${{ !cancelled() }}", "${{ always() }}"])
         expect(workflow(job(step([run], [`if: ${widening}`]))), widening).toEqual([]);
     }
@@ -132,8 +139,40 @@ describe("workflow-failures", () => {
         "",
       ].join("\n"),
     ]) {
-      expect(workflow(written), written).toEqual([expect.stringMatching(/an if: on step "A step", which runs a gate/)]);
+      expect(workflow(written), written).toEqual([expect.stringMatching(/an if: on step "A step", which is not a step allowed/)]);
     }
+  });
+
+  test("check workflow-failures allows a named step only its own condition", () => {
+    const named = (condition: string) =>
+      workflow(
+        [
+          "name: ci",
+          "on: [push]",
+          "jobs:",
+          "  e2e-legacy:",
+          "    runs-on: windows-2022",
+          "    steps:",
+          "      - name: Legacy environment (second try)",
+          `        if: ${condition}`,
+          "        uses: schraj/recruitments-legacy-env@v2",
+          "",
+        ].join("\n"),
+      );
+    expect(named("${{ steps.legacy1.outcome != 'success' }}")).toEqual([]);
+    expect(named("${{ false }}")).toEqual([expect.stringMatching(/may be skipped only on/)]);
+  });
+
+  test("check workflow-failures fails a workflow it cannot read, one key given twice, and a merge key", () => {
+    expect(workflow("jobs:\n  server: [unclosed\n")).toEqual([expect.stringMatching(/not readable as YAML/)]);
+    expect(
+      workflow(job(step(["node ci/tests-ran.ts reports"], ["if: ${{ false }}", "if: ${{ always() }}"]))),
+    ).toEqual([expect.stringMatching(/not readable as YAML/)]);
+    expect(
+      workflow(
+        `x-defaults: &skip\n  if: \${{ false }}\n${job(`      - name: A step\n        <<: *skip\n        run: node ci/tests-ran.ts reports`)}`,
+      ).length,
+    ).toBeGreaterThan(0);
   });
 
   test("check workflow-failures allows the named steps and lines, false, and the words in a comment", () => {

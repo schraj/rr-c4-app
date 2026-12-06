@@ -217,9 +217,33 @@ function literalText(node: ts.Node | undefined): string | undefined {
  * rules hold however the member is read. The browser fixtures have their own rule for a destructuring.
  */
 function destructuredMember(node: ts.Node): string | undefined {
-  if (!ts.isBindingElement(node) || !ts.isObjectBindingPattern(node.parent)) return undefined;
-  const name = propertyName(node.propertyName ?? node.name);
+  let key: ts.PropertyName | ts.BindingName | undefined;
+  if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) key = node.propertyName ?? node.name;
+  // An assignment that destructures: `({ constructor: c } = driver)`.
+  else if ((ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && isAssignmentPattern(node.parent))
+    key = node.name;
+  if (key === undefined) return undefined;
+  const name =
+    ts.isComputedPropertyName(key) && (ts.isStringLiteral(key.expression) || ts.isNoSubstitutionTemplateLiteral(key.expression))
+      ? key.expression.text
+      : propertyName(key);
   return name !== undefined && !BROWSER_FIXTURES.has(name) ? name : undefined;
+}
+
+/** Whether an object literal is the target of an assignment, so its keys read the value assigned. */
+function isAssignmentPattern(node: ts.Node): boolean {
+  let child: ts.Node = node;
+  let parent = node.parent;
+  while (ts.isParenthesizedExpression(parent) || ts.isPropertyAssignment(parent) || ts.isObjectLiteralExpression(parent)) {
+    child = parent;
+    parent = parent.parent;
+  }
+  return (
+    ts.isObjectLiteralExpression(node) &&
+    ts.isBinaryExpression(parent) &&
+    parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+    parent.left === child
+  );
 }
 
 function memberName(node: ts.Node): string | undefined {
@@ -983,11 +1007,18 @@ function readsDynamically(n: ts.Node): boolean {
     !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
   )
     return true;
+  const key = ts.isElementAccessExpression(n)
+    ? n.argumentExpression
+    : // a computed key that reads: in a destructuring, not in an object literal that builds a value
+      ts.isComputedPropertyName(n) &&
+        (ts.isBindingElement(n.parent) || (ts.isPropertyAssignment(n.parent) && isAssignmentPattern(n.parent.parent)))
+      ? n.expression
+      : undefined;
   return (
-    ts.isElementAccessExpression(n) &&
-    !ts.isStringLiteral(n.argumentExpression) &&
-    !ts.isNumericLiteral(n.argumentExpression) &&
-    !ts.isNoSubstitutionTemplateLiteral(n.argumentExpression)
+    key !== undefined &&
+    !ts.isStringLiteral(key) &&
+    !ts.isNumericLiteral(key) &&
+    !ts.isNoSubstitutionTemplateLiteral(key)
   );
 }
 
