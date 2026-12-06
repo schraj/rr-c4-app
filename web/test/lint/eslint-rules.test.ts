@@ -159,12 +159,26 @@ describe("A9: the client is the socket's peer, read in one module", () => {
   });
   test("[A9] req.ip is refused", () =>
     expectRefused("web/server/page.ts", `export const a = (req: { ip: string }) => req.ip;`, SYNTAX));
-  test("[A9] the X-Forwarded-For header is refused", () =>
+  test("[A9] the X-Forwarded-For header is refused outside client-address.ts", () =>
     expectRefused(
-      "web/server/client-address.ts",
+      "web/server/page.ts",
       `export const h = (headers: Record<string, string>) => headers["X-Forwarded-For"];`,
       SYNTAX,
     ));
+  test("[A9] client-address.ts may read X-Forwarded-For, and no other forwarding header, nor req.ip", async () => {
+    await expectAllowed(
+      "web/server/client-address.ts",
+      `export const h = (headers: Record<string, string>) => headers["x-forwarded-for"];`,
+    );
+    for (const code of [
+      `export const h = (headers: Record<string, string>) => headers["Forwarded"];`,
+      `export const h = (headers: Record<string, string>) => headers[\`x-real-ip\`];`,
+      `export const a = (req: { ip: string }) => req.ip;`,
+      `export const a = (req: { ips: string[] }) => req.ips;`,
+    ]) {
+      await expectRefused("web/server/client-address.ts", code, SYNTAX);
+    }
+  });
 });
 
 describe("A12: the test routes and core/testing.ts", () => {
@@ -321,4 +335,17 @@ describe("A34: no image and no inline style in the pages", () => {
       `export const links = () => [{ rel: "stylesheet", href: "/a.css" }];
        export const C = () => <form method="post"><label htmlFor="e">E-mail:</label><input id="e" /><button type="submit">Go</button></form>;`,
     ));
+});
+
+describe("A1: what the application writes goes through the logger", () => {
+  test("[A1] [QR-08] a console call in application code is refused", async () => {
+    await expectRefused("web/server/page.ts", `export const f = (p: string) => console.log(p);`, "no-console");
+    await expectRefused("web/app/routes/page.tsx", `export const f = (p: string) => console.error(p);`, "no-console");
+    await expectRefused("web/server/core/accounts/x.ts", `export const f = (p: string) => console.info(p);`, "no-console");
+  });
+  test("[A1] the seed script may print what it did", async () => {
+    expect(await ruleIds("web/server/core/db/seed.ts", `console.log("nothing inserted");\nexport {};`)).not.toContain(
+      "no-console",
+    );
+  });
 });

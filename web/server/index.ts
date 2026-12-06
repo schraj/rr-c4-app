@@ -135,6 +135,7 @@ export function createServer({ settings, logger, core, clock }: ServerDependenci
     session: { secret: settings.sessionSecret, clock },
     publicBaseUrl: settings.publicBaseUrl,
     contactEmail: settings.contactEmail,
+    trustedProxies: settings.trustedProxies,
   });
   server.all("/{*splat}", refusingUnreadableHost(pages));
 

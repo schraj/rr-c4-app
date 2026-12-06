@@ -3,6 +3,7 @@
 // and iron-session's own time are moved together with Vitest's fake Date.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { sealData } from "iron-session";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { PLACEHOLDER_PREFIX } from "../../server/config.ts";
@@ -336,4 +337,18 @@ test("[S-01.03.01] only a post to /logout signs out: GET and every other method 
   const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0);
   expect(out.status).toBe(302);
   expect(authCookieLines(out)).toHaveLength(1);
+});
+
+test("[A8] a cookie sealed with the secret but holding another ticket version counts as signed out", async () => {
+  const { app, settings } = application();
+  const seal = (v: number) =>
+    sealData(
+      { v, accountId: 1, name: "rr-c4-fix-ticket@example.com", remember: false, renewedAt: Date.now() },
+      { password: settings.sessionSecret, ttl: 120 * 60 },
+    );
+  // The same ticket with this application's version signs in: the seal is right.
+  expect(await welcomeText(app, `rr_auth=${await seal(1)}`)).toBe("Welcome: rr-c4-fix-ticket@example.com");
+  for (const v of [0, 2]) {
+    expect(await welcomeText(app, `rr_auth=${await seal(v)}`), `v ${v}`).toBe(SIGNED_OUT_HEADER);
+  }
 });

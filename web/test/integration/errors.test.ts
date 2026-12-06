@@ -64,7 +64,8 @@ function everything(response: { text?: string; headers: object }): string {
 function expectErrorPage(response: Response, what: string, internals: string[]) {
   expect(response.status, what).toBe(500);
   expect(response.headers["content-type"], what).toMatch(/^text\/html/);
-  expect(response.text, what).toContain(UNKNOWN);
+  // The whole line, so that a longer type ("Unknown Error (…)") is not taken for it.
+  expect(response.text, what).toContain(`<p>${UNKNOWN}</p>`);
   expect(response.text, what).toContain(HELP);
   expect(response.text, what).not.toMatch(/\bat \S+ \(|\.ts:\d+|\.js:\d+|SELECT|INSERT|Error:/);
   for (const internal of internals) expect(everything(response), what).not.toContain(internal);

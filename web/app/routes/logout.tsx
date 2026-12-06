@@ -13,7 +13,9 @@ export function loader() {
   throw data(null, { status: 404 });
 }
 
-export async function action({ context }: Route.ActionArgs) {
+export async function action({ request, context }: Route.ActionArgs) {
+  // React Router calls the action for every method but GET and HEAD; only a post signs out.
+  if (request.method !== "POST") throw data(null, { status: 404 });
   await context.get(sessionContext).signOut();
   return redirect(siteMap.home);
 }

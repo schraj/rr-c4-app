@@ -21,6 +21,8 @@ export const SESSION_COOKIE_NAME = "rr_auth";
 
 // Headers that carry a client address set by a proxy, which A9 ignores, in any letter case.
 const FORWARDING_HEADERS = "/^(x-forwarded-for|forwarded|x-real-ip|x-client-ip|true-client-ip|cf-connecting-ip)$/i";
+// The headers client-address.ts may not read either: it reads X-Forwarded-For, from a trusted proxy only.
+const OTHER_FORWARDING_HEADERS = "/^(forwarded|x-real-ip|x-client-ip|true-client-ip|cf-connecting-ip)$/i";
 
 const selectors = {
   // A7: the cookie is named only in auth/session.
@@ -66,6 +68,25 @@ const selectors = {
     {
       selector: `TemplateElement[value.cooked=${FORWARDING_HEADERS}]`,
       message: "Forwarding headers are ignored: the client is the socket's peer (A9).",
+    },
+  ],
+  // A9: in client-address.ts, X-Forwarded-For is read (from a trusted proxy only); the rest stays refused.
+  forwardedInClientAddress: [
+    {
+      selector: "MemberExpression[property.name='ip']",
+      message: "req.ip is not used: Express's trust proxy stays off (A6, A9).",
+    },
+    {
+      selector: "MemberExpression[property.name='ips']",
+      message: "req.ips is not used: Express's trust proxy stays off (A6, A9).",
+    },
+    {
+      selector: `Literal[value=${OTHER_FORWARDING_HEADERS}]`,
+      message: "Only X-Forwarded-For is read, and only from a trusted proxy (A9).",
+    },
+    {
+      selector: `TemplateElement[value.cooked=${OTHER_FORWARDING_HEADERS}]`,
+      message: "Only X-Forwarded-For is read, and only from a trusted proxy (A9).",
     },
   ],
   // A19: the time comes only from the injected clock.
@@ -246,6 +267,9 @@ export function makeConfig(root) {
       },
       rules: {
         "project/no-request-host": "error",
+        // What the application writes goes through the logger, which masks credentials (A1, A11); a console call
+        // would write past it.
+        "no-console": "error",
         "no-restricted-syntax": restrictedSyntax(
           "cookieName",
           "peerAddress",
@@ -294,7 +318,7 @@ export function makeConfig(root) {
       rules: {
         "no-restricted-syntax": restrictedSyntax(
           "cookieName",
-          "forwarded",
+          "forwardedInClientAddress",
           "clockCall",
           "databaseClock",
           "dynamicImport",
@@ -313,6 +337,8 @@ export function makeConfig(root) {
         ),
       },
     },
+    // The seed script is a command-line tool run once by `npm run db:seed`; it prints what it did.
+    { files: ["web/server/core/db/seed.ts"], rules: { "no-console": "off" } },
     { files: ["web/server/index.ts"], rules: { "import-x/no-restricted-paths": zoneRule("server-index") } },
     { files: ["web/server/testing/routes.ts"], rules: { "import-x/no-restricted-paths": zoneRule("test-routes") } },
     { files: ["web/kysely.config.ts"], rules: { "import-x/no-restricted-paths": zoneRule("kysely-config") } },
