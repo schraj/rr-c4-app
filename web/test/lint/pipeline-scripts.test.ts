@@ -145,9 +145,11 @@ describe("compare.py", () => {
     specsDir?: string;
     /**
      * ci/fetch-approvals.py's JSON. Left out, every link in the exceptions is found, written by the approver, and
-     * approves every difference of the fixture; null leaves the file out.
+     * has the line `approved: <title>` for every entry of the file; null leaves the file out.
      */
     approvals?: string | null;
+    /** The approvers' logins; left out, the fixture's one approver. */
+    approvers?: string;
   }) {
     const dir = scratch();
     const exceptionsText = opts.exceptions ?? "exceptions: []\n";
@@ -157,7 +159,13 @@ describe("compare.py", () => {
             Object.fromEntries(
               [...exceptionsText.matchAll(/https:\/\/github\.com\/\S+?#issuecomment-\d+/g)].map((m) => [
                 m[0],
-                { found: true, login: APPROVER, body: "approved: D-01, D-02, D-15, D-17, D-25" },
+                {
+                  found: true,
+                  login: APPROVER,
+                  body: [...exceptionsText.matchAll(/^ {2}- title: (".*")$/gm)]
+                    .map((t) => `approved: ${JSON.parse(t[1] ?? '""') as string}`)
+                    .join("\n"),
+                },
               ]),
             ),
           )
@@ -226,7 +234,7 @@ describe("compare.py", () => {
         "--approvals",
         join(dir, "approvals.json"),
         "--approvers",
-        APPROVER,
+        opts.approvers ?? APPROVER,
         "--repository",
         "example/repo",
         "--requirements",
@@ -721,30 +729,44 @@ describe("compare.py", () => {
       test("an approval link that does not exist fails, naming the entry", () => {
         const r = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: false, error: "HTTP 404" }) });
         expect(r.summary).toContain(`the approval ${LINK} does not exist (HTTP 404)`);
-        expect(r.summary).toContain("no linked approval names D-01 and says it is approved");
+        expect(r.summary).toContain("no linked approval has the line `approved: <its full title>`");
         expect(r.status).toBe(1);
       });
       test("an approval written by a login that is not an approver fails", () => {
         const r = compare({
           ...both(),
           exceptions: PAIR,
-          approvals: approvalsOf({ found: true, login: "author", body: "approved D-01" }),
+          approvals: approvalsOf({ found: true, login: "author", body: `approved: ${PIN}\napproved: ${FIXED}` }),
         });
         expect(r.summary).toContain(`the approval ${LINK} was written by author, not by an approver (reviewer[bot])`);
         expect(r.status).toBe(1);
       });
-      test("an approval that names another difference, or does not say approved, fails", () => {
-        for (const body of ["approved: D-011 and D-02", "D-01 rejected", "approved D-1"]) {
-          const r = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: true, login: "reviewer[bot]", body }) });
-          expect(r.summary, body).toContain("no linked approval names D-01 and says it is approved");
-          expect(r.status, body).toBe(1);
+      test("an approval binds one entry by its full title, on a line of its own; any other wording fails", () => {
+        const other = `approved: ${FIXED}`;
+        for (const pinLine of [
+          "approved: D-01",
+          `not approved: ${PIN}`,
+          `> approved: ${PIN}`,
+          `approved: ${PIN} (but see below)`,
+          `I have approved: ${PIN}`,
+          `approved: ${PIN.replace("a legacy pin", "another pin")}`,
+          `| 1 | approved: ${PIN} |`,
+        ]) {
+          const body = `${pinLine}\n${other}`;
+          const r = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: true, login: APPROVER, body }) });
+          expect(r.summary, pinLine).toContain("no linked approval has the line `approved: <its full title>`");
+          expect(r.status, pinLine).toBe(1);
         }
-        const ok = compare({
-          ...both(),
-          exceptions: PAIR,
-          approvals: approvalsOf({ found: true, login: "reviewer[bot]", body: "| 1 | pin | D-01 | legacy-bug | Approved |" }),
-        });
-        expect(ok.status, ok.summary).toBe(0);
+        for (const pinLine of [`- approved: ${PIN}`, `\`approved: ${PIN}\``, `  1. \`approved: ${PIN}\`  `]) {
+          const body = `Re-approval of the entries:\n${pinLine}\n${other}`;
+          const ok = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: true, login: APPROVER, body }) });
+          expect(ok.status, `${pinLine}: ${ok.summary}`).toBe(0);
+        }
+      });
+      test("with no approver login configured, every entry fails", () => {
+        const r = compare({ ...both(), exceptions: PAIR, approvers: "" });
+        expect(r.summary).toContain("no approver login is configured");
+        expect(r.status).toBe(1);
       });
       test("a link outside the repository, and one that was not fetched, fail", () => {
         const elsewhere = PAIR.replaceAll("example/repo", "someone/else");

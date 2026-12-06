@@ -21,8 +21,11 @@ export const GATES = [
   ".gitleaks.toml",
   "CODEOWNERS",
 ];
-/** What may change with a gate: the documents, and the tests of the gates. */
-export const COMPANIONS = ["docs", "web/test/lint"];
+/**
+ * What may change with a gate: the documents, the tests of the gates, and the exceptions file, whose entries the
+ * comparison judges and which the gate's reviewer approves like a gate (section 8, item 7).
+ */
+export const COMPANIONS = ["docs", "web/test/lint", "e2e/parity-exceptions.yaml"];
 
 const under = (file: string, folders: readonly string[]) => folders.some((f) => isUnder(file, f));
 

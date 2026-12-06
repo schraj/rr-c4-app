@@ -266,13 +266,26 @@ def apply_exceptions(report: dict[str, Any], results: dict[str, dict[str, str]],
 APPROVAL_LINK = re.compile(r"https://github\.com/([^/\s]+/[^/\s]+)/(?:pull|issues)/\d+#(?:issuecomment|pullrequestreview)-\d+")
 
 
+def approval_lines(body: str) -> set[str]:
+    """The lines of a comment that can approve: each trimmed, a list marker and enclosing backticks removed. A quoted
+    line keeps its `>`, so someone else's words never read as an approval."""
+    lines = set()
+    for raw in body.splitlines():
+        line = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", raw.strip()).strip()
+        if len(line) > 1 and line.startswith("`") and line.endswith("`"):
+            line = line[1:-1].strip()
+        lines.add(line)
+    return lines
+
+
 def check_approvals(entries: list[dict[str, Any]], approvals: dict[str, Any] | None, repository: str,
                     approvers: list[str]) -> list[str]:
     """Each entry's approval, as ci/fetch-approvals.py fetched it: every link in approved_by is a comment or review
-    in this repository that exists and was written by one of the approvers' logins, and at least one of them
-    names the entry's difference and says it is approved. A link that was invented, points elsewhere, or approves
-    something else fails. Who wrote the words is held only as far as the logins tell the reviewer from the author
-    (docs/system-design.md, section 8, item 7)."""
+    in this repository that exists and was written by one of the approvers' logins, and at least one of them has a
+    line that is exactly `approved: <the entry's full title>` (a list marker or backticks around it aside; a quoted
+    line does not count). A link that was invented, points elsewhere, or approves another test fails, and so does a
+    line that says anything else. Who wrote the words is held only as far as the logins tell the reviewer from the
+    author (docs/system-design.md, section 8, item 7)."""
     if not entries:
         return []
     if approvals is None:
@@ -285,6 +298,7 @@ def check_approvals(entries: list[dict[str, Any]], approvals: dict[str, Any] | N
         if not isinstance(text, str) or not isinstance(difference, str):
             continue
         where = f"exception #{i + 1} ({entry.get('title')})"
+        title = entry.get("title")
         names_it = False
         for link in APPROVAL_LINK.finditer(text):
             url, repo = link.group(0), link.group(1)
@@ -298,11 +312,10 @@ def check_approvals(entries: list[dict[str, Any]], approvals: dict[str, Any] | N
                 errors.append(f"{where}: the approval {url} does not exist ({fetched.get('error', 'not found')})")
             elif fetched.get("login") not in approvers:
                 errors.append(f"{where}: the approval {url} was written by {fetched.get('login')}, not by an approver ({', '.join(approvers)})")
-            elif re.search(rf"(?<![\w-]){re.escape(difference)}(?![\w-])", str(fetched.get("body", ""))) and re.search(
-                    r"\bapproved\b", str(fetched.get("body", "")), re.IGNORECASE):
+            elif isinstance(title, str) and f"approved: {title}" in approval_lines(str(fetched.get("body", ""))):
                 names_it = True
         if not names_it:
-            errors.append(f"{where}: no linked approval names {difference} and says it is approved")
+            errors.append(f"{where}: no linked approval has the line `approved: <its full title>`")
     return errors
 
 

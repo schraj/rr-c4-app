@@ -103,16 +103,17 @@ describe("the wiring", () => {
 });
 
 describe("gate-isolation", () => {
-  test("a gate changed alone, or with documents and the gates' tests, passes", () => {
+  test("a gate changed alone, or with documents, the gates' tests and the exceptions file, passes", () => {
     expect(problems([".github/workflows/ci.yml", "ci/compare.py", "docs/system-design.md", "web/test/lint/x.test.ts"])).toEqual([]);
+    expect(problems(["ci/compare.py", "e2e/parity-exceptions.yaml"])).toEqual([]);
     expect(problems(["web/server/app.ts", "e2e/specs/accounts.spec.ts", "eslint.config.js"])).toEqual([]);
   });
 
-  test("a gate changed with application code, a spec or the exceptions file fails, naming each other file", () => {
+  test("a gate changed with application code or a spec fails, naming each other file", () => {
     for (const gate of [".github/workflows/ci.yml", "ci/compare.py", "scripts/merge-check.sh", "scripts/checks/run-all.ts",
       "scripts/trace.ts", "e2e/lint/spec-lint.ts", ".agentic/VERSION", ".gitleaks.toml"]) {
       const found = problems([gate, "web/server/app.ts", "e2e/specs/accounts.spec.ts", "e2e/parity-exceptions.yaml"]);
-      expect(found, gate).toHaveLength(3);
+      expect(found, gate).toHaveLength(2);
       expect(found[0], gate).toContain("web/server/app.ts: changed with a gate");
     }
   });
