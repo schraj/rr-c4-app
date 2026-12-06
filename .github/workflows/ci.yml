@@ -267,8 +267,11 @@ jobs:
       - name: Infrastructure outcome
         id: outcome
         if: ${{ always() }}
+        env:
+          FIRST: ${{ steps.legacy1.outcome }}
+          SECOND: ${{ steps.legacy2.outcome }}
         run: |
-          if [ "${{ steps.legacy1.outcome }}" != success ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+          if [ "$FIRST" != success ] && [ "$SECOND" != success ]; then
             echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
             echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
             exit 1
@@ -364,6 +367,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with: { name: "parity-summary-${{ env.REPORT_SHA }}", path: parity-summary.md, if-no-files-found: ignore }
+
+  # Every test in the sources ran and passed in this run's reports (the legacy-only ones apart, which the comparison
+  # holds), every test the design and the quality requirements name exists, and every built story of the slice has
+  # a test (ci/tests-ran.ts): a test deleted, skipped or left out of a run's configuration fails here.
+  tests-ran:
+    needs: [plan, server, client, lint, e2e-new]
+    if: ${{ !cancelled() && needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # the base commit, whose tests the head must still have
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with: { pattern: "junit-*-${{ env.REPORT_SHA }}", path: reports, merge-multiple: true }
+      - name: Every test ran and passed, and none was removed unlisted
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+        run: node ci/tests-ran.ts reports --base "$BASE"
 
   # A record, not a control: each work item's contract and evidence exist and cite real, passing tests (contract
   # skill). A work item's files are .agent/items/<item>/contract.yaml and evidence.yaml; the gate runs for each
