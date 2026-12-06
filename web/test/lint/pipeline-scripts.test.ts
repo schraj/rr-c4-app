@@ -91,6 +91,7 @@ describe("select-legacy-specs", () => {
 describe("compare.py", () => {
   const TITLE_KEPT = "[S-01.02.01] the sign-in page shows the Log In box";
   const TITLE_OLD = "[S-01.02.01] an old title the pull request renamed";
+  const APPROVER = "reviewer[bot]";
   /** A report; a title ending in " !failed" or " !skipped" gets that result. */
   function junit(file: string, titles: string[]): string {
     const cases = titles
@@ -142,8 +143,25 @@ describe("compare.py", () => {
     headExpected?: string | null;
     /** The suite's testDir, for the spec-file floor; left out, the floor is not checked. */
     specsDir?: string;
+    /**
+     * ci/fetch-approvals.py's JSON. Left out, every link in the exceptions is found, written by the approver, and
+     * approves every difference of the fixture; null leaves the file out.
+     */
+    approvals?: string | null;
   }) {
     const dir = scratch();
+    const exceptionsText = opts.exceptions ?? "exceptions: []\n";
+    const approvals =
+      opts.approvals === undefined
+        ? JSON.stringify(
+            Object.fromEntries(
+              [...exceptionsText.matchAll(/https:\/\/github\.com\/\S+?#issuecomment-\d+/g)].map((m) => [
+                m[0],
+                { found: true, login: APPROVER, body: "approved: D-01, D-02, D-15, D-17, D-25" },
+              ]),
+            ),
+          )
+        : opts.approvals;
     const newReport = opts.newReport ?? junit("accounts.spec.ts", [TITLE_KEPT]);
     const lists = {
       "new-expected.json": opts.newExpected === undefined ? listOf("new", newReport) : opts.newExpected,
@@ -159,7 +177,8 @@ describe("compare.py", () => {
     write(dir, {
       "new.xml": newReport,
       ...Object.fromEntries(Object.entries(lists).filter((e): e is [string, string] => e[1] !== null)),
-      "exceptions.yaml": opts.exceptions ?? "exceptions: []\n",
+      "exceptions.yaml": exceptionsText,
+      ...(approvals === null ? {} : { "approvals.json": approvals }),
       "differences.md": [
         "| No. | Difference | Item | Kind | Evidence | Tests |",
         "|---|---|---|---|---|---|",
@@ -204,6 +223,12 @@ describe("compare.py", () => {
         join(dir, "exceptions.yaml"),
         "--differences",
         join(dir, "differences.md"),
+        "--approvals",
+        join(dir, "approvals.json"),
+        "--approvers",
+        APPROVER,
+        "--repository",
+        "example/repo",
         "--requirements",
         join(root, "requirements/requirements.json"),
         "--epics",
@@ -689,6 +714,54 @@ describe("compare.py", () => {
         exceptions: file(entry(PIN, "legacy"), entry(FIXED, "new"), entry(limited, "new", "one-side-only")),
       });
       expect(r.status, r.summary).toBe(0);
+    });
+    describe("approvals (ci/fetch-approvals.py's JSON)", () => {
+      const LINK = "https://github.com/example/repo/pull/1#issuecomment-1";
+      const approvalsOf = (value: object) => JSON.stringify({ [LINK]: value });
+      test("an approval link that does not exist fails, naming the entry", () => {
+        const r = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: false, error: "HTTP 404" }) });
+        expect(r.summary).toContain(`the approval ${LINK} does not exist (HTTP 404)`);
+        expect(r.summary).toContain("no linked approval names D-01 and says it is approved");
+        expect(r.status).toBe(1);
+      });
+      test("an approval written by a login that is not an approver fails", () => {
+        const r = compare({
+          ...both(),
+          exceptions: PAIR,
+          approvals: approvalsOf({ found: true, login: "author", body: "approved D-01" }),
+        });
+        expect(r.summary).toContain(`the approval ${LINK} was written by author, not by an approver (reviewer[bot])`);
+        expect(r.status).toBe(1);
+      });
+      test("an approval that names another difference, or does not say approved, fails", () => {
+        for (const body of ["approved: D-011 and D-02", "D-01 rejected", "approved D-1"]) {
+          const r = compare({ ...both(), exceptions: PAIR, approvals: approvalsOf({ found: true, login: "reviewer[bot]", body }) });
+          expect(r.summary, body).toContain("no linked approval names D-01 and says it is approved");
+          expect(r.status, body).toBe(1);
+        }
+        const ok = compare({
+          ...both(),
+          exceptions: PAIR,
+          approvals: approvalsOf({ found: true, login: "reviewer[bot]", body: "| 1 | pin | D-01 | legacy-bug | Approved |" }),
+        });
+        expect(ok.status, ok.summary).toBe(0);
+      });
+      test("a link outside the repository, and one that was not fetched, fail", () => {
+        const elsewhere = PAIR.replaceAll("example/repo", "someone/else");
+        const r = compare({ ...both(), exceptions: elsewhere, approvals: "{}" });
+        expect(r.summary).toContain("approved_by links https://github.com/someone/else/pull/1#issuecomment-1, outside example/repo");
+        expect(r.status).toBe(1);
+        const unfetched = compare({ ...both(), exceptions: PAIR, approvals: "{}" });
+        expect(unfetched.summary).toContain(`the approval ${LINK} was not fetched`);
+        expect(unfetched.status).toBe(1);
+      });
+      test("with no approvals file, entries fail; with no entries, none is needed", () => {
+        const r = compare({ ...both(), exceptions: PAIR, approvals: null });
+        expect(r.summary).toContain("the approvals were not fetched");
+        expect(r.status).toBe(1);
+        const none = compare({ approvals: null, legacy: junit("accounts.spec.ts", [TITLE_KEPT]), selection: "(whole suite)\n" });
+        expect(none.status, none.summary).toBe(0);
+      });
     });
     test("malformed entries and files fail with a message", () => {
       const bad = [
