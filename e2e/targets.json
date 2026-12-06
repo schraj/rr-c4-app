@@ -1,9 +1,9 @@
 {
   "targets": {
     "legacy": {
-      "baseURL": "http://20.115.166.31",
+      "baseURL": "",
       "baseURLEnv": "LEGACY_BASE_URL",
-      "mailURL": "http://20.115.166.31:5000",
+      "mailURL": "",
       "mailURLEnv": "LEGACY_MAIL_URL",
       "driver": "legacy"
     },

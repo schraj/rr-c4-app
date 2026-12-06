@@ -2,7 +2,7 @@
 
 True at: the design pull request, after the revisions listed below (round 1 before the operator's approval of `86f92c5`, round 2 after the revision for DR-11). Stage 5.8 of the run brief.
 
-Two reviewers attacked the draft design, each without having written any of it:
+Two reviewers attacked the draft design, each without having written any of it. The per-reviewer files named here were moved at handover to the knowledge base, `schraj/rr-c4-notes`, under `archive/rr-c4-app-process/docs/`.
 
 - **The reviewer:** a Claude subagent on the session's model (Claude Opus 5.5). Its report is `docs/design-attack-claude.md` (findings `C-01`…`C-33`). It reviewed branch `design/system-design` at `e3f60f3`.
 - **Astra:** GPT-6.2 Astra through the Codex CLI. The command was `codex exec -m gpt-6.2-astra -c model_reasoning_effort="high" -s read-only --ephemeral`. Its report is `docs/design-attack-astra.md` (findings `X-01`…`X-63`). It ran in `rr-c4-astra`, a copy of the same branch, with the run brief, the three process files it needed and the two spike reports copied into `review-input/`.

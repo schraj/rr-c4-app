@@ -60,7 +60,7 @@ cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 | `npm run test:integration` | integration tests against the production build | `npm run build` and the SQL Server container |
 | `npm run lint` | ESLint, type checks, the repository checks, and the lint fixture tests | `uv` and Python (the comparison's tests run `ci/compare.py`) |
 | `npm run e2e:new` | the parity suite against the new application | the application running on `http://localhost:3000` with its test routes switched on (below) |
-| `npm run e2e:legacy` | the parity suite against the legacy application | the legacy test machine (`LEGACY_BASE_URL` to use another) |
+| `npm run e2e:legacy` | the parity suite against the legacy application | `LEGACY_BASE_URL` and `LEGACY_MAIL_URL`, the legacy application and its mail catcher (no default) |
 | `npm run e2e:controls` | the control tests | the application running, as for `e2e:new`, and `.env` loaded (one control sends mail through the relay) |
 
 Integration tests read the same settings as the application, from `.env`. They start their own server on a free

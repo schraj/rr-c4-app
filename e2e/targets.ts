@@ -1,5 +1,6 @@
 // The applications the suite runs against (targets.json): each one's addresses, taken from the environment when
-// the variable that targets.json names is set there (CI's addresses), otherwise from the file.
+// the variable that targets.json names is set there, otherwise from the file. The legacy target has no address in
+// the file: LEGACY_BASE_URL and LEGACY_MAIL_URL give it (CI sets them from the legacy environment action).
 import { readFileSync } from "node:fs";
 
 interface TargetEntry {

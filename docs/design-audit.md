@@ -2,6 +2,8 @@ second reviewer unavailable: usage limit
 
 # Design audit (stage 9): both reviewers
 
+The per-reviewer files named here were moved at handover to the knowledge base, `schraj/rr-c4-notes`, under `archive/rr-c4-app-process/docs/`.
+
 - **Second reviewer:** GPT-6.2 Astra reported a usage limit at 2026-12-05 13:30 UTC and again in the one allowed retry at 18:32 UTC (`docs/second-reviewer-log.md`). Its column reads `unavailable`. Every mark below is the reviewer's (the Claude subagent that wrote none of the design or code): `docs/design-audit-claude.md` (9.2) and `docs/economy-review-claude.md` (9.6). Its re-check of the fixes, at `d2fce85`, is summarised here; the full text is in the knowledge base (`rr-c4-notes`, `records/AUD-01-stage9-recheck-of-fixes.md`).
 - **Parts of the reviewer's brief that needed the legacy source,** and would have been left out of Astra's: the comparison of creation and sign-in with `Recruitment.Providers/CAESDOMembershipProvider.cs` and `RecruitmentWeb/Login/CreateUser.aspx.cs` (A1, A25, A28), legacy's colour cues (A34), and `login.aspx.cs`'s `ReturnURL` reading (E-50).
 - **Rule for differing marks:** a departure found by either reviewer is a departure. With one reviewer, its marks stand.

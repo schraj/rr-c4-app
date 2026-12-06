@@ -1812,9 +1812,9 @@ const LIMIT_PREFIX = "rr-c4-wi6-";
 const OVER_LIMIT = "x".repeat(11_300_000);
 
 // A seeded faculty member's login ID on legacy's staff sign-on, and the name legacy's staff tables give it (the
-// devlogin users of both legacy environments). The operator allowed this one account without the rr-c4- prefix
-// (rr-c4-app#2); it can be created once on a legacy instance, so the shared VM runs the pin once and CI's fresh
-// instance runs it on every legacy job.
+// devlogin users of both legacy environments). It is the one account the suite creates without the rr-c4- prefix,
+// as allowed for the shared test machine; it can be created once on a legacy instance, so a shared instance runs
+// the pin once and CI's fresh instance runs it on every legacy job.
 const STAFF_LOGIN = "fac01";
 const STAFF_NAME = "Jamie Faculty (Synthetic)";
 /** Committee review, which no applicant should reach (legacy's Review/Index.aspx), and its faculty heading. */

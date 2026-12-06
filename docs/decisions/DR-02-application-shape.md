@@ -26,7 +26,7 @@ Walkthrough 1, steps 4–5 and 8 (the two forms); glossary entry "Error page".
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (archived at handover in the knowledge base, `schraj/rr-c4-notes`, `archive/rr-c4-app-process/.claude/skills/parity-e2e/references/`).
 
 ### DR-02-a: As legacy, server-rendered pages with plain HTML forms
 
@@ -495,3 +495,4 @@ This holds under these conditions:
 - After the operator chose shared rules (#424): the status line says DR-11 amends this record, as listed in section 3 of `docs/system-design.md`.
 - After the operator's approving review of `33df10d`: the status line says he has reviewed DR-11 and that it is not yet approved.
 - After the operator's approval of `f7b0398`: the status line says DR-11 is approved.
+- At handover (logged in `docs/design-changes.md`): appendix A's note on the parity contract names where the process files were archived, in the knowledge base.
