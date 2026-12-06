@@ -59,8 +59,8 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `spec-target/process` | `process`, whose environment names the applications (`NEW_BASE_URL`, `LEGACY_BASE_URL`) | specs |
 | `spec-target/test-info` | `.info` on any object (`test.info()`), the name `testInfo`, and a second parameter of a test or hook callback: the test's own record names its project, whether read by a property or whole (`JSON.stringify(test.info())`) | specs |
 | `spec-target/global` | `globalThis` and `global`, through which every refused name (`process`, `fetch`) can be reached by a string | specs |
-| `spec-target/constructor` | `.constructor` on any object: a driver's class name names the application it drives | specs |
-| `spec-target/dynamic` | `eval`, `Function`, `Reflect`, `Proxy`, `arguments`, and a member chosen by a computed key (`test["in" + "fo"]`): ways to reach a refused name that the lint cannot read | specs |
+| `spec-target/constructor` | `.constructor` on any object, read or destructured (as every member rule of a spec is): a driver's class name names the application it drives | specs |
+| `spec-target/dynamic` | `eval`, `Function`, `Reflect`, `Proxy`, `arguments`, `Object` (the driver's shape, its prototype's method names), and a member chosen by a computed key (`test["in" + "fo"]`): ways to reach a refused name that the lint cannot read | specs |
 | `spec-retry-assert/to-pass`, `spec-retry-assert/poll` | `.toPass` and `.poll`, which retry an assertion | specs |
 | `test-alias/not-called` | `test` used other than as the head of a call chain (`test(…)`, `test.describe(…)`, `test.info().x`). This refuses every alias: `const t = test`, `const d = test.describe`, `const { only } = test`. | specs |
 | `no-interception/member` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll`, `.routeWebSocket`, `.fulfill` and `.addInitScript`, on any object, dotted or bracketed with a literal. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` under `e2e/` |

@@ -1,42 +1,34 @@
-// workflow-failures (docs/system-design.md, section 8, item 6): no workflow lets a failing step pass. It is an
-// allow-list. In every file under .github/workflows/:
-//   - `continue-on-error` is refused except on the steps ALLOWED names, and never at a job's level;
-//   - a line that uses a shell operator able to hide a status (`||`, or a pipe `|`, whose status is the last
-//     command's) is refused unless ALLOWED lists it exactly; `${{ … }}` expressions and YAML block indicators
-//     (`run: |`) are not shell;
-//   - `set +` (any option: `+e`, `+o errexit`, `+o pipefail`) is refused, and so is `exit` with any status but 1;
-//   - a `shell:` other than plain `bash` (which GitHub runs as `bash -eo pipefail`) is refused;
-//   - an `if:` on a step that runs a gate (the comparison, the tests, the lint, the checks, the secret scan, the
-//     evidence gate) is refused unless ALLOWED names the step, so a gate cannot be switched off by a condition;
-//     `!cancelled()` and `always()`, which only make a step run after an earlier failure too, are allowed;
-//   - what would hide one of these from a line-by-line reading is refused: a string literal inside `${{ … }}`
-//     holding a shell character (Actions writes it into the script), a quoted key (`"if": false`), a step written
-//     on one line as a flow mapping (`- { … }`), `shopt -u` and `bash -c` or `sh -c`.
-// What it does not see is named in section 8: a failing command hidden by `&&`, `!`, `if cmd`, or `$(cmd)`.
+// workflow-failures (docs/system-design.md, section 8, item 6): no workflow lets a failing step pass. It reads each
+// file under .github/workflows/ as YAML, as GitHub does, so a key is seen however it is written (quoted, on one
+// line, as a flow mapping, as an explicit key), and checks an allow-list:
+//   - `continue-on-error` only on the steps ALLOWED names, never on a job;
+//   - `shell`, wherever it is set (a step, a job's or the workflow's `defaults.run`), only plain `bash`, which GitHub
+//     runs as `bash -eo pipefail`;
+//   - no `if` on a step that runs a gate (the comparison, the tests, the lint, the checks, the secret scan, the
+//     evidence gate), except a condition that only widens it (`!cancelled()`, `always()`) or a step ALLOWED names;
+//   - in a step's script: no `${{ … }}` (values reach a script through `env:`, so an expression cannot write shell);
+//     `||` or a pipe only on a line ALLOWED lists exactly; no `set +` and no `shopt`; `exit` only with 1; and no
+//     interpreter given code to run (`bash -c`, `sh -xc`, `node -e`, `python -c`, however its options are written).
+// What it does not see is named in section 8: a failing command hidden by `&&` followed by another line, by `!`, by
+// `if cmd; then`, or inside `$(cmd)`; the gate pull request's review reads for those.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node as YamlNode, type YAMLMap } from "yaml";
 import { isUnder, listFiles } from "./files.ts";
 
-const CONTINUE = /^\s*-?\s*continue-on-error\s*:/;
-/** The first line of a step: "- name:", "- uses:", "- run:", "- id:", "- if:", "- shell:" or "- env:". */
-const STEP_START = /^(\s*)- (name|uses|run|id|if|shell|env|with|working-directory|timeout-minutes)\s*:/;
-/** A YAML key whose value is a block scalar: `run: |`, `script: >-`. */
-const BLOCK_INDICATOR = /^\s*(- )?[\w-]+\s*:\s*[|>][-+]?\s*$/;
 const SET_PLUS = /(^|[\s;&|(])set\s+\+/;
+const SHOPT = /(^|[\s;&|(])shopt\b/;
 const EXIT = /(?<![\w$-])exit(?![\w-])\s*([^\s;)&|]*)/g;
-const SHELL = /(?:^|[\s{,])shell\s*:\s*([^,}]+)/;
-const SHELL_IN_LITERAL = /[|;&$`<>\n]/;
-const QUOTED_KEY = /^\s*-?\s*["'][\w-]+["']\s*:/;
-const FLOW_STEP = /^\s*-\s*\{/;
-const SHELL_ESCAPES = /\bshopt\s+-u|\b(ba)?sh\s+-c\b/;
-const IF = /^\s*-?\s*if\s*:\s*(.*?)\s*$/;
-/** Conditions that only widen when a step runs: after an earlier failure too. */
+/** An interpreter given code on its command line: a shell's -c (alone or among other short options, after any
+ * long ones), node's -e, -p, --eval or --print, python's -c. */
+const INTERPRETER_CODE =
+  /(?<![\w./-])(?:(?:ba|da|z|k)?sh|node|python3?|perl|ruby|pwsh|powershell)\b(?:\s+--?[\w-]+)*\s+(?:-[a-zA-Z]*[cep][a-zA-Z]*|--eval|--print|--command|-Command)\b/;
 const WIDENING = new Set(["${{ !cancelled() }}", "${{ always() }}", "!cancelled()", "always()"]);
 /** What makes a step a gate: the command it runs or the action it uses. */
 const GATE =
   /ci\/compare\.py|ci\/tests-ran\.ts|ci\/fetch-approvals\.py|scripts\/checks\/run-all\.ts|scripts\/merge-check\.sh|\bvitest\b|playwright test|\beslint\b|npm run typecheck|gitleaks|evidence-gate|npm run test:ci/;
 
-/** Each allowance, with the reason the workflow needs it. Lines are matched exactly, trimmed, without a leading "- ". */
+/** Each allowance, with the reason the workflow needs it. Script lines are matched exactly, trimmed. */
 export const ALLOWED = {
   continueOnError: new Map<string, string>([
     [
@@ -54,7 +46,7 @@ export const ALLOWED = {
   ]),
   operatorLines: new Map<string, string>([
     [
-      "run: choco uninstall nuget.commandline -y --no-progress || true",
+      "choco uninstall nuget.commandline -y --no-progress || true",
       "the runner may not have the package; its absence is what the step wants",
     ],
     [
@@ -62,7 +54,7 @@ export const ALLOWED = {
       "there is no baseline note when the legacy job ran in this run",
     ],
     [
-      'run: cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true',
+      'cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true',
       "the summary is a copy for the run page; the Compare step before it has already decided",
     ],
     [
@@ -90,84 +82,85 @@ export const ALLOWED = {
   ]),
 };
 
-interface Step {
-  start: number;
-  end: number;
-  name: string | undefined;
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+/** A step's name, or "<action> <artifact>" for an unnamed step (the artifact named under `with`). */
+function nameOf(step: Record<string, Json>): string | undefined {
+  if (typeof step["name"] === "string") return step["name"];
+  if (typeof step["uses"] !== "string") return undefined;
+  const action = step["uses"].split("@")[0]?.split("/").at(-1) ?? "";
+  const withs = step["with"];
+  const artifact = withs && typeof withs === "object" && !Array.isArray(withs) ? withs["name"] : undefined;
+  return typeof artifact === "string" ? `${action} ${artifact}` : action;
 }
 
-/** A step's name, or "<action> <artifact>" for an unnamed step (the artifact named under `with:`). */
-function nameOf(text: string): string | undefined {
-  const name = /^\s*-?\s*name\s*:\s*(.+?)\s*$/m.exec(text)?.[1];
-  if (name) return name.replace(/^["']|["']$/g, "");
-  const uses = /uses\s*:\s*([^@\s]+)/.exec(text)?.[1]?.split("/").at(-1);
-  const withAt = text.indexOf("with");
-  const artifact = withAt < 0 ? undefined : /name\s*:\s*([\w.-]+)/.exec(text.slice(withAt))?.[1];
-  return uses ? `${uses}${artifact ? ` ${artifact}` : ""}` : undefined;
-}
-
-function stepsOf(lines: string[]): Step[] {
-  const steps: Step[] = [];
-  lines.forEach((line, start) => {
-    const match = STEP_START.exec(line);
-    if (!match) return;
-    const dash = match[1]?.length ?? 0;
-    let end = start + 1;
-    while (end < lines.length && ((lines[end] ?? "").trim() === "" || (lines[end] ?? "").search(/\S/) > dash)) end += 1;
-    steps.push({ start, end, name: nameOf(lines.slice(start, end).join("\n")) });
-  });
-  return steps;
-}
-
-/** The line as shell or YAML sees it: comments and `${{ … }}` expressions removed. */
-function codeOf(line: string): string {
-  return line.replace(/\$\{\{[\s\S]*?\}\}/g, "X").replace(/(^|\s)#.*$/, "");
-}
+const isTrue = (value: Json | undefined) => value !== undefined && value !== false && value !== "false";
 
 export function check(root: string): string[] {
   const errors: string[] = [];
   for (const file of listFiles(root).filter((f) => isUnder(f, ".github/workflows") && /\.ya?ml$/.test(f))) {
-    const lines = readFileSync(join(root, file), "utf8").split("\n");
-    const steps = stepsOf(lines);
-    const stepAt = (index: number) => steps.find((s) => index >= s.start && index < s.end);
-    lines.forEach((line, index) => {
-      const where = `${file}:${index + 1}`;
-      const code = codeOf(line);
-      const listed = code.trim().replace(/^-\s+/, "");
-      for (const expression of line.matchAll(/\$\{\{([\s\S]*?)\}\}/g))
-        for (const literal of (expression[1] ?? "").matchAll(/'((?:[^']|'')*)'/g))
-          if (SHELL_IN_LITERAL.test(literal[1] ?? ""))
-            errors.push(`${where}: a string in an expression holds a shell character, which Actions writes into the script`);
-      if (QUOTED_KEY.test(code)) errors.push(`${where}: a quoted key, which a line-by-line reading would not see`);
-      if (FLOW_STEP.test(code)) errors.push(`${where}: a step written on one line; write its keys one per line`);
-      if (SHELL_ESCAPES.test(code)) errors.push(`${where}: shopt -u, or a command run by bash -c or sh -c`);
-      if (CONTINUE.test(code) && !/:\s*false\s*$/.test(code)) {
-        const step = stepAt(index);
-        if (step === undefined) errors.push(`${where}: continue-on-error outside a step lets a whole job fail unseen`);
-        else if (!ALLOWED.continueOnError.has(step.name ?? ""))
-          errors.push(`${where}: continue-on-error in step "${step.name ?? "?"}", which is not one allowed to continue`);
-      }
-      if (code.includes("|") && !BLOCK_INDICATOR.test(code) && !ALLOWED.operatorLines.has(listed))
-        errors.push(`${where}: a shell operator that can hide a failure (|| or a pipe) on a line not allowed by name`);
-      if (SET_PLUS.test(code)) errors.push(`${where}: set + switches off the shell's failure on error`);
-      for (const exit of code.matchAll(EXIT))
-        if (exit[1] !== "1") errors.push(`${where}: exit ${exit[1] || "(last status)"}; a step exits only with 1`);
-      const shell = SHELL.exec(code)?.[1]?.trim();
+    const lineCounter = new LineCounter();
+    const doc = parseDocument(readFileSync(join(root, file), "utf8"), { lineCounter, uniqueKeys: false });
+    const lineOf = (node: YamlNode | null | undefined) =>
+      node?.range ? lineCounter.linePos(node.range[0]).line : 0;
+    const at = (node: YamlNode | null | undefined) => `${file}:${lineOf(node)}`;
+    if (doc.errors.length > 0) {
+      errors.push(`${file}: not readable as YAML (${doc.errors[0]?.message ?? "?"})`);
+      continue;
+    }
+    const shellOf = (map: unknown, where: string) => {
+      const shell = (map as Record<string, Json> | undefined)?.["shell"];
       if (shell !== undefined && shell !== "bash")
-        errors.push(`${where}: shell "${shell}"; only bash, run as bash -eo pipefail, stops on a failure`);
-    });
-    for (const step of steps) {
-      const block = lines.slice(step.start, step.end);
-      const dash = (lines[step.start] ?? "").search(/\S/);
-      const ifAt = block.findIndex((line, i) => {
-        const condition = IF.exec(line.replace(/(^|\s)#.*$/, ""))?.[1];
-        return condition !== undefined && !WIDENING.has(condition) && (i === 0 || line.search(/\S/) === dash + 2);
-      });
-      if (ifAt < 0 || !GATE.test(block.map(codeOf).join("\n"))) continue;
-      if (!ALLOWED.conditionalSteps.has(step.name ?? ""))
-        errors.push(
-          `${file}:${step.start + ifAt + 1}: an if: on step "${step.name ?? "?"}", which runs a gate; a gate step always runs`,
-        );
+        errors.push(`${where}: shell "${String(shell)}"; only bash, run as bash -eo pipefail, stops on a failure`);
+    };
+    const workflow = doc.toJS() as Record<string, Json>;
+    shellOf((workflow["defaults"] as Record<string, Json> | undefined)?.["run"], `${file}: defaults`);
+    const jobs = doc.get("jobs", true);
+    if (!isMap(jobs)) continue;
+    for (const jobPair of jobs.items) {
+      const jobNode = jobPair.value;
+      if (!isMap(jobNode)) continue;
+      const job = jobNode.toJSON() as Record<string, Json>;
+      const jobName = isScalar(jobPair.key) ? String(jobPair.key.value) : "?";
+      if (isTrue(job["continue-on-error"]))
+        errors.push(`${at(jobNode)}: continue-on-error on job ${jobName} lets a whole job fail unseen`);
+      shellOf((job["defaults"] as Record<string, Json> | undefined)?.["run"], `${at(jobNode)}: job ${jobName}'s defaults`);
+      const steps = (jobNode as YAMLMap).get("steps", true);
+      if (!isSeq(steps)) continue;
+      for (const stepNode of steps.items) {
+        if (!isMap(stepNode)) continue;
+        const step = stepNode.toJSON() as Record<string, Json>;
+        const name = nameOf(step);
+        const where = at(stepNode);
+        const label = `step "${name ?? "?"}"`;
+        if (isTrue(step["continue-on-error"]) && !ALLOWED.continueOnError.has(name ?? ""))
+          errors.push(`${where}: continue-on-error in ${label}, which is not one allowed to continue`);
+        shellOf(step, `${where}: ${label}`);
+        const run = typeof step["run"] === "string" ? step["run"] : "";
+        const condition = step["if"];
+        if (
+          condition !== undefined &&
+          !WIDENING.has(String(condition).trim()) &&
+          GATE.test(`${run}\n${String(step["uses"] ?? "")}`) &&
+          !ALLOWED.conditionalSteps.has(name ?? "")
+        )
+          errors.push(`${where}: an if: on ${label}, which runs a gate; a gate step always runs`);
+        if (run.includes("${{"))
+          errors.push(`${where}: an expression in the script of ${label}; pass the value through env: instead`);
+        for (const raw of run.split("\n")) {
+          const line = raw.replace(/(^|\s)#.*$/, "").trim();
+          if (line === "") continue;
+          const quoted = `${label}: ${line.length > 80 ? `${line.slice(0, 80)}…` : line}`;
+          if (line.includes("|") && !ALLOWED.operatorLines.has(line))
+            errors.push(`${where}: a shell operator that can hide a failure (|| or a pipe), not allowed by name, in ${quoted}`);
+          if (SET_PLUS.test(line)) errors.push(`${where}: set + switches off the shell's failure on error, in ${quoted}`);
+          if (SHOPT.test(line)) errors.push(`${where}: shopt can switch off the shell's failure on error, in ${quoted}`);
+          for (const exit of line.matchAll(EXIT))
+            if (exit[1] !== "1") errors.push(`${where}: exit ${exit[1] || "(last status)"}; a step exits only with 1, in ${quoted}`);
+          if (INTERPRETER_CODE.test(line))
+            errors.push(`${where}: an interpreter given code to run (-c, -e), whose failures this check cannot read, in ${quoted}`);
+        }
+      }
     }
   }
   return errors;

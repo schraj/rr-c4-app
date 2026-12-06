@@ -40,7 +40,7 @@ export const FORMS = {
   "spec-target/global": "globalThis or global in a spec: a way round every name the lint refuses",
   "spec-target/constructor": "constructor in a spec: a driver's class names the application it drives",
   "spec-target/dynamic":
-    "eval, Function, Reflect, Proxy, arguments, or a member chosen by a computed key, in a spec: ways to reach a refused name the lint cannot read",
+    "eval, Function, Reflect, Proxy, arguments, Object, or a member chosen by a computed key, in a spec: ways to reach a refused name the lint cannot read",
   "spec-retry-assert/to-pass": "toPass in a spec",
   "spec-retry-assert/poll": "poll in a spec",
   "test-alias/not-called": "test used other than as the head of a call (an alias, a destructuring, a value)",
@@ -212,6 +212,16 @@ function literalText(node: ts.Node | undefined): string | undefined {
 }
 
 /** The member's name for `a.b` and `a["b"]`. */
+/**
+ * The member a destructuring takes (`const { constructor: c } = driver` takes `constructor`), so that a spec's member
+ * rules hold however the member is read. The browser fixtures have their own rule for a destructuring.
+ */
+function destructuredMember(node: ts.Node): string | undefined {
+  if (!ts.isBindingElement(node) || !ts.isObjectBindingPattern(node.parent)) return undefined;
+  const name = propertyName(node.propertyName ?? node.name);
+  return name !== undefined && !BROWSER_FIXTURES.has(name) ? name : undefined;
+}
+
 function memberName(node: ts.Node): string | undefined {
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node)) return literalText(node.argumentExpression);
@@ -595,7 +605,7 @@ function checkCode(r: Reporter, file: string, source: ts.SourceFile): void {
       if (ts.isCallExpression(n)) checkLocator(r, n);
     }
 
-    if (spec) checkSpecNode(r, n, member);
+    if (spec) checkSpecNode(r, n, member ?? destructuredMember(n));
   });
 
   if (driver) checkDriverDeclarations(r, source);
@@ -962,7 +972,7 @@ function readsTestRecord(n: ts.Node, member: string | undefined): boolean {
   return ts.isIdentifier(head) && head.text === "test";
 }
 
-const DYNAMIC_NAMES = new Set(["eval", "Function", "Reflect", "Proxy", "arguments"]);
+const DYNAMIC_NAMES = new Set(["eval", "Function", "Reflect", "Proxy", "arguments", "Object"]);
 
 /** Whether a node reaches a value by a name the lint cannot read: a dynamic-code name, or a computed member key. */
 function readsDynamically(n: ts.Node): boolean {

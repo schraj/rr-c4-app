@@ -267,8 +267,11 @@ jobs:
       - name: Infrastructure outcome
         id: outcome
         if: ${{ always() }}
+        env:
+          FIRST: ${{ steps.legacy1.outcome }}
+          SECOND: ${{ steps.legacy2.outcome }}
         run: |
-          if [ "${{ steps.legacy1.outcome }}" != success ] && [ "${{ steps.legacy2.outcome }}" != success ]; then
+          if [ "$FIRST" != success ] && [ "$SECOND" != success ]; then
             echo "outcome=infrastructure" >> "$GITHUB_OUTPUT"
             echo "**infrastructure**: the legacy environment failed to start twice; this is not a test result. Run it again." >> "$GITHUB_STEP_SUMMARY"
             exit 1

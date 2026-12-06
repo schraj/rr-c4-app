@@ -821,9 +821,10 @@ describe("the workflow's legacy job", () => {
     expect(step("Legacy environment (second try)")).toMatch(
       /^\s+if: \$\{\{ steps\.legacy1\.outcome != 'success' \}\}$/m,
     );
-    expect(step("Infrastructure outcome")).toContain(
-      `if [ "\${{ steps.legacy1.outcome }}" != success ] && [ "\${{ steps.legacy2.outcome }}" != success ]; then`,
-    );
+    const outcome = step("Infrastructure outcome");
+    expect(outcome).toMatch(/^\s+FIRST: \$\{\{ steps\.legacy1\.outcome \}\}$/m);
+    expect(outcome).toMatch(/^\s+SECOND: \$\{\{ steps\.legacy2\.outcome \}\}$/m);
+    expect(outcome).toContain(`if [ "$FIRST" != success ] && [ "$SECOND" != success ]; then`);
     // merge-check.sh passes over a scheduled run whose second start failed or was killed, when its new side is green
     // (merge-check.test.ts runs it on those cases).
     const mergeCheck = readFileSync(join(root, "scripts/merge-check.sh"), "utf8");
