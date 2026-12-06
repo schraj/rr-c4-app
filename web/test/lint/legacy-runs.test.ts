@@ -126,7 +126,8 @@ describe("legacy-baseline", () => {
   test("a pull request's run never counts, even when it ran the whole suite", () => {
     const r = baseline([
       { id: 10, sha: "a".repeat(40), event: "schedule", legacy: "success" },
-      { id: 13, sha: "d".repeat(40), event: "pull_request", legacy: "success" },
+      // A fork's pull request from its own main carries head_branch "main": only the event keeps it out.
+      { id: 13, sha: "d".repeat(40), event: "pull_request", branch: "main", legacy: "success" },
     ]);
     expect(r.note).toBe("run 10 at aaaaaaa");
   });
@@ -208,7 +209,15 @@ describe("plan", () => {
     const result = spawnSync("bash", [join(root, "ci/plan.sh")], {
       cwd: dir,
       encoding: "utf8",
-      env: env(bin, { EVENT: event, GITHUB_SHA: head, GITHUB_OUTPUT: output, BASE: "", FULL: "false", ...extra }),
+      env: env(bin, {
+        EVENT: event,
+        GITHUB_SHA: head,
+        GITHUB_REF: "refs/heads/main",
+        GITHUB_OUTPUT: output,
+        BASE: "",
+        FULL: "false",
+        ...extra,
+      }),
     });
     const out = Object.fromEntries(
       readFileSync(output, "utf8")
@@ -237,11 +246,26 @@ describe("plan", () => {
     const r = plan(dir, head, "push", []);
     expect(r.out).toEqual({ run: "true", legacy: "true", specs: "" });
   });
-  test("the manual trigger runs the whole legacy suite", () => {
+  test("the manual trigger runs the whole legacy suite on main, and nothing elsewhere", () => {
     const { dir, base, head } = repo({ "web/server/index.ts": "export const x = 1;\n" });
     const r = plan(dir, head, "workflow_dispatch", [{ id: 1, sha: head, event: "push", legacy: "success" }]);
     expect(r.out).toEqual({ run: "true", legacy: "true", specs: "" });
     expect(base).not.toBe(head);
+    const elsewhere = plan(dir, head, "workflow_dispatch", [], { GITHUB_REF: "refs/heads/feature" });
+    expect(elsewhere.status).toBe(0);
+    expect(elsewhere.out).toEqual({ run: "false", legacy: "false", specs: "" });
+  });
+  test("a push whose baseline commit is not an ancestor of it runs the whole legacy suite", () => {
+    // The baseline is a side commit that changed a spec; the head, on another line, changed only web/.
+    const { dir, base } = repo({ "e2e/drivers/one.ts": "export const one = 2;\n" });
+    const side = git(dir, "rev-parse", "HEAD");
+    git(dir, "checkout", "-q", base);
+    writeFileSync(join(dir, "web/server/index.ts"), "export const y = 1;\n");
+    git(dir, "commit", "-qam", "other line");
+    const head = git(dir, "rev-parse", "HEAD");
+    const r = plan(dir, head, "push", [{ id: 1, sha: side, event: "push", legacy: "success" }]);
+    expect(r.status).toBe(0);
+    expect(r.out).toEqual({ run: "true", legacy: "true", specs: "" });
   });
   test("the schedule does nothing when the baseline, whatever started it, is the head; else the whole suite", () => {
     const { dir, base, head } = repo({ "web/server/index.ts": "export const x = 1;\n" });

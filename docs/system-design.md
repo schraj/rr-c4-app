@@ -433,8 +433,8 @@ Sign in with an account you create at `/Login/CreateUser` ("Create Account" in t
 3. **The legacy job** (`e2e-legacy`, `windows-2022`) runs:
    - on a pull request that changes `e2e/`, limited to the spec files under `e2e/specs/` changed or importing what changed (with one spec file, that is the whole file); when none is selected (a change only to `e2e/lint/` or `e2e/pending/`), the job does not start and the comparison reports it as not needed, not as zero tests;
    - on a pull request labelled `parity-full`, the whole suite;
-   - on a push to `main`, the whole suite, when a spec under `e2e/specs/`, or anything one imports, changed since the commit of the legacy baseline (item 5), or when there is no baseline yet; a push that changes no spec runs no legacy job and its comparison uses the baseline (#475);
-   - on the manual trigger (`workflow_dispatch`), the whole suite (#475);
+   - on a push to `main`, the whole suite, when a spec under `e2e/specs/`, or anything one imports, changed since the commit of the legacy baseline (item 5), when there is no baseline yet, or when the baseline's commit is not an ancestor of the push; a push that changes no spec runs no legacy job and its comparison uses the baseline (#475);
+   - on the manual trigger (`workflow_dispatch`) on `main`, the whole suite; started on another branch, it runs nothing (#475);
    - on a schedule every 3 hours on `main`, the whole suite, only when `main` has moved past the legacy baseline. The schedule is a backstop: it has fired late or not at all (#447), so nothing depends on it alone.
 
    `ci/plan.sh` makes this choice, and its tests run each case against a stand-in for `gh`. It needs `server`, `client` and `lint`. It is one shard: the slice has one spec file, and a second shard would be empty.

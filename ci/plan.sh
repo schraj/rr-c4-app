@@ -5,10 +5,11 @@
 #     suite with the parity-full label;
 #   - push to main: the whole suite when a spec, or anything one imports, changed since the commit of the legacy
 #     baseline (ci/legacy-baseline.sh, the last whole-suite legacy run on main that passed), or when there is no
-#     baseline yet; otherwise no legacy job, and the comparison uses the baseline (rr-c4-app#475);
-#   - manual trigger (workflow_dispatch): the whole suite;
+#     baseline yet, or when the baseline's commit is not an ancestor of this one; otherwise no legacy job, and the
+#     comparison uses the baseline (rr-c4-app#475);
+#   - manual trigger (workflow_dispatch): the whole suite, on main only (elsewhere nothing runs);
 #   - schedule: the whole suite, unless the baseline is already this commit; then nothing runs.
-# Environment: EVENT, GITHUB_SHA, BASE (a pull request's base), FULL ("true" with parity-full), GH_TOKEN,
+# Environment: EVENT, GITHUB_SHA, GITHUB_REF, BASE (a pull request's base), FULL ("true" with parity-full), GH_TOKEN,
 # GITHUB_REPOSITORY, GITHUB_OUTPUT. Any failing call fails the plan; it never reads as "no legacy job".
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -18,11 +19,16 @@ case "$EVENT" in
     last=$("$here/legacy-baseline.sh" --sha)
     if [ "$last" = "$GITHUB_SHA" ]; then run=false; echo "the legacy baseline is already this commit"; else legacy=true; fi ;;
   workflow_dispatch)
-    legacy=true ;;
+    # Only main has a baseline and a merge check to inform; elsewhere the trigger would spend Windows minutes on
+    # nothing.
+    if [ "$GITHUB_REF" = refs/heads/main ]; then legacy=true; else run=false; echo "the manual trigger runs on main only, not $GITHUB_REF"; fi ;;
   push)
     last=$("$here/legacy-baseline.sh" --sha)
     if [ -z "$last" ]; then
       legacy=true; echo "no legacy baseline yet"
+    elif ! git merge-base --is-ancestor "$last" HEAD 2>/dev/null; then
+      # The spec selection diffs from the common ancestor, which would miss what the baseline had and the head lacks.
+      legacy=true; echo "the legacy baseline ${last:0:7} is not an ancestor of this commit"
     else
       changed=$(node "$here/select-legacy-specs.ts" "$last")
       if [ -n "$changed" ]; then legacy=true; echo "specs changed since the legacy baseline at ${last:0:7}: $(echo "$changed" | tr '\n' ' ')"; fi
