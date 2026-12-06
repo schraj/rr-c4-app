@@ -1722,8 +1722,10 @@ test.describe("[S-01.04.04] Page frame: breadcrumb and footer", () => {
   test("[S-01.04.04] [A34] every page has Simple.css's theme applied @new-only @document-status-404 @document-status-500", async ({
     driver,
   }) => {
-    // Two values only Simple.css sets: its accent colour on the root, and its font stack on the page.
-    await everyPageBuilt(driver, async (page) => {
+    // Two values only Simple.css sets: its accent colour on the root, and its font stack on the page. Each page's
+    // own text is read too, so a page that answers with an undeclared error fails the tour, not only its console.
+    await everyPageBuilt(driver, async (page, shows) => {
+      expect(await driver.isTextShown(shows), page).toBe(true);
       const theme = await driver.pageTheme();
       expect(theme.accent, page).toMatch(/^#[0-9a-f]{6}$/i);
       expect(theme.bodyFont, page).toContain("Nimbus Sans L");

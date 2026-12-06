@@ -246,6 +246,17 @@ test("[A1] hashing under load leaves other requests answering", async () => {
         return response.status;
       }),
   );
+  // /health is polled from the moment the forty are sent until all have answered, as its pollers would: every
+  // answer within the second, and at least three answers, so the burst is long enough to be measured.
+  const polls: number[] = [];
+  const polling = (async () => {
+    while (finished < 40) {
+      const { result: polled, ms: polledMs } = await timed(() => request(target).get("/health"));
+      expect([200, 503]).toContain(polled.status);
+      polls.push(polledMs);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  })();
   // Once the first has been hashed, the others are being hashed: a page and /health, asked for now, answer meanwhile
   // (a /health answer, 200 or 503, within the second its pollers allow, section 11).
   await hashingUnderWay;
@@ -263,6 +274,9 @@ test("[A1] hashing under load leaves other requests answering", async () => {
   expect(healthMs).toBeLessThan(1000);
   expect(finishedWhenAnswered).toBeLessThan(40);
   expect(await Promise.all(load)).toEqual(Array.from({ length: 40 }, () => 200));
+  await polling;
+  expect(polls.length).toBeGreaterThanOrEqual(3);
+  expect(Math.max(...polls)).toBeLessThan(1000);
 });
 
 test("[A9] [A33] on the production build, a block reached through the page is cleared by the test route's reset, and the next page attempt passes", async () => {
