@@ -3,7 +3,7 @@
 # before every merge). Prints "mergeable" and exits 0, or prints each reason not and exits 1.
 #   - the head commit's latest CI run that did work (a label other than parity-full starts a run in which
 #     every job is skipped; such runs are passed over) has finished, and no job failed or was cancelled;
-#   - server, client, lint, e2e-new and compare passed;
+#   - server, client, lint, e2e-new, tests-ran and compare passed;
 #   - the legacy job passed when it was needed (the pull request changes a parity spec, or what one imports,
 #     or carries the parity-full label);
 #   - main's last decisive whole-suite run is green. The whole legacy suite runs on main on the schedule, on a
@@ -50,7 +50,7 @@ else
       *) reasons+=("job $name: still ${state%%/*}") ;;
     esac
   done <<< "$jobs"
-  for required in server client lint e2e-new compare; do
+  for required in server client lint e2e-new tests-ran compare; do
     [ "$(state_in "$jobs" "$required")" = "completed/success" ] || reasons+=("job $required has not passed on ${head:0:7} (run $run)")
   done
   # The workflow's own selection decides whether the legacy job was needed: it starts the job when the pull

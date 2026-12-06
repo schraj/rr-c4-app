@@ -55,6 +55,8 @@ file that does not parse (`parse-error/json`) is a finding. The file's other rul
 | `spec-configure/retry` | any `.retry` (`test.info().retry`, `testInfo.retry`) | specs |
 | `spec-configure/fully-parallel` | the name `fullyParallel` | specs |
 | `spec-focus/member` | `.only`, `.skip`, `.fixme` and `.fail` on any object: `test`, `test.describe`, `testInfo`, `test.info()`. A spec that is not ready waits in `e2e/pending/`. | specs |
+| `spec-target/project` | `.project` and `.projects`, on any object, dotted or bracketed with a literal (`test.info().project.name`, `testInfo.config.projects`): a test that asks which application it runs on can return early on one and still count as parity | specs |
+| `spec-target/process` | `process`, whose environment names the applications (`NEW_BASE_URL`, `LEGACY_BASE_URL`) | specs |
 | `spec-retry-assert/to-pass`, `spec-retry-assert/poll` | `.toPass` and `.poll`, which retry an assertion | specs |
 | `test-alias/not-called` | `test` used other than as the head of a call chain (`test(…)`, `test.describe(…)`, `test.info().x`). This refuses every alias: `const t = test`, `const d = test.describe`, `const { only } = test`. | specs |
 | `no-interception/member` | `.route`, `.routeFromHAR`, `.unroute`, `.unrouteAll`, `.routeWebSocket`, `.fulfill` and `.addInitScript`, on any object, dotted or bracketed with a literal. The one exception is `.route` in `e2e/fixtures.ts` (the host block). | every `.ts` under `e2e/` |

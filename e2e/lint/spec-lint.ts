@@ -33,6 +33,8 @@ export const FORMS = {
   "spec-configure/retry": "reading or setting .retry in a spec",
   "spec-configure/fully-parallel": "fullyParallel in a spec",
   "spec-focus/member": "only, skip, fixme or fail, on test, test.describe or testInfo, in a spec",
+  "spec-target/project": "project or projects, on any object, in a spec: what tells a test which application it runs on",
+  "spec-target/process": "process in a spec: its environment names the applications",
   "spec-retry-assert/to-pass": "toPass in a spec",
   "spec-retry-assert/poll": "poll in a spec",
   "test-alias/not-called": "test used other than as the head of a call (an alias, a destructuring, a value)",
@@ -871,6 +873,8 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
       r.at(n, "spec-focus/member", `\`.${member}\` changes which tests run; a spec not ready waits in e2e/pending/`);
     if (member === "use" || member === "extend")
       r.at(n, "spec-fixtures/use-extend", `\`.${member}\` changes the fixtures; only the common fixture does`);
+    if (member === "project" || member === "projects")
+      r.at(n, "spec-target/project", "a spec never asks which application it runs on: each runs the same steps on both");
     if (member === "toPass") r.at(n, "spec-retry-assert/to-pass", "`.toPass` retries an assertion; assert once");
     if (member === "poll") r.at(n, "spec-retry-assert/poll", "`.poll` retries an assertion; assert once");
     if (isGivenName(member)) {
@@ -885,6 +889,13 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
         );
     }
   }
+  if (
+    ts.isIdentifier(n) &&
+    n.text === "process" &&
+    !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
+    !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+  )
+    r.at(n, "spec-target/process", "a spec never reads the process or its environment, which names the applications");
   if (ts.isIdentifier(n) && n.text === "fullyParallel")
     r.at(n, "spec-configure/fully-parallel", "a spec never sets fullyParallel");
   if (ts.isIdentifier(n) && n.text === "test" && !isTestCallHead(n))

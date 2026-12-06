@@ -80,6 +80,7 @@ const GREEN_PR = [
   "lint=completed/success",
   "e2e-new=completed/success",
   "e2e-legacy=completed/skipped",
+  "tests-ran=completed/success",
   "compare=completed/success",
   "evidence-gate=completed/success",
 ];
@@ -310,5 +311,13 @@ describe("merge-check", () => {
       }),
     );
     expect(result.status).toBe(0);
+  });
+  test("a pull request whose tests-ran job did not pass, or did not run, is not mergeable", () => {
+    for (const state of ["completed/failure", "completed/skipped"]) {
+      const jobs = GREEN_PR.map((job) => (job.startsWith("tests-ran=") ? `tests-ran=${state}` : job));
+      const result = mergeCheck(pr([], { "100": jobs }));
+      expect(result.stdout, state).toContain("job tests-ran has not passed");
+      expect(result.status, state).toBe(1);
+    }
   });
 });
