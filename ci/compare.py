@@ -8,7 +8,8 @@
   compare.py --new NEW_JUNIT --new-expected NEW_LIST
              [--legacy LEGACY_JUNIT --legacy-expected LEGACY_LIST --legacy-result RESULT --legacy-selection FILE]
              [--baseline-dir DIR --baseline-note TEXT --head-legacy-expected HEAD_LIST]
-             --exceptions FILE --requirements FILE --summary FILE [--epics E-01 --not-built F-01.05,…]
+             --exceptions FILE --approvals FILE --approvers LOGINS --repository OWNER/REPO
+             --requirements FILE --summary FILE [--epics E-01 --not-built F-01.05,…]
 
 It uses this run's legacy report when the legacy job ran (RESULT is that job's result), and otherwise the report
 of the last whole-suite legacy run on main that passed (fetched by the workflow into --baseline-dir, named in
@@ -16,7 +17,9 @@ of the last whole-suite legacy run on main that passed (fetched by the workflow 
 the baseline. It fails when the legacy job did not succeed, a report has zero executed tests, a title appears
 twice in one report, or a difference has no exceptions entry (the vendored parity.py classes each test). The
 exceptions file names one test per entry by its full title; an entry that matches no test, more than one, or
-the wrong side, or excuses a test that shows no difference, fails the comparison (load_exceptions below).
+the wrong side, or excuses a test that shows no difference, fails the comparison (load_exceptions below), and so
+does an entry whose approval link does not exist, is outside the repository, was written by a login that is not
+an approver, or does not approve its difference (check_approvals below).
 With no legacy report at all it reports "no legacy baseline", which can only happen before the first scheduled
 whole-suite run has passed.
 
@@ -260,6 +263,62 @@ def apply_exceptions(report: dict[str, Any], results: dict[str, dict[str, str]],
     return errors
 
 
+APPROVAL_LINK = re.compile(r"https://github\.com/([^/\s]+/[^/\s]+)/(?:pull|issues)/\d+#(?:issuecomment|pullrequestreview)-\d+")
+
+
+def approval_lines(body: str) -> set[str]:
+    """The lines of a comment that can approve: each trimmed, a list marker and enclosing backticks removed. A quoted
+    line keeps its `>`, so someone else's words never read as an approval."""
+    lines = set()
+    for raw in body.splitlines():
+        line = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", raw.strip()).strip()
+        if len(line) > 1 and line.startswith("`") and line.endswith("`"):
+            line = line[1:-1].strip()
+        lines.add(line)
+    return lines
+
+
+def check_approvals(entries: list[dict[str, Any]], approvals: dict[str, Any] | None, repository: str,
+                    approvers: list[str]) -> list[str]:
+    """Each entry's approval, as ci/fetch-approvals.py fetched it: every link in approved_by is a comment or review
+    in this repository that exists and was written by one of the approvers' logins, and at least one of them has a
+    line that is exactly `approved: <the entry's full title>` (a list marker or backticks around it aside; a quoted
+    line does not count). A link that was invented, points elsewhere, or approves another test fails, and so does a
+    line that says anything else. Who wrote the words is held only as far as the logins tell the reviewer from the
+    author (docs/system-design.md, section 8, item 7)."""
+    if not entries:
+        return []
+    if approvals is None:
+        return ["exceptions: the approvals were not fetched (--approvals, ci/fetch-approvals.py)"]
+    if not approvers:
+        return ["exceptions: no approver login is configured (--approvers)"]
+    errors = []
+    for i, entry in enumerate(entries):
+        text, difference = entry.get("approved_by"), entry.get("difference")
+        if not isinstance(text, str) or not isinstance(difference, str):
+            continue
+        where = f"exception #{i + 1} ({entry.get('title')})"
+        title = entry.get("title")
+        names_it = False
+        for link in APPROVAL_LINK.finditer(text):
+            url, repo = link.group(0), link.group(1)
+            if repo.lower() != repository.lower():
+                errors.append(f"{where}: approved_by links {url}, outside {repository}")
+                continue
+            fetched = approvals.get(url)
+            if not isinstance(fetched, dict):
+                errors.append(f"{where}: the approval {url} was not fetched")
+            elif not fetched.get("found"):
+                errors.append(f"{where}: the approval {url} does not exist ({fetched.get('error', 'not found')})")
+            elif fetched.get("login") not in approvers:
+                errors.append(f"{where}: the approval {url} was written by {fetched.get('login')}, not by an approver ({', '.join(approvers)})")
+            elif isinstance(title, str) and f"approved: {title}" in approval_lines(str(fetched.get("body", ""))):
+                names_it = True
+        if not names_it:
+            errors.append(f"{where}: no linked approval has the line `approved: <its full title>`")
+    return errors
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", required=True, type=Path)
@@ -277,6 +336,9 @@ def main() -> int:
     ap.add_argument("--baseline-note", default="")
     ap.add_argument("--exceptions", required=True, type=Path)
     ap.add_argument("--differences", type=Path, default=ROOT / "docs/differences.md")
+    ap.add_argument("--approvals", type=Path, help="ci/fetch-approvals.py's JSON: each approval link, as fetched")
+    ap.add_argument("--approvers", default="", help="comma-separated logins whose comments may approve an entry")
+    ap.add_argument("--repository", default="", help="owner/repo: the repository approvals must be in")
     ap.add_argument("--requirements", required=True)
     ap.add_argument("--summary", required=True, type=Path)
     ap.add_argument("--epics", default="", help="comma-separated epic ids being built (empty: all)")
@@ -351,6 +413,8 @@ def main() -> int:
     errors += check_spec_files(a.specs_dir, *whole_lists)
     entries, errs = load_exceptions(a.exceptions, a.differences)
     errors += errs
+    approvals = json.loads(a.approvals.read_text(encoding="utf-8")) if a.approvals and a.approvals.is_file() else None
+    errors += check_approvals(entries, approvals, a.repository, [x.strip() for x in a.approvers.split(",") if x.strip()])
     stories = parity.in_scope_stories(a.requirements, [e for e in a.epics.split(",") if e], [x for x in a.not_built.split(",") if x])
     results = {"legacy": legacy, "new": new}
     # parity.py's own matching (by story id or substring) is not used: an entry names one test by its title.

@@ -349,10 +349,17 @@ jobs:
         run: |
           npm ci --ignore-scripts -w e2e
           cd e2e && npx playwright test --list --project legacy --reporter=list,json
+      # Each exception's approval, as GitHub has it: the comparison fails on a link that does not exist, is outside
+      # this repository, was not written by an approver, or does not approve its difference. The approvers are
+      # REVIEWER_LOGINS, or AGENT_LOGINS until the reviewer has an identity of its own.
+      - name: Approvals the exceptions link
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: uv run --quiet ci/fetch-approvals.py --exceptions e2e/parity-exceptions.yaml --repository "$GITHUB_REPOSITORY" --out reports/approvals.json
       - name: Compare
         env:
           LEGACY_RESULT: ${{ needs.e2e-legacy.result }}
           LEGACY_OUTCOME: ${{ needs.e2e-legacy.outputs.outcome }}
+          APPROVERS: ${{ vars.REVIEWER_LOGINS || vars.AGENT_LOGINS }}
         run: |
           note="$(cat reports/baseline/note.txt 2>/dev/null || true)"
           uv run --quiet ci/compare.py --new reports/e2e-new/junit.xml --new-expected reports/e2e-new/expected.json \
@@ -360,7 +367,8 @@ jobs:
             --legacy-result "$LEGACY_RESULT" --legacy-outcome "$LEGACY_OUTCOME" --legacy-selection reports/legacy/selection.txt \
             --baseline-dir reports/baseline --baseline-note "$note" --head-legacy-expected reports/head/legacy-expected.json \
             --specs-dir e2e/specs \
-            --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json \
+            --exceptions e2e/parity-exceptions.yaml --approvals reports/approvals.json --approvers "$APPROVERS" \
+            --repository "$GITHUB_REPOSITORY" --requirements requirements/requirements.json \
             --epics "$PARITY_EPICS" --not-built "$PARITY_NOT_BUILT" --summary parity-summary.md
       - if: ${{ !cancelled() }}
         run: cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true

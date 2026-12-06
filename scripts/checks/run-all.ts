@@ -5,6 +5,7 @@
 import { fileURLToPath } from "node:url";
 import * as specLint from "../../e2e/lint/spec-lint.ts";
 import * as designChangeLog from "./design-change-log.ts";
+import * as gateIsolation from "./gate-isolation.ts";
 import * as migrations from "./migrations-append-only.ts";
 import * as noPublicImages from "./no-public-images.ts";
 import * as simpledotcss from "./simpledotcss-unmodified.ts";
@@ -25,6 +26,7 @@ export const CHECKS: ReadonlyArray<[name: string, run: (root: string, base: stri
   ["spec-lint", (root) => ({ errors: specLint.check(root) })],
   ["design-change-log", (root) => designChangeLog.check(root)],
   ["workflow-failures", (root) => ({ errors: workflowFailures.check(root) })],
+  ["gate-isolation", (root, base) => ({ errors: gateIsolation.check(root, base) })],
 ];
 
 if (import.meta.main) {
