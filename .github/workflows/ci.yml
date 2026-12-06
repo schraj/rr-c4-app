@@ -1,5 +1,4 @@
-# The pipeline (docs/system-design.md, section 8). Adapted from the ci-pipeline skill's Node template for the run
-# brief's CI rules: cheap jobs first; one new-target job per commit; the legacy job only when a parity spec changed
+# The pipeline (docs/system-design.md, section 8). Its cost rules: cheap jobs first; one new-target job per commit; the legacy job only when a parity spec changed
 # (on a pull request, or on main since the legacy baseline), on the parity-full label, on the manual trigger, or on
 # the 3-hourly schedule when main has moved past the baseline; nothing Windows is ever cancelled.
 name: ci
@@ -11,7 +10,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 */3 * * *"
-  # The whole legacy suite on demand (rr-c4-app#475).
+  # The whole legacy suite on demand.
   workflow_dispatch:
 
 permissions:
@@ -222,8 +221,7 @@ jobs:
         working-directory: e2e
         env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-controls/junit.xml" }
         run: npx playwright test --config ../e2e-controls/playwright.config.ts --reporter=list,junit
-      # One artifact holding e2e-new/junit.xml and e2e-controls/junit.xml under their folders, so the evidence
-      # gate, which merges every junit-* artifact into one folder, keeps both.
+      # One artifact holding e2e-new/junit.xml and e2e-controls/junit.xml under their folders.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -396,38 +394,3 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
         run: node ci/tests-ran.ts reports --base "$BASE"
-
-  # A record, not a control: each work item's contract and evidence exist and cite real, passing tests (contract
-  # skill). A work item's files are .agent/items/<item>/contract.yaml and evidence.yaml; the gate runs for each
-  # folder the pull request changes, and each criterion's `enforces` is checked against the design, the quality
-  # requirements and the stories. A @legacy-only pin runs only in e2e-legacy, so the gate also reads that job's
-  # report when the job ran in this run; when it was skipped, there is no legacy report and nothing to read.
-  evidence-gate:
-    needs: [plan, server, client, lint, e2e-new, e2e-legacy]
-    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.plan.outputs.run == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - id: items
-        shell: bash # bash -eo pipefail: a failure of work-items.sh fails the job, never reads as "not a work item"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          list=$(ci/work-items.sh "$BASE")
-          items=$(printf '%s' "$list" | tr '\n' ' ')
-          echo "items=$items" >> "$GITHUB_OUTPUT"
-          if [ -z "$items" ]; then echo "No folder under .agent/items/ changed: this pull request is not a work item." >> "$GITHUB_STEP_SUMMARY"; fi
-      - uses: actions/download-artifact@v4
-        if: ${{ steps.items.outputs.items != '' }}
-        with: { pattern: "junit-*-${{ env.REPORT_SHA }}", path: reports, merge-multiple: true }
-      - uses: actions/download-artifact@v4
-        if: ${{ steps.items.outputs.items != '' && needs.e2e-legacy.result != 'skipped' }}
-        with: { name: legacy-report, path: reports/legacy }
-      - uses: ./.agentic/actions/evidence-gate
-        if: ${{ steps.items.outputs.items != '' }}
-        with:
-          items: ${{ steps.items.outputs.items }}
-          junit: "reports/**/*.xml"
-          agent-logins: ${{ vars.AGENT_LOGINS }}

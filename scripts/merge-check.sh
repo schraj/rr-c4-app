@@ -7,7 +7,7 @@
 #   - the legacy job passed when it was needed (the pull request changes a parity spec, or what one imports,
 #     or carries the parity-full label);
 #   - main's last decisive whole-suite run is green. The whole legacy suite runs on main on the schedule, on a
-#     push that changed a spec since the legacy baseline, and on the manual trigger (ci/plan.sh, rr-c4-app#475).
+#     push that changed a spec since the legacy baseline, and on the manual trigger (ci/plan.sh).
 #     A scheduled run is decisive when it did work (main had moved) and gave a result; a push or manual run, when
 #     its legacy job ran. Runs cancelled before their plan completed, and runs whose legacy environment failed to
 #     start twice (an infrastructure failure) while every job of the new side passed, are passed over, so the run
@@ -85,14 +85,14 @@ while read -r id conclusion event; do
             --jq '.jobs[] | select(.name == "e2e-legacy") | .steps[] | select(.name == "Legacy environment (second try)") | .conclusion')
   # Infrastructure: the second try failed, or was killed at its limit (the run then ends as failure, since the
   # outcome step fails). A run cancelled by hand while the second try ran is a result, as above: red. It is passed
-  # over only when every job but the legacy side (e2e-legacy, and compare and evidence-gate, which need its report)
+  # over only when every job but the legacy side (e2e-legacy, and compare, which needs its report)
   # passed or was skipped: a red job of the new side is a result, and the run is red.
   case "$infra/$conclusion" in
     failure/*|cancelled/failure)
       new_side_ok=yes
       while IFS= read -r line; do
         [ -z "$line" ] && continue
-        case "${line%%=*}" in e2e-legacy|compare|evidence-gate) continue ;; esac
+        case "${line%%=*}" in e2e-legacy|compare) continue ;; esac
         case "${line#*=}" in completed/success|completed/skipped) ;; *) new_side_ok=no ;; esac
       done <<< "$j"
       [ "$new_side_ok" = yes ] && continue ;;

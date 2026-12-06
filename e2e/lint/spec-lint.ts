@@ -1,5 +1,5 @@
 // The spec lint (A24): what can be checked mechanically about the parity suite's configuration, specs and
-// drivers. The rules, and what is left to the stage 9.3 audit, are listed in README.md. It parses each file with
+// drivers. The rules, and what is left to review, are listed in README.md. It parses each file with
 // the TypeScript compiler (syntax only, no type checker) and reports findings as `file:line: message (A24, form)`.
 //
 // Each finding names its form, `rule/variant`: one place in this file that refuses one way of breaking a rule.

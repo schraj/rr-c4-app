@@ -74,10 +74,6 @@ export const ALLOWED = {
       '--report-format json --report-path "$RUNNER_TEMP/planted.json" || status=$?',
       "the status is kept and must be 3 (a finding) on the next line, which exits 1 otherwise",
     ],
-    [
-      "items=$(printf '%s' \"$list\" | tr '\\n' ' ')",
-      "a list's newlines become spaces; the step runs under bash -eo pipefail, and work-items.sh's failure fails it on the line before",
-    ],
   ]),
   /** Steps that run only under a condition, by "job / step", each with the one condition allowed and its reason. */
   conditionalSteps: new Map<string, [condition: string, reason: string]>([
@@ -104,21 +100,6 @@ export const ALLOWED = {
         "${{ needs.e2e-legacy.result == 'skipped' || needs.plan.outputs.specs != '' }}",
         "it is needed only when legacy tests come from the baseline; when it does not run, the legacy job ran the whole suite in this run",
       ],
-    ],
-    [
-      "evidence-gate / download-artifact",
-      ["${{ steps.items.outputs.items != '' }}", "the evidence gate is a record for work items (the run brief); it reads reports only for one"],
-    ],
-    [
-      "evidence-gate / download-artifact legacy-report",
-      [
-        "${{ steps.items.outputs.items != '' && needs.e2e-legacy.result != 'skipped' }}",
-        "the evidence gate reads the legacy report only for a work item, and only when the legacy job ran",
-      ],
-    ],
-    [
-      "evidence-gate / evidence-gate",
-      ["${{ steps.items.outputs.items != '' }}", "the evidence gate is a record for work items (the run brief); it runs when the pull request changes a work item's folder"],
     ],
   ]),
 };

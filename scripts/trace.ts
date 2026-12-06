@@ -1,7 +1,7 @@
-// trace: writes docs/trace.md, the trace of stage 9.1. Each numbered statement (docs/system-design.md, section
-// 15) and each quality requirement (docs/quality-requirements.md) against the tests whose titles carry its
-// number, the titles its check column names that no test carries, and the result of its bite check (stage 9.3,
-// read from docs/bite-results.yaml); then each story (requirements/requirements.json) against its tests.
+// trace: writes docs/trace.md. Each numbered statement (docs/system-design.md, section 15) and each quality
+// requirement (docs/quality-requirements.md) against the tests whose titles carry its number, the titles its check
+// column names that no test carries, and the result of its bite check (read from docs/bite-results.yaml); then each
+// story (requirements/requirements.json) against its tests.
 //
 // Titles are read from the test sources with the TypeScript compiler API (syntax only); no suite is run. A title
 // made in a `for…of` loop is expanded for each value when the loop runs over a list of literals (written in place
