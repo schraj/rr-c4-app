@@ -30,7 +30,7 @@ Where an approved record names an address of the new application in legacy's for
 
 ## Appendix A: what was considered
 
-DR-06's three alternatives (appendix A of `DR-06-addresses.md`) and their attack (its appendix B) were the options the operator chose between on #419. They are not repeated here. This record takes alternative b with two amendments, both from the operator's words "remove the .aspx":
+DR-06's three alternatives (appendix A of `DR-06-addresses.md`, removed as superseded at handover: `git show 86f92c5:docs/decisions/DR-06-addresses.md`, or the knowledge base's `archive/rr-c4-app-process/`) and their attack (its appendix B) were the options the operator chose between on #419. They are not repeated here. This record takes alternative b with two amendments, both from the operator's words "remove the .aspx":
 
 1. Paths keep legacy's names and letter case with the extension removed, rather than new names (`/login`, not `/sign-in`).
 2. The parameter keeps legacy's name `ReturnUrl`, read in any letter case as before, rather than becoming `returnUrl` only.
@@ -47,3 +47,4 @@ The attack on DR-06-b said its address-bar difference fitted no allowed kind. Th
 ## Change log
 
 - Created after the operator's answer to question #419 (2026-12-04), in the pull request that applies it.
+- At handover (logged in `docs/design-changes.md`): appendix A says where the removed DR-06 can still be read.
