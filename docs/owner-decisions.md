@@ -1,6 +1,6 @@
 # Owner decisions
 
-True at: `004a4b0` (the head of `main` when this list was written).
+True at: `004a4b0` (the head of `main` when this list was written); item 11 completed at `c4ef012`.
 
 This list says what the owner should decide about the applicant-accounts slice: creating an account, signing in and signing out. It is ranked by what a wrong assumption costs and by how fast that cost grows. Each item gives the question in one sentence, what was built, and what the other answer would cost.
 
@@ -108,7 +108,7 @@ No code changes: the comparison already reads `REVIEWER_LOGINS`.
 
 ### 11. Legacy behaviours kept on purpose that a user can meet
 
-Each is kept under the brief's defects rule, because it neither loses, corrupts nor exposes data, nor blocks a task. Changing any one is a listed difference.
+Each is kept under the brief's defects rule, and the operator has named those from the closing reviews inherited ([#496](https://github.com/schraj/rr-c4-app/issues/496), [#497](https://github.com/schraj/rr-c4-app/issues/497)), because it neither loses, corrupts nor exposes data, nor blocks a task. Changing any one is a listed difference.
 - Text that looks like markup gives a 500 error page, in any field, passwords included (A17; [#497](https://github.com/schraj/rr-c4-app/issues/497)-21).
 - The password rule is weak and has no upper length (8 characters, one symbol).
 - Passwords are trimmed (A26, A28), and a refused creation writes the typed security answer back into the form ([#497](https://github.com/schraj/rr-c4-app/issues/497)-25).
@@ -116,6 +116,7 @@ Each is kept under the brief's defects rule, because it neither loses, corrupts 
 - HTML entities in a signed-in name are shown decoded in the header, as legacy shows them; never as markup (A4; B-16, [#53](https://github.com/schraj/rr-c4-app/issues/53)).
 - A database outage reads as a wrong password, or as "not created" (A25; [#496](https://github.com/schraj/rr-c4-app/issues/496)-17).
 - The anti-bot control on account creation is never checked (B-09, [#46](https://github.com/schraj/rr-c4-app/issues/46)). The creation limit (D-09) stands in for it.
+- Legacy's texts are kept ([#497](https://github.com/schraj/rr-c4-app/issues/497)-17, inherited on the operator's instruction): the error page gives legacy's support address, and the header and footer name the university and its dean's office.
 
 ### 12. Two regressions, recommended for acceptance (D-20, D-22)
 
