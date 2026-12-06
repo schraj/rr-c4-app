@@ -38,11 +38,16 @@ npm start                # http://localhost:3000/login; Ctrl-C stops it
 
 `services:up` creates the containers `rr-c4-local-mssql` and `rr-c4-local-mail` once and starts them again on
 later runs; `docker stop rr-c4-local-mssql rr-c4-local-mail` stops them. The names are fixed, so a second checkout
-on the same machine reuses them, with the first checkout's database password: copy that `.env` rather than
-running `setup:local` again.
+on the same machine reuses them, with the first checkout's database password: copy that `.env` and its `.local/`
+folder (the mail relay's certificate) rather than running `setup:local` again. `ci/start-app.sh` reads the
+certificate from this checkout's `.local/certs/ca.pem`, whatever `.env` says, so it fails without that copy. Set a
+`DB_NAME` of your own in the copied `.env`; `services:up` creates the database. Set `MAIL_TLS_CA_FILE` there to the
+absolute path of your copy of the certificate (a relative path is refused; the copied value still names the first
+checkout's file).
 
 Create an account at `http://localhost:3000/Login/CreateUser` (the menu's "Create Account (New Applicants)"),
-which signs you in. To sign out, point at "Welcome: <your e-mail>" in the header and choose "Logout". Sign in
+which signs you in. To sign out, point at "Welcome: <your e-mail>" in the header and choose "Logout". Like
+legacy's, the header's links need JavaScript; with script off they do nothing (A21). Sign in
 again at `http://localhost:3000/login` with that e-mail and password.
 
 `http://localhost:3000/health` answers 200 `{"status":"healthy"}` when the database and the mail relay both
@@ -64,7 +69,12 @@ cookie is `Secure`, so the application is served over HTTPS or on `localhost`.
 | `npm run e2e:controls` | the control tests | the application running, as for `e2e:new`, and `.env` loaded (one control sends mail through the relay) |
 
 Integration tests read the same settings as the application, from `.env`. They start their own server on a free
-port, so they can run while `npm start` holds port 3000.
+port, so they can run while `npm start` holds port 3000. Most of them create a scratch database of their own
+(`rr_c4_<test>_<random>`) on the same server and drop it at the end, so `DB_USER` needs the right to create and
+drop databases (the local container's `sa` has it).
+
+Formatting is Prettier's (`npm run format`); `npm run lint` does not check it, and some files on `main` are not
+formatted. Format the files you change.
 
 The end-to-end suites need Playwright's Chromium once: `npx playwright install chromium` (after `npm ci`).
 
