@@ -1,6 +1,7 @@
 # The pipeline (docs/system-design.md, section 8). Adapted from the ci-pipeline skill's Node template for the run
-# brief's CI rules: cheap jobs first; one new-target job per commit; the legacy job only when a parity spec changed,
-# on the parity-full label, or on the 3-hourly schedule when main has moved; nothing Windows is ever cancelled.
+# brief's CI rules: cheap jobs first; one new-target job per commit; the legacy job only when a parity spec changed
+# (on a pull request, or on main since the legacy baseline), on the parity-full label, on the manual trigger, or on
+# the 3-hourly schedule when main has moved past the baseline; nothing Windows is ever cancelled.
 name: ci
 
 on:
@@ -10,6 +11,8 @@ on:
     branches: [main]
   schedule:
     - cron: "17 */3 * * *"
+  # The whole legacy suite on demand (rr-c4-app#475).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -56,29 +59,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc }
       - id: plan
-        shell: bash   # bash -eo pipefail: a failure of the spec selection fails the plan, never selects nothing
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           FULL: ${{ contains(github.event.pull_request.labels.*.name, 'parity-full') }}
-        run: |
-          run=true; legacy=false; specs=""
-          if [ "$EVENT" = schedule ]; then
-            # The whole suite, only when main has moved since the last scheduled run that passed.
-            last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event schedule --status success \
-                     --limit 1 --json headSha --jq '.[0].headSha // empty')
-            if [ "$last" = "$GITHUB_SHA" ]; then run=false; echo "main has not moved since the last scheduled run that passed"; else legacy=true; fi
-          elif [ "$EVENT" = pull_request ]; then
-            if [ "$FULL" = true ]; then
-              legacy=true
-            else
-              specs=$(node ci/select-legacy-specs.ts "$BASE" | tr '\n' ' ' | sed 's/ $//')
-              [ -n "$specs" ] && legacy=true
-            fi
-          fi
-          echo "run=$run legacy=$legacy specs=${specs:-(whole suite)}"
-          { echo "run=$run"; echo "legacy=$legacy"; echo "specs=$specs"; } >> "$GITHUB_OUTPUT"
+        # Fails on any failing call: a failure never selects nothing.
+        run: ci/plan.sh
 
   server:
     needs: plan
