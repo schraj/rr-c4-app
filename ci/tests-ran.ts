@@ -5,12 +5,16 @@
 //     configuration, skipped, or failing;
 //   - a title a check column of docs/system-design.md or docs/quality-requirements.md names that no test carries;
 //   - a story of the slice that is built and has no test, unless it is held through statements (HELD_THROUGH) that
-//     have tests.
-// Tests tagged @legacy-only run only in the legacy job; the comparison (ci/compare.py) holds them. Tests under
-// e2e/pending/ are outside the suites.
+//     have tests;
+//   - a test under e2e/pending/: specs wait there only until their feature is built, and none may remain;
+//   - with --base, a test the base commit has that the head does not (deleted, renamed, or moved), unless this
+//     change adds a line naming it to docs/test-removals.md, where the reviewer of the pull request reads it.
+// Tests tagged @legacy-only run only in the legacy job; the comparison (ci/compare.py) holds whether they ran.
 //
-// Usage: node ci/tests-ran.ts <reports directory> [--root DIR]
-import { readFileSync, readdirSync, statSync } from "node:fs";
+// Usage: node ci/tests-ran.ts <reports directory> [--root DIR] [--base GIT-REF]
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { buildTrace, type FoundTest } from "../scripts/trace.ts";
 
@@ -101,6 +105,44 @@ export function runsOf(test: FoundTest, cases: TestCase[]): TestCase[] {
   });
 }
 
+export const REMOVALS = "docs/test-removals.md";
+
+/** A test's identity across commits: its file and full title. */
+const identity = (test: FoundTest) => `${test.file} :: ${test.fullTitle}`;
+
+/** The removals a file lists: lines "- `<file> :: <full title>`", each followed by its reason. */
+export function removalsIn(text: string): Set<string> {
+  return new Set([...text.matchAll(/^- `([^`]+ :: [^`]+)`/gm)].map((m) => m[1] ?? ""));
+}
+
+function removalsAt(root: string): Set<string> {
+  const path = join(root, REMOVALS);
+  return existsSync(path) ? removalsIn(readFileSync(path, "utf8")) : new Set();
+}
+
+/**
+ * The tests the base has and the head does not, except those a removal line added by this change names. A line
+ * the base already had excuses nothing, so a removal is read by the reviewer of the change that makes it.
+ */
+export function removedTests(baseRoot: string, headRoot: string): string[] {
+  const head = new Set(buildTrace(headRoot).tests.map(identity));
+  const excused = removalsAt(headRoot);
+  for (const line of removalsAt(baseRoot)) excused.delete(line);
+  return buildTrace(baseRoot)
+    .tests.filter((t) => t.kind !== "pending")
+    .map(identity)
+    .filter((id) => !head.has(id) && !excused.has(id))
+    .map((id) => `removed since the base, and not listed as a new line in ${REMOVALS}: ${id}`);
+}
+
+/** The repository's tree at a commit, in a temporary folder; the caller removes it. */
+function treeAt(root: string, ref: string): string {
+  const dir = mkdtempSync(join(tmpdir(), "rr-c4-tests-ran-base-"));
+  const archive = execFileSync("git", ["archive", "--format=tar", ref], { cwd: root, maxBuffer: 1 << 30 });
+  execFileSync("tar", ["-x", "-C", dir], { input: archive });
+  return dir;
+}
+
 export function problems(
   root: string,
   reports: string,
@@ -111,7 +153,11 @@ export function problems(
   if (cases.length === 0) out.push(`no testcase in any report under ${reports}`);
   const trace = buildTrace(root);
   for (const test of trace.tests) {
-    if (test.kind === "pending" || test.kind === "e2e (legacy)") continue;
+    if (test.kind === "pending") {
+      out.push(`pending: ${test.file}:${test.line} :: ${test.fullTitle} (nothing may wait in e2e/pending/)`);
+      continue;
+    }
+    if (test.kind === "e2e (legacy)") continue;
     const runs = runsOf(test, cases);
     const where = `${test.file}:${test.line} :: ${test.fullTitle}`;
     if (runs.length === 0) out.push(`did not run: ${where}`);
@@ -133,9 +179,19 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const rootAt = args.indexOf("--root");
   const root = rootAt >= 0 ? (args[rootAt + 1] ?? ".") : ".";
-  const reports = args.find((arg, i) => !arg.startsWith("--") && args[i - 1] !== "--root");
-  if (!reports) throw new Error("usage: node ci/tests-ran.ts <reports directory> [--root DIR]");
+  const reports = args.find((arg, i) => !arg.startsWith("--") && args[i - 1] !== "--root" && args[i - 1] !== "--base");
+  if (!reports) throw new Error("usage: node ci/tests-ran.ts <reports directory> [--root DIR] [--base GIT-REF]");
+  const baseAt = args.indexOf("--base");
+  const base = baseAt >= 0 ? args[baseAt + 1] : undefined;
   const found = problems(root, reports);
+  if (base) {
+    const baseRoot = treeAt(root, base);
+    try {
+      found.push(...removedTests(baseRoot, root));
+    } finally {
+      rmSync(baseRoot, { recursive: true, force: true });
+    }
+  }
   if (found.length > 0) {
     for (const line of found) console.error(line);
     console.error(`${found.length} problem(s): every test must run and pass, and every named test must exist`);

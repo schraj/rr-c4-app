@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, test } from "vitest";
+import { CHECKS } from "../../../scripts/checks/run-all.ts";
 import { check } from "../../../scripts/checks/workflow-failures.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -66,18 +67,45 @@ describe("workflow-failures", () => {
     ]);
   });
 
-  test("check workflow-failures refuses || true, || :, set +e and exit 0 in a step's commands", () => {
+  test("check workflow-failures refuses every shell form that can hide a failure, on a line it does not list", () => {
     for (const command of [
       "run: npx vitest run || true",
       "run: uv run ci/compare.py --summary s.md || :",
-      "run: |\n          set +e\n          npx playwright test",
-      "run: |\n          npx playwright test\n          exit 0",
       "run: npx eslint . || (true)",
+      "run: npx vitest run || echo failed",
+      "run: npx playwright test | tee out.txt",
+      "run: npx vitest run || ! false",
+      "run: |\n          set +e\n          npx playwright test",
+      "run: |\n          set +o errexit\n          npx playwright test",
+      "run: |\n          npx playwright test\n          exit 0",
+      "run: |\n          npx playwright test\n          exit $((0))",
+      "run: |\n          npx playwright test\n          exit",
+      "shell: bash {0}\n        run: npx vitest run",
+      "shell: sh\n        run: npx vitest run",
     ]) {
       const found = workflow(job(`      - name: A step\n        ${command}`));
       expect(found, command).toHaveLength(1);
-      expect(found[0], command).toMatch(/a command's failure is swallowed/);
     }
+  });
+
+  test("check workflow-failures refuses a condition on a gate step, and allows one that only widens it", () => {
+    for (const [run, gate] of [
+      ["uv run --quiet ci/compare.py --new n.xml", true],
+      ["node ci/tests-ran.ts reports", true],
+      ["node scripts/checks/run-all.ts", true],
+      ["npx playwright test --project new", true],
+      ["npm ci", false],
+    ] as const) {
+      const off = workflow(job(`      - name: A step\n        if: \${{ false }}\n        run: ${run}`));
+      expect(off, run).toHaveLength(gate ? 1 : 0);
+      if (gate) expect(off[0]).toMatch(/an if: on step "A step", which runs a gate/);
+      for (const widening of ["${{ !cancelled() }}", "${{ always() }}"])
+        expect(workflow(job(`      - name: A step\n        if: ${widening}\n        run: ${run}`)), widening).toEqual([]);
+    }
+  });
+
+  test("check workflow-failures is one of the repository checks lint runs", () => {
+    expect(CHECKS.map(([name]) => name)).toContain("workflow-failures");
   });
 
   test("check workflow-failures allows the named steps and lines, false, and the words in a comment", () => {

@@ -1,12 +1,12 @@
 // ci/tests-ran.ts on the trace's fixture repository (scripts/checks/fixtures/trace/), with JUnit reports written
 // for each case: every test in the sources must have run and passed, every named test must exist, and every built
 // story of the slice must have a test.
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, describe, expect, test } from "vitest";
-import { problems, testCasesIn } from "../../../ci/tests-ran.ts";
+import { problems, removedTests, testCasesIn } from "../../../ci/tests-ran.ts";
 import { buildTrace, type FoundTest } from "../../../scripts/trace.ts";
 
 const fixture = fileURLToPath(new URL("../../../scripts/checks/fixtures/trace/", import.meta.url));
@@ -56,11 +56,12 @@ const tests = buildTrace(root).tests;
 const escape = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-type Outcome = "passed" | "skipped" | "failed" | "absent";
+type Outcome = "passed" | "skipped" | "failed" | "absent" | "twice, one failed";
 
 /** A testcase as Vitest or Playwright reports this test; an unread part of a title (`…`) gets a value. */
 function testcase(t: FoundTest, outcome: Outcome): string {
   if (outcome === "absent") return "";
+  if (outcome === "twice, one failed") return testcase(t, "passed") + testcase(t, "failed");
   const playwright = t.file.startsWith("e2e");
   const classname = playwright ? basename(t.file) : relative("web", t.file);
   const name = (playwright ? t.fullTitle : t.fullTitle.split(" › ").join(" > ")).replaceAll("…", "7");
@@ -85,6 +86,10 @@ const fixtureFindings = [
   "QR-01 names a test that does not exist: [A1] [QR-01] case 3",
   "QR-02 names a test that does not exist: [QR-02] a test that does not exist",
   "S-01.01.02 is built and has no test",
+  // The pending spec this file adds: nothing may wait in e2e/pending/.
+  ...tests
+    .filter((t) => t.kind === "pending")
+    .map((t) => `pending: ${t.file}:${t.line} :: ${t.fullTitle} (nothing may wait in e2e/pending/)`),
 ];
 
 describe("tests-ran", () => {
@@ -115,10 +120,47 @@ describe("tests-ran", () => {
     }
   });
 
-  test("a @legacy-only test and a pending one are not required here", () => {
+  test("a @legacy-only test is not required here, and a pending one is reported whether or not it ran", () => {
     const outOfScope = tests.filter((t) => t.kind === "e2e (legacy)" || t.kind === "pending");
-    expect(outOfScope.length).toBeGreaterThan(0);
+    expect(outOfScope.filter((t) => t.kind === "pending").length).toBeGreaterThan(0);
     expect(check((t) => (outOfScope.includes(t) ? "absent" : "passed")).sort()).toEqual([...fixtureFindings].sort());
+    expect(fixtureFindings.some((f) => f.startsWith("pending: e2e/pending/later.spec.ts:"))).toBe(true);
+  });
+
+  test("a test with several testcases, one of them failed, did not pass", () => {
+    const victim = tests.find((t) => t.title === "[A1] hashes verify");
+    if (!victim) throw new Error("fixture: the test named here is missing");
+    expect(check((t) => (t === victim ? "twice, one failed" : "passed"))).toContain(
+      `did not pass: ${victim.file}:${victim.line} :: ${victim.fullTitle}`,
+    );
+  });
+
+  test("a test the base has and the head does not is reported, unless a removal line this change adds names it", () => {
+    const base = fixtureRoot();
+    made.push(base);
+    const head = fixtureRoot();
+    made.push(head);
+    const spec = join(head, "e2e/specs/more.spec.ts");
+    const legacyOnly = "[S-01.01.01] More › [S-01.01.01] legacy shows it its way @legacy-only";
+    writeFileSync(spec, readFileSync(spec, "utf8").replace(/^ {2}test\("\[S-01\.01\.01\] legacy shows.*$/m, ""));
+    const removed = `e2e/specs/more.spec.ts :: ${legacyOnly}`;
+    expect(removedTests(base, head)).toEqual([
+      `removed since the base, and not listed as a new line in docs/test-removals.md: ${removed}`,
+    ]);
+    mkdirSync(join(head, "docs"), { recursive: true });
+    writeFileSync(join(head, "docs/test-removals.md"), `# Removals\n\n- \`${removed}\` the reason\n`);
+    expect(removedTests(base, head)).toEqual([]);
+    // A line the base already had excuses nothing.
+    mkdirSync(join(base, "docs"), { recursive: true });
+    writeFileSync(join(base, "docs/test-removals.md"), `# Removals\n\n- \`${removed}\` an old reason\n`);
+    expect(removedTests(base, head)).toHaveLength(1);
+    // Moving a spec into e2e/pending/ removes it from the suites.
+    const moved = fixtureRoot();
+    made.push(moved);
+    const text = readFileSync(join(moved, "e2e/specs/more.spec.ts"), "utf8");
+    rmSync(join(moved, "e2e/specs/more.spec.ts"));
+    writeFileSync(join(moved, "e2e/pending/more.spec.ts"), text);
+    expect(removedTests(base, moved).length).toBeGreaterThan(0);
   });
 
   test("a story held through statements with tests is not reported; through one without tests, it is", () => {

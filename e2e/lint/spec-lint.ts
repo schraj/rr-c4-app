@@ -35,6 +35,10 @@ export const FORMS = {
   "spec-focus/member": "only, skip, fixme or fail, on test, test.describe or testInfo, in a spec",
   "spec-target/project": "project or projects, on any object, in a spec: what tells a test which application it runs on",
   "spec-target/process": "process in a spec: its environment names the applications",
+  "spec-target/test-info":
+    "test.info, testInfo, or a test or hook callback's second parameter, in a spec: the test's own record names its project",
+  "spec-target/global": "globalThis or global in a spec: a way round every name the lint refuses",
+  "spec-target/constructor": "constructor in a spec: a driver's class names the application it drives",
   "spec-retry-assert/to-pass": "toPass in a spec",
   "spec-retry-assert/poll": "poll in a spec",
   "test-alias/not-called": "test used other than as the head of a call (an alias, a destructuring, a value)",
@@ -875,6 +879,8 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
       r.at(n, "spec-fixtures/use-extend", `\`.${member}\` changes the fixtures; only the common fixture does`);
     if (member === "project" || member === "projects")
       r.at(n, "spec-target/project", "a spec never asks which application it runs on: each runs the same steps on both");
+    if (member === "constructor")
+      r.at(n, "spec-target/constructor", "a spec never reads a driver's class, which names the application it drives");
     if (member === "toPass") r.at(n, "spec-retry-assert/to-pass", "`.toPass` retries an assertion; assert once");
     if (member === "poll") r.at(n, "spec-retry-assert/poll", "`.poll` retries an assertion; assert once");
     if (isGivenName(member)) {
@@ -896,6 +902,15 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
     !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
   )
     r.at(n, "spec-target/process", "a spec never reads the process or its environment, which names the applications");
+  if (readsTestRecord(n, member))
+    r.at(n, "spec-target/test-info", "a spec never reads the test's own record, which names its project");
+  if (
+    ts.isIdentifier(n) &&
+    (n.text === "globalThis" || n.text === "global") &&
+    !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
+    !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+  )
+    r.at(n, "spec-target/global", `a spec never reaches \`${n.text}\`: it is a way round every refused name`);
   if (ts.isIdentifier(n) && n.text === "fullyParallel")
     r.at(n, "spec-configure/fully-parallel", "a spec never sets fullyParallel");
   if (ts.isIdentifier(n) && n.text === "test" && !isTestCallHead(n))
@@ -922,6 +937,27 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
 }
 
 /** `test` heads a chain of names that is called: `test(…)`, `test.describe(…)`, `test.info().x`. */
+/**
+ * Whether a node reads the test's own record: `.info` on any object (`test.info()`), the name `testInfo`, or a
+ * second parameter of a callback given to a `test…` call, which Playwright fills with that record.
+ */
+function readsTestRecord(n: ts.Node, member: string | undefined): boolean {
+  if (member === "info") return true;
+  if (
+    ts.isIdentifier(n) &&
+    n.text === "testInfo" &&
+    !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
+    !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+  )
+    return true;
+  if (!ts.isParameter(n) || !(ts.isArrowFunction(n.parent) || ts.isFunctionExpression(n.parent))) return false;
+  const call = n.parent.parent;
+  if (n.parent.parameters.indexOf(n) < 1 || !ts.isCallExpression(call) || !call.arguments.includes(n.parent)) return false;
+  let head: ts.Expression = call.expression;
+  while (ts.isPropertyAccessExpression(head) || ts.isElementAccessExpression(head)) head = head.expression;
+  return ts.isIdentifier(head) && head.text === "test";
+}
+
 function isTestCallHead(identifier: ts.Identifier): boolean {
   const parent = identifier.parent;
   if (ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) return true;
