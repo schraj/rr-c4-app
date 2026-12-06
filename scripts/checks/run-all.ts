@@ -10,6 +10,7 @@ import * as noPublicImages from "./no-public-images.ts";
 import * as simpledotcss from "./simpledotcss-unmodified.ts";
 import * as singleProcess from "./single-process.ts";
 import * as testRoutes from "./test-routes-setting.ts";
+import * as workflowFailures from "./workflow-failures.ts";
 
 /** A check's findings (`errors`), and what it says besides (`notes`). */
 type Outcome = { errors: string[]; notes?: string[] };
@@ -23,6 +24,7 @@ export const CHECKS: ReadonlyArray<[name: string, run: (root: string, base: stri
   ["simpledotcss-unmodified", (root) => ({ errors: simpledotcss.check(root) })],
   ["spec-lint", (root) => ({ errors: specLint.check(root) })],
   ["design-change-log", (root) => designChangeLog.check(root)],
+  ["workflow-failures", (root) => ({ errors: workflowFailures.check(root) })],
 ];
 
 if (import.meta.main) {
