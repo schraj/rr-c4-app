@@ -11,14 +11,31 @@ const ALLOWLIST = [
   ".agent/items",
 ];
 // The guard itself may import cluster, ask whether it is a worker, and say so in its comments and its error; any other use
-// of the words there, such as starting a worker, is refused like anywhere else.
+// of the words there, such as starting a worker, is refused like anywhere else. A comment line counts only when it is
+// wholly comment: a line comment, or a line inside a block comment with nothing after the block's end.
 const GUARD = "web/server/single-process.ts";
-const GUARD_LINES = [
+const GUARD_CODE = [
   /^import cluster from "node:cluster";$/,
   /^\s*if \(cluster\.isWorker\) \{$/,
   /^\s*throw new SecondProcessError\("[^"`$]*"\);$/,
-  /^\s*(\/\/|\*|\/\*\*)/,
 ];
+
+/** The indexes of the guard's lines that may hold the words: its allowed code lines, and its wholly-comment lines. */
+function guardAllowed(lines: string[]): Set<number> {
+  const allowed = new Set<number>();
+  let inBlock = false;
+  lines.forEach((line, index) => {
+    const trimmed = line.trim();
+    if (inBlock || trimmed.startsWith("/*")) {
+      const end = line.indexOf("*/", inBlock ? 0 : line.indexOf("/*") + 2);
+      inBlock = end === -1;
+      if (inBlock || line.slice(end + 2).trim() === "") allowed.add(index);
+      return;
+    }
+    if (trimmed.startsWith("//") || GUARD_CODE.some((code) => code.test(line))) allowed.add(index);
+  });
+  return allowed;
+}
 const WORDS = /\b(cluster|pm2|replicas?)\b|\binstances\s*:/i;
 
 export function check(root: string): string[] {
@@ -27,8 +44,10 @@ export function check(root: string): string[] {
     if (ALLOWLIST.some((entry) => isUnder(file, entry))) continue;
     const text = readText(root, file);
     if (text === undefined) continue;
-    text.split("\n").forEach((line, index) => {
-      if (isUnder(file, GUARD) && GUARD_LINES.some((allowed) => allowed.test(line))) return;
+    const lines = text.split("\n");
+    const allowed = isUnder(file, GUARD) ? guardAllowed(lines) : new Set<number>();
+    lines.forEach((line, index) => {
+      if (allowed.has(index)) return;
       const match = WORDS.exec(line);
       if (match) errors.push(`${file}:${index + 1}: "${match[0]}" outside the single-process allowlist (A13)`);
     });
