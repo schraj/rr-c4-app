@@ -1,7 +1,7 @@
 // The repository check workflow-failures (scripts/checks/workflow-failures.ts) on small workflows: no step or job
 // may let a failure pass, apart from the steps and lines it allows by name.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,6 +82,9 @@ describe("workflow-failures", () => {
       "run: |\n          npx playwright test\n          exit",
       "shell: bash {0}\n        run: npx vitest run",
       "shell: sh\n        run: npx vitest run",
+      "run: npx vitest run ${{ '||' }} true",
+      "run: |\n          shopt -uo errexit\n          npx vitest run",
+      "run: bash -c 'npx vitest run; true'",
     ]) {
       const found = workflow(job(`      - name: A step\n        ${command}`));
       expect(found, command).toHaveLength(1);
@@ -102,6 +105,19 @@ describe("workflow-failures", () => {
       for (const widening of ["${{ !cancelled() }}", "${{ always() }}"])
         expect(workflow(job(`      - name: A step\n        if: ${widening}\n        run: ${run}`)), widening).toEqual([]);
     }
+  });
+
+  test("check workflow-failures refuses a quoted key and a one-line step, which would hide an if: on a gate", () => {
+    expect(workflow(job(`      - name: A step\n        "if": false\n        run: node ci/tests-ran.ts reports`))).toHaveLength(1);
+    expect(workflow(job(`      - { name: A step, if: false, run: node ci/tests-ran.ts reports }`)).length).toBeGreaterThan(0);
+  });
+
+  test("the tests-ran job checks out the whole history and runs the removal check against the base", () => {
+    const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+    const job = /\n  tests-ran:\n([\s\S]*?)(?=\n  [\w-]+:\n|$)/.exec(ci)?.[1] ?? "";
+    expect(job).toMatch(/uses: actions\/checkout@v4\n\s+with: \{ fetch-depth: 0 \}/);
+    expect(job).toMatch(/BASE: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \|\| 'HEAD~1' \}\}/);
+    expect(job).toMatch(/run: node ci\/tests-ran\.ts reports --base "\$BASE"\n/);
   });
 
   test("check workflow-failures is one of the repository checks lint runs", () => {

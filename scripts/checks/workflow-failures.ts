@@ -8,7 +8,11 @@
 //   - a `shell:` other than plain `bash` (which GitHub runs as `bash -eo pipefail`) is refused;
 //   - an `if:` on a step that runs a gate (the comparison, the tests, the lint, the checks, the secret scan, the
 //     evidence gate) is refused unless ALLOWED names the step, so a gate cannot be switched off by a condition;
-//     `!cancelled()` and `always()`, which only make a step run after an earlier failure too, are allowed.
+//     `!cancelled()` and `always()`, which only make a step run after an earlier failure too, are allowed;
+//   - what would hide one of these from a line-by-line reading is refused: a string literal inside `${{ … }}`
+//     holding a shell character (Actions writes it into the script), a quoted key (`"if": false`), a step written
+//     on one line as a flow mapping (`- { … }`), `shopt -u` and `bash -c` or `sh -c`.
+// What it does not see is named in section 8: a failing command hidden by `&&`, `!`, `if cmd`, or `$(cmd)`.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isUnder, listFiles } from "./files.ts";
@@ -21,6 +25,10 @@ const BLOCK_INDICATOR = /^\s*(- )?[\w-]+\s*:\s*[|>][-+]?\s*$/;
 const SET_PLUS = /(^|[\s;&|(])set\s+\+/;
 const EXIT = /(?<![\w$-])exit(?![\w-])\s*([^\s;)&|]*)/g;
 const SHELL = /(?:^|[\s{,])shell\s*:\s*([^,}]+)/;
+const SHELL_IN_LITERAL = /[|;&$`<>\n]/;
+const QUOTED_KEY = /^\s*-?\s*["'][\w-]+["']\s*:/;
+const FLOW_STEP = /^\s*-\s*\{/;
+const SHELL_ESCAPES = /\bshopt\s+-u|\b(ba)?sh\s+-c\b/;
 const IF = /^\s*-?\s*if\s*:\s*(.*?)\s*$/;
 /** Conditions that only widen when a step runs: after an earlier failure too. */
 const WIDENING = new Set(["${{ !cancelled() }}", "${{ always() }}", "!cancelled()", "always()"]);
@@ -126,6 +134,13 @@ export function check(root: string): string[] {
       const where = `${file}:${index + 1}`;
       const code = codeOf(line);
       const listed = code.trim().replace(/^-\s+/, "");
+      for (const expression of line.matchAll(/\$\{\{([\s\S]*?)\}\}/g))
+        for (const literal of (expression[1] ?? "").matchAll(/'((?:[^']|'')*)'/g))
+          if (SHELL_IN_LITERAL.test(literal[1] ?? ""))
+            errors.push(`${where}: a string in an expression holds a shell character, which Actions writes into the script`);
+      if (QUOTED_KEY.test(code)) errors.push(`${where}: a quoted key, which a line-by-line reading would not see`);
+      if (FLOW_STEP.test(code)) errors.push(`${where}: a step written on one line; write its keys one per line`);
+      if (SHELL_ESCAPES.test(code)) errors.push(`${where}: shopt -u, or a command run by bash -c or sh -c`);
       if (CONTINUE.test(code) && !/:\s*false\s*$/.test(code)) {
         const step = stepAt(index);
         if (step === undefined) errors.push(`${where}: continue-on-error outside a step lets a whole job fail unseen`);

@@ -39,6 +39,8 @@ export const FORMS = {
     "test.info, testInfo, or a test or hook callback's second parameter, in a spec: the test's own record names its project",
   "spec-target/global": "globalThis or global in a spec: a way round every name the lint refuses",
   "spec-target/constructor": "constructor in a spec: a driver's class names the application it drives",
+  "spec-target/dynamic":
+    "eval, Function, Reflect, Proxy, arguments, or a member chosen by a computed key, in a spec: ways to reach a refused name the lint cannot read",
   "spec-retry-assert/to-pass": "toPass in a spec",
   "spec-retry-assert/poll": "poll in a spec",
   "test-alias/not-called": "test used other than as the head of a call (an alias, a destructuring, a value)",
@@ -902,6 +904,8 @@ function checkSpecNode(r: Reporter, n: ts.Node, member: string | undefined): voi
     !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
   )
     r.at(n, "spec-target/process", "a spec never reads the process or its environment, which names the applications");
+  if (readsDynamically(n))
+    r.at(n, "spec-target/dynamic", "a spec names everything it reads, so the lint can read it: no eval, Reflect or computed key");
   if (readsTestRecord(n, member))
     r.at(n, "spec-target/test-info", "a spec never reads the test's own record, which names its project");
   if (
@@ -956,6 +960,25 @@ function readsTestRecord(n: ts.Node, member: string | undefined): boolean {
   let head: ts.Expression = call.expression;
   while (ts.isPropertyAccessExpression(head) || ts.isElementAccessExpression(head)) head = head.expression;
   return ts.isIdentifier(head) && head.text === "test";
+}
+
+const DYNAMIC_NAMES = new Set(["eval", "Function", "Reflect", "Proxy", "arguments"]);
+
+/** Whether a node reaches a value by a name the lint cannot read: a dynamic-code name, or a computed member key. */
+function readsDynamically(n: ts.Node): boolean {
+  if (
+    ts.isIdentifier(n) &&
+    DYNAMIC_NAMES.has(n.text) &&
+    !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
+    !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
+  )
+    return true;
+  return (
+    ts.isElementAccessExpression(n) &&
+    !ts.isStringLiteral(n.argumentExpression) &&
+    !ts.isNumericLiteral(n.argumentExpression) &&
+    !ts.isNoSubstitutionTemplateLiteral(n.argumentExpression)
+  );
 }
 
 function isTestCallHead(identifier: ts.Identifier): boolean {
