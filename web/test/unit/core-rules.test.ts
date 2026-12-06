@@ -24,6 +24,19 @@ test("[A3] normaliseEmail trims the .NET white-space set", () => {
   expect(normaliseEmail(" A b@C.d ")).toBe("A b@C.d");
 });
 
+// rr-c4-app#479: every posted credential field is trimmed before any limit applies, and a pattern for trailing white
+// space backtracks over a long inner run in time that grows with its square (160,000 spaces took 12 s).
+test("[A3] [A28] trimming a long inner run of white space takes milliseconds, and keeps the run", () => {
+  for (const space of [" ", "\u3000", "\u0085"]) {
+    const run = space.repeat(200_000);
+    const started = performance.now();
+    expect(normaliseEmail(`x${run}x`)).toBe(`x${run}x`);
+    expect(normaliseEmail(`${run}x${run}x${run}`)).toBe(`x${run}x`);
+    expect(normaliseEmail(run)).toBe("");
+    expect(performance.now() - started, JSON.stringify(space)).toBeLessThan(200);
+  }
+});
+
 test("[A4] the typed-name ceiling counts UTF-8 bytes with JSON's escapes", () => {
   expect(typedNameBytes("a@b.c")).toBe(5);
   expect(typedNameBytes("\t")).toBe(2); // \t

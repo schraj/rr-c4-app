@@ -317,3 +317,23 @@ test("[A8] a form post with no Origin header is accepted", async () => {
   expect(creation.headers["location"]).toBe("/");
   expect(await welcomeText(app, authCookie(creation))).toBe(`Welcome: ${created}`);
 });
+
+// rr-c4-app#494: the action ran for every method but GET, so DELETE /logout signed out, and a loader changed to sign
+// out would have passed every suite.
+test("[S-01.03.01] only a post to /logout signs out: GET and every other method answer 404 and keep the sign-in", async () => {
+  const { app } = application();
+  const email = await givenAccount("logout-methods");
+  const cookie = await signInThroughPage(app, { userName: email, password: PASSWORD });
+  for (const method of ["get", "put", "patch", "delete"] as const) {
+    for (const path of ["/logout", "/Logout", "/logout.data"]) {
+      const answer = await request(app)[method](path).set("Cookie", cookie).redirects(0);
+      expect(answer.status, `${method} ${path}`).toBe(404);
+      expect(authCookieLines(answer), `${method} ${path}`).toEqual([]);
+      expect(await welcomeText(app, cookie), `${method} ${path}`).toBe(`Welcome: ${email}`);
+    }
+  }
+  // A post still signs out.
+  const out = await request(app).post("/logout").set("Cookie", cookie).redirects(0);
+  expect(out.status).toBe(302);
+  expect(authCookieLines(out)).toHaveLength(1);
+});

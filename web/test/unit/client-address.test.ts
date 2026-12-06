@@ -80,3 +80,36 @@ test("[A9] grouping never throws: a peer with no address, and any text that is n
   }
   expect(noPeer).not.toBe(key("127.0.0.1"));
 });
+
+// Behind a TLS proxy (rr-c4-app#480): only a peer named in TRUSTED_PROXY_ADDRESSES is believed, and only for the
+// address it appended itself, the rightmost X-Forwarded-For entry that is not another trusted proxy.
+test("[A9] a trusted proxy's peer gives the rightmost forwarded address that is not itself a trusted proxy", () => {
+  const trusted = ["127.0.0.1", "10.0.0.2"];
+  const via = (forwardedFor: string | string[] | undefined, peer = "127.0.0.1") =>
+    clientAddressOf({ remoteAddress: peer }, forwardedFor, trusted);
+  expect(via("203.0.113.10")).toBe("203.0.113.10");
+  // What a client wrote itself is on the left, and is not read.
+  expect(via("198.51.100.1, 203.0.113.10")).toBe("203.0.113.10");
+  // A chain of trusted proxies is walked from the right.
+  expect(via("198.51.100.1, 203.0.113.10, 10.0.0.2")).toBe("203.0.113.10");
+  // Repeated headers are read as one list, in order.
+  expect(via(["198.51.100.1", "203.0.113.10"])).toBe("203.0.113.10");
+  // A dual-stack listener reports the proxy as IPv4-mapped: it is the same trusted address.
+  expect(via("203.0.113.10", "::ffff:127.0.0.1")).toBe("203.0.113.10");
+  expect(via("2001:db8::7")).toBe("2001:db8::7");
+});
+
+test("[A9] an untrusted peer's forwarding header is ignored, and a trusted peer's unreadable one gives the peer", () => {
+  // Not a trusted proxy: the header is ignored, as with no proxy configured.
+  expect(clientAddressOf({ remoteAddress: "192.0.2.9" }, "203.0.113.10", ["127.0.0.1"])).toBe("192.0.2.9");
+  expect(clientAddressOf({ remoteAddress: "127.0.0.1" }, "203.0.113.10")).toBe("127.0.0.1");
+  // A trusted proxy that sent no header, an empty one, or an entry that is not an address: the peer's own address,
+  // so such clients share the proxy's budget rather than choose their own.
+  for (const header of [undefined, "", " , ", "unknown", "203.0.113.10, not-an-address", "203.0.113.10:4711"]) {
+    expect(clientAddressOf({ remoteAddress: "127.0.0.1" }, header, ["127.0.0.1"]), String(header)).toBe("127.0.0.1");
+  }
+  // Every entry a trusted proxy: the leftmost is the client.
+  expect(clientAddressOf({ remoteAddress: "127.0.0.1" }, "10.0.0.2, 127.0.0.1", ["127.0.0.1", "10.0.0.2"])).toBe(
+    "10.0.0.2",
+  );
+});
