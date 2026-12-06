@@ -196,7 +196,8 @@ function driverName(testInfo: TestInfo): string {
 export const test = base.extend<Guards>({
   hostGuard: [
     async ({ context, baseURL }, use) => {
-      if (!baseURL) throw new Error("setup: the project has no baseURL");
+      if (!baseURL)
+        throw new Error("setup: the project has no baseURL (for legacy, set LEGACY_BASE_URL and LEGACY_MAIL_URL)");
       const guard = new HostGuard(new URL(baseURL).origin);
       await guard.attach(context);
       await use(guard);
@@ -227,7 +228,8 @@ export const test = base.extend<Guards>({
   ],
   formPosts: [
     async ({ context, baseURL }, use, testInfo) => {
-      if (!baseURL) throw new Error("setup: the project has no baseURL");
+      if (!baseURL)
+        throw new Error("setup: the project has no baseURL (for legacy, set LEGACY_BASE_URL and LEGACY_MAIL_URL)");
       const counter = new FormPostCounter(new URL(baseURL).origin);
       counter.attach(context);
       await use(counter);
@@ -241,7 +243,10 @@ export const test = base.extend<Guards>({
     async ({ page, browser, baseURL, hostGuard, requestCheck }, use, testInfo) => {
       const name = driverName(testInfo);
       const Impl = drivers[name];
-      if (!Impl || !baseURL) throw new Error(`setup: no driver "${name}" or no baseURL`);
+      if (!Impl || !baseURL)
+        throw new Error(
+          `setup: no driver "${name}" or no baseURL (for legacy, set LEGACY_BASE_URL and LEGACY_MAIL_URL)`,
+        );
       // A driver that needs a browser of its own (setup, which must leave the browser under test as it was) gets
       // one with the same host block; the fixture closes it after the test.
       const opened: BrowserContext[] = [];

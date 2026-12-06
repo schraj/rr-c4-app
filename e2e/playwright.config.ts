@@ -5,7 +5,7 @@ import { targetNames, targetOf } from "./targets.ts";
 
 export default defineConfig({
   // The suites run specs/. E2E_PENDING=1 runs pending/ instead: specs proven on legacy before their feature is
-  // built (stage 7), outside every suite until the pull request that builds the feature moves them.
+  // built, outside every suite until the pull request that builds the feature moves them.
   testDir: process.env.E2E_PENDING === "1" ? "pending" : "specs",
   // No retries on either target, and one worker: the setup clears every attempt counter (A24, DR-09).
   retries: 0,
@@ -19,7 +19,8 @@ export default defineConfig({
       name,
       // A test that only one application can run carries @new-only or @legacy-only in its title.
       grepInvert: name === "legacy" ? /@new-only/ : /@legacy-only/,
-      use: { baseURL, launchOptions: { args: hostBlockArgs(baseURL) } },
+      // A target without an address (legacy, until LEGACY_BASE_URL is set) gets none; its fixtures then refuse to run.
+      use: baseURL ? { baseURL, launchOptions: { args: hostBlockArgs(baseURL) } } : {},
       metadata: { driver },
     };
   }),

@@ -49,6 +49,7 @@ Parity suite: build, then `(set -a; . ./.env; set +a; ci/start-app.sh)`, then `n
   `npm run e2e:new` too if you touched a page, a route or `e2e/`.
 - CI is green on the head commit: `server`, `client`, `lint`, `e2e-new`, `compare` and `tests-ran`, plus
   `e2e-legacy` when `e2e/` changed. Check it with `scripts/merge-check.sh <PR>`.
+- If you added or renamed a tagged test, `npm run trace` and commit `docs/trace.md`.
 - A change to `docs/system-design.md` or `docs/decisions/` has its entry in `docs/design-changes.md`.
 - A removed test has a line in `docs/test-removals.md`.
 - A new exception in `e2e/parity-exceptions.yaml` has its difference in `docs/differences.md` and an approval
@@ -70,6 +71,7 @@ Parity suite: build, then `(set -a; . ./.env; set +a; ci/start-app.sh)`, then `n
 | Task | Read |
 |---|---|
 | Something looks like a bug | `docs/differences.md` (allowed differences and the **kept legacy bugs**), then `docs/owner-decisions.md`, before fixing it |
+| Add something legacy does not have | Ask the owner first. It needs a story in `requirements/` (published as an issue) and an entry in `docs/differences.md`; until the owner approves it, its kind is a regression with your recommendation (never mark it approved yourself). Give it a story or statement id before tagging its tests. Its design change needs a `docs/design-changes.md` entry with a reviewer's class (lint requires the class), so ask a reviewer before the pull request. Test it with integration tests, and with a `@new-only` parity spec whose exception someone else approves |
 | Understand the domain and legacy | `docs/domain-briefing.md` (roles, walkthroughs, glossary) |
 | What a page must do | `docs/requirements.html` (stories `S-…`), `docs/quality-requirements.md` (`QR-…`) |
 | Why it is built this way | `docs/system-design.md`, `docs/decisions/` |

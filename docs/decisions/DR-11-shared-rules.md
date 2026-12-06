@@ -27,7 +27,7 @@ Section 1.1 (roles, and how each signs in: applicants with an e-mail and passwor
 
 ## Appendix A: the alternatives
 
-Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (`.claude/skills/parity-e2e/references/`).
+Each alternative was written by its own subagent, which saw the shared design context but none of the other alternatives. They are reproduced as written; where the decision above amends one, the decision governs. Where they cite `context.md` (the shared design context), `decisions.md` (the ranked list) or their brief, those are kept verbatim in the knowledge base `schraj/rr-c4-notes`, `records/DSN-01-design-subagent-inputs.md` (for DR-11, added after the operator's first review, `records/DSN-02-dr11-subagent-inputs.md`); `parity-contract.md` is the parity skill's contract (archived at handover in the knowledge base, `schraj/rr-c4-notes`, `archive/rr-c4-app-process/.claude/skills/parity-e2e/references/`).
 
 ### DR-11-a: As legacy, no separate API; the reuse point is a domain library
 
@@ -660,3 +660,4 @@ All of these were fixed before the recorded runs:
 - After the third attack on the design (`docs/design-attack.md`, round 3): the decision and summary say that the rules serve the applicant account features, that staff parts reuse the session and frame, and what the lint costs; "Read first" points at section 1.1 and walkthrough 1. Logged in `docs/design-changes.md`.
 - After the operator's approving review of `33df10d`, which asked for the #415 change first: the status line says he has reviewed it and that it is not yet approved. Logged in `docs/design-changes.md`.
 - After the operator's approval of `f7b0398`: the status line says he approved it. Logged in `docs/design-changes.md`.
+- At handover (logged in `docs/design-changes.md`): appendix A's note on the parity contract names where the process files were archived, in the knowledge base.
